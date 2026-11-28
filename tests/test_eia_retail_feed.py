@@ -174,6 +174,18 @@ class TestEIARetailFeed(unittest.TestCase):
         self.assertGreater(float(series.var()), 1e-4)
         self.assertAlmostEqual(float(series.iloc[-1]), 3.899, places=4)
 
+    def test_isolated_basis_regions_do_not_fallback_to_padd_for_ground_truth(self):
+        """Regression test for Issue #774: non-contiguous/isolated-basis metros
+        must return None for ground-truth evaluation when their primary local
+        series is unavailable rather than substituting PADD 5xCA or PADD 3."""
+        feed = EIARetailFeed()
+        with patch.object(
+            feed,
+            "fetch_series_history",
+            side_effect=lambda sid: {"2026-10-19": 4.272} if sid in ("GASREGW5XCA", "GASREGWGC") else {},
+        ):
+            for region in ("Honolulu_HI", "Guam_GU", "San_Juan_PR", "Phoenix_AZ", "Anchorage_AK"):
+                self.assertIsNone(feed.get_retail_price_for_date(region, "2026-10-19"))
 
 
 if __name__ == "__main__":

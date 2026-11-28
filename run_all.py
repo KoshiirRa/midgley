@@ -16,6 +16,22 @@ from src.hindsight_client import HindsightClient
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
 logger = logging.getLogger(__name__)
 
+
+def refresh_gulf_storm_vintages() -> dict:
+    """Refresh NHC hurricane and BSEE Gulf shut-in vintages once per pipeline run (Issue #774)."""
+    summary = {"nhc": None, "bsee": None}
+    try:
+        from src.nhc_hurricane import NHCHurricaneConnector
+        summary["nhc"] = NHCHurricaneConnector().fetch_active_hurricane_threats()
+    except Exception as e:
+        logger.warning(f"NHC hurricane vintage refresh failed: {e}")
+    try:
+        from src.bsee_shutins import BSEEShutInConnector
+        summary["bsee"] = BSEEShutInConnector().fetch_gulf_shutin_data()
+    except Exception as e:
+        logger.warning(f"BSEE Gulf shut-in vintage refresh failed: {e}")
+    return summary
+
 if __name__ == "__main__":
     dashboard_only = "--dashboard-only" in sys.argv
     use_api = "--use-llm-api" in sys.argv
@@ -38,6 +54,7 @@ if __name__ == "__main__":
     
     failed_locations = []
     if not dashboard_only:
+        refresh_gulf_storm_vintages()
         for loc_id, loc_info in LOCATIONS.items():
             print(f"\n" + "=" * 80)
             print(f"  STEP {step_num}/{total_steps}: RUNNING {loc_info['name'].upper()} MODEL")
