@@ -507,7 +507,19 @@ class EIARetailFeed:
         if target_dt > today_dt:
             return None
 
-        for series_id, _ in series_configs:
+        # Issue #774: Isolated-basis / non-contiguous markets must not substitute
+        # PADD-level retail averages (e.g., GASREGW5XCA or GASREGWGC) as local
+        # ground truth when their primary local/state/territory series is absent.
+        isolated_basis_regions = {
+            "Phoenix_AZ",
+            "Anchorage_AK",
+            "Honolulu_HI",
+            "Guam_GU",
+            "San_Juan_PR",
+        }
+        eval_series_configs = series_configs[:1] if region in isolated_basis_regions else series_configs
+
+        for series_id, _ in eval_series_configs:
             history = self.fetch_series_history(series_id)
             if not history:
                 continue

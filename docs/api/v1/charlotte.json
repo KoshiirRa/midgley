@@ -1,6 +1,6 @@
 {
   "status": "success",
-  "timestamp": "2026-11-28T09:58:13.736310",
+  "timestamp": "2026-11-28T17:59:30.435608",
   "locale": {
     "code": "charlotte",
     "region_id": "Charlotte_NC",
@@ -18,7 +18,7 @@
       "served_granularity": "METRO",
       "is_fallback_granularity": false,
       "cache_status": "HIT_FRESH",
-      "timestamp": "2026-11-28T09:57:25Z"
+      "timestamp": "2026-11-28T17:57:46Z"
     },
     "cache_hit": false,
     "cache_age_seconds": 0.0,
@@ -29,12 +29,12 @@
     "forecast_horizon_days": 5,
     "target_date": "2026-12-04",
     "current_base_price": 2.876,
-    "predicted_price_per_gal": 2.816,
-    "expected_change_dollars": -0.06,
-    "expected_change_percent": -2.09,
+    "predicted_price_per_gal": 2.817,
+    "expected_change_dollars": -0.059,
+    "expected_change_percent": -2.05,
     "projected_direction": "DOWN",
-    "prediction_lower_95ci": 2.252,
-    "prediction_upper_95ci": 3.38,
+    "prediction_lower_95ci": 2.253,
+    "prediction_upper_95ci": 3.381,
     "calibration_method": "conformal",
     "calibration_sample_size": 64,
     "directional_hit_rate_historical": 0.4062,
@@ -43,8 +43,8 @@
     "day_1_price": 2.862,
     "day_2_price": 2.849,
     "day_3_price": 2.837,
-    "day_4_price": 2.826,
-    "day_5_price": 2.816,
+    "day_4_price": 2.827,
+    "day_5_price": 2.817,
     "feature_attributions": {
       "regional_logistics": {
         "name": "Regional Logistics & Hub Delivery",
@@ -89,14 +89,14 @@
       "tax_regulatory": {
         "name": "Tax & Regulatory Overhead",
         "category": "tax_regulatory",
-        "delta_dollars": -0.003,
+        "delta_dollars": -0.002,
         "share_pct": 5.0,
         "direction": "DOWN",
         "description": "Tax relief or off-peak RVP specification"
       }
     },
     "driver_breakdown": {
-      "summary_text": "Charlotte NC forecast $-0.060/gal (-2.09%): Driven primarily by Regional Logistics & Hub Delivery ($-0.024/gal), Futures & Commodity Benchmark ($-0.015/gal).",
+      "summary_text": "Charlotte NC forecast $-0.059/gal (-2.05%): Driven primarily by Regional Logistics & Hub Delivery ($-0.024/gal), Futures & Commodity Benchmark ($-0.015/gal).",
       "key_drivers": [
         {
           "category": "Regional Logistics & Hub Delivery",
@@ -141,8 +141,8 @@
         {
           "category": "Tax & Regulatory Overhead",
           "description": "Tax relief or off-peak RVP specification",
-          "impact_dollars": -0.003,
-          "impact_pct": -0.1,
+          "impact_dollars": -0.002,
+          "impact_pct": -0.07,
           "share_pct": 5.0,
           "direction": "DOWN"
         }
@@ -193,14 +193,14 @@
     {
       "category": "Tax & Regulatory Overhead",
       "description": "Tax relief or off-peak RVP specification",
-      "impact_dollars": -0.003,
-      "impact_pct": -0.1,
+      "impact_dollars": -0.002,
+      "impact_pct": -0.07,
       "share_pct": 5.0,
       "direction": "DOWN"
     }
   ],
   "driver_breakdown": {
-    "summary_text": "Charlotte NC forecast $-0.060/gal (-2.09%): Driven primarily by Regional Logistics & Hub Delivery ($-0.024/gal), Futures & Commodity Benchmark ($-0.015/gal).",
+    "summary_text": "Charlotte NC forecast $-0.059/gal (-2.05%): Driven primarily by Regional Logistics & Hub Delivery ($-0.024/gal), Futures & Commodity Benchmark ($-0.015/gal).",
     "components": {
       "regional_logistics": {
         "name": "Regional Logistics & Hub Delivery",
@@ -245,7 +245,7 @@
       "tax_regulatory": {
         "name": "Tax & Regulatory Overhead",
         "category": "tax_regulatory",
-        "delta_dollars": -0.003,
+        "delta_dollars": -0.002,
         "share_pct": 5.0,
         "direction": "DOWN",
         "description": "Tax relief or off-peak RVP specification"

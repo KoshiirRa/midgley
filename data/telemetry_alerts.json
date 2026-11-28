@@ -1,13 +1,16 @@
 {
   "created_at": "2026-09-05 04:38:50",
-  "last_updated": "2026-11-21 20:49:23",
-  "total_alerts_logged": 25,
+  "last_updated": "2026-11-28 17:59:04",
+  "total_alerts_logged": 26,
   "active_degraded_regions": [
-    "Charlotte_NC",
+    "Anchorage_AK",
+    "BayArea_CA",
     "Cincinnati_KY",
     "Greenville_NC",
+    "Guam_GU",
     "National",
-    "Newark_DE",
+    "Phoenix_AZ",
+    "Port_St_Lucie_FL",
     "Tulsa_OK"
   ],
   "history": [
@@ -949,6 +952,86 @@
           "model_mae": 0.3322,
           "naive_mae": 0.3084,
           "model_uplift_mae_pct": -7.73,
+          "status": "DEGRADED"
+        }
+      ],
+      "github_issue_url": null,
+      "webhook_sent": false
+    },
+    {
+      "timestamp": "2026-11-28 17:59:04",
+      "is_degraded": true,
+      "degraded_regions": [
+        {
+          "region": "Anchorage_AK",
+          "evaluations": 164,
+          "model_mae": 0.1692,
+          "naive_mae": 0.1691,
+          "model_uplift_mae_pct": -0.11,
+          "status": "DEGRADED"
+        },
+        {
+          "region": "BayArea_CA",
+          "evaluations": 164,
+          "model_mae": 0.3359,
+          "naive_mae": 0.3239,
+          "model_uplift_mae_pct": -3.73,
+          "status": "DEGRADED"
+        },
+        {
+          "region": "Cincinnati_KY",
+          "evaluations": 164,
+          "model_mae": 0.1442,
+          "naive_mae": 0.1364,
+          "model_uplift_mae_pct": -5.73,
+          "status": "DEGRADED"
+        },
+        {
+          "region": "Greenville_NC",
+          "evaluations": 120,
+          "model_mae": 0.1354,
+          "naive_mae": 0.0922,
+          "model_uplift_mae_pct": -46.83,
+          "status": "DEGRADED"
+        },
+        {
+          "region": "Guam_GU",
+          "evaluations": 164,
+          "model_mae": 0.5883,
+          "naive_mae": 0.5881,
+          "model_uplift_mae_pct": -0.03,
+          "status": "DEGRADED"
+        },
+        {
+          "region": "National",
+          "evaluations": 164,
+          "model_mae": 0.1471,
+          "naive_mae": 0.1274,
+          "model_uplift_mae_pct": -15.44,
+          "status": "DEGRADED"
+        },
+        {
+          "region": "Phoenix_AZ",
+          "evaluations": 164,
+          "model_mae": 0.3717,
+          "naive_mae": 0.3715,
+          "model_uplift_mae_pct": -0.05,
+          "status": "DEGRADED"
+        },
+        {
+          "region": "Port_St_Lucie_FL",
+          "evaluations": 164,
+          "model_mae": 0.0963,
+          "naive_mae": 0.0879,
+          "model_uplift_mae_pct": -9.59,
+          "status": "DEGRADED"
+        },
+        {
+          "region": "Tulsa_OK",
+          "evaluations": 164,
+          "model_mae": 0.3426,
+          "naive_mae": 0.3066,
+          "model_uplift_mae_pct": -11.76,
           "status": "DEGRADED"
         }
       ],

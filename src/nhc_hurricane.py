@@ -553,7 +553,8 @@ class NHCHurricaneConnector:
                         items.append((title_val, desc_val))
 
                 advisories = []
-                threat_score = 0.0
+                storm_severities: Dict[str, float] = {}
+                storm_gulf_flags: Dict[str, bool] = {}
                 gulf_active = False
 
                 for title, description in items:
@@ -561,20 +562,40 @@ class NHCHurricaneConnector:
                     if any(kw in title_lower for kw in ["tropical storm", "hurricane", "tropical depression"]):
                         advisories.append({"title": title, "description": description[:200]})
 
-                        # Score threat levels
-                        if "hurricane" in title_lower:
-                            threat_score += 0.40
-                        elif "tropical storm" in title_lower:
-                            threat_score += 0.20
+                        # Identify distinct storm so multiple RSS products for one cyclone
+                        # (Summary, Public Advisory, Forecast Advisory, Discussion, etc.)
+                        # are not double-counted in active_storms_count or threat_score.
+                        name_match = re.search(
+                            r'(?:hurricane|tropical storm|tropical depression)\s+([a-z0-9-]+)',
+                            title_lower,
+                        )
+                        if name_match:
+                            storm_key = name_match.group(1)
+                        else:
+                            id_match = re.search(r'\b(al\d{6}|ep\d{6}|cp\d{6}|at\d+)\b', title_lower)
+                            storm_key = id_match.group(1) if id_match else title_lower.strip()
 
-                        # Check for Gulf of Mexico or Caribbean location mentions
+                        # Keep highest severity per distinct storm
+                        if "hurricane" in title_lower:
+                            sev = 0.40
+                        elif "tropical storm" in title_lower:
+                            sev = 0.20
+                        else:
+                            sev = 0.0
+                        storm_severities[storm_key] = max(storm_severities.get(storm_key, 0.0), sev)
+
+                        # Check for Gulf of Mexico or US coastal location mentions
                         desc_lower = description.lower()
                         if any(loc in desc_lower or loc in title_lower for loc in ["gulf of mexico", "gulf coast", "louisiana", "texas", "florida"]):
                             gulf_active = True
-                            threat_score += 0.30
+                            storm_gulf_flags[storm_key] = True
 
+                threat_score = sum(
+                    sev + (0.30 if storm_gulf_flags.get(skey, False) else 0.0)
+                    for skey, sev in storm_severities.items()
+                )
                 threat_score = min(threat_score, 1.0)
-                result["active_storms_count"] = len(advisories)
+                result["active_storms_count"] = len(storm_severities)
                 result["gulf_hurricane_active"] = gulf_active
                 result["nhc_hurricane_threat_index"] = round(threat_score, 4)
 

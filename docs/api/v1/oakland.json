@@ -1,6 +1,6 @@
 {
   "status": "success",
-  "timestamp": "2026-11-28T09:58:12.377238",
+  "timestamp": "2026-11-28T17:59:28.823876",
   "locale": {
     "code": "oakland",
     "region_id": "Oakland_CA",
@@ -18,7 +18,7 @@
       "served_granularity": "METRO",
       "is_fallback_granularity": false,
       "cache_status": "HIT_FRESH",
-      "timestamp": "2026-11-28T09:57:29Z"
+      "timestamp": "2026-11-28T17:57:47Z"
     },
     "cache_hit": false,
     "cache_age_seconds": 0.0,
@@ -43,7 +43,7 @@
     "day_1_price": 5.415,
     "day_2_price": 5.395,
     "day_3_price": 5.376,
-    "day_4_price": 5.356,
+    "day_4_price": 5.357,
     "day_5_price": 5.338,
     "feature_attributions": {
       "tax_regulatory": {
