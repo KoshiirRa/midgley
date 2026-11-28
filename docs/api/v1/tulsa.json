@@ -1,6 +1,6 @@
 {
   "status": "success",
-  "timestamp": "2026-11-28T09:58:11.954913",
+  "timestamp": "2026-11-28T17:59:28.329198",
   "locale": {
     "code": "tulsa",
     "region_id": "Tulsa_OK",
@@ -18,7 +18,7 @@
       "served_granularity": "METRO",
       "is_fallback_granularity": false,
       "cache_status": "HIT_FRESH",
-      "timestamp": "2026-11-28T09:57:20Z"
+      "timestamp": "2026-11-28T17:57:46Z"
     },
     "cache_hit": false,
     "cache_age_seconds": 0.0,
@@ -41,8 +41,8 @@
     "historical_mae_dollars": 0.3128,
     "evaluation_sample_size": 32,
     "day_1_price": 2.958,
-    "day_2_price": 2.952,
-    "day_3_price": 2.947,
+    "day_2_price": 2.953,
+    "day_3_price": 2.948,
     "day_4_price": 2.943,
     "day_5_price": 2.938,
     "feature_attributions": {

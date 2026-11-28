@@ -1,6 +1,6 @@
 {
   "status": "success",
-  "timestamp": "2026-11-28T09:58:14.728967",
+  "timestamp": "2026-11-28T17:59:31.421693",
   "locale": {
     "code": "bayarea",
     "region_id": "BayArea_CA",
@@ -18,7 +18,7 @@
       "served_granularity": "METRO",
       "is_fallback_granularity": false,
       "cache_status": "HIT_FRESH",
-      "timestamp": "2026-11-28T09:57:30Z"
+      "timestamp": "2026-11-28T17:57:47Z"
     },
     "cache_hit": false,
     "cache_age_seconds": 0.0,
@@ -42,7 +42,7 @@
     "evaluation_sample_size": 32,
     "day_1_price": 5.521,
     "day_2_price": 5.51,
-    "day_3_price": 5.499,
+    "day_3_price": 5.5,
     "day_4_price": 5.489,
     "day_5_price": 5.479,
     "feature_attributions": {
