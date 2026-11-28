@@ -8092,13 +8092,13 @@
     "error": "The read operation timed out"
   },
   "https://news.google.com/rss/articles/CBMisAFBVV95cUxNNm4xcEVDa201dEJsd2R6VFdHRWhIVU9TOWlIZFVWQWtZaHJmdmIzRTgzTFhSV0RuM0RHdXE0ekpQYk96dlMtUnZvdWVqdFRVODBWajAtcE4tV2pBQVUxUHdjWm50dE1Hb0FibWF2aTNsVEdOR3VTUm03Q3o2NDRGc295d1l6eUNpLVFhMHl5SHBHNjdMT1hNbzNINXdmOW84ZnA3Wm5UdmdfUEg0MlVTUQ?oc=5": {
-    "timestamp": "2026-11-08T23:30:51.996736+00:00",
+    "timestamp": "2026-11-28T18:04:37.527368+00:00",
     "status": "FALLBACK_PENDING",
     "url": "https://news.google.com/rss/articles/CBMisAFBVV95cUxNNm4xcEVDa201dEJsd2R6VFdHRWhIVU9TOWlIZFVWQWtZaHJmdmIzRTgzTFhSV0RuM0RHdXE0ekpQYk96dlMtUnZvdWVqdFRVODBWajAtcE4tV2pBQVUxUHdjWm50dE1Hb0FibWF2aTNsVEdOR3VTUm03Q3o2NDRGc295d1l6eUNpLVFhMHl5SHBHNjdMT1hNbzNINXdmOW84ZnA3Wm5UdmdfUEg0MlVTUQ?oc=5",
     "canonical_url": "https://news.google.com/rss/articles/CBMisAFBVV95cUxNNm4xcEVDa201dEJsd2R6VFdHRWhIVU9TOWlIZFVWQWtZaHJmdmIzRTgzTFhSV0RuM0RHdXE0ekpQYk96dlMtUnZvdWVqdFRVODBWajAtcE4tV2pBQVUxUHdjWm50dE1Hb0FibWF2aTNsVEdOR3VTUm03Q3o2NDRGc295d1l6eUNpLVFhMHl5SHBHNjdMT1hNbzNINXdmOW84ZnA3Wm5UdmdfUEg0MlVTUQ?oc=5",
     "headline": "More Ships Change Course in the Red Sea After Houthi Threats, Shipping Data Shows",
     "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMisAFBVV95cUxNNm4xcEVDa201dEJsd2R6VFdHRWhIVU9TOWlIZFVWQWtZaHJmdmIzRTgzTFhSV0RuM0RHdXE0ekpQYk96dlMtUnZvdWVqdFRVODBWajAtcE4tV2pBQVUxUHdjWm50dE1Hb0FibWF2aTNsVEdOR3VTUm03Q3o2NDRGc295d1l6eUNpLVFhMHl5SHBHNjdMT1hNbzNINXdmOW84ZnA3Wm5UdmdfUEg0MlVTUQ?oc=5",
-    "error": "<urlopen error timed out>"
+    "error": "<urlopen error _ssl.c:1018: The handshake operation timed out>"
   },
   "https://news.google.com/rss/articles/CBMisgFBVV95cUxPSzVQSk41TEExc0JjdWhXMFBYVVBJcDNTU2toaFpiRE1Ma0dyWXlEZWJJWGNmR214dHY3ZFRHalJnckZLeERRdmlmN3lBb2N5SjI4RzJpbDhXV2FLQjJ1SDJNSl9VbG12dkNOb1FrMDlvZ3EydHlGVmVRa2pLUGpQQkVvZFU1bzhWTUYxZjFLV3B5SVFxUEZtSkE3aFBtRlc4Wldqb0RZY2dMSERQMWpwZjh3?oc=5": {
     "timestamp": "2026-09-29T15:45:30.076620",
@@ -8146,7 +8146,7 @@
     "error": "<urlopen error timed out>"
   },
   "https://news.google.com/rss/articles/CBMi1gFBVV95cUxQdVJYLTVsYzNudVh6UzN2TUNKcTNrWlpDSHZCanMxLXFXTTY3aHQ5enBwZVF4WGk0WFFOLVc2bUd4eGk3ZEVBWHlndC16WUhmLVVpeHRwTTNjdTE1cUFkMlp4a0RjcTVPM2dUYW8xTlJnVHZKMWNNU05qTzA1R0EtTzBCY2JlS2pzSHEzdUxIVEJ6VXc3aVdwd1NlMS1VNUVJUTRaTTA3ZGxuTGM5ZEJHNklJVnhuLWNTSjhzanFBTkVubmhfRlZuSVdvaEc0WHJ0aFBmUmRR?oc=5": {
-    "timestamp": "2026-10-20T16:36:01.964134+00:00",
+    "timestamp": "2026-11-28T18:05:19.288361+00:00",
     "status": "FALLBACK_PENDING",
     "url": "https://news.google.com/rss/articles/CBMi1gFBVV95cUxQdVJYLTVsYzNudVh6UzN2TUNKcTNrWlpDSHZCanMxLXFXTTY3aHQ5enBwZVF4WGk0WFFOLVc2bUd4eGk3ZEVBWHlndC16WUhmLVVpeHRwTTNjdTE1cUFkMlp4a0RjcTVPM2dUYW8xTlJnVHZKMWNNU05qTzA1R0EtTzBCY2JlS2pzSHEzdUxIVEJ6VXc3aVdwd1NlMS1VNUVJUTRaTTA3ZGxuTGM5ZEJHNklJVnhuLWNTSjhzanFBTkVubmhfRlZuSVdvaEc0WHJ0aFBmUmRR?oc=5",
     "canonical_url": "https://news.google.com/rss/articles/CBMi1gFBVV95cUxQdVJYLTVsYzNudVh6UzN2TUNKcTNrWlpDSHZCanMxLXFXTTY3aHQ5enBwZVF4WGk0WFFOLVc2bUd4eGk3ZEVBWHlndC16WUhmLVVpeHRwTTNjdTE1cUFkMlp4a0RjcTVPM2dUYW8xTlJnVHZKMWNNU05qTzA1R0EtTzBCY2JlS2pzSHEzdUxIVEJ6VXc3aVdwd1NlMS1VNUVJUTRaTTA3ZGxuTGM5ZEJHNklJVnhuLWNTSjhzanFBTkVubmhfRlZuSVdvaEc0WHJ0aFBmUmRR?oc=5",
@@ -8911,7 +8911,7 @@
     "error": "HTTP Error 429: TOO MANY REQUESTS"
   },
   "https://news.google.com/rss/articles/CBMimgFBVV95cUxPTHRUbkFrUVRGamxCSWJsTWlQckRVOTYyd0RURTR2X2lJSkotWWRobXFIT1Z1Yy1qdnVsbUxUZUE2bVRocU5wQUx4U0d3WUZGeHQ3Y1Z2Nktrb1loSkt0Q2tGa3lZdUVKa1Nic1NBY00wMXFKTkR1dVhCYXFnOURzT0RfQ08tcnhkTGNONVRIdHVYNVQ0LWk1N0Rn?oc=5": {
-    "timestamp": "2026-11-08T23:31:14.949096+00:00",
+    "timestamp": "2026-11-28T18:05:26.127225+00:00",
     "status": "FALLBACK_PENDING",
     "url": "https://news.google.com/rss/articles/CBMimgFBVV95cUxPTHRUbkFrUVRGamxCSWJsTWlQckRVOTYyd0RURTR2X2lJSkotWWRobXFIT1Z1Yy1qdnVsbUxUZUE2bVRocU5wQUx4U0d3WUZGeHQ3Y1Z2Nktrb1loSkt0Q2tGa3lZdUVKa1Nic1NBY00wMXFKTkR1dVhCYXFnOURzT0RfQ08tcnhkTGNONVRIdHVYNVQ0LWk1N0Rn?oc=5",
     "canonical_url": "https://news.google.com/rss/articles/CBMimgFBVV95cUxPTHRUbkFrUVRGamxCSWJsTWlQckRVOTYyd0RURTR2X2lJSkotWWRobXFIT1Z1Yy1qdnVsbUxUZUE2bVRocU5wQUx4U0d3WUZGeHQ3Y1Z2Nktrb1loSkt0Q2tGa3lZdUVKa1Nic1NBY00wMXFKTkR1dVhCYXFnOURzT0RfQ08tcnhkTGNONVRIdHVYNVQ0LWk1N0Rn?oc=5",
@@ -11166,7 +11166,7 @@
     "error": "<urlopen error timed out>"
   },
   "https://news.google.com/rss/articles/CBMiuAFBVV95cUxPdFRxaTROTkdRdkg1ZXl3WFdSMEtPQ2M3b0xZdTdtU0tUTUxFelBQTXNFTVp2dzVmLU1VSGZKWWxXZUNZd1pqcVdWT1F3LXJTa25qUDZ1aGFVdjYtcGgwYnVaUmEycTJzLU92OWNoWkhGTzBnU2J4aDExc20wU2NUUklWcDRSWmVhVk9IZ3poOVhLeFFKZ1pMMGxrUlZ1eFBfX0dtMk9ZZUV0aUhROVFrSnk2cVdUeDJX?oc=5": {
-    "timestamp": "2026-11-15T13:40:19.547266+00:00",
+    "timestamp": "2026-11-28T18:02:30.282739+00:00",
     "status": "FALLBACK_PENDING",
     "url": "https://news.google.com/rss/articles/CBMiuAFBVV95cUxPdFRxaTROTkdRdkg1ZXl3WFdSMEtPQ2M3b0xZdTdtU0tUTUxFelBQTXNFTVp2dzVmLU1VSGZKWWxXZUNZd1pqcVdWT1F3LXJTa25qUDZ1aGFVdjYtcGgwYnVaUmEycTJzLU92OWNoWkhGTzBnU2J4aDExc20wU2NUUklWcDRSWmVhVk9IZ3poOVhLeFFKZ1pMMGxrUlZ1eFBfX0dtMk9ZZUV0aUhROVFrSnk2cVdUeDJX?oc=5",
     "canonical_url": "https://news.google.com/rss/articles/CBMiuAFBVV95cUxPdFRxaTROTkdRdkg1ZXl3WFdSMEtPQ2M3b0xZdTdtU0tUTUxFelBQTXNFTVp2dzVmLU1VSGZKWWxXZUNZd1pqcVdWT1F3LXJTa25qUDZ1aGFVdjYtcGgwYnVaUmEycTJzLU92OWNoWkhGTzBnU2J4aDExc20wU2NUUklWcDRSWmVhVk9IZ3poOVhLeFFKZ1pMMGxrUlZ1eFBfX0dtMk9ZZUV0aUhROVFrSnk2cVdUeDJX?oc=5",
@@ -26744,5 +26744,241 @@
     "headline": "2026 Chevrolet Colorado – Trim Comparison - Critical Differences That Cost Thousands - driving.ca",
     "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMia0FVX3lxTE5TVFp4TklyTFhDcVliYXRvd21LN0FwMGhMMngtQ0lUUldkb3pLbmRqaFdncWdLdUVJcmZZZTZ2Rkt2SENmNDFibFZIOVEzcmk2M18wQjB1Ykt5bnZKalN6TkJUQ2JBVU5VLXM4?oc=5",
     "error": "HTTP Error 429: TOO MANY REQUESTS"
+  },
+  "https://news.google.com/rss/articles/CBMiqAFBVV95cUxQVHVFTGdhOV85cVNaVFRCN1R2clhxR0pvaEZ4QWI4OTViZngwREFKR2VXSF8yR2J4aUNaZVJkRjFucW4zUTI3X0ZEU1EtaHNiWTJCTlZRSWc2N3VQaVYtNWVoYUVjekgyMl9HMUxCSmYzenhBVTVqdGdFTnlObHhGVTlkTDM3Z09CU2FsWFZLdVNrVlduYWo1QWVEMmU1OFVWNl9zMTA3bHLSAagBQVVfeXFMUFR1RUxnYTlfOXFTWlRUQjdUdnJYcUdKb2hGeEFiODk1YmZ4MERBSkdlV0hfMkdieGlDWmVSZEYxbnFuM1EyN19GRFNRLWhzYlkyQk5WUUlnNjd1UGlWLTVlaGFFY3pIMjJfRzFMQkpmM3p4QVU1anRnRU55Tmx4RlU5ZEwzN2dPQlNhbFhWS3VTa1ZXbmFqNUFlRDJlNThVVjZfczEwN2xy?oc=5": {
+    "timestamp": "2026-11-28T18:02:00.474440+00:00",
+    "status": "FALLBACK_PENDING",
+    "http_status": 520,
+    "url": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxQVHVFTGdhOV85cVNaVFRCN1R2clhxR0pvaEZ4QWI4OTViZngwREFKR2VXSF8yR2J4aUNaZVJkRjFucW4zUTI3X0ZEU1EtaHNiWTJCTlZRSWc2N3VQaVYtNWVoYUVjekgyMl9HMUxCSmYzenhBVTVqdGdFTnlObHhGVTlkTDM3Z09CU2FsWFZLdVNrVlduYWo1QWVEMmU1OFVWNl9zMTA3bHLSAagBQVVfeXFMUFR1RUxnYTlfOXFTWlRUQjdUdnJYcUdKb2hGeEFiODk1YmZ4MERBSkdlV0hfMkdieGlDWmVSZEYxbnFuM1EyN19GRFNRLWhzYlkyQk5WUUlnNjd1UGlWLTVlaGFFY3pIMjJfRzFMQkpmM3p4QVU1anRnRU55Tmx4RlU5ZEwzN2dPQlNhbFhWS3VTa1ZXbmFqNUFlRDJlNThVVjZfczEwN2xy?oc=5",
+    "canonical_url": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxQVHVFTGdhOV85cVNaVFRCN1R2clhxR0pvaEZ4QWI4OTViZngwREFKR2VXSF8yR2J4aUNaZVJkRjFucW4zUTI3X0ZEU1EtaHNiWTJCTlZRSWc2N3VQaVYtNWVoYUVjekgyMl9HMUxCSmYzenhBVTVqdGdFTnlObHhGVTlkTDM3Z09CU2FsWFZLdVNrVlduYWo1QWVEMmU1OFVWNl9zMTA3bHLSAagBQVVfeXFMUFR1RUxnYTlfOXFTWlRUQjdUdnJYcUdKb2hGeEFiODk1YmZ4MERBSkdlV0hfMkdieGlDWmVSZEYxbnFuM1EyN19GRFNRLWhzYlkyQk5WUUlnNjd1UGlWLTVlaGFFY3pIMjJfRzFMQkpmM3p4QVU1anRnRU55Tmx4RlU5ZEwzN2dPQlNhbFhWS3VTa1ZXbmFqNUFlRDJlNThVVjZfczEwN2xy?oc=5",
+    "headline": "Russian morning attack damages energy site in Bila Tserkva - The New Voice of Ukraine",
+    "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMiqAFBVV95cUxQVHVFTGdhOV85cVNaVFRCN1R2clhxR0pvaEZ4QWI4OTViZngwREFKR2VXSF8yR2J4aUNaZVJkRjFucW4zUTI3X0ZEU1EtaHNiWTJCTlZRSWc2N3VQaVYtNWVoYUVjekgyMl9HMUxCSmYzenhBVTVqdGdFTnlObHhGVTlkTDM3Z09CU2FsWFZLdVNrVlduYWo1QWVEMmU1OFVWNl9zMTA3bHLSAagBQVVfeXFMUFR1RUxnYTlfOXFTWlRUQjdUdnJYcUdKb2hGeEFiODk1YmZ4MERBSkdlV0hfMkdieGlDWmVSZEYxbnFuM1EyN19GRFNRLWhzYlkyQk5WUUlnNjd1UGlWLTVlaGFFY3pIMjJfRzFMQkpmM3p4QVU1anRnRU55Tmx4RlU5ZEwzN2dPQlNhbFhWS3VTa1ZXbmFqNUFlRDJlNThVVjZfczEwN2xy?oc=5",
+    "error": "HTTP Error 520: UNKNOWN"
+  },
+  "https://news.google.com/rss/articles/CBMiyAFBVV95cUxPelpJTjdGODRIODctREdkVmZqemJxSWFlZ3FmaE5RMVhnNjFGbHM3NlBpTUIxYWIxaE1IWm9MbU9iTkVqREJSSzlRdjEwdmRCR1dHQS1yUFdwMVRMRUMwazBWdXFrTGpIb1FGVVVaRk12QmlPYWwyeVFMN2dla0dab3lxRnF6akZrU2FCNEFZcElMQzZTQ1JhYk9kOURDcWlzb3V1bTlNN25leTJ6ZGoxbzhhY0hsNWxxMGNVdHZOZ2NmMk9GZlI3Yw?oc=5": {
+    "timestamp": "2026-11-28T18:02:03.806690+00:00",
+    "status": "FALLBACK_PENDING",
+    "http_status": 520,
+    "url": "https://news.google.com/rss/articles/CBMiyAFBVV95cUxPelpJTjdGODRIODctREdkVmZqemJxSWFlZ3FmaE5RMVhnNjFGbHM3NlBpTUIxYWIxaE1IWm9MbU9iTkVqREJSSzlRdjEwdmRCR1dHQS1yUFdwMVRMRUMwazBWdXFrTGpIb1FGVVVaRk12QmlPYWwyeVFMN2dla0dab3lxRnF6akZrU2FCNEFZcElMQzZTQ1JhYk9kOURDcWlzb3V1bTlNN25leTJ6ZGoxbzhhY0hsNWxxMGNVdHZOZ2NmMk9GZlI3Yw?oc=5",
+    "canonical_url": "https://news.google.com/rss/articles/CBMiyAFBVV95cUxPelpJTjdGODRIODctREdkVmZqemJxSWFlZ3FmaE5RMVhnNjFGbHM3NlBpTUIxYWIxaE1IWm9MbU9iTkVqREJSSzlRdjEwdmRCR1dHQS1yUFdwMVRMRUMwazBWdXFrTGpIb1FGVVVaRk12QmlPYWwyeVFMN2dla0dab3lxRnF6akZrU2FCNEFZcElMQzZTQ1JhYk9kOURDcWlzb3V1bTlNN25leTJ6ZGoxbzhhY0hsNWxxMGNVdHZOZ2NmMk9GZlI3Yw?oc=5",
+    "headline": "Ukraine's Strikes on Russian Refineries Trigger New Fuel Crisis - NewsBreak: Local News & Alerts",
+    "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMiyAFBVV95cUxPelpJTjdGODRIODctREdkVmZqemJxSWFlZ3FmaE5RMVhnNjFGbHM3NlBpTUIxYWIxaE1IWm9MbU9iTkVqREJSSzlRdjEwdmRCR1dHQS1yUFdwMVRMRUMwazBWdXFrTGpIb1FGVVVaRk12QmlPYWwyeVFMN2dla0dab3lxRnF6akZrU2FCNEFZcElMQzZTQ1JhYk9kOURDcWlzb3V1bTlNN25leTJ6ZGoxbzhhY0hsNWxxMGNVdHZOZ2NmMk9GZlI3Yw?oc=5",
+    "error": "HTTP Error 520: UNKNOWN"
+  },
+  "https://news.google.com/rss/articles/CBMiiwFBVV95cUxOam9ScWxiYVZhLWxtS0pVbUdPTmNsckdsU1d4OUlfa2tMeEc4dWZCc1hDV2hhdVJvNWdLRmZueXFVNm5kbHExUFFPd092ZkkyWjNiY3VGcEFqeHp0U241ZlN1T3QyanpJbjd6VFkwMkRJdTJhalJyNXVfYjUxY2JhME5POHRKc1NvQU5J?oc=5": {
+    "timestamp": "2026-11-28T18:02:13.197174+00:00",
+    "status": "FALLBACK_PENDING",
+    "url": "https://news.google.com/rss/articles/CBMiiwFBVV95cUxOam9ScWxiYVZhLWxtS0pVbUdPTmNsckdsU1d4OUlfa2tMeEc4dWZCc1hDV2hhdVJvNWdLRmZueXFVNm5kbHExUFFPd092ZkkyWjNiY3VGcEFqeHp0U241ZlN1T3QyanpJbjd6VFkwMkRJdTJhalJyNXVfYjUxY2JhME5POHRKc1NvQU5J?oc=5",
+    "canonical_url": "https://news.google.com/rss/articles/CBMiiwFBVV95cUxOam9ScWxiYVZhLWxtS0pVbUdPTmNsckdsU1d4OUlfa2tMeEc4dWZCc1hDV2hhdVJvNWdLRmZueXFVNm5kbHExUFFPd092ZkkyWjNiY3VGcEFqeHp0U241ZlN1T3QyanpJbjd6VFkwMkRJdTJhalJyNXVfYjUxY2JhME5POHRKc1NvQU5J?oc=5",
+    "headline": "Brent Crude Reaches $96 as Supply Risks Challenge Oil Surplus Forecasts - gadget.qoo10.co.id",
+    "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMiiwFBVV95cUxOam9ScWxiYVZhLWxtS0pVbUdPTmNsckdsU1d4OUlfa2tMeEc4dWZCc1hDV2hhdVJvNWdLRmZueXFVNm5kbHExUFFPd092ZkkyWjNiY3VGcEFqeHp0U241ZlN1T3QyanpJbjd6VFkwMkRJdTJhalJyNXVfYjUxY2JhME5POHRKc1NvQU5J?oc=5",
+    "error": "The read operation timed out"
+  },
+  "https://news.google.com/rss/articles/CBMitwFBVV95cUxPSzZNS2RSM0JrSWVpaXZTYV9OQm5yeGx3OHROeVg3Nk5HaXJnQmVIRnBkMmNpXzViWEp6d3JsYmNKdUZ2SDlIUk51cGVNdVU4LUhLbmRmVnhmdWM1elN6aVJVa09ZdVZ3VnI4MHY3Q3BnaE5kTDROT01DX2RQS1BSUFRwLU02ZEFiVG5iNnRhRnU3UTQ3N2pwTlhHVThUcFpWMVRvMGE3b1dlcnhPbWF3dnQ1RDRVSUE?oc=5": {
+    "timestamp": "2026-11-28T18:02:37.871349+00:00",
+    "status": "FALLBACK_PENDING",
+    "url": "https://news.google.com/rss/articles/CBMitwFBVV95cUxPSzZNS2RSM0JrSWVpaXZTYV9OQm5yeGx3OHROeVg3Nk5HaXJnQmVIRnBkMmNpXzViWEp6d3JsYmNKdUZ2SDlIUk51cGVNdVU4LUhLbmRmVnhmdWM1elN6aVJVa09ZdVZ3VnI4MHY3Q3BnaE5kTDROT01DX2RQS1BSUFRwLU02ZEFiVG5iNnRhRnU3UTQ3N2pwTlhHVThUcFpWMVRvMGE3b1dlcnhPbWF3dnQ1RDRVSUE?oc=5",
+    "canonical_url": "https://news.google.com/rss/articles/CBMitwFBVV95cUxPSzZNS2RSM0JrSWVpaXZTYV9OQm5yeGx3OHROeVg3Nk5HaXJnQmVIRnBkMmNpXzViWEp6d3JsYmNKdUZ2SDlIUk51cGVNdVU4LUhLbmRmVnhmdWM1elN6aVJVa09ZdVZ3VnI4MHY3Q3BnaE5kTDROT01DX2RQS1BSUFRwLU02ZEFiVG5iNnRhRnU3UTQ3N2pwTlhHVThUcFpWMVRvMGE3b1dlcnhPbWF3dnQ1RDRVSUE?oc=5",
+    "headline": "Dow Jones Forecast: Trump Tariff Risks Cloud the Rally Above 50,000 - FXEmpire",
+    "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMitwFBVV95cUxPSzZNS2RSM0JrSWVpaXZTYV9OQm5yeGx3OHROeVg3Nk5HaXJnQmVIRnBkMmNpXzViWEp6d3JsYmNKdUZ2SDlIUk51cGVNdVU4LUhLbmRmVnhmdWM1elN6aVJVa09ZdVZ3VnI4MHY3Q3BnaE5kTDROT01DX2RQS1BSUFRwLU02ZEFiVG5iNnRhRnU3UTQ3N2pwTlhHVThUcFpWMVRvMGE3b1dlcnhPbWF3dnQ1RDRVSUE?oc=5",
+    "error": "<urlopen error timed out>"
+  },
+  "https://news.google.com/rss/articles/CBMihwFBVV95cUxPTGxkTzZ5cEFVMllLcldfdG9YaHRqbXhieXRURmxqek9DRURsVU1mVXpBS2RndkNoRm9CSjV3NkNUX2RPdDhmNE5LTG5xQ3hITGtOTmxodE1VTDJIQmt5RXJWMUozYnpEZW5FT2k5amVKZVdrS0s2NXVKX3RBUGFLM3lXLTF6aTDSAYcBQVVfeXFMT0xsZE82eXBBVTJZS3JXX3RvWGh0am14Ynl0VEZsanpPQ0VEbFVNZlV6QUtkZ3ZDaEZvQko1dzZDVF9kT3Q4ZjROS0xucUN4SExrTk5saHRNVUwySEJreUVyVjFKM2J6RGVuRU9pOWplSmVXa0tLNjV1Sl90QVBhSzN5Vy0xemkw?oc=5": {
+    "timestamp": "2026-11-28T18:02:44.804249+00:00",
+    "status": "FALLBACK_PENDING",
+    "url": "https://news.google.com/rss/articles/CBMihwFBVV95cUxPTGxkTzZ5cEFVMllLcldfdG9YaHRqbXhieXRURmxqek9DRURsVU1mVXpBS2RndkNoRm9CSjV3NkNUX2RPdDhmNE5LTG5xQ3hITGtOTmxodE1VTDJIQmt5RXJWMUozYnpEZW5FT2k5amVKZVdrS0s2NXVKX3RBUGFLM3lXLTF6aTDSAYcBQVVfeXFMT0xsZE82eXBBVTJZS3JXX3RvWGh0am14Ynl0VEZsanpPQ0VEbFVNZlV6QUtkZ3ZDaEZvQko1dzZDVF9kT3Q4ZjROS0xucUN4SExrTk5saHRNVUwySEJreUVyVjFKM2J6RGVuRU9pOWplSmVXa0tLNjV1Sl90QVBhSzN5Vy0xemkw?oc=5",
+    "canonical_url": "https://news.google.com/rss/articles/CBMihwFBVV95cUxPTGxkTzZ5cEFVMllLcldfdG9YaHRqbXhieXRURmxqek9DRURsVU1mVXpBS2RndkNoRm9CSjV3NkNUX2RPdDhmNE5LTG5xQ3hITGtOTmxodE1VTDJIQmt5RXJWMUozYnpEZW5FT2k5amVKZVdrS0s2NXVKX3RBUGFLM3lXLTF6aTDSAYcBQVVfeXFMT0xsZE82eXBBVTJZS3JXX3RvWGh0am14Ynl0VEZsanpPQ0VEbFVNZlV6QUtkZ3ZDaEZvQko1dzZDVF9kT3Q4ZjROS0xucUN4SExrTk5saHRNVUwySEJreUVyVjFKM2J6RGVuRU9pOWplSmVXa0tLNjV1Sl90QVBhSzN5Vy0xemkw?oc=5",
+    "headline": "Democrats made five promises. Here’s a look at how they might address them - The Hill",
+    "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMihwFBVV95cUxPTGxkTzZ5cEFVMllLcldfdG9YaHRqbXhieXRURmxqek9DRURsVU1mVXpBS2RndkNoRm9CSjV3NkNUX2RPdDhmNE5LTG5xQ3hITGtOTmxodE1VTDJIQmt5RXJWMUozYnpEZW5FT2k5amVKZVdrS0s2NXVKX3RBUGFLM3lXLTF6aTDSAYcBQVVfeXFMT0xsZE82eXBBVTJZS3JXX3RvWGh0am14Ynl0VEZsanpPQ0VEbFVNZlV6QUtkZ3ZDaEZvQko1dzZDVF9kT3Q4ZjROS0xucUN4SExrTk5saHRNVUwySEJreUVyVjFKM2J6RGVuRU9pOWplSmVXa0tLNjV1Sl90QVBhSzN5Vy0xemkw?oc=5",
+    "error": "<urlopen error timed out>"
+  },
+  "https://news.google.com/rss/articles/CBMingFBVV95cUxPcDJ1MnFNV1NLNlMxbENCQUxMcTYxQm5OWEZ4WHlSWDJIaU12aTdYZGh4VmRPX1pWV096MFA5WU5zT2FQTTlKRXlvV2lrNmY5Ul85Z1ZRaVFrZDVRRW9DQ1BzU0M2cVRQRWxFbE4yaDFTS0hBRUVjZnVUZGQ4Z25XZWNLajFCY0xubkVNQlJLcmJpZE9vMGg3M3hNR1Z5Zw?oc=5": {
+    "timestamp": "2026-11-28T18:02:51.639083+00:00",
+    "status": "FALLBACK_PENDING",
+    "url": "https://news.google.com/rss/articles/CBMingFBVV95cUxPcDJ1MnFNV1NLNlMxbENCQUxMcTYxQm5OWEZ4WHlSWDJIaU12aTdYZGh4VmRPX1pWV096MFA5WU5zT2FQTTlKRXlvV2lrNmY5Ul85Z1ZRaVFrZDVRRW9DQ1BzU0M2cVRQRWxFbE4yaDFTS0hBRUVjZnVUZGQ4Z25XZWNLajFCY0xubkVNQlJLcmJpZE9vMGg3M3hNR1Z5Zw?oc=5",
+    "canonical_url": "https://news.google.com/rss/articles/CBMingFBVV95cUxPcDJ1MnFNV1NLNlMxbENCQUxMcTYxQm5OWEZ4WHlSWDJIaU12aTdYZGh4VmRPX1pWV096MFA5WU5zT2FQTTlKRXlvV2lrNmY5Ul85Z1ZRaVFrZDVRRW9DQ1BzU0M2cVRQRWxFbE4yaDFTS0hBRUVjZnVUZGQ4Z25XZWNLajFCY0xubkVNQlJLcmJpZE9vMGg3M3hNR1Z5Zw?oc=5",
+    "headline": "Asian Stocks Lower on AI Doubts, Tariff Jitters - WSJ",
+    "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMingFBVV95cUxPcDJ1MnFNV1NLNlMxbENCQUxMcTYxQm5OWEZ4WHlSWDJIaU12aTdYZGh4VmRPX1pWV096MFA5WU5zT2FQTTlKRXlvV2lrNmY5Ul85Z1ZRaVFrZDVRRW9DQ1BzU0M2cVRQRWxFbE4yaDFTS0hBRUVjZnVUZGQ4Z25XZWNLajFCY0xubkVNQlJLcmJpZE9vMGg3M3hNR1Z5Zw?oc=5",
+    "error": "<urlopen error timed out>"
+  },
+  "https://news.google.com/rss/articles/CBMiqwFBVV95cUxNY3dZaEQ5NlhnNTQ4NEhxZ2lDSXhXbk9LVWFHbHdwckVNY0J2cmplMXZjYUVOMjJycGNlSFZSOEJSQV9ldzducExpSmh6SDJOcTlRZTQtcDdmaW93TEVxUmlvNkVjU1U5VXIwcXVxNXFnaFkxTm1PWmYwcllnVFc3eE9jUG5ZSl82enZwd2lPUUozY0h6c3FDYVpqaUUyZmdlUjN6ZHMtNXVJNFU?oc=5": {
+    "timestamp": "2026-11-28T18:02:59.414360+00:00",
+    "status": "FALLBACK_PENDING",
+    "url": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxNY3dZaEQ5NlhnNTQ4NEhxZ2lDSXhXbk9LVWFHbHdwckVNY0J2cmplMXZjYUVOMjJycGNlSFZSOEJSQV9ldzducExpSmh6SDJOcTlRZTQtcDdmaW93TEVxUmlvNkVjU1U5VXIwcXVxNXFnaFkxTm1PWmYwcllnVFc3eE9jUG5ZSl82enZwd2lPUUozY0h6c3FDYVpqaUUyZmdlUjN6ZHMtNXVJNFU?oc=5",
+    "canonical_url": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxNY3dZaEQ5NlhnNTQ4NEhxZ2lDSXhXbk9LVWFHbHdwckVNY0J2cmplMXZjYUVOMjJycGNlSFZSOEJSQV9ldzducExpSmh6SDJOcTlRZTQtcDdmaW93TEVxUmlvNkVjU1U5VXIwcXVxNXFnaFkxTm1PWmYwcllnVFc3eE9jUG5ZSl82enZwd2lPUUozY0h6c3FDYVpqaUUyZmdlUjN6ZHMtNXVJNFU?oc=5",
+    "headline": "China Challenges Mexico’s Tariffs as Trade Talks Continue - Mexico Business News",
+    "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMiqwFBVV95cUxNY3dZaEQ5NlhnNTQ4NEhxZ2lDSXhXbk9LVWFHbHdwckVNY0J2cmplMXZjYUVOMjJycGNlSFZSOEJSQV9ldzducExpSmh6SDJOcTlRZTQtcDdmaW93TEVxUmlvNkVjU1U5VXIwcXVxNXFnaFkxTm1PWmYwcllnVFc3eE9jUG5ZSl82enZwd2lPUUozY0h6c3FDYVpqaUUyZmdlUjN6ZHMtNXVJNFU?oc=5",
+    "error": "<urlopen error timed out>"
+  },
+  "https://news.google.com/rss/articles/CBMikgFBVV95cUxOZFNNRDhYdnpIcUtGdWNQa0NWUEVrdllDdklqRFVVWHM3dDFPRURLUGNaNWlpczdlOWtXM3BoenhUZ2xvUmJEZzZFYWxBdHR0WmxnTlhMWTRvY3dvRlBpT24wdXBiNWtDRndOZ2RocjdxN3RJR0dRVGxBcV9HRzJ3ckhUZjJ3S0hRclB0VG1mVHlrUQ?oc=5": {
+    "timestamp": "2026-11-28T18:03:06.137880+00:00",
+    "status": "FALLBACK_PENDING",
+    "url": "https://news.google.com/rss/articles/CBMikgFBVV95cUxOZFNNRDhYdnpIcUtGdWNQa0NWUEVrdllDdklqRFVVWHM3dDFPRURLUGNaNWlpczdlOWtXM3BoenhUZ2xvUmJEZzZFYWxBdHR0WmxnTlhMWTRvY3dvRlBpT24wdXBiNWtDRndOZ2RocjdxN3RJR0dRVGxBcV9HRzJ3ckhUZjJ3S0hRclB0VG1mVHlrUQ?oc=5",
+    "canonical_url": "https://news.google.com/rss/articles/CBMikgFBVV95cUxOZFNNRDhYdnpIcUtGdWNQa0NWUEVrdllDdklqRFVVWHM3dDFPRURLUGNaNWlpczdlOWtXM3BoenhUZ2xvUmJEZzZFYWxBdHR0WmxnTlhMWTRvY3dvRlBpT24wdXBiNWtDRndOZ2RocjdxN3RJR0dRVGxBcV9HRzJ3ckhUZjJ3S0hRclB0VG1mVHlrUQ?oc=5",
+    "headline": "3 U.S. Steel Stocks With Tariff Support Investors Should Watch - Yahoo Finance",
+    "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMikgFBVV95cUxOZFNNRDhYdnpIcUtGdWNQa0NWUEVrdllDdklqRFVVWHM3dDFPRURLUGNaNWlpczdlOWtXM3BoenhUZ2xvUmJEZzZFYWxBdHR0WmxnTlhMWTRvY3dvRlBpT24wdXBiNWtDRndOZ2RocjdxN3RJR0dRVGxBcV9HRzJ3ckhUZjJ3S0hRclB0VG1mVHlrUQ?oc=5",
+    "error": "<urlopen error timed out>"
+  },
+  "https://news.google.com/rss/articles/CBMipAFBVV95cUxNMFI5NlB5cm9vOG9oT3BrNWFTdkJCVFotM3JDWnBUbEpYdkotSTR0M3FLVzBDNnpVYk9SanNBMkZodU95cFQ4MjNGdW4ya2paWE9GYVBIM0ZHcW5ncWRVWkplcDBNd3ZrWWJ2RDZwY2p6UVcxeG4yRGNXUFNXVVFtMGtNMUVsbjIzUUIwaVF2TnVVc216VGtROWFqbnlEYVRxR2pPaNIBpAFBVV95cUxNMFI5NlB5cm9vOG9oT3BrNWFTdkJCVFotM3JDWnBUbEpYdkotSTR0M3FLVzBDNnpVYk9SanNBMkZodU95cFQ4MjNGdW4ya2paWE9GYVBIM0ZHcW5ncWRVWkplcDBNd3ZrWWJ2RDZwY2p6UVcxeG4yRGNXUFNXVVFtMGtNMUVsbjIzUUIwaVF2TnVVc216VGtROWFqbnlEYVRxR2pPaA?oc=5": {
+    "timestamp": "2026-11-28T18:03:15.210765+00:00",
+    "status": "FALLBACK_PENDING",
+    "url": "https://news.google.com/rss/articles/CBMipAFBVV95cUxNMFI5NlB5cm9vOG9oT3BrNWFTdkJCVFotM3JDWnBUbEpYdkotSTR0M3FLVzBDNnpVYk9SanNBMkZodU95cFQ4MjNGdW4ya2paWE9GYVBIM0ZHcW5ncWRVWkplcDBNd3ZrWWJ2RDZwY2p6UVcxeG4yRGNXUFNXVVFtMGtNMUVsbjIzUUIwaVF2TnVVc216VGtROWFqbnlEYVRxR2pPaNIBpAFBVV95cUxNMFI5NlB5cm9vOG9oT3BrNWFTdkJCVFotM3JDWnBUbEpYdkotSTR0M3FLVzBDNnpVYk9SanNBMkZodU95cFQ4MjNGdW4ya2paWE9GYVBIM0ZHcW5ncWRVWkplcDBNd3ZrWWJ2RDZwY2p6UVcxeG4yRGNXUFNXVVFtMGtNMUVsbjIzUUIwaVF2TnVVc216VGtROWFqbnlEYVRxR2pPaA?oc=5",
+    "canonical_url": "https://news.google.com/rss/articles/CBMipAFBVV95cUxNMFI5NlB5cm9vOG9oT3BrNWFTdkJCVFotM3JDWnBUbEpYdkotSTR0M3FLVzBDNnpVYk9SanNBMkZodU95cFQ4MjNGdW4ya2paWE9GYVBIM0ZHcW5ncWRVWkplcDBNd3ZrWWJ2RDZwY2p6UVcxeG4yRGNXUFNXVVFtMGtNMUVsbjIzUUIwaVF2TnVVc216VGtROWFqbnlEYVRxR2pPaNIBpAFBVV95cUxNMFI5NlB5cm9vOG9oT3BrNWFTdkJCVFotM3JDWnBUbEpYdkotSTR0M3FLVzBDNnpVYk9SanNBMkZodU95cFQ4MjNGdW4ya2paWE9GYVBIM0ZHcW5ncWRVWkplcDBNd3ZrWWJ2RDZwY2p6UVcxeG4yRGNXUFNXVVFtMGtNMUVsbjIzUUIwaVF2TnVVc216VGtROWFqbnlEYVRxR2pPaA?oc=5",
+    "headline": "US tariffs accelerate Indonesia-EU trade deal, Airlangga says - ANTARA News",
+    "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMipAFBVV95cUxNMFI5NlB5cm9vOG9oT3BrNWFTdkJCVFotM3JDWnBUbEpYdkotSTR0M3FLVzBDNnpVYk9SanNBMkZodU95cFQ4MjNGdW4ya2paWE9GYVBIM0ZHcW5ncWRVWkplcDBNd3ZrWWJ2RDZwY2p6UVcxeG4yRGNXUFNXVVFtMGtNMUVsbjIzUUIwaVF2TnVVc216VGtROWFqbnlEYVRxR2pPaNIBpAFBVV95cUxNMFI5NlB5cm9vOG9oT3BrNWFTdkJCVFotM3JDWnBUbEpYdkotSTR0M3FLVzBDNnpVYk9SanNBMkZodU95cFQ4MjNGdW4ya2paWE9GYVBIM0ZHcW5ncWRVWkplcDBNd3ZrWWJ2RDZwY2p6UVcxeG4yRGNXUFNXVVFtMGtNMUVsbjIzUUIwaVF2TnVVc216VGtROWFqbnlEYVRxR2pPaA?oc=5",
+    "error": "<urlopen error timed out>"
+  },
+  "https://news.google.com/rss/articles/CBMirwFBVV95cUxPamRUeHBnWG1YWkJma0U2Tnk4QlQtSHBzMm8wMkxWZTc3NWZEU1lnZ25NS2RuQ0x5MkNmMXU2YVpnTm5yaU55TjVEZjNzbzlSc29yY3Z1R0dzV2VOb0NOTkYzcVF5bGVMcTRwaGtLUXRrUWl3TnJWV3lXQ2gzVGZMRl9ZUHE2a0NaRUdlR3ExQnZ1QnFYU1pjOWoyb1N5VlR0ZHhjTEpDUEhqUkhNWDZv?oc=5": {
+    "timestamp": "2026-11-28T18:03:21.996514+00:00",
+    "status": "FALLBACK_PENDING",
+    "url": "https://news.google.com/rss/articles/CBMirwFBVV95cUxPamRUeHBnWG1YWkJma0U2Tnk4QlQtSHBzMm8wMkxWZTc3NWZEU1lnZ25NS2RuQ0x5MkNmMXU2YVpnTm5yaU55TjVEZjNzbzlSc29yY3Z1R0dzV2VOb0NOTkYzcVF5bGVMcTRwaGtLUXRrUWl3TnJWV3lXQ2gzVGZMRl9ZUHE2a0NaRUdlR3ExQnZ1QnFYU1pjOWoyb1N5VlR0ZHhjTEpDUEhqUkhNWDZv?oc=5",
+    "canonical_url": "https://news.google.com/rss/articles/CBMirwFBVV95cUxPamRUeHBnWG1YWkJma0U2Tnk4QlQtSHBzMm8wMkxWZTc3NWZEU1lnZ25NS2RuQ0x5MkNmMXU2YVpnTm5yaU55TjVEZjNzbzlSc29yY3Z1R0dzV2VOb0NOTkYzcVF5bGVMcTRwaGtLUXRrUWl3TnJWV3lXQ2gzVGZMRl9ZUHE2a0NaRUdlR3ExQnZ1QnFYU1pjOWoyb1N5VlR0ZHhjTEpDUEhqUkhNWDZv?oc=5",
+    "headline": "Nasdaq 100 Forecast: Nasdaq plunges as Nvidia selloff continues - StoneX",
+    "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMirwFBVV95cUxPamRUeHBnWG1YWkJma0U2Tnk4QlQtSHBzMm8wMkxWZTc3NWZEU1lnZ25NS2RuQ0x5MkNmMXU2YVpnTm5yaU55TjVEZjNzbzlSc29yY3Z1R0dzV2VOb0NOTkYzcVF5bGVMcTRwaGtLUXRrUWl3TnJWV3lXQ2gzVGZMRl9ZUHE2a0NaRUdlR3ExQnZ1QnFYU1pjOWoyb1N5VlR0ZHhjTEpDUEhqUkhNWDZv?oc=5",
+    "error": "<urlopen error timed out>"
+  },
+  "https://news.google.com/rss/articles/CBMieEFVX3lxTE1TMW1BS2gtakpmNGZvSmdDVmp4MW9aa2JFazNrVV9VX2JreXR5OUtfaWFoNEYxd29tNHhhS1FvbWpnNTVtMGRJUGVWOTZuNkE3aC1GM2FYOG82dDFKNWZEYi1IZkVUY3c4S19LdkhXVFNWM09uMzFldQ?oc=5": {
+    "timestamp": "2026-11-28T18:03:31.018033+00:00",
+    "status": "FALLBACK_PENDING",
+    "url": "https://news.google.com/rss/articles/CBMieEFVX3lxTE1TMW1BS2gtakpmNGZvSmdDVmp4MW9aa2JFazNrVV9VX2JreXR5OUtfaWFoNEYxd29tNHhhS1FvbWpnNTVtMGRJUGVWOTZuNkE3aC1GM2FYOG82dDFKNWZEYi1IZkVUY3c4S19LdkhXVFNWM09uMzFldQ?oc=5",
+    "canonical_url": "https://news.google.com/rss/articles/CBMieEFVX3lxTE1TMW1BS2gtakpmNGZvSmdDVmp4MW9aa2JFazNrVV9VX2JreXR5OUtfaWFoNEYxd29tNHhhS1FvbWpnNTVtMGRJUGVWOTZuNkE3aC1GM2FYOG82dDFKNWZEYi1IZkVUY3c4S19LdkhXVFNWM09uMzFldQ?oc=5",
+    "headline": "Saudi Arabia Raises Electricity, Water Tariffs January 2027 - https://houseofsaud.com/",
+    "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMieEFVX3lxTE1TMW1BS2gtakpmNGZvSmdDVmp4MW9aa2JFazNrVV9VX2JreXR5OUtfaWFoNEYxd29tNHhhS1FvbWpnNTVtMGRJUGVWOTZuNkE3aC1GM2FYOG82dDFKNWZEYi1IZkVUY3c4S19LdkhXVFNWM09uMzFldQ?oc=5",
+    "error": "<urlopen error timed out>"
+  },
+  "https://news.google.com/rss/articles/CBMickFVX3lxTE5KbzY3aEdoMmRTdlVldTJkdXBDQ0xJZDFzVkttTG1PRFk5VVlReTZ0bWd6amRpVl9DclBkZ1RkM1VMRFc2b0RFcW1tZTQ1Z0RPUUZDWjM3bnpiclhsamFFT0gxVUFRel9PdDkyR3JuQ1ltQQ?oc=5": {
+    "timestamp": "2026-11-28T18:03:38.867105+00:00",
+    "status": "FALLBACK_PENDING",
+    "url": "https://news.google.com/rss/articles/CBMickFVX3lxTE5KbzY3aEdoMmRTdlVldTJkdXBDQ0xJZDFzVkttTG1PRFk5VVlReTZ0bWd6amRpVl9DclBkZ1RkM1VMRFc2b0RFcW1tZTQ1Z0RPUUZDWjM3bnpiclhsamFFT0gxVUFRel9PdDkyR3JuQ1ltQQ?oc=5",
+    "canonical_url": "https://news.google.com/rss/articles/CBMickFVX3lxTE5KbzY3aEdoMmRTdlVldTJkdXBDQ0xJZDFzVkttTG1PRFk5VVlReTZ0bWd6amRpVl9DclBkZ1RkM1VMRFc2b0RFcW1tZTQ1Z0RPUUZDWjM3bnpiclhsamFFT0gxVUFRel9PdDkyR3JuQ1ltQQ?oc=5",
+    "headline": "Asia FX Weekly - MUFG Research",
+    "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMickFVX3lxTE5KbzY3aEdoMmRTdlVldTJkdXBDQ0xJZDFzVkttTG1PRFk5VVlReTZ0bWd6amRpVl9DclBkZ1RkM1VMRFc2b0RFcW1tZTQ1Z0RPUUZDWjM3bnpiclhsamFFT0gxVUFRel9PdDkyR3JuQ1ltQQ?oc=5",
+    "error": "<urlopen error timed out>"
+  },
+  "https://news.google.com/rss/articles/CBMivgFBVV95cUxNTWNSR000LUh2UVlybkZ2T0NSX201Nk84cEtObjFydzJVQWprV0RVSGFRX3RIMlBCVGRiZk1UUnZ3YmlPQUVPYWthVnRqVU5kQUZSNnBLT2ZOb3o4WktOMFc1NFU2ejZqM24wbnE1R0xmT0NPRUdZbXFlOUVHS3B1Z0dFV0ZZUEpqbkVHT2FCR0E5OTQxbEJDYTRLR3ZsbE1rVEVVUjhUTVRFRnljT3RjMS1fTThCYi1nMjgxWE1R?oc=5": {
+    "timestamp": "2026-11-28T18:03:45.717049+00:00",
+    "status": "FALLBACK_PENDING",
+    "url": "https://news.google.com/rss/articles/CBMivgFBVV95cUxNTWNSR000LUh2UVlybkZ2T0NSX201Nk84cEtObjFydzJVQWprV0RVSGFRX3RIMlBCVGRiZk1UUnZ3YmlPQUVPYWthVnRqVU5kQUZSNnBLT2ZOb3o4WktOMFc1NFU2ejZqM24wbnE1R0xmT0NPRUdZbXFlOUVHS3B1Z0dFV0ZZUEpqbkVHT2FCR0E5OTQxbEJDYTRLR3ZsbE1rVEVVUjhUTVRFRnljT3RjMS1fTThCYi1nMjgxWE1R?oc=5",
+    "canonical_url": "https://news.google.com/rss/articles/CBMivgFBVV95cUxNTWNSR000LUh2UVlybkZ2T0NSX201Nk84cEtObjFydzJVQWprV0RVSGFRX3RIMlBCVGRiZk1UUnZ3YmlPQUVPYWthVnRqVU5kQUZSNnBLT2ZOb3o4WktOMFc1NFU2ejZqM24wbnE1R0xmT0NPRUdZbXFlOUVHS3B1Z0dFV0ZZUEpqbkVHT2FCR0E5OTQxbEJDYTRLR3ZsbE1rVEVVUjhUTVRFRnljT3RjMS1fTThCYi1nMjgxWE1R?oc=5",
+    "headline": "Zaidi orders flat 5% import tariff and doubles traveler dollar quotas to 12 trips annually - IraqiNews",
+    "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMivgFBVV95cUxNTWNSR000LUh2UVlybkZ2T0NSX201Nk84cEtObjFydzJVQWprV0RVSGFRX3RIMlBCVGRiZk1UUnZ3YmlPQUVPYWthVnRqVU5kQUZSNnBLT2ZOb3o4WktOMFc1NFU2ejZqM24wbnE1R0xmT0NPRUdZbXFlOUVHS3B1Z0dFV0ZZUEpqbkVHT2FCR0E5OTQxbEJDYTRLR3ZsbE1rVEVVUjhUTVRFRnljT3RjMS1fTThCYi1nMjgxWE1R?oc=5",
+    "error": "<urlopen error timed out>"
+  },
+  "https://news.google.com/rss/articles/CBMiqwFBVV95cUxNQlJHN2JWbGNJb2hQZVpTb2s0WDJKMFg5cmdmSjZITGJGdlI4MTQ2Rk1PODRWb3dDOWZWUzMyVGhXQmxkWWZFNGs2NkREaDRyaHN6NGJ5N2dyVHl5WlVnVDV4YnIxOWdNclpVNk15TEROUjRjZE0yazI2OGRwb2Y3YzE1cWJrWWN6eHZXT0ZNQmFwZEluVXVrYXp6anlmN1I3OEhmdW8zTG8xa28?oc=5": {
+    "timestamp": "2026-11-28T18:03:52.505817+00:00",
+    "status": "FALLBACK_PENDING",
+    "url": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxNQlJHN2JWbGNJb2hQZVpTb2s0WDJKMFg5cmdmSjZITGJGdlI4MTQ2Rk1PODRWb3dDOWZWUzMyVGhXQmxkWWZFNGs2NkREaDRyaHN6NGJ5N2dyVHl5WlVnVDV4YnIxOWdNclpVNk15TEROUjRjZE0yazI2OGRwb2Y3YzE1cWJrWWN6eHZXT0ZNQmFwZEluVXVrYXp6anlmN1I3OEhmdW8zTG8xa28?oc=5",
+    "canonical_url": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxNQlJHN2JWbGNJb2hQZVpTb2s0WDJKMFg5cmdmSjZITGJGdlI4MTQ2Rk1PODRWb3dDOWZWUzMyVGhXQmxkWWZFNGs2NkREaDRyaHN6NGJ5N2dyVHl5WlVnVDV4YnIxOWdNclpVNk15TEROUjRjZE0yazI2OGRwb2Y3YzE1cWJrWWN6eHZXT0ZNQmFwZEluVXVrYXp6anlmN1I3OEhmdW8zTG8xa28?oc=5",
+    "headline": "ING: U.S. tariff wall is likely to stay despite legal challenges and a new Congress - PrimeXBT",
+    "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMiqwFBVV95cUxNQlJHN2JWbGNJb2hQZVpTb2s0WDJKMFg5cmdmSjZITGJGdlI4MTQ2Rk1PODRWb3dDOWZWUzMyVGhXQmxkWWZFNGs2NkREaDRyaHN6NGJ5N2dyVHl5WlVnVDV4YnIxOWdNclpVNk15TEROUjRjZE0yazI2OGRwb2Y3YzE1cWJrWWN6eHZXT0ZNQmFwZEluVXVrYXp6anlmN1I3OEhmdW8zTG8xa28?oc=5",
+    "error": "<urlopen error timed out>"
+  },
+  "https://www.nytimes.com/2026/11/28/climate/el-nino-floods-california-insurance.html": {
+    "timestamp": "2026-11-28T18:03:52.568470+00:00",
+    "status": "AVAILABLE_SNAPSHOT",
+    "http_status": 200,
+    "url": "https://www.nytimes.com/2026/11/28/climate/el-nino-floods-california-insurance.html",
+    "canonical_url": "https://www.nytimes.com/2026/11/28/climate/el-nino-floods-california-insurance.html",
+    "headline": "California Cities Are Adding Extra Insurance Against El Niño",
+    "archive_url": "http://web.archive.org/web/20261128104602/https://www.nytimes.com/2026/11/28/climate/el-nino-floods-california-insurance.html"
+  },
+  "https://news.google.com/rss/articles/CBMijwFBVV95cUxOVno4ZGNJOTJnb0FqX0Y4b01iSTNibTNxS2ctVG5FRHRCLTBGQUlkbWVvNndwRGh1VTJnY3pRQmN5em9iSDZxbnlLY3BKWGlYM29HM09MZVRvbEx3alZEVkhIb0xYZ0lGYTh3M05ucG1TMEV6UUpJY2Q1NWNYSnBFeE5mX2RBTnFaSHJkR3V4QdIBlAFBVV95cUxQeEw4SDI0Y2JsUEUzTG9SakRtc0JJY3hxeUhDMGZLN2VCT2hod1kyTDhueUVibHMtZ3lHWHFfeXhfaS1ybEtDdDc3ZzJ0NTJaTF8xNUlkX1Z4V0tlejc5c2JvSEMyTXIwRTgzV1A2OGo0eHJLRnAwenp3N25RcDlPREs1cHVTVWJjb01mWFdfZmdxZmQ4?oc=5": {
+    "timestamp": "2026-11-28T18:04:03.491622+00:00",
+    "status": "FALLBACK_PENDING",
+    "url": "https://news.google.com/rss/articles/CBMijwFBVV95cUxOVno4ZGNJOTJnb0FqX0Y4b01iSTNibTNxS2ctVG5FRHRCLTBGQUlkbWVvNndwRGh1VTJnY3pRQmN5em9iSDZxbnlLY3BKWGlYM29HM09MZVRvbEx3alZEVkhIb0xYZ0lGYTh3M05ucG1TMEV6UUpJY2Q1NWNYSnBFeE5mX2RBTnFaSHJkR3V4QdIBlAFBVV95cUxQeEw4SDI0Y2JsUEUzTG9SakRtc0JJY3hxeUhDMGZLN2VCT2hod1kyTDhueUVibHMtZ3lHWHFfeXhfaS1ybEtDdDc3ZzJ0NTJaTF8xNUlkX1Z4V0tlejc5c2JvSEMyTXIwRTgzV1A2OGo0eHJLRnAwenp3N25RcDlPREs1cHVTVWJjb01mWFdfZmdxZmQ4?oc=5",
+    "canonical_url": "https://news.google.com/rss/articles/CBMijwFBVV95cUxOVno4ZGNJOTJnb0FqX0Y4b01iSTNibTNxS2ctVG5FRHRCLTBGQUlkbWVvNndwRGh1VTJnY3pRQmN5em9iSDZxbnlLY3BKWGlYM29HM09MZVRvbEx3alZEVkhIb0xYZ0lGYTh3M05ucG1TMEV6UUpJY2Q1NWNYSnBFeE5mX2RBTnFaSHJkR3V4QdIBlAFBVV95cUxQeEw4SDI0Y2JsUEUzTG9SakRtc0JJY3hxeUhDMGZLN2VCT2hod1kyTDhueUVibHMtZ3lHWHFfeXhfaS1ybEtDdDc3ZzJ0NTJaTF8xNUlkX1Z4V0tlejc5c2JvSEMyTXIwRTgzV1A2OGo0eHJLRnAwenp3N25RcDlPREs1cHVTVWJjb01mWFdfZmdxZmQ4?oc=5",
+    "headline": "U.S. denies Iran claims over USS Abraham Lincoln strike and Hormuz tolls",
+    "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMijwFBVV95cUxOVno4ZGNJOTJnb0FqX0Y4b01iSTNibTNxS2ctVG5FRHRCLTBGQUlkbWVvNndwRGh1VTJnY3pRQmN5em9iSDZxbnlLY3BKWGlYM29HM09MZVRvbEx3alZEVkhIb0xYZ0lGYTh3M05ucG1TMEV6UUpJY2Q1NWNYSnBFeE5mX2RBTnFaSHJkR3V4QdIBlAFBVV95cUxQeEw4SDI0Y2JsUEUzTG9SakRtc0JJY3hxeUhDMGZLN2VCT2hod1kyTDhueUVibHMtZ3lHWHFfeXhfaS1ybEtDdDc3ZzJ0NTJaTF8xNUlkX1Z4V0tlejc5c2JvSEMyTXIwRTgzV1A2OGo0eHJLRnAwenp3N25RcDlPREs1cHVTVWJjb01mWFdfZmdxZmQ4?oc=5",
+    "error": "The read operation timed out"
+  },
+  "https://news.google.com/rss/articles/CBMiuwFBVV95cUxObjVINTEyX2lVY1lCQ0liUWRLOVF2M2gtTnJzTTZfLWRPSFNHU3NIRWhsUEc4WDVmVXVicjRiTGk5RXhFOE9pcXppS0pxUmFQOW9fdV9aZmhJam9KYmNUbzdwZFRGVzctNVVHb0w3dTNaSG04NzlBRkN3X05USjBWamZpNWZNWkZPZUVETVJMUDBtUTlOZXNUcUtRSHFGX3VMSTQ5c3VoVmhwNlR1WkM0YlRHallMSGlyVFln?oc=5": {
+    "timestamp": "2026-11-28T18:04:14.136927+00:00",
+    "status": "FALLBACK_PENDING",
+    "url": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxObjVINTEyX2lVY1lCQ0liUWRLOVF2M2gtTnJzTTZfLWRPSFNHU3NIRWhsUEc4WDVmVXVicjRiTGk5RXhFOE9pcXppS0pxUmFQOW9fdV9aZmhJam9KYmNUbzdwZFRGVzctNVVHb0w3dTNaSG04NzlBRkN3X05USjBWamZpNWZNWkZPZUVETVJMUDBtUTlOZXNUcUtRSHFGX3VMSTQ5c3VoVmhwNlR1WkM0YlRHallMSGlyVFln?oc=5",
+    "canonical_url": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxObjVINTEyX2lVY1lCQ0liUWRLOVF2M2gtTnJzTTZfLWRPSFNHU3NIRWhsUEc4WDVmVXVicjRiTGk5RXhFOE9pcXppS0pxUmFQOW9fdV9aZmhJam9KYmNUbzdwZFRGVzctNVVHb0w3dTNaSG04NzlBRkN3X05USjBWamZpNWZNWkZPZUVETVJMUDBtUTlOZXNUcUtRSHFGX3VMSTQ5c3VoVmhwNlR1WkM0YlRHallMSGlyVFln?oc=5",
+    "headline": "Iran says it shot down reconnaissance drone over Strait of Hormuz",
+    "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMiuwFBVV95cUxObjVINTEyX2lVY1lCQ0liUWRLOVF2M2gtTnJzTTZfLWRPSFNHU3NIRWhsUEc4WDVmVXVicjRiTGk5RXhFOE9pcXppS0pxUmFQOW9fdV9aZmhJam9KYmNUbzdwZFRGVzctNVVHb0w3dTNaSG04NzlBRkN3X05USjBWamZpNWZNWkZPZUVETVJMUDBtUTlOZXNUcUtRSHFGX3VMSTQ5c3VoVmhwNlR1WkM0YlRHallMSGlyVFln?oc=5",
+    "error": "The read operation timed out"
+  },
+  "https://news.google.com/rss/articles/CBMiqAFBVV95cUxNY3BxSHRSNnpLNzJYS3VxYWpjWG5qclJrTjhiZWVRa0JIU1ZidWlVZno2c2hXNUczX2dCUFJ0ZXFaOFpKYVhwb0NyZW9hd0FFOUI0NUF0TEJsQmdMYktYT0R6ZHBydTBKRXNQdWNGUTdTdXBmZXplYjg2YzBWRUZaMjNPdnl5cFhkX0lKcDFtTnJMTllUQ2V0dmtVVk5LZFBzQlZlOWdVMEw?oc=5": {
+    "timestamp": "2026-11-28T18:04:21.304995+00:00",
+    "status": "FALLBACK_PENDING",
+    "url": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxNY3BxSHRSNnpLNzJYS3VxYWpjWG5qclJrTjhiZWVRa0JIU1ZidWlVZno2c2hXNUczX2dCUFJ0ZXFaOFpKYVhwb0NyZW9hd0FFOUI0NUF0TEJsQmdMYktYT0R6ZHBydTBKRXNQdWNGUTdTdXBmZXplYjg2YzBWRUZaMjNPdnl5cFhkX0lKcDFtTnJMTllUQ2V0dmtVVk5LZFBzQlZlOWdVMEw?oc=5",
+    "canonical_url": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxNY3BxSHRSNnpLNzJYS3VxYWpjWG5qclJrTjhiZWVRa0JIU1ZidWlVZno2c2hXNUczX2dCUFJ0ZXFaOFpKYVhwb0NyZW9hd0FFOUI0NUF0TEJsQmdMYktYT0R6ZHBydTBKRXNQdWNGUTdTdXBmZXplYjg2YzBWRUZaMjNPdnl5cFhkX0lKcDFtTnJMTllUQ2V0dmtVVk5LZFBzQlZlOWdVMEw?oc=5",
+    "headline": "Nine months into Iran war, why US Hormuz insurance plan is still idle - Al",
+    "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMiqAFBVV95cUxNY3BxSHRSNnpLNzJYS3VxYWpjWG5qclJrTjhiZWVRa0JIU1ZidWlVZno2c2hXNUczX2dCUFJ0ZXFaOFpKYVhwb0NyZW9hd0FFOUI0NUF0TEJsQmdMYktYT0R6ZHBydTBKRXNQdWNGUTdTdXBmZXplYjg2YzBWRUZaMjNPdnl5cFhkX0lKcDFtTnJMTllUQ2V0dmtVVk5LZFBzQlZlOWdVMEw?oc=5",
+    "error": "<urlopen error timed out>"
+  },
+  "https://news.google.com/rss/articles/CBMikAFBVV95cUxPODJXMVVDelk5QUI5OFBheFdCSlBTOHFldHZTZ2RUVlpCdHdKWjhsem5reUdXVGdNZWd4VjJ1dDJlOGRwOTBOOWE1WUlEOVZQVXc4ZnhvWDFURW5BTnh1a1hBQjVpc3lyYl9yRWM4Mm9yd1pia2puRHR4OE1VNC11RFZ1UThwZjhvSTdWWk1Ed3I?oc=5": {
+    "timestamp": "2026-11-28T18:04:29.375709+00:00",
+    "status": "FALLBACK_PENDING",
+    "url": "https://news.google.com/rss/articles/CBMikAFBVV95cUxPODJXMVVDelk5QUI5OFBheFdCSlBTOHFldHZTZ2RUVlpCdHdKWjhsem5reUdXVGdNZWd4VjJ1dDJlOGRwOTBOOWE1WUlEOVZQVXc4ZnhvWDFURW5BTnh1a1hBQjVpc3lyYl9yRWM4Mm9yd1pia2puRHR4OE1VNC11RFZ1UThwZjhvSTdWWk1Ed3I?oc=5",
+    "canonical_url": "https://news.google.com/rss/articles/CBMikAFBVV95cUxPODJXMVVDelk5QUI5OFBheFdCSlBTOHFldHZTZ2RUVlpCdHdKWjhsem5reUdXVGdNZWd4VjJ1dDJlOGRwOTBOOWE1WUlEOVZQVXc4ZnhvWDFURW5BTnh1a1hBQjVpc3lyYl9yRWM4Mm9yd1pia2puRHR4OE1VNC11RFZ1UThwZjhvSTdWWk1Ed3I?oc=5",
+    "headline": "Iran War Day 274: U.S., Iran Trade Tanker Strikes",
+    "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMikAFBVV95cUxPODJXMVVDelk5QUI5OFBheFdCSlBTOHFldHZTZ2RUVlpCdHdKWjhsem5reUdXVGdNZWd4VjJ1dDJlOGRwOTBOOWE1WUlEOVZQVXc4ZnhvWDFURW5BTnh1a1hBQjVpc3lyYl9yRWM4Mm9yd1pia2puRHR4OE1VNC11RFZ1UThwZjhvSTdWWk1Ed3I?oc=5",
+    "error": "The read operation timed out"
+  },
+  "https://news.google.com/rss/articles/CBMitwFBVV95cUxPZG1OcTg0NEFPbHlyVUxuNWxCWEZYR3FYRURlZ3dXb2d6UnJWVkQ0Qk8xRWJuY2R5ZVVvZHdUak0tQk05TFhybHNzckg5b1BXNTVIRy1XVE93ZndlOVV4LWFIVGlJM3dtX0tvaDY1OVJ0a2o1dlZ2Zzh4V242el9VbFliaFA5OVktMHNBUmQxMHFiRDlybUNpRmNpM1B1SUl0dDV2SmpnYkZGMk5qbDdGZ01INlk1Rk0?oc=5": {
+    "timestamp": "2026-11-28T18:04:45.147047+00:00",
+    "status": "FALLBACK_PENDING",
+    "url": "https://news.google.com/rss/articles/CBMitwFBVV95cUxPZG1OcTg0NEFPbHlyVUxuNWxCWEZYR3FYRURlZ3dXb2d6UnJWVkQ0Qk8xRWJuY2R5ZVVvZHdUak0tQk05TFhybHNzckg5b1BXNTVIRy1XVE93ZndlOVV4LWFIVGlJM3dtX0tvaDY1OVJ0a2o1dlZ2Zzh4V242el9VbFliaFA5OVktMHNBUmQxMHFiRDlybUNpRmNpM1B1SUl0dDV2SmpnYkZGMk5qbDdGZ01INlk1Rk0?oc=5",
+    "canonical_url": "https://news.google.com/rss/articles/CBMitwFBVV95cUxPZG1OcTg0NEFPbHlyVUxuNWxCWEZYR3FYRURlZ3dXb2d6UnJWVkQ0Qk8xRWJuY2R5ZVVvZHdUak0tQk05TFhybHNzckg5b1BXNTVIRy1XVE93ZndlOVV4LWFIVGlJM3dtX0tvaDY1OVJ0a2o1dlZ2Zzh4V242el9VbFliaFA5OVktMHNBUmQxMHFiRDlybUNpRmNpM1B1SUl0dDV2SmpnYkZGMk5qbDdGZ01INlk1Rk0?oc=5",
+    "headline": "Yemen’s Houthis Say They Targeted Two Saudi Tankers; Source Says Encelia Hit by Missile",
+    "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMitwFBVV95cUxPZG1OcTg0NEFPbHlyVUxuNWxCWEZYR3FYRURlZ3dXb2d6UnJWVkQ0Qk8xRWJuY2R5ZVVvZHdUak0tQk05TFhybHNzckg5b1BXNTVIRy1XVE93ZndlOVV4LWFIVGlJM3dtX0tvaDY1OVJ0a2o1dlZ2Zzh4V242el9VbFliaFA5OVktMHNBUmQxMHFiRDlybUNpRmNpM1B1SUl0dDV2SmpnYkZGMk5qbDdGZ01INlk1Rk0?oc=5",
+    "error": "<urlopen error timed out>"
+  },
+  "https://news.google.com/rss/articles/CBMijwFBVV95cUxPNnNiS3ZSM2ZQaFZkWGJDd0ozcExlMWZkYnh2N1MtaG1LYkhFR2p3ZTJ3NDBzQ0tvWURocC0zZENwMU5JZ3lOd1dBRzdCd2pQUDBqcmhPei04Ync1SXd2Q1lXWHdSWWRmVmxCRWRJMmVDWC1XTVZ2MWxEaHd0NkVhZ1FWczZST3I0bDRqc05HVQ?oc=5": {
+    "timestamp": "2026-11-28T18:04:52.796177+00:00",
+    "status": "FALLBACK_PENDING",
+    "url": "https://news.google.com/rss/articles/CBMijwFBVV95cUxPNnNiS3ZSM2ZQaFZkWGJDd0ozcExlMWZkYnh2N1MtaG1LYkhFR2p3ZTJ3NDBzQ0tvWURocC0zZENwMU5JZ3lOd1dBRzdCd2pQUDBqcmhPei04Ync1SXd2Q1lXWHdSWWRmVmxCRWRJMmVDWC1XTVZ2MWxEaHd0NkVhZ1FWczZST3I0bDRqc05HVQ?oc=5",
+    "canonical_url": "https://news.google.com/rss/articles/CBMijwFBVV95cUxPNnNiS3ZSM2ZQaFZkWGJDd0ozcExlMWZkYnh2N1MtaG1LYkhFR2p3ZTJ3NDBzQ0tvWURocC0zZENwMU5JZ3lOd1dBRzdCd2pQUDBqcmhPei04Ync1SXd2Q1lXWHdSWWRmVmxCRWRJMmVDWC1XTVZ2MWxEaHd0NkVhZ1FWczZST3I0bDRqc05HVQ?oc=5",
+    "headline": "Red Sea Brief - 26 November 2026",
+    "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMijwFBVV95cUxPNnNiS3ZSM2ZQaFZkWGJDd0ozcExlMWZkYnh2N1MtaG1LYkhFR2p3ZTJ3NDBzQ0tvWURocC0zZENwMU5JZ3lOd1dBRzdCd2pQUDBqcmhPei04Ync1SXd2Q1lXWHdSWWRmVmxCRWRJMmVDWC1XTVZ2MWxEaHd0NkVhZ1FWczZST3I0bDRqc05HVQ?oc=5",
+    "error": "The read operation timed out"
+  },
+  "https://news.google.com/rss/articles/CBMib0FVX3lxTE5XcDM1X1VpYVdUWmVEOG9FUXBQc0hIaWN1a0xCZEJmaTJkZ2lqUHhKeHNhbHB2c2tCTWhZb2pVUUlnZXVORERTaGxmbFRCdmUwSl9IQmFidmNEblNoMWNYTUk5ME05c013VW00SHVLaw?oc=5": {
+    "timestamp": "2026-11-28T18:04:59.616648+00:00",
+    "status": "FALLBACK_PENDING",
+    "url": "https://news.google.com/rss/articles/CBMib0FVX3lxTE5XcDM1X1VpYVdUWmVEOG9FUXBQc0hIaWN1a0xCZEJmaTJkZ2lqUHhKeHNhbHB2c2tCTWhZb2pVUUlnZXVORERTaGxmbFRCdmUwSl9IQmFidmNEblNoMWNYTUk5ME05c013VW00SHVLaw?oc=5",
+    "canonical_url": "https://news.google.com/rss/articles/CBMib0FVX3lxTE5XcDM1X1VpYVdUWmVEOG9FUXBQc0hIaWN1a0xCZEJmaTJkZ2lqUHhKeHNhbHB2c2tCTWhZb2pVUUlnZXVORERTaGxmbFRCdmUwSl9IQmFidmNEblNoMWNYTUk5ME05c013VW00SHVLaw?oc=5",
+    "headline": "Saudi strikes: Houthis claim 104 attacks on Yemen in a day",
+    "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMib0FVX3lxTE5XcDM1X1VpYVdUWmVEOG9FUXBQc0hIaWN1a0xCZEJmaTJkZ2lqUHhKeHNhbHB2c2tCTWhZb2pVUUlnZXVORERTaGxmbFRCdmUwSl9IQmFidmNEblNoMWNYTUk5ME05c013VW00SHVLaw?oc=5",
+    "error": "<urlopen error timed out>"
+  },
+  "https://news.google.com/rss/articles/CBMijwFBVV95cUxPa1FxZFZxcDBxMldxc2VYQlNWcFlMeHE1RnVQbFpvOUpEb3BYSGwyUHE5eW41R2ZTa2pMYlhYQnZMUDZsVnFRTS1pd1RHRFZQUnZiSmRfVlRQTWEyRGZhZUo4ZnUwQXhaQXF0U2liM21OcHFjcWR6V2NPNmpoNVJmSHlTMk1ZVzZNSGFlTFUtWQ?oc=5": {
+    "timestamp": "2026-11-28T18:05:07.806409+00:00",
+    "status": "FALLBACK_PENDING",
+    "url": "https://news.google.com/rss/articles/CBMijwFBVV95cUxPa1FxZFZxcDBxMldxc2VYQlNWcFlMeHE1RnVQbFpvOUpEb3BYSGwyUHE5eW41R2ZTa2pMYlhYQnZMUDZsVnFRTS1pd1RHRFZQUnZiSmRfVlRQTWEyRGZhZUo4ZnUwQXhaQXF0U2liM21OcHFjcWR6V2NPNmpoNVJmSHlTMk1ZVzZNSGFlTFUtWQ?oc=5",
+    "canonical_url": "https://news.google.com/rss/articles/CBMijwFBVV95cUxPa1FxZFZxcDBxMldxc2VYQlNWcFlMeHE1RnVQbFpvOUpEb3BYSGwyUHE5eW41R2ZTa2pMYlhYQnZMUDZsVnFRTS1pd1RHRFZQUnZiSmRfVlRQTWEyRGZhZUo4ZnUwQXhaQXF0U2liM21OcHFjcWR6V2NPNmpoNVJmSHlTMk1ZVzZNSGFlTFUtWQ?oc=5",
+    "headline": "Middle East Conflict Threatens Global Economic Stability",
+    "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMijwFBVV95cUxPa1FxZFZxcDBxMldxc2VYQlNWcFlMeHE1RnVQbFpvOUpEb3BYSGwyUHE5eW41R2ZTa2pMYlhYQnZMUDZsVnFRTS1pd1RHRFZQUnZiSmRfVlRQTWEyRGZhZUo4ZnUwQXhaQXF0U2liM21OcHFjcWR6V2NPNmpoNVJmSHlTMk1ZVzZNSGFlTFUtWQ?oc=5",
+    "error": "<urlopen error timed out>"
+  },
+  "https://news.google.com/rss/articles/CBMipwFBVV95cUxOSTFZX1VwWXhRajFCV3NIaXA3ZjV1QVRLXzBSNjVTMV9GaTh6OGwyZFYxNzNXaEVqeHptZ3R5d3RfRjNwZlVxZTUwbm9mVUdKNTNjTFUtR25wUTdnQkRmc0k0QnhqRGdvUDVBMlZRQk95S19jejNhNXJPWXhPbWlvUXQ4V25IWHduNzYzWGg4c0I1cmgtS0kxMS1pdEJfRno5OU51TGEwUQ?oc=5": {
+    "timestamp": "2026-11-28T18:05:33.274790+00:00",
+    "status": "FALLBACK_PENDING",
+    "url": "https://news.google.com/rss/articles/CBMipwFBVV95cUxOSTFZX1VwWXhRajFCV3NIaXA3ZjV1QVRLXzBSNjVTMV9GaTh6OGwyZFYxNzNXaEVqeHptZ3R5d3RfRjNwZlVxZTUwbm9mVUdKNTNjTFUtR25wUTdnQkRmc0k0QnhqRGdvUDVBMlZRQk95S19jejNhNXJPWXhPbWlvUXQ4V25IWHduNzYzWGg4c0I1cmgtS0kxMS1pdEJfRno5OU51TGEwUQ?oc=5",
+    "canonical_url": "https://news.google.com/rss/articles/CBMipwFBVV95cUxOSTFZX1VwWXhRajFCV3NIaXA3ZjV1QVRLXzBSNjVTMV9GaTh6OGwyZFYxNzNXaEVqeHptZ3R5d3RfRjNwZlVxZTUwbm9mVUdKNTNjTFUtR25wUTdnQkRmc0k0QnhqRGdvUDVBMlZRQk95S19jejNhNXJPWXhPbWlvUXQ4V25IWHduNzYzWGg4c0I1cmgtS0kxMS1pdEJfRno5OU51TGEwUQ?oc=5",
+    "headline": "PDVSA and Siemens Energy Sign Agreements to Fix Venezuela’s Electrical System",
+    "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMipwFBVV95cUxOSTFZX1VwWXhRajFCV3NIaXA3ZjV1QVRLXzBSNjVTMV9GaTh6OGwyZFYxNzNXaEVqeHptZ3R5d3RfRjNwZlVxZTUwbm9mVUdKNTNjTFUtR25wUTdnQkRmc0k0QnhqRGdvUDVBMlZRQk95S19jejNhNXJPWXhPbWlvUXQ4V25IWHduNzYzWGg4c0I1cmgtS0kxMS1pdEJfRno5OU51TGEwUQ?oc=5",
+    "error": "<urlopen error timed out>"
+  },
+  "https://news.google.com/rss/articles/CBMilwFBVV95cUxQUkFzNXQ2bmFKRGVZMXhoalhFM2NGdEsybkNjelJ3UlE4YWU1cnRVSUJkSG9RUUNQRmpQSGNxdmJQSlFWWklyUVBmVUFNWWdmRXIwRnNqWl9YZFlNVFJaZ21uWkYzSDUtVHYwSXQ0ZWh3UWgtTTg1Q2RidG9tNVU4dmVWT05xR0VjQUN4UHJRX2VFTzVBay1r?oc=5": {
+    "timestamp": "2026-11-28T18:05:40.219688+00:00",
+    "status": "FALLBACK_PENDING",
+    "url": "https://news.google.com/rss/articles/CBMilwFBVV95cUxQUkFzNXQ2bmFKRGVZMXhoalhFM2NGdEsybkNjelJ3UlE4YWU1cnRVSUJkSG9RUUNQRmpQSGNxdmJQSlFWWklyUVBmVUFNWWdmRXIwRnNqWl9YZFlNVFJaZ21uWkYzSDUtVHYwSXQ0ZWh3UWgtTTg1Q2RidG9tNVU4dmVWT05xR0VjQUN4UHJRX2VFTzVBay1r?oc=5",
+    "canonical_url": "https://news.google.com/rss/articles/CBMilwFBVV95cUxQUkFzNXQ2bmFKRGVZMXhoalhFM2NGdEsybkNjelJ3UlE4YWU1cnRVSUJkSG9RUUNQRmpQSGNxdmJQSlFWWklyUVBmVUFNWWdmRXIwRnNqWl9YZFlNVFJaZ21uWkYzSDUtVHYwSXQ0ZWh3UWgtTTg1Q2RidG9tNVU4dmVWT05xR0VjQUN4UHJRX2VFTzVBay1r?oc=5",
+    "headline": "Venezuelan Government Signs Agreements with Siemens, Shell",
+    "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMilwFBVV95cUxQUkFzNXQ2bmFKRGVZMXhoalhFM2NGdEsybkNjelJ3UlE4YWU1cnRVSUJkSG9RUUNQRmpQSGNxdmJQSlFWWklyUVBmVUFNWWdmRXIwRnNqWl9YZFlNVFJaZ21uWkYzSDUtVHYwSXQ0ZWh3UWgtTTg1Q2RidG9tNVU4dmVWT05xR0VjQUN4UHJRX2VFTzVBay1r?oc=5",
+    "error": "<urlopen error timed out>"
+  },
+  "https://news.google.com/rss/articles/CBMilwFBVV95cUxORFdDOEtvTk9UdklKN3NscGxvZjc3b002Qnl0NmlzN0V1RDdkN010MjFGUTM4ZVNBU2xCd0stTmpvdjZsVTUtZ3NvM3RVZTJfMFhDTVNzMVNqdFI3empqNjVOM09BX19xRGJfZkNsUUVGVjdyMktDdFlJejlDR2xPRU16RDMyOVNqSTVHZk1iUEQyMjgtSFdR?oc=5": {
+    "timestamp": "2026-11-28T18:05:47.009235+00:00",
+    "status": "FALLBACK_PENDING",
+    "url": "https://news.google.com/rss/articles/CBMilwFBVV95cUxORFdDOEtvTk9UdklKN3NscGxvZjc3b002Qnl0NmlzN0V1RDdkN010MjFGUTM4ZVNBU2xCd0stTmpvdjZsVTUtZ3NvM3RVZTJfMFhDTVNzMVNqdFI3empqNjVOM09BX19xRGJfZkNsUUVGVjdyMktDdFlJejlDR2xPRU16RDMyOVNqSTVHZk1iUEQyMjgtSFdR?oc=5",
+    "canonical_url": "https://news.google.com/rss/articles/CBMilwFBVV95cUxORFdDOEtvTk9UdklKN3NscGxvZjc3b002Qnl0NmlzN0V1RDdkN010MjFGUTM4ZVNBU2xCd0stTmpvdjZsVTUtZ3NvM3RVZTJfMFhDTVNzMVNqdFI3empqNjVOM09BX19xRGJfZkNsUUVGVjdyMktDdFlJejlDR2xPRU16RDMyOVNqSTVHZk1iUEQyMjgtSFdR?oc=5",
+    "headline": "US urges Venezuela and Iraq to quit OPEC, seeking greater influence over global oil supplies",
+    "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMilwFBVV95cUxORFdDOEtvTk9UdklKN3NscGxvZjc3b002Qnl0NmlzN0V1RDdkN010MjFGUTM4ZVNBU2xCd0stTmpvdjZsVTUtZ3NvM3RVZTJfMFhDTVNzMVNqdFI3empqNjVOM09BX19xRGJfZkNsUUVGVjdyMktDdFlJejlDR2xPRU16RDMyOVNqSTVHZk1iUEQyMjgtSFdR?oc=5",
+    "error": "<urlopen error timed out>"
   }
 }
