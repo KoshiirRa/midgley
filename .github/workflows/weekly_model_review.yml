@@ -7,6 +7,7 @@ on:
   workflow_dispatch:
 
 permissions:
+  actions: read
   contents: write
   issues: write
   pages: write
@@ -17,7 +18,76 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  check-already-ran:
+    runs-on: ubuntu-latest
+    outputs:
+      should_run: ${{ steps.guard.outputs.should_run }}
+    steps:
+      - name: Check if weekly review already ran today
+        id: guard
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          EVENT_NAME: ${{ github.event_name }}
+          CURRENT_RUN_ID: ${{ github.run_id }}
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          if [ "$EVENT_NAME" != "schedule" ]; then
+            echo "Manual or non-schedule trigger ($EVENT_NAME); proceeding."
+            echo "should_run=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          RUNS_JSON="$(gh run list \
+            --repo "${{ github.repository }}" \
+            --workflow="weekly_model_review.yml" \
+            --branch "$BRANCH" \
+            --limit 10 \
+            --json databaseId,status,conclusion,createdAt 2>/dev/null || echo '[]')"
+
+          SHOULD_RUN="$(RUNS_JSON="$RUNS_JSON" python3 - <<'PY'
+          import json, os
+          from datetime import datetime, timezone
+          from zoneinfo import ZoneInfo
+
+          tz = ZoneInfo("America/Chicago")
+          today = datetime.now(timezone.utc).astimezone(tz).date()
+          current_id = str(os.environ.get("CURRENT_RUN_ID", ""))
+
+          try:
+              runs = json.loads(os.environ.get("RUNS_JSON", "[]"))
+          except Exception:
+              print("true")
+              raise SystemExit(0)
+
+          for run in runs:
+              if str(run.get("databaseId", "")) == current_id:
+                  continue
+              created = run.get("createdAt")
+              if not created:
+                  continue
+              dt = datetime.fromisoformat(created.replace("Z", "+00:00")).astimezone(tz)
+              if dt.date() != today:
+                  continue
+              status = (run.get("status") or "").lower()
+              conclusion = (run.get("conclusion") or "").lower()
+              if conclusion == "success" or status in {"in_progress", "queued"}:
+                  print("false")
+                  raise SystemExit(0)
+
+          print("true")
+          PY
+          )"
+
+          if [ "$SHOULD_RUN" = "false" ]; then
+            echo "Skipping scheduled run: a weekly review run already succeeded or is active today (America/Chicago)."
+          else
+            echo "No prior successful/active weekly review run found today; proceeding."
+          fi
+          echo "should_run=$SHOULD_RUN" >> "$GITHUB_OUTPUT"
+
   weekly-review-and-deploy:
+    needs: check-already-ran
+    if: ${{ needs.check-already-ran.outputs.should_run == 'true' }}
     runs-on: ubuntu-latest
     env:
       ACTIONS_ALLOW_USE_UNSECURE_NODE_VERSION: "true"
