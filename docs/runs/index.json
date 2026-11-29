@@ -1,5 +1,11 @@
 [
   {
+    "run_id": "2026-11-29_03-24-32",
+    "timestamp": "2026-11-29 03:24:27",
+    "run_type": "LIVE_PROSPECTIVE",
+    "trigger": "Daily Forecast Batch Execution (2026-11-29 03:24:27)"
+  },
+  {
     "run_id": "2026-11-28_17-59-21",
     "timestamp": "2026-11-28 17:57:45",
     "run_type": "LIVE_PROSPECTIVE",
@@ -592,11 +598,5 @@
     "timestamp": "2026-10-30 02:59:15",
     "run_type": "LIVE_PROSPECTIVE",
     "trigger": "Daily Forecast Batch Execution (2026-10-30 02:59:15)"
-  },
-  {
-    "run_id": "2026-10-29_23-59-10",
-    "timestamp": "2026-10-29 02:01:49",
-    "run_type": "LIVE_PROSPECTIVE",
-    "trigger": "Daily Forecast Batch Execution (2026-10-29 02:01:49)"
   }
 ]
