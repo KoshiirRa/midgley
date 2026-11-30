@@ -1,6 +1,6 @@
 {
   "status": "success",
-  "timestamp": "2026-11-29T18:40:57.220517",
+  "timestamp": "2026-11-30T03:52:32.630228",
   "locale": {
     "code": "cincinnati",
     "region_id": "Cincinnati_OH",
@@ -18,7 +18,7 @@
       "served_granularity": "METRO",
       "is_fallback_granularity": false,
       "cache_status": "HIT_FRESH",
-      "timestamp": "2026-11-29T18:40:09Z"
+      "timestamp": "2026-11-30T03:52:02Z"
     },
     "cache_hit": false,
     "cache_age_seconds": 0.0,
@@ -29,27 +29,27 @@
     "forecast_horizon_days": 5,
     "target_date": "2026-12-04",
     "current_base_price": 2.836,
-    "predicted_price_per_gal": 2.988,
-    "expected_change_dollars": 0.152,
-    "expected_change_percent": 5.36,
+    "predicted_price_per_gal": 2.986,
+    "expected_change_dollars": 0.15,
+    "expected_change_percent": 5.29,
     "projected_direction": "UP",
-    "prediction_lower_95ci": 2.579,
-    "prediction_upper_95ci": 3.397,
+    "prediction_lower_95ci": 2.63,
+    "prediction_upper_95ci": 3.342,
     "calibration_method": "conformal",
-    "calibration_sample_size": 64,
-    "directional_hit_rate_historical": 0.5,
-    "historical_mae_dollars": 0.1688,
-    "evaluation_sample_size": 32,
-    "day_1_price": 2.882,
-    "day_2_price": 2.918,
+    "calibration_sample_size": 68,
+    "directional_hit_rate_historical": 0.6207,
+    "historical_mae_dollars": 0.1529,
+    "evaluation_sample_size": 29,
+    "day_1_price": 2.866,
+    "day_2_price": 2.916,
     "day_3_price": 2.947,
     "day_4_price": 2.97,
-    "day_5_price": 2.988,
+    "day_5_price": 2.986,
     "feature_attributions": {
       "regional_logistics": {
         "name": "Regional Logistics & Hub Delivery",
         "category": "regional_logistics",
-        "delta_dollars": 0.053,
+        "delta_dollars": 0.052,
         "share_pct": 35.0,
         "direction": "UP",
         "description": "Delivery hub rack margin expansion & pipeline/barge throughput constraints"
@@ -57,7 +57,7 @@
       "refining_crack_margin": {
         "name": "Refining Yield & Crack Spread",
         "category": "refining_crack_margin",
-        "delta_dollars": 0.038,
+        "delta_dollars": 0.037,
         "share_pct": 25.0,
         "direction": "UP",
         "description": "3-2-1 refining crack margin expansion & regional plant utilization tightness"
@@ -81,7 +81,7 @@
       "weather_environmental": {
         "name": "Weather & Environmental Signals",
         "category": "weather_environmental",
-        "delta_dollars": 0.008,
+        "delta_dollars": 0.007,
         "share_pct": 5.0,
         "direction": "UP",
         "description": "NOAA severe weather risks, convective alerts & freeze warnings"
@@ -89,28 +89,28 @@
       "unstructured_sentiment": {
         "name": "Unstructured Intelligence & Sentiment",
         "category": "unstructured_sentiment",
-        "delta_dollars": 0.008,
+        "delta_dollars": 0.009,
         "share_pct": 5.0,
         "direction": "UP",
         "description": "Geopolitical supply risk news & executive social media hawkish posts"
       }
     },
     "driver_breakdown": {
-      "summary_text": "Cincinnati OH forecast +$0.152/gal (+5.36%): Driven primarily by Regional Logistics & Hub Delivery (+$0.053/gal), Refining Yield & Crack Spread (+$0.038/gal).",
+      "summary_text": "Cincinnati OH forecast +$0.150/gal (+5.29%): Driven primarily by Regional Logistics & Hub Delivery (+$0.052/gal), Refining Yield & Crack Spread (+$0.037/gal).",
       "key_drivers": [
         {
           "category": "Regional Logistics & Hub Delivery",
           "description": "Delivery hub rack margin expansion & pipeline/barge throughput constraints",
-          "impact_dollars": 0.053,
-          "impact_pct": 1.87,
+          "impact_dollars": 0.052,
+          "impact_pct": 1.83,
           "share_pct": 35.0,
           "direction": "UP"
         },
         {
           "category": "Refining Yield & Crack Spread",
           "description": "3-2-1 refining crack margin expansion & regional plant utilization tightness",
-          "impact_dollars": 0.038,
-          "impact_pct": 1.34,
+          "impact_dollars": 0.037,
+          "impact_pct": 1.3,
           "share_pct": 25.0,
           "direction": "UP"
         },
@@ -131,18 +131,18 @@
           "direction": "UP"
         },
         {
-          "category": "Weather & Environmental Signals",
-          "description": "NOAA severe weather risks, convective alerts & freeze warnings",
-          "impact_dollars": 0.008,
-          "impact_pct": 0.28,
+          "category": "Unstructured Intelligence & Sentiment",
+          "description": "Geopolitical supply risk news & executive social media hawkish posts",
+          "impact_dollars": 0.009,
+          "impact_pct": 0.32,
           "share_pct": 5.0,
           "direction": "UP"
         },
         {
-          "category": "Unstructured Intelligence & Sentiment",
-          "description": "Geopolitical supply risk news & executive social media hawkish posts",
-          "impact_dollars": 0.008,
-          "impact_pct": 0.28,
+          "category": "Weather & Environmental Signals",
+          "description": "NOAA severe weather risks, convective alerts & freeze warnings",
+          "impact_dollars": 0.007,
+          "impact_pct": 0.25,
           "share_pct": 5.0,
           "direction": "UP"
         }
@@ -153,16 +153,16 @@
     {
       "category": "Regional Logistics & Hub Delivery",
       "description": "Delivery hub rack margin expansion & pipeline/barge throughput constraints",
-      "impact_dollars": 0.053,
-      "impact_pct": 1.87,
+      "impact_dollars": 0.052,
+      "impact_pct": 1.83,
       "share_pct": 35.0,
       "direction": "UP"
     },
     {
       "category": "Refining Yield & Crack Spread",
       "description": "3-2-1 refining crack margin expansion & regional plant utilization tightness",
-      "impact_dollars": 0.038,
-      "impact_pct": 1.34,
+      "impact_dollars": 0.037,
+      "impact_pct": 1.3,
       "share_pct": 25.0,
       "direction": "UP"
     },
@@ -183,29 +183,29 @@
       "direction": "UP"
     },
     {
-      "category": "Weather & Environmental Signals",
-      "description": "NOAA severe weather risks, convective alerts & freeze warnings",
-      "impact_dollars": 0.008,
-      "impact_pct": 0.28,
+      "category": "Unstructured Intelligence & Sentiment",
+      "description": "Geopolitical supply risk news & executive social media hawkish posts",
+      "impact_dollars": 0.009,
+      "impact_pct": 0.32,
       "share_pct": 5.0,
       "direction": "UP"
     },
     {
-      "category": "Unstructured Intelligence & Sentiment",
-      "description": "Geopolitical supply risk news & executive social media hawkish posts",
-      "impact_dollars": 0.008,
-      "impact_pct": 0.28,
+      "category": "Weather & Environmental Signals",
+      "description": "NOAA severe weather risks, convective alerts & freeze warnings",
+      "impact_dollars": 0.007,
+      "impact_pct": 0.25,
       "share_pct": 5.0,
       "direction": "UP"
     }
   ],
   "driver_breakdown": {
-    "summary_text": "Cincinnati OH forecast +$0.152/gal (+5.36%): Driven primarily by Regional Logistics & Hub Delivery (+$0.053/gal), Refining Yield & Crack Spread (+$0.038/gal).",
+    "summary_text": "Cincinnati OH forecast +$0.150/gal (+5.29%): Driven primarily by Regional Logistics & Hub Delivery (+$0.052/gal), Refining Yield & Crack Spread (+$0.037/gal).",
     "components": {
       "regional_logistics": {
         "name": "Regional Logistics & Hub Delivery",
         "category": "regional_logistics",
-        "delta_dollars": 0.053,
+        "delta_dollars": 0.052,
         "share_pct": 35.0,
         "direction": "UP",
         "description": "Delivery hub rack margin expansion & pipeline/barge throughput constraints"
@@ -213,7 +213,7 @@
       "refining_crack_margin": {
         "name": "Refining Yield & Crack Spread",
         "category": "refining_crack_margin",
-        "delta_dollars": 0.038,
+        "delta_dollars": 0.037,
         "share_pct": 25.0,
         "direction": "UP",
         "description": "3-2-1 refining crack margin expansion & regional plant utilization tightness"
@@ -237,7 +237,7 @@
       "weather_environmental": {
         "name": "Weather & Environmental Signals",
         "category": "weather_environmental",
-        "delta_dollars": 0.008,
+        "delta_dollars": 0.007,
         "share_pct": 5.0,
         "direction": "UP",
         "description": "NOAA severe weather risks, convective alerts & freeze warnings"
@@ -245,7 +245,7 @@
       "unstructured_sentiment": {
         "name": "Unstructured Intelligence & Sentiment",
         "category": "unstructured_sentiment",
-        "delta_dollars": 0.008,
+        "delta_dollars": 0.009,
         "share_pct": 5.0,
         "direction": "UP",
         "description": "Geopolitical supply risk news & executive social media hawkish posts"
