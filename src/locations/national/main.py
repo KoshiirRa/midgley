@@ -126,9 +126,9 @@ def run_national_pipeline(use_llm_api: bool = False, model_type: str = "ridge"):
     last_date = market_df['date'].iloc[-1]
     current_live_price = float(market_df['gasoline_rbob'].iloc[-1])
 
-    # Read ledger once for backfill skip check and closed-loop 14-day degradation guardrail (Issue #732)
+    # Read ledger once for backfill skip check and closed-loop 14-day two-stage live skill guardrail (Issues #732, #778)
     ph = pd.DataFrame()
-    national_guardrail_active = False
+    sb_nat = None
     if os.path.exists("data/prediction_history.csv"):
         try:
             from src.prediction_logger import read_prediction_history, compute_rolling_scoreboard_metrics
@@ -140,16 +140,10 @@ def run_national_pipeline(use_llm_api: bool = False, model_type: str = "ridge"):
                     include_retroactive=False,
                     df=ph
                 )
-                if sb_nat.get("total_evaluations", 0) >= 10 and sb_nat.get("model_uplift_mae_pct", 0.0) < -2.0:
-                    national_guardrail_active = True
-                    logger.info(
-                        f"Closed-loop degradation guardrail active for National "
-                        f"(14d live uplift={sb_nat.get('model_uplift_mae_pct'):+.2f}%)"
-                    )
         except Exception as e:
             logger.debug(f"Notice inspecting prediction history for National: {e}")
 
-    from src.models import apply_gated_persistence_blending
+    from src.models import apply_live_skill_guardrail
 
     for h in [1, 2, 3, 4, 5]:
         h_res = multi_horizon_results.get(h)
@@ -182,15 +176,21 @@ def run_national_pipeline(use_llm_api: bool = False, model_type: str = "ridge"):
         # Construct today's live prediction row
         live_pred = float(h_res['live_pred_price'])
         live_quant_pred = float(h_res.get('live_pred_quant_price', live_pred))
-        if national_guardrail_active:
-            live_pred = apply_gated_persistence_blending(
-                raw_pred_price=live_pred,
-                current_base_price=current_live_price,
-                lambda_vol=1.0,
-                guardrail_active=True,
-                guardrail_alpha=0.5
-            )
+        live_pred, live_guard_meta = apply_live_skill_guardrail(
+            raw_hybrid_price=live_pred,
+            raw_quant_price=live_quant_pred,
+            current_base_price=current_live_price,
+            live_scoreboard=sb_nat
+        )
+        if live_guard_meta["live_guardrail_active"]:
             h_res['live_pred_price'] = live_pred
+            h_res['live_guardrail_meta'] = live_guard_meta
+            logger.info(
+                f"Closed-loop live skill guardrail active for National h={h} "
+                f"(event_w={live_guard_meta['live_event_weight']:.2f}, "
+                f"persistence_blended={live_guard_meta['persistence_blended']}, "
+                f"eff_uplift={live_guard_meta['effective_uplift_pct']:+.2f}%)"
+            )
         h_today_df = pd.DataFrame([{
             'date': last_date,
             'current_price': current_live_price,
