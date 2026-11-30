@@ -3627,7 +3627,7 @@
     "error": "HTTP Error 523: UNKNOWN"
   },
   "https://news.google.com/rss/articles/CBMif0FVX3lxTE9HX0R1YmZqMlhmRHR3V1BMbWxYX3E2b0tvbEhzNU1PcnJxVlBmdHNrSWR1bFZRcEs5b1FPTjVuM0lFM0xpcDJYRjJLY3paaG1aNVZBbW52N0g1anhxQ3E1SXF4TjZBNmZ1R3gxNHBmUVFIQko1OXJMQmJiVHFoS0XSAYQBQVVfeXFMTVNWNy1YUG5OelF3ZGJBdmRMRlFYTXQ3LW1MYTZOSlpJNk04cFRtejlzbDBZSjNaZjZDdTBjbmtIZG1rWlBnaERiUHNia3JaemhKcmZsRnZEcmJ2SUNRcWpicFBsU05xYi1YTFQtajhaWnY2dnZHdFZuSEExZjlMNXd6VHUy?oc=5": {
-    "timestamp": "2026-10-03T02:45:20.330531+00:00",
+    "timestamp": "2026-11-30T01:51:14.143452+00:00",
     "status": "FALLBACK_PENDING",
     "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTE9HX0R1YmZqMlhmRHR3V1BMbWxYX3E2b0tvbEhzNU1PcnJxVlBmdHNrSWR1bFZRcEs5b1FPTjVuM0lFM0xpcDJYRjJLY3paaG1aNVZBbW52N0g1anhxQ3E1SXF4TjZBNmZ1R3gxNHBmUVFIQko1OXJMQmJiVHFoS0XSAYQBQVVfeXFMTVNWNy1YUG5OelF3ZGJBdmRMRlFYTXQ3LW1MYTZOSlpJNk04cFRtejlzbDBZSjNaZjZDdTBjbmtIZG1rWlBnaERiUHNia3JaemhKcmZsRnZEcmJ2SUNRcWpicFBsU05xYi1YTFQtajhaWnY2dnZHdFZuSEExZjlMNXd6VHUy?oc=5",
     "canonical_url": "https://news.google.com/rss/articles/CBMif0FVX3lxTE9HX0R1YmZqMlhmRHR3V1BMbWxYX3E2b0tvbEhzNU1PcnJxVlBmdHNrSWR1bFZRcEs5b1FPTjVuM0lFM0xpcDJYRjJLY3paaG1aNVZBbW52N0g1anhxQ3E1SXF4TjZBNmZ1R3gxNHBmUVFIQko1OXJMQmJiVHFoS0XSAYQBQVVfeXFMTVNWNy1YUG5OelF3ZGJBdmRMRlFYTXQ3LW1MYTZOSlpJNk04cFRtejlzbDBZSjNaZjZDdTBjbmtIZG1rWlBnaERiUHNia3JaemhKcmZsRnZEcmJ2SUNRcWpicFBsU05xYi1YTFQtajhaWnY2dnZHdFZuSEExZjlMNXd6VHUy?oc=5",
@@ -27079,6 +27079,34 @@
     "canonical_url": "https://news.google.com/rss/articles/CBMiaEFVX3lxTE16R2tBOC1LdDVGcmFNei1fSHVTODllc1lDanJCN3N5NmRZMWFpakMwU1BWZHJmTkc1ZkduTEhIcFk1NHFMYkN0ZlgxYWd5NFRnVF9RTlhXdWFQaDJ1ek5uTXk4ekpIeklL?oc=5",
     "headline": "Israel Cuts Gasoline Prices to NIS 7.61 Per Liter - bsinews.id",
     "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMiaEFVX3lxTE16R2tBOC1LdDVGcmFNei1fSHVTODllc1lDanJCN3N5NmRZMWFpakMwU1BWZHJmTkc1ZkduTEhIcFk1NHFMYkN0ZlgxYWd5NFRnVF9RTlhXdWFQaDJ1ek5uTXk4ekpIeklL?oc=5",
+    "error": "HTTP Error 429: TOO MANY REQUESTS"
+  },
+  "https://news.google.com/rss/articles/CBMi6wFBVV95cUxQaGo0anFTSkV0NnNidzY4d1lxcmJmYU16cURBUlFxLTdfMkJKckZoSDYwVGhpMVV6UGZpQURjbEZpV3o0bl8wanEySjVXV3ZNRzduNDY2NC1IY2NCZVdQdU41dE1RX25GcmRUME5YdlpSMjJiWWtZS0NkbVowTHBSOUZlblFJV3JHZ3ZfaGlhbFBUc0lGWTBnSEVkSWJycHlmeXBzeHkyZlFfVXFjcktFS1FSV2RtaWc0cjVPZjJBT0R0aUx4QWVySlZlMWdINGlzLXVVNUhQc2JkQXp4TXYxNTFxNV9sd1dyd2lJ?oc=5": {
+    "timestamp": "2026-11-30T01:51:23.337084+00:00",
+    "status": "FALLBACK_PENDING",
+    "url": "https://news.google.com/rss/articles/CBMi6wFBVV95cUxQaGo0anFTSkV0NnNidzY4d1lxcmJmYU16cURBUlFxLTdfMkJKckZoSDYwVGhpMVV6UGZpQURjbEZpV3o0bl8wanEySjVXV3ZNRzduNDY2NC1IY2NCZVdQdU41dE1RX25GcmRUME5YdlpSMjJiWWtZS0NkbVowTHBSOUZlblFJV3JHZ3ZfaGlhbFBUc0lGWTBnSEVkSWJycHlmeXBzeHkyZlFfVXFjcktFS1FSV2RtaWc0cjVPZjJBT0R0aUx4QWVySlZlMWdINGlzLXVVNUhQc2JkQXp4TXYxNTFxNV9sd1dyd2lJ?oc=5",
+    "canonical_url": "https://news.google.com/rss/articles/CBMi6wFBVV95cUxQaGo0anFTSkV0NnNidzY4d1lxcmJmYU16cURBUlFxLTdfMkJKckZoSDYwVGhpMVV6UGZpQURjbEZpV3o0bl8wanEySjVXV3ZNRzduNDY2NC1IY2NCZVdQdU41dE1RX25GcmRUME5YdlpSMjJiWWtZS0NkbVowTHBSOUZlblFJV3JHZ3ZfaGlhbFBUc0lGWTBnSEVkSWJycHlmeXBzeHkyZlFfVXFjcktFS1FSV2RtaWc0cjVPZjJBT0R0aUx4QWVySlZlMWdINGlzLXVVNUhQc2JkQXp4TXYxNTFxNV9sd1dyd2lJ?oc=5",
+    "headline": "Where to find the cheapest fuel in Penrith - The Daily Telegraph",
+    "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMi6wFBVV95cUxQaGo0anFTSkV0NnNidzY4d1lxcmJmYU16cURBUlFxLTdfMkJKckZoSDYwVGhpMVV6UGZpQURjbEZpV3o0bl8wanEySjVXV3ZNRzduNDY2NC1IY2NCZVdQdU41dE1RX25GcmRUME5YdlpSMjJiWWtZS0NkbVowTHBSOUZlblFJV3JHZ3ZfaGlhbFBUc0lGWTBnSEVkSWJycHlmeXBzeHkyZlFfVXFjcktFS1FSV2RtaWc0cjVPZjJBT0R0aUx4QWVySlZlMWdINGlzLXVVNUhQc2JkQXp4TXYxNTFxNV9sd1dyd2lJ?oc=5",
+    "error": "The read operation timed out"
+  },
+  "https://news.google.com/rss/articles/CBMiswFBVV95cUxNendjeFBQNzc1Mm9mNFRtZ0g2U3UyR0lkMnRuSEpicG4yRDk3QzZOcURnUUlGQVpXRHNqc0dUelBOV1I2dGhPaWtBcW90aDVDTThwNnpiTlBHcXJoSUtENUFfMmU4SDFhSzFoWWxVcU9wWTF4X284ZTh4QXlxYVZhZGVBMWdPZmlBZXI1ekFSdnpZMFNqT0RGTkNwRjQtcGhnUFo0ZjA1NjQtNDBLNW1TZGdSVdIBswFBVV95cUxNendjeFBQNzc1Mm9mNFRtZ0g2U3UyR0lkMnRuSEpicG4yRDk3QzZOcURnUUlGQVpXRHNqc0dUelBOV1I2dGhPaWtBcW90aDVDTThwNnpiTlBHcXJoSUtENUFfMmU4SDFhSzFoWWxVcU9wWTF4X284ZTh4QXlxYVZhZGVBMWdPZmlBZXI1ekFSdnpZMFNqT0RGTkNwRjQtcGhnUFo0ZjA1NjQtNDBLNW1TZGdSVQ?oc=5": {
+    "timestamp": "2026-11-30T01:51:30.628520+00:00",
+    "status": "FALLBACK_PENDING",
+    "url": "https://news.google.com/rss/articles/CBMiswFBVV95cUxNendjeFBQNzc1Mm9mNFRtZ0g2U3UyR0lkMnRuSEpicG4yRDk3QzZOcURnUUlGQVpXRHNqc0dUelBOV1I2dGhPaWtBcW90aDVDTThwNnpiTlBHcXJoSUtENUFfMmU4SDFhSzFoWWxVcU9wWTF4X284ZTh4QXlxYVZhZGVBMWdPZmlBZXI1ekFSdnpZMFNqT0RGTkNwRjQtcGhnUFo0ZjA1NjQtNDBLNW1TZGdSVdIBswFBVV95cUxNendjeFBQNzc1Mm9mNFRtZ0g2U3UyR0lkMnRuSEpicG4yRDk3QzZOcURnUUlGQVpXRHNqc0dUelBOV1I2dGhPaWtBcW90aDVDTThwNnpiTlBHcXJoSUtENUFfMmU4SDFhSzFoWWxVcU9wWTF4X284ZTh4QXlxYVZhZGVBMWdPZmlBZXI1ekFSdnpZMFNqT0RGTkNwRjQtcGhnUFo0ZjA1NjQtNDBLNW1TZGdSVQ?oc=5",
+    "canonical_url": "https://news.google.com/rss/articles/CBMiswFBVV95cUxNendjeFBQNzc1Mm9mNFRtZ0g2U3UyR0lkMnRuSEpicG4yRDk3QzZOcURnUUlGQVpXRHNqc0dUelBOV1I2dGhPaWtBcW90aDVDTThwNnpiTlBHcXJoSUtENUFfMmU4SDFhSzFoWWxVcU9wWTF4X284ZTh4QXlxYVZhZGVBMWdPZmlBZXI1ekFSdnpZMFNqT0RGTkNwRjQtcGhnUFo0ZjA1NjQtNDBLNW1TZGdSVdIBswFBVV95cUxNendjeFBQNzc1Mm9mNFRtZ0g2U3UyR0lkMnRuSEpicG4yRDk3QzZOcURnUUlGQVpXRHNqc0dUelBOV1I2dGhPaWtBcW90aDVDTThwNnpiTlBHcXJoSUtENUFfMmU4SDFhSzFoWWxVcU9wWTF4X284ZTh4QXlxYVZhZGVBMWdPZmlBZXI1ekFSdnpZMFNqT0RGTkNwRjQtcGhnUFo0ZjA1NjQtNDBLNW1TZGdSVQ?oc=5",
+    "headline": "Local Average Gas Ease Heading Out Of Thanksgiving Holiday Weekend - KWKT - FOX 44",
+    "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMiswFBVV95cUxNendjeFBQNzc1Mm9mNFRtZ0g2U3UyR0lkMnRuSEpicG4yRDk3QzZOcURnUUlGQVpXRHNqc0dUelBOV1I2dGhPaWtBcW90aDVDTThwNnpiTlBHcXJoSUtENUFfMmU4SDFhSzFoWWxVcU9wWTF4X284ZTh4QXlxYVZhZGVBMWdPZmlBZXI1ekFSdnpZMFNqT0RGTkNwRjQtcGhnUFo0ZjA1NjQtNDBLNW1TZGdSVdIBswFBVV95cUxNendjeFBQNzc1Mm9mNFRtZ0g2U3UyR0lkMnRuSEpicG4yRDk3QzZOcURnUUlGQVpXRHNqc0dUelBOV1I2dGhPaWtBcW90aDVDTThwNnpiTlBHcXJoSUtENUFfMmU4SDFhSzFoWWxVcU9wWTF4X284ZTh4QXlxYVZhZGVBMWdPZmlBZXI1ekFSdnpZMFNqT0RGTkNwRjQtcGhnUFo0ZjA1NjQtNDBLNW1TZGdSVQ?oc=5",
+    "error": "The read operation timed out"
+  },
+  "https://news.google.com/rss/articles/CBMiZ0FVX3lxTFBPeXZwbzB3VHdXOFdaSnJac2lFM29heWJlUFlTX3JmdHZrdnlLbF9BaWpMNFNwZGVTeHlIM191c2V4RS1yay1Xd1g4VGZXVEYwTmcwbHFRYmsxLUhvLXlBa2xNQ0c4dUk?oc=5": {
+    "timestamp": "2026-11-30T01:51:32.325807+00:00",
+    "status": "FALLBACK_PENDING",
+    "http_status": 429,
+    "url": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTFBPeXZwbzB3VHdXOFdaSnJac2lFM29heWJlUFlTX3JmdHZrdnlLbF9BaWpMNFNwZGVTeHlIM191c2V4RS1yay1Xd1g4VGZXVEYwTmcwbHFRYmsxLUhvLXlBa2xNQ0c4dUk?oc=5",
+    "canonical_url": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTFBPeXZwbzB3VHdXOFdaSnJac2lFM29heWJlUFlTX3JmdHZrdnlLbF9BaWpMNFNwZGVTeHlIM191c2V4RS1yay1Xd1g4VGZXVEYwTmcwbHFRYmsxLUhvLXlBa2xNQ0c4dUk?oc=5",
+    "headline": "Israel Cuts Gasoline Prices to NIS 7.61 on December 1 - cwibc.co.id",
+    "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMiZ0FVX3lxTFBPeXZwbzB3VHdXOFdaSnJac2lFM29heWJlUFlTX3JmdHZrdnlLbF9BaWpMNFNwZGVTeHlIM191c2V4RS1yay1Xd1g4VGZXVEYwTmcwbHFRYmsxLUhvLXlBa2xNQ0c4dUk?oc=5",
     "error": "HTTP Error 429: TOO MANY REQUESTS"
   }
 }
