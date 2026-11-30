@@ -1,10 +1,10 @@
 {
   "status": "success",
-  "timestamp": "2026-11-30T03:52:33.665260",
+  "timestamp": "2026-11-30T11:18:41.962690",
   "locales": {
     "national": {
       "status": "success",
-      "timestamp": "2026-11-30T03:52:31.392706",
+      "timestamp": "2026-11-30T11:18:39.713782",
       "locale": {
         "code": "national",
         "region_id": "National",
@@ -12,7 +12,7 @@
         "padd_region": "US National"
       },
       "live_lookup": {
-        "current_price_per_gal": 3.558,
+        "current_price_per_gal": 3.547,
         "source": "AAA National Daily CSV (US Average)",
         "provenance": {
           "source": "AAA National Daily CSV (US Average)",
@@ -22,7 +22,7 @@
           "served_granularity": "METRO",
           "is_fallback_granularity": true,
           "cache_status": "HIT_FRESH",
-          "timestamp": "2026-11-30T03:52:30Z"
+          "timestamp": "2026-11-30T11:18:39Z"
         },
         "cache_hit": false,
         "cache_age_seconds": 0.0,
@@ -32,23 +32,23 @@
         "model_version": "v1.6 Ipatieff",
         "forecast_horizon_days": 5,
         "target_date": "2026-12-04",
-        "current_base_price": 3.558,
-        "predicted_price_per_gal": 3.532,
+        "current_base_price": 3.547,
+        "predicted_price_per_gal": 3.521,
         "expected_change_dollars": -0.026,
         "expected_change_percent": -0.73,
         "projected_direction": "DOWN",
-        "prediction_lower_95ci": 3.064,
-        "prediction_upper_95ci": 4.0,
+        "prediction_lower_95ci": 3.053,
+        "prediction_upper_95ci": 3.989,
         "calibration_method": "conformal",
         "calibration_sample_size": 64,
         "directional_hit_rate_historical": 0.4688,
         "historical_mae_dollars": 0.1967,
         "evaluation_sample_size": 32,
-        "day_1_price": 3.553,
-        "day_2_price": 3.55,
-        "day_3_price": 3.545,
-        "day_4_price": 3.54,
-        "day_5_price": 3.532,
+        "day_1_price": 3.542,
+        "day_2_price": 3.539,
+        "day_3_price": 3.534,
+        "day_4_price": 3.53,
+        "day_5_price": 3.521,
         "feature_attributions": {
           "futures_commodity": {
             "name": "Futures & Commodity Benchmark",
@@ -259,7 +259,7 @@
     },
     "tulsa": {
       "status": "success",
-      "timestamp": "2026-11-30T03:52:31.696907",
+      "timestamp": "2026-11-30T11:18:40.145881",
       "locale": {
         "code": "tulsa",
         "region_id": "Tulsa_OK",
@@ -277,7 +277,7 @@
           "served_granularity": "METRO",
           "is_fallback_granularity": false,
           "cache_status": "HIT_FRESH",
-          "timestamp": "2026-11-30T03:52:02Z"
+          "timestamp": "2026-11-30T11:17:57Z"
         },
         "cache_hit": false,
         "cache_age_seconds": 0.0,
@@ -514,7 +514,7 @@
     },
     "oakland": {
       "status": "success",
-      "timestamp": "2026-11-30T03:52:32.007911",
+      "timestamp": "2026-11-30T11:18:40.431610",
       "locale": {
         "code": "oakland",
         "region_id": "Oakland_CA",
@@ -522,7 +522,7 @@
         "padd_region": "PADD 5 West Coast"
       },
       "live_lookup": {
-        "current_price_per_gal": 5.409,
+        "current_price_per_gal": 5.407,
         "source": "AAA Metro Daily CSV (Oakland, CA)",
         "provenance": {
           "source": "AAA Metro Daily CSV (Oakland, CA)",
@@ -532,7 +532,7 @@
           "served_granularity": "METRO",
           "is_fallback_granularity": false,
           "cache_status": "HIT_FRESH",
-          "timestamp": "2026-11-30T03:52:03Z"
+          "timestamp": "2026-11-30T11:18:05Z"
         },
         "cache_hit": false,
         "cache_age_seconds": 0.0,
@@ -542,23 +542,23 @@
         "model_version": "v1.6 Ipatieff",
         "forecast_horizon_days": 5,
         "target_date": "2026-12-04",
-        "current_base_price": 5.409,
-        "predicted_price_per_gal": 5.315,
+        "current_base_price": 5.407,
+        "predicted_price_per_gal": 5.313,
         "expected_change_dollars": -0.094,
         "expected_change_percent": -1.74,
         "projected_direction": "DOWN",
-        "prediction_lower_95ci": 4.762,
-        "prediction_upper_95ci": 5.868,
+        "prediction_lower_95ci": 4.76,
+        "prediction_upper_95ci": 5.866,
         "calibration_method": "conformal",
         "calibration_sample_size": 68,
         "directional_hit_rate_historical": 0.6207,
         "historical_mae_dollars": 0.2719,
         "evaluation_sample_size": 29,
-        "day_1_price": 5.39,
-        "day_2_price": 5.371,
-        "day_3_price": 5.353,
-        "day_4_price": 5.334,
-        "day_5_price": 5.315,
+        "day_1_price": 5.388,
+        "day_2_price": 5.369,
+        "day_3_price": 5.351,
+        "day_4_price": 5.332,
+        "day_5_price": 5.313,
         "feature_attributions": {
           "tax_regulatory": {
             "name": "Tax & Regulatory Overhead",
@@ -769,7 +769,7 @@
     },
     "newark": {
       "status": "success",
-      "timestamp": "2026-11-30T03:52:32.320647",
+      "timestamp": "2026-11-30T11:18:40.717406",
       "locale": {
         "code": "newark",
         "region_id": "Newark_DE",
@@ -777,7 +777,7 @@
         "padd_region": "PADD 1B Central Atlantic"
       },
       "live_lookup": {
-        "current_price_per_gal": 3.543,
+        "current_price_per_gal": 3.537,
         "source": "AAA Metro Daily CSV (Wilmington-Newark (DE only), DE)",
         "provenance": {
           "source": "AAA Metro Daily CSV (Wilmington-Newark (DE only), DE)",
@@ -787,7 +787,7 @@
           "served_granularity": "METRO",
           "is_fallback_granularity": false,
           "cache_status": "HIT_FRESH",
-          "timestamp": "2026-11-30T03:52:02Z"
+          "timestamp": "2026-11-30T11:17:58Z"
         },
         "cache_hit": false,
         "cache_age_seconds": 0.0,
@@ -797,23 +797,23 @@
         "model_version": "v1.6 Ipatieff",
         "forecast_horizon_days": 5,
         "target_date": "2026-12-04",
-        "current_base_price": 3.543,
-        "predicted_price_per_gal": 3.404,
+        "current_base_price": 3.537,
+        "predicted_price_per_gal": 3.398,
         "expected_change_dollars": -0.139,
-        "expected_change_percent": -3.92,
+        "expected_change_percent": -3.93,
         "projected_direction": "DOWN",
-        "prediction_lower_95ci": 2.946,
-        "prediction_upper_95ci": 3.862,
+        "prediction_lower_95ci": 2.94,
+        "prediction_upper_95ci": 3.856,
         "calibration_method": "conformal",
         "calibration_sample_size": 68,
         "directional_hit_rate_historical": 0.6207,
         "historical_mae_dollars": 0.204,
         "evaluation_sample_size": 29,
-        "day_1_price": 3.515,
-        "day_2_price": 3.478,
-        "day_3_price": 3.453,
-        "day_4_price": 3.428,
-        "day_5_price": 3.404,
+        "day_1_price": 3.509,
+        "day_2_price": 3.471,
+        "day_3_price": 3.446,
+        "day_4_price": 3.422,
+        "day_5_price": 3.398,
         "feature_attributions": {
           "refining_crack_margin": {
             "name": "Refining Yield & Crack Spread",
@@ -865,13 +865,13 @@
           }
         },
         "driver_breakdown": {
-          "summary_text": "Newark DE forecast $-0.139/gal (-3.92%): Driven primarily by Refining Yield & Crack Spread ($-0.049/gal), Regional Logistics & Hub Delivery ($-0.035/gal).",
+          "summary_text": "Newark DE forecast $-0.139/gal (-3.93%): Driven primarily by Refining Yield & Crack Spread ($-0.049/gal), Regional Logistics & Hub Delivery ($-0.035/gal).",
           "key_drivers": [
             {
               "category": "Refining Yield & Crack Spread",
               "description": "Narrowing refining margins and elevated product yield",
               "impact_dollars": -0.049,
-              "impact_pct": -1.38,
+              "impact_pct": -1.39,
               "share_pct": 35.0,
               "direction": "DOWN"
             },
@@ -923,7 +923,7 @@
           "category": "Refining Yield & Crack Spread",
           "description": "Narrowing refining margins and elevated product yield",
           "impact_dollars": -0.049,
-          "impact_pct": -1.38,
+          "impact_pct": -1.39,
           "share_pct": 35.0,
           "direction": "DOWN"
         },
@@ -969,7 +969,7 @@
         }
       ],
       "driver_breakdown": {
-        "summary_text": "Newark DE forecast $-0.139/gal (-3.92%): Driven primarily by Refining Yield & Crack Spread ($-0.049/gal), Regional Logistics & Hub Delivery ($-0.035/gal).",
+        "summary_text": "Newark DE forecast $-0.139/gal (-3.93%): Driven primarily by Refining Yield & Crack Spread ($-0.049/gal), Regional Logistics & Hub Delivery ($-0.035/gal).",
         "components": {
           "refining_crack_margin": {
             "name": "Refining Yield & Crack Spread",
@@ -1024,7 +1024,7 @@
     },
     "cincinnati": {
       "status": "success",
-      "timestamp": "2026-11-30T03:52:32.630228",
+      "timestamp": "2026-11-30T11:18:41.006152",
       "locale": {
         "code": "cincinnati",
         "region_id": "Cincinnati_OH",
@@ -1032,7 +1032,7 @@
         "padd_region": "PADD 2 Midwest"
       },
       "live_lookup": {
-        "current_price_per_gal": 2.836,
+        "current_price_per_gal": 2.813,
         "source": "AAA Metro Daily CSV (Cincinnati (OH only), OH)",
         "provenance": {
           "source": "AAA Metro Daily CSV (Cincinnati (OH only), OH)",
@@ -1042,7 +1042,7 @@
           "served_granularity": "METRO",
           "is_fallback_granularity": false,
           "cache_status": "HIT_FRESH",
-          "timestamp": "2026-11-30T03:52:02Z"
+          "timestamp": "2026-11-30T11:17:58Z"
         },
         "cache_hit": false,
         "cache_age_seconds": 0.0,
@@ -1052,23 +1052,23 @@
         "model_version": "v1.6 Ipatieff",
         "forecast_horizon_days": 5,
         "target_date": "2026-12-04",
-        "current_base_price": 2.836,
-        "predicted_price_per_gal": 2.986,
+        "current_base_price": 2.813,
+        "predicted_price_per_gal": 2.963,
         "expected_change_dollars": 0.15,
-        "expected_change_percent": 5.29,
+        "expected_change_percent": 5.33,
         "projected_direction": "UP",
-        "prediction_lower_95ci": 2.63,
-        "prediction_upper_95ci": 3.342,
+        "prediction_lower_95ci": 2.607,
+        "prediction_upper_95ci": 3.319,
         "calibration_method": "conformal",
         "calibration_sample_size": 68,
         "directional_hit_rate_historical": 0.6207,
         "historical_mae_dollars": 0.1529,
         "evaluation_sample_size": 29,
-        "day_1_price": 2.866,
-        "day_2_price": 2.916,
-        "day_3_price": 2.947,
-        "day_4_price": 2.97,
-        "day_5_price": 2.986,
+        "day_1_price": 2.843,
+        "day_2_price": 2.893,
+        "day_3_price": 2.924,
+        "day_4_price": 2.947,
+        "day_5_price": 2.963,
         "feature_attributions": {
           "regional_logistics": {
             "name": "Regional Logistics & Hub Delivery",
@@ -1120,13 +1120,13 @@
           }
         },
         "driver_breakdown": {
-          "summary_text": "Cincinnati OH forecast +$0.150/gal (+5.29%): Driven primarily by Regional Logistics & Hub Delivery (+$0.052/gal), Refining Yield & Crack Spread (+$0.037/gal).",
+          "summary_text": "Cincinnati OH forecast +$0.150/gal (+5.33%): Driven primarily by Regional Logistics & Hub Delivery (+$0.052/gal), Refining Yield & Crack Spread (+$0.037/gal).",
           "key_drivers": [
             {
               "category": "Regional Logistics & Hub Delivery",
               "description": "Delivery hub rack margin expansion & pipeline/barge throughput constraints",
               "impact_dollars": 0.052,
-              "impact_pct": 1.83,
+              "impact_pct": 1.85,
               "share_pct": 35.0,
               "direction": "UP"
             },
@@ -1134,7 +1134,7 @@
               "category": "Refining Yield & Crack Spread",
               "description": "3-2-1 refining crack margin expansion & regional plant utilization tightness",
               "impact_dollars": 0.037,
-              "impact_pct": 1.3,
+              "impact_pct": 1.32,
               "share_pct": 25.0,
               "direction": "UP"
             },
@@ -1142,7 +1142,7 @@
               "category": "Futures & Commodity Benchmark",
               "description": "NYMEX RBOB futures momentum and Cushing WTI crude benchmark gains",
               "impact_dollars": 0.03,
-              "impact_pct": 1.06,
+              "impact_pct": 1.07,
               "share_pct": 20.0,
               "direction": "UP"
             },
@@ -1178,7 +1178,7 @@
           "category": "Regional Logistics & Hub Delivery",
           "description": "Delivery hub rack margin expansion & pipeline/barge throughput constraints",
           "impact_dollars": 0.052,
-          "impact_pct": 1.83,
+          "impact_pct": 1.85,
           "share_pct": 35.0,
           "direction": "UP"
         },
@@ -1186,7 +1186,7 @@
           "category": "Refining Yield & Crack Spread",
           "description": "3-2-1 refining crack margin expansion & regional plant utilization tightness",
           "impact_dollars": 0.037,
-          "impact_pct": 1.3,
+          "impact_pct": 1.32,
           "share_pct": 25.0,
           "direction": "UP"
         },
@@ -1194,7 +1194,7 @@
           "category": "Futures & Commodity Benchmark",
           "description": "NYMEX RBOB futures momentum and Cushing WTI crude benchmark gains",
           "impact_dollars": 0.03,
-          "impact_pct": 1.06,
+          "impact_pct": 1.07,
           "share_pct": 20.0,
           "direction": "UP"
         },
@@ -1224,7 +1224,7 @@
         }
       ],
       "driver_breakdown": {
-        "summary_text": "Cincinnati OH forecast +$0.150/gal (+5.29%): Driven primarily by Regional Logistics & Hub Delivery (+$0.052/gal), Refining Yield & Crack Spread (+$0.037/gal).",
+        "summary_text": "Cincinnati OH forecast +$0.150/gal (+5.33%): Driven primarily by Regional Logistics & Hub Delivery (+$0.052/gal), Refining Yield & Crack Spread (+$0.037/gal).",
         "components": {
           "regional_logistics": {
             "name": "Regional Logistics & Hub Delivery",
@@ -1279,7 +1279,7 @@
     },
     "greenville": {
       "status": "success",
-      "timestamp": "2026-11-30T03:52:32.734449",
+      "timestamp": "2026-11-30T11:18:41.103274",
       "locale": {
         "code": "greenville",
         "region_id": "Greenville_NC",
@@ -1287,7 +1287,7 @@
         "padd_region": "PADD 1C South Atlantic"
       },
       "live_lookup": {
-        "current_price_per_gal": 2.905,
+        "current_price_per_gal": 2.898,
         "source": "AAA State Daily CSV (NC)",
         "provenance": {
           "source": "AAA State Daily CSV (NC)",
@@ -1297,7 +1297,7 @@
           "served_granularity": "STATE",
           "is_fallback_granularity": true,
           "cache_status": "HIT_FRESH",
-          "timestamp": "2026-11-30T03:52:02Z"
+          "timestamp": "2026-11-30T11:18:00Z"
         },
         "cache_hit": false,
         "cache_age_seconds": 0.0,
@@ -1307,23 +1307,23 @@
         "model_version": "v1.6 Ipatieff",
         "forecast_horizon_days": 5,
         "target_date": "2026-12-05",
-        "current_base_price": 2.905,
-        "predicted_price_per_gal": 2.905,
+        "current_base_price": 2.898,
+        "predicted_price_per_gal": 2.898,
         "expected_change_dollars": 0.0,
         "expected_change_percent": 0.0,
         "projected_direction": "FLAT",
-        "prediction_lower_95ci": 2.5663,
-        "prediction_upper_95ci": 3.2437,
+        "prediction_lower_95ci": 2.5593,
+        "prediction_upper_95ci": 3.2367,
         "calibration_method": "conformal",
         "calibration_sample_size": 24,
         "directional_hit_rate_historical": 0.3333,
         "historical_mae_dollars": 0.1737,
         "evaluation_sample_size": 24,
-        "day_1_price": 2.905,
-        "day_2_price": 2.905,
-        "day_3_price": 2.905,
-        "day_4_price": 2.905,
-        "day_5_price": 2.905,
+        "day_1_price": 2.898,
+        "day_2_price": 2.898,
+        "day_3_price": 2.898,
+        "day_4_price": 2.898,
+        "day_5_price": 2.898,
         "feature_attributions": {
           "regional_logistics": {
             "name": "Regional Logistics & Hub Delivery",
@@ -1534,7 +1534,7 @@
     },
     "charlotte": {
       "status": "success",
-      "timestamp": "2026-11-30T03:52:33.043494",
+      "timestamp": "2026-11-30T11:18:41.391234",
       "locale": {
         "code": "charlotte",
         "region_id": "Charlotte_NC",
@@ -1542,7 +1542,7 @@
         "padd_region": "PADD 1C South Atlantic"
       },
       "live_lookup": {
-        "current_price_per_gal": 2.859,
+        "current_price_per_gal": 2.856,
         "source": "AAA Metro Daily CSV (Charlotte-Gastonia-Rock Hill (NC only), NC)",
         "provenance": {
           "source": "AAA Metro Daily CSV (Charlotte-Gastonia-Rock Hill (NC only), NC)",
@@ -1552,7 +1552,7 @@
           "served_granularity": "METRO",
           "is_fallback_granularity": false,
           "cache_status": "HIT_FRESH",
-          "timestamp": "2026-11-30T03:52:03Z"
+          "timestamp": "2026-11-30T11:18:01Z"
         },
         "cache_hit": false,
         "cache_age_seconds": 0.0,
@@ -1562,23 +1562,23 @@
         "model_version": "v1.6 Ipatieff",
         "forecast_horizon_days": 5,
         "target_date": "2026-12-04",
-        "current_base_price": 2.859,
-        "predicted_price_per_gal": 2.8,
+        "current_base_price": 2.856,
+        "predicted_price_per_gal": 2.797,
         "expected_change_dollars": -0.059,
-        "expected_change_percent": -2.06,
+        "expected_change_percent": -2.07,
         "projected_direction": "DOWN",
-        "prediction_lower_95ci": 2.303,
-        "prediction_upper_95ci": 3.297,
+        "prediction_lower_95ci": 2.3,
+        "prediction_upper_95ci": 3.294,
         "calibration_method": "conformal",
         "calibration_sample_size": 68,
         "directional_hit_rate_historical": 0.5517,
         "historical_mae_dollars": 0.2299,
         "evaluation_sample_size": 29,
-        "day_1_price": 2.847,
-        "day_2_price": 2.832,
-        "day_3_price": 2.821,
-        "day_4_price": 2.81,
-        "day_5_price": 2.8,
+        "day_1_price": 2.844,
+        "day_2_price": 2.829,
+        "day_3_price": 2.817,
+        "day_4_price": 2.807,
+        "day_5_price": 2.797,
         "feature_attributions": {
           "regional_logistics": {
             "name": "Regional Logistics & Hub Delivery",
@@ -1630,7 +1630,7 @@
           }
         },
         "driver_breakdown": {
-          "summary_text": "Charlotte NC forecast $-0.059/gal (-2.06%): Driven primarily by Regional Logistics & Hub Delivery ($-0.024/gal), Futures & Commodity Benchmark ($-0.015/gal).",
+          "summary_text": "Charlotte NC forecast $-0.059/gal (-2.07%): Driven primarily by Regional Logistics & Hub Delivery ($-0.024/gal), Futures & Commodity Benchmark ($-0.015/gal).",
           "key_drivers": [
             {
               "category": "Regional Logistics & Hub Delivery",
@@ -1644,7 +1644,7 @@
               "category": "Futures & Commodity Benchmark",
               "description": "Softening NYMEX energy futures contract prices",
               "impact_dollars": -0.015,
-              "impact_pct": -0.52,
+              "impact_pct": -0.53,
               "share_pct": 25.0,
               "direction": "DOWN"
             },
@@ -1652,7 +1652,7 @@
               "category": "Refining Yield & Crack Spread",
               "description": "Narrowing refining margins and elevated product yield",
               "impact_dollars": -0.009,
-              "impact_pct": -0.31,
+              "impact_pct": -0.32,
               "share_pct": 15.0,
               "direction": "DOWN"
             },
@@ -1668,7 +1668,7 @@
               "category": "Unstructured Intelligence & Sentiment",
               "description": "OPEC price pressure talkdown & dovish geopolitical news",
               "impact_dollars": -0.003,
-              "impact_pct": -0.1,
+              "impact_pct": -0.11,
               "share_pct": 5.0,
               "direction": "DOWN"
             },
@@ -1696,7 +1696,7 @@
           "category": "Futures & Commodity Benchmark",
           "description": "Softening NYMEX energy futures contract prices",
           "impact_dollars": -0.015,
-          "impact_pct": -0.52,
+          "impact_pct": -0.53,
           "share_pct": 25.0,
           "direction": "DOWN"
         },
@@ -1704,7 +1704,7 @@
           "category": "Refining Yield & Crack Spread",
           "description": "Narrowing refining margins and elevated product yield",
           "impact_dollars": -0.009,
-          "impact_pct": -0.31,
+          "impact_pct": -0.32,
           "share_pct": 15.0,
           "direction": "DOWN"
         },
@@ -1720,7 +1720,7 @@
           "category": "Unstructured Intelligence & Sentiment",
           "description": "OPEC price pressure talkdown & dovish geopolitical news",
           "impact_dollars": -0.003,
-          "impact_pct": -0.1,
+          "impact_pct": -0.11,
           "share_pct": 5.0,
           "direction": "DOWN"
         },
@@ -1734,7 +1734,7 @@
         }
       ],
       "driver_breakdown": {
-        "summary_text": "Charlotte NC forecast $-0.059/gal (-2.06%): Driven primarily by Regional Logistics & Hub Delivery ($-0.024/gal), Futures & Commodity Benchmark ($-0.015/gal).",
+        "summary_text": "Charlotte NC forecast $-0.059/gal (-2.07%): Driven primarily by Regional Logistics & Hub Delivery ($-0.024/gal), Futures & Commodity Benchmark ($-0.015/gal).",
         "components": {
           "regional_logistics": {
             "name": "Regional Logistics & Hub Delivery",
@@ -1789,7 +1789,7 @@
     },
     "port_st_lucie": {
       "status": "success",
-      "timestamp": "2026-11-30T03:52:33.354215",
+      "timestamp": "2026-11-30T11:18:41.675134",
       "locale": {
         "code": "port_st_lucie",
         "region_id": "Port_St_Lucie_FL",
@@ -1797,7 +1797,7 @@
         "padd_region": "PADD 1C South Atlantic"
       },
       "live_lookup": {
-        "current_price_per_gal": 3.329,
+        "current_price_per_gal": 3.317,
         "source": "AAA Metro Daily CSV (Port St. Lucie, FL)",
         "provenance": {
           "source": "AAA Metro Daily CSV (Port St. Lucie, FL)",
@@ -1807,7 +1807,7 @@
           "served_granularity": "METRO",
           "is_fallback_granularity": false,
           "cache_status": "HIT_FRESH",
-          "timestamp": "2026-11-30T03:52:03Z"
+          "timestamp": "2026-11-30T11:18:01Z"
         },
         "cache_hit": false,
         "cache_age_seconds": 0.0,
@@ -1817,23 +1817,23 @@
         "model_version": "v1.6 Ipatieff",
         "forecast_horizon_days": 5,
         "target_date": "2026-12-04",
-        "current_base_price": 3.329,
-        "predicted_price_per_gal": 3.293,
+        "current_base_price": 3.317,
+        "predicted_price_per_gal": 3.281,
         "expected_change_dollars": -0.036,
-        "expected_change_percent": -1.08,
+        "expected_change_percent": -1.09,
         "projected_direction": "DOWN",
-        "prediction_lower_95ci": 2.877,
-        "prediction_upper_95ci": 3.709,
+        "prediction_lower_95ci": 2.865,
+        "prediction_upper_95ci": 3.697,
         "calibration_method": "conformal",
         "calibration_sample_size": 68,
         "directional_hit_rate_historical": 0.4138,
         "historical_mae_dollars": 0.1663,
         "evaluation_sample_size": 29,
-        "day_1_price": 3.322,
-        "day_2_price": 3.313,
-        "day_3_price": 3.306,
-        "day_4_price": 3.299,
-        "day_5_price": 3.293,
+        "day_1_price": 3.31,
+        "day_2_price": 3.301,
+        "day_3_price": 3.294,
+        "day_4_price": 3.287,
+        "day_5_price": 3.281,
         "feature_attributions": {
           "regional_logistics": {
             "name": "Regional Logistics & Hub Delivery",
@@ -1885,7 +1885,7 @@
           }
         },
         "driver_breakdown": {
-          "summary_text": "Port St Lucie FL forecast $-0.036/gal (-1.08%): Driven primarily by Regional Logistics & Hub Delivery ($-0.013/gal), Futures & Commodity Benchmark ($-0.009/gal).",
+          "summary_text": "Port St Lucie FL forecast $-0.036/gal (-1.09%): Driven primarily by Regional Logistics & Hub Delivery ($-0.013/gal), Futures & Commodity Benchmark ($-0.009/gal).",
           "key_drivers": [
             {
               "category": "Regional Logistics & Hub Delivery",
@@ -1989,7 +1989,7 @@
         }
       ],
       "driver_breakdown": {
-        "summary_text": "Port St Lucie FL forecast $-0.036/gal (-1.08%): Driven primarily by Regional Logistics & Hub Delivery ($-0.013/gal), Futures & Commodity Benchmark ($-0.009/gal).",
+        "summary_text": "Port St Lucie FL forecast $-0.036/gal (-1.09%): Driven primarily by Regional Logistics & Hub Delivery ($-0.013/gal), Futures & Commodity Benchmark ($-0.009/gal).",
         "components": {
           "regional_logistics": {
             "name": "Regional Logistics & Hub Delivery",
@@ -2044,7 +2044,7 @@
     },
     "bayarea": {
       "status": "success",
-      "timestamp": "2026-11-30T03:52:33.663643",
+      "timestamp": "2026-11-30T11:18:41.961619",
       "locale": {
         "code": "bayarea",
         "region_id": "BayArea_CA",
@@ -2052,7 +2052,7 @@
         "padd_region": "PADD 5 West Coast"
       },
       "live_lookup": {
-        "current_price_per_gal": 5.523,
+        "current_price_per_gal": 5.518,
         "source": "AAA Metro Daily CSV (San Francisco, CA)",
         "provenance": {
           "source": "AAA Metro Daily CSV (San Francisco, CA)",
@@ -2062,7 +2062,7 @@
           "served_granularity": "METRO",
           "is_fallback_granularity": false,
           "cache_status": "HIT_FRESH",
-          "timestamp": "2026-11-30T03:52:03Z"
+          "timestamp": "2026-11-30T11:18:05Z"
         },
         "cache_hit": false,
         "cache_age_seconds": 0.0,
@@ -2072,23 +2072,23 @@
         "model_version": "v1.6 Ipatieff",
         "forecast_horizon_days": 5,
         "target_date": "2026-12-04",
-        "current_base_price": 5.523,
-        "predicted_price_per_gal": 5.472,
+        "current_base_price": 5.518,
+        "predicted_price_per_gal": 5.467,
         "expected_change_dollars": -0.051,
         "expected_change_percent": -0.92,
         "projected_direction": "DOWN",
-        "prediction_lower_95ci": 4.501,
-        "prediction_upper_95ci": 6.443,
+        "prediction_lower_95ci": 4.496,
+        "prediction_upper_95ci": 6.438,
         "calibration_method": "conformal",
         "calibration_sample_size": 68,
         "directional_hit_rate_historical": 0.3793,
         "historical_mae_dollars": 0.4426,
         "evaluation_sample_size": 29,
-        "day_1_price": 5.513,
-        "day_2_price": 5.502,
-        "day_3_price": 5.492,
-        "day_4_price": 5.482,
-        "day_5_price": 5.472,
+        "day_1_price": 5.508,
+        "day_2_price": 5.497,
+        "day_3_price": 5.487,
+        "day_4_price": 5.477,
+        "day_5_price": 5.467,
         "feature_attributions": {
           "tax_regulatory": {
             "name": "Tax & Regulatory Overhead",
