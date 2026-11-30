@@ -1,6 +1,6 @@
 {
   "status": "success",
-  "timestamp": "2026-11-28T17:59:31.421693",
+  "timestamp": "2026-11-29T18:40:58.791815",
   "locale": {
     "code": "bayarea",
     "region_id": "BayArea_CA",
@@ -8,7 +8,7 @@
     "padd_region": "PADD 5 West Coast"
   },
   "live_lookup": {
-    "current_price_per_gal": 5.528,
+    "current_price_per_gal": 5.523,
     "source": "AAA Metro Daily CSV (San Francisco, CA)",
     "provenance": {
       "source": "AAA Metro Daily CSV (San Francisco, CA)",
@@ -18,7 +18,7 @@
       "served_granularity": "METRO",
       "is_fallback_granularity": false,
       "cache_status": "HIT_FRESH",
-      "timestamp": "2026-11-28T17:57:47Z"
+      "timestamp": "2026-11-29T18:40:16Z"
     },
     "cache_hit": false,
     "cache_age_seconds": 0.0,
@@ -28,23 +28,23 @@
     "model_version": "v1.6 Ipatieff",
     "forecast_horizon_days": 5,
     "target_date": "2026-12-04",
-    "current_base_price": 5.528,
-    "predicted_price_per_gal": 5.479,
+    "current_base_price": 5.523,
+    "predicted_price_per_gal": 5.474,
     "expected_change_dollars": -0.049,
     "expected_change_percent": -0.89,
     "projected_direction": "DOWN",
-    "prediction_lower_95ci": 4.593,
-    "prediction_upper_95ci": 6.365,
+    "prediction_lower_95ci": 4.588,
+    "prediction_upper_95ci": 6.36,
     "calibration_method": "conformal",
     "calibration_sample_size": 64,
     "directional_hit_rate_historical": 0.5312,
     "historical_mae_dollars": 0.3687,
     "evaluation_sample_size": 32,
-    "day_1_price": 5.521,
-    "day_2_price": 5.51,
-    "day_3_price": 5.5,
-    "day_4_price": 5.489,
-    "day_5_price": 5.479,
+    "day_1_price": 5.516,
+    "day_2_price": 5.505,
+    "day_3_price": 5.495,
+    "day_4_price": 5.484,
+    "day_5_price": 5.474,
     "feature_attributions": {
       "tax_regulatory": {
         "name": "Tax & Regulatory Overhead",

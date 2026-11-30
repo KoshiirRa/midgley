@@ -1,6 +1,6 @@
 {
   "status": "success",
-  "timestamp": "2026-11-28T17:59:30.435608",
+  "timestamp": "2026-11-29T18:40:57.835775",
   "locale": {
     "code": "charlotte",
     "region_id": "Charlotte_NC",
@@ -8,7 +8,7 @@
     "padd_region": "PADD 1C South Atlantic"
   },
   "live_lookup": {
-    "current_price_per_gal": 2.876,
+    "current_price_per_gal": 2.859,
     "source": "AAA Metro Daily CSV (Charlotte-Gastonia-Rock Hill (NC only), NC)",
     "provenance": {
       "source": "AAA Metro Daily CSV (Charlotte-Gastonia-Rock Hill (NC only), NC)",
@@ -18,7 +18,7 @@
       "served_granularity": "METRO",
       "is_fallback_granularity": false,
       "cache_status": "HIT_FRESH",
-      "timestamp": "2026-11-28T17:57:46Z"
+      "timestamp": "2026-11-29T18:40:11Z"
     },
     "cache_hit": false,
     "cache_age_seconds": 0.0,
@@ -28,23 +28,23 @@
     "model_version": "v1.6 Ipatieff",
     "forecast_horizon_days": 5,
     "target_date": "2026-12-04",
-    "current_base_price": 2.876,
-    "predicted_price_per_gal": 2.817,
+    "current_base_price": 2.859,
+    "predicted_price_per_gal": 2.8,
     "expected_change_dollars": -0.059,
-    "expected_change_percent": -2.05,
+    "expected_change_percent": -2.06,
     "projected_direction": "DOWN",
-    "prediction_lower_95ci": 2.253,
-    "prediction_upper_95ci": 3.381,
+    "prediction_lower_95ci": 2.236,
+    "prediction_upper_95ci": 3.364,
     "calibration_method": "conformal",
     "calibration_sample_size": 64,
     "directional_hit_rate_historical": 0.4062,
     "historical_mae_dollars": 0.2594,
     "evaluation_sample_size": 32,
-    "day_1_price": 2.862,
-    "day_2_price": 2.849,
-    "day_3_price": 2.837,
-    "day_4_price": 2.827,
-    "day_5_price": 2.817,
+    "day_1_price": 2.845,
+    "day_2_price": 2.832,
+    "day_3_price": 2.82,
+    "day_4_price": 2.81,
+    "day_5_price": 2.8,
     "feature_attributions": {
       "regional_logistics": {
         "name": "Regional Logistics & Hub Delivery",
@@ -96,13 +96,13 @@
       }
     },
     "driver_breakdown": {
-      "summary_text": "Charlotte NC forecast $-0.059/gal (-2.05%): Driven primarily by Regional Logistics & Hub Delivery ($-0.024/gal), Futures & Commodity Benchmark ($-0.015/gal).",
+      "summary_text": "Charlotte NC forecast $-0.059/gal (-2.06%): Driven primarily by Regional Logistics & Hub Delivery ($-0.024/gal), Futures & Commodity Benchmark ($-0.015/gal).",
       "key_drivers": [
         {
           "category": "Regional Logistics & Hub Delivery",
           "description": "Ecodeveloped pipeline loading flows",
           "impact_dollars": -0.024,
-          "impact_pct": -0.83,
+          "impact_pct": -0.84,
           "share_pct": 40.0,
           "direction": "DOWN"
         },
@@ -154,7 +154,7 @@
       "category": "Regional Logistics & Hub Delivery",
       "description": "Ecodeveloped pipeline loading flows",
       "impact_dollars": -0.024,
-      "impact_pct": -0.83,
+      "impact_pct": -0.84,
       "share_pct": 40.0,
       "direction": "DOWN"
     },
@@ -200,7 +200,7 @@
     }
   ],
   "driver_breakdown": {
-    "summary_text": "Charlotte NC forecast $-0.059/gal (-2.05%): Driven primarily by Regional Logistics & Hub Delivery ($-0.024/gal), Futures & Commodity Benchmark ($-0.015/gal).",
+    "summary_text": "Charlotte NC forecast $-0.059/gal (-2.06%): Driven primarily by Regional Logistics & Hub Delivery ($-0.024/gal), Futures & Commodity Benchmark ($-0.015/gal).",
     "components": {
       "regional_logistics": {
         "name": "Regional Logistics & Hub Delivery",
