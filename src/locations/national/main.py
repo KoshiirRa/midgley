@@ -126,9 +126,10 @@ def run_national_pipeline(use_llm_api: bool = False, model_type: str = "ridge"):
     last_date = market_df['date'].iloc[-1]
     current_live_price = float(market_df['gasoline_rbob'].iloc[-1])
 
-    # Read ledger once for backfill skip check and closed-loop 14-day degradation guardrail (Issue #732)
+    # Read ledger once for backfill skip check and closed-loop 14-day degradation guardrail (Issues #732, #777)
     ph = pd.DataFrame()
     national_guardrail_active = False
+    national_llm_degraded = False
     if os.path.exists("data/prediction_history.csv"):
         try:
             from src.prediction_logger import read_prediction_history, compute_rolling_scoreboard_metrics
@@ -142,9 +143,12 @@ def run_national_pipeline(use_llm_api: bool = False, model_type: str = "ridge"):
                 )
                 if sb_nat.get("total_evaluations", 0) >= 10 and sb_nat.get("model_uplift_mae_pct", 0.0) < -2.0:
                     national_guardrail_active = True
+                    if sb_nat.get("llm_vs_quant_win_rate_pct", 100.0) < 45.0:
+                        national_llm_degraded = True
                     logger.info(
                         f"Closed-loop degradation guardrail active for National "
-                        f"(14d live uplift={sb_nat.get('model_uplift_mae_pct'):+.2f}%)"
+                        f"(14d live uplift={sb_nat.get('model_uplift_mae_pct'):+.2f}%, "
+                        f"llm_win={sb_nat.get('llm_vs_quant_win_rate_pct', 0.0):.1f}%)"
                     )
         except Exception as e:
             logger.debug(f"Notice inspecting prediction history for National: {e}")
@@ -183,8 +187,9 @@ def run_national_pipeline(use_llm_api: bool = False, model_type: str = "ridge"):
         live_pred = float(h_res['live_pred_price'])
         live_quant_pred = float(h_res.get('live_pred_quant_price', live_pred))
         if national_guardrail_active:
+            anchor_pred = live_quant_pred if national_llm_degraded else live_pred
             live_pred = apply_gated_persistence_blending(
-                raw_pred_price=live_pred,
+                raw_pred_price=anchor_pred,
                 current_base_price=current_live_price,
                 lambda_vol=1.0,
                 guardrail_active=True,

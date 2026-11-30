@@ -239,9 +239,11 @@ def run_regional_pipeline(
     pipeline_tag = "ECM" if (ecm_model and ecm_model.is_fitted) else None
     model_tag = resolve_model_tag(region=logger_region_key, model_type=model_type, pipeline=pipeline_tag)
 
-    # Closed-loop 14-day live degradation guardrail check (read ledger once per region, Issue #214, #732)
+    # Closed-loop 14-day live degradation guardrail check (read ledger once per region, Issues #214, #732, #777)
     primary_guardrail_active = False
+    primary_llm_degraded = False
     sec_guardrails: Dict[str, bool] = {}
+    sec_llm_degraded: Dict[str, bool] = {}
     try:
         from src.prediction_logger import read_prediction_history, compute_rolling_scoreboard_metrics
         _hist_once = read_prediction_history()
@@ -254,9 +256,12 @@ def run_regional_pipeline(
             )
             if _sb.get("total_evaluations", 0) >= 10 and _sb.get("model_uplift_mae_pct", 0.0) < -2.0:
                 primary_guardrail_active = True
+                if _sb.get("llm_vs_quant_win_rate_pct", 100.0) < 45.0:
+                    primary_llm_degraded = True
                 logger.info(
                     f"Closed-loop degradation guardrail active for {logger_region_key} "
-                    f"(14d live uplift={_sb.get('model_uplift_mae_pct'):+.2f}%)"
+                    f"(14d live uplift={_sb.get('model_uplift_mae_pct'):+.2f}%, "
+                    f"llm_win={_sb.get('llm_vs_quant_win_rate_pct', 0.0):.1f}%)"
                 )
             for sec_key in ("BayArea_CA", "Cincinnati_KY"):
                 _sec_sb = compute_rolling_scoreboard_metrics(
@@ -267,6 +272,8 @@ def run_regional_pipeline(
                 )
                 if _sec_sb.get("total_evaluations", 0) >= 10 and _sec_sb.get("model_uplift_mae_pct", 0.0) < -2.0:
                     sec_guardrails[sec_key] = True
+                    if _sec_sb.get("llm_vs_quant_win_rate_pct", 100.0) < 45.0:
+                        sec_llm_degraded[sec_key] = True
     except Exception as e:
         logger.debug(f"Notice checking rolling degradation guardrail for {logger_region_key}: {e}")
 
@@ -397,8 +404,9 @@ def run_regional_pipeline(
 
         if primary_guardrail_active:
             from src.models import apply_gated_persistence_blending
+            anchor_h = h_quant if primary_llm_degraded else h_forecast
             h_forecast = apply_gated_persistence_blending(
-                raw_pred_price=h_forecast,
+                raw_pred_price=anchor_h,
                 current_base_price=live_pump_price,
                 lambda_vol=1.0,
                 guardrail_active=True,
@@ -475,8 +483,9 @@ def run_regional_pipeline(
 
                 if sec_guardrails.get(sec_key, False):
                     from src.models import apply_gated_persistence_blending
+                    sec_anchor = sec_quant if sec_llm_degraded.get(sec_key, False) else sec_forecast
                     sec_forecast = apply_gated_persistence_blending(
-                        raw_pred_price=sec_forecast,
+                        raw_pred_price=sec_anchor,
                         current_base_price=sec_base_price,
                         lambda_vol=1.0,
                         guardrail_active=True,

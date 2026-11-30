@@ -1982,9 +1982,9 @@ def generate_technical_breakdown_file(audit_data: dict, docs_dir: str = DOCS_DIR
                 </div>
 
                 <div class="p-4 rounded-xl bg-slate-950/80 border border-slate-800 space-y-2">
-                    <p class="text-amber-300 font-bold">Adaptive Conformal &amp; RMSE 95% Prediction Intervals (Issues #214, #449, #732):</p>
-                    <p class="text-blue-300">$$\\alpha_{{t+1}} = \\alpha_t + \\gamma(\\alpha^* - \\text{{miss}}_t), \\quad \\text{{PI}}_{{95\\%}} = \\hat{{y}}_{{t+h}} \\pm \\max\\!\\left(q_{{1-\\alpha_t}}(|e|),\\; t_{{1-\\alpha_t/2}} \\cdot \\text{{RMSE}}_r\\right)$$</p>
-                    <p class="text-slate-400 text-[11px]">Computes point-in-time Adaptive Conformal Inference (ACI) prediction bands with a Student-$t$ RMSE small-sample and distribution-shift floor.</p>
+                    <p class="text-amber-300 font-bold">Adaptive Conformal &amp; RMSE 95% Prediction Intervals (Issues #214, #449, #732, #777):</p>
+                    <p class="text-blue-300">$$\\alpha_{{t+1}} = \\text{{clip}}\\big(\\alpha_t + \\gamma(\\alpha^* - \\text{{miss}}_t),\\; 0.005,\\; \\alpha^*\\big), \\quad \\text{{PI}}_{{95\\%}} = \\hat{{y}}_{{t+h}} \\pm \\max\\!\\left(q_{{1-\\alpha_t}}(|e|),\\; t_{{1-\\alpha_t/2}} \\cdot \\text{{RMSE}}_r\\right)$$</p>
+                    <p class="text-slate-400 text-[11px]">Computes horizon-aware point-in-time Adaptive Conformal Inference (ACI) prediction bands capped at nominal $\\alpha^*$ with a Student-$t$ RMSE small-sample and distribution-shift floor.</p>
                 </div>
 
                 <div class="p-4 rounded-xl bg-slate-950/80 border border-slate-800 space-y-2">
@@ -2180,8 +2180,8 @@ $$P_{{10}} = P_{{50}} - 1.2815\\sigma, \\quad P_{{90}} = P_{{50}} + 1.2815\\sigm
 ### Dynamic Volatility-Gated Persistence Blending (DV-GPB) (Issue #214)
 $$\\lambda_{{\\text{{vol}}}} = \\frac{{1}}{{1 + e^{{-200.0 \\cdot (\\sigma_{{14\\text{{d}}}} - 0.015)}}}}, \\quad \\hat{{y}}_{{t+5}} = \\lambda_{{\\text{{vol}}}} \\hat{{y}}_{{\\text{{model}}}} + (1 - \\lambda_{{\\text{{vol}}}}) y_t$$
 
-### Adaptive Conformal & RMSE 95% Prediction Intervals (Issues #214, #449, #732)
-$$\\alpha_{{t+1}} = \\alpha_t + \\gamma(\\alpha^* - \\text{{miss}}_t), \\quad \\text{{PI}}_{{95\\%}} = \\hat{{y}}_{{t+h}} \\pm \\max\\!\\left(q_{{1-\\alpha_t}}(|e|),\\; t_{{1-\\alpha_t/2}} \\cdot \\text{{RMSE}}_r\\right)$$
+### Adaptive Conformal & RMSE 95% Prediction Intervals (Issues #214, #449, #732, #777)
+$$\\alpha_{{t+1}} = \\text{{clip}}\\big(\\alpha_t + \\gamma(\\alpha^* - \\text{{miss}}_t),\\; 0.005,\\; \\alpha^*\\big), \\quad \\text{{PI}}_{{95\\%}} = \\hat{{y}}_{{t+h}} \\pm \\max\\!\\left(q_{{1-\\alpha_t}}(|e|),\\; t_{{1-\\alpha_t/2}} \\cdot \\text{{RMSE}}_r\\right)$$
 
 ### USGS 3D Hypocentral Attenuation & Ground Shaking Intensity (Issue #55)
 $$R = \\sqrt{{d^2 + h^2}}, \\quad w(R) = \\frac{{1}}{{1 + (R/35)^2}}, \\quad I = 10^{{M - M_{{\\text{{base}}}}}} \\times w(R)$$
@@ -6378,16 +6378,16 @@ def generate_public_dashboard():
             </div>
 
             <p class="text-slate-300 leading-relaxed text-sm">
-                Rather than predicting non-stationary raw price levels, our model fits a regularized <strong>Ridge Regression (\(\alpha = 10.0\))</strong> model to predict 5-day percentage price returns (\(\Delta\%\)), applied directly to today's live pump price (\(P_{\text{Live Base}}\)):
+                Rather than predicting non-stationary raw price levels, our model standardizes features with training-fold Winsorized z-scores (\(z \in [-4, 4]\)) and fits a purged MAE-scored <strong>RidgeCV (\(\alpha \in [0.1, 25000.0]\))</strong> model to predict \(h\)-day percentage price returns (\(\Delta\%\)), applied directly to today's live price (\(P_{\text{Live Base}}\)) with point-in-time full-and-recent-tail validation skill gating:
             </p>
 
             <div class="math-box p-6 rounded-r-2xl space-y-4">
-                <h4 class="text-sm uppercase tracking-wider text-blue-400 font-bold">Equation 10.1: Regularized Ridge Objective Function &amp; Calibration</h4>
+                <h4 class="text-sm uppercase tracking-wider text-blue-400 font-bold">Equation 10.1: Winsorized Regularized RidgeCV Objective Function &amp; Calibration</h4>
                 <div class="text-center text-lg sm:text-xl font-mono py-4 bg-slate-950 rounded-xl border border-slate-800 text-blue-200">
-                    $$\min_{\boldsymbol{\beta}} \sum_{i=1}^{N} \left( y_i - \mathbf{x}_i^T \boldsymbol{\beta} \right)^2 + \alpha \|\boldsymbol{\beta}\|_2^2, \quad \hat{P}_{\text{Metro Retail}, t+5} = P_{\text{Live Base}} \times (1 + \hat{y}_{t+5})$$
+                    $$\min_{\boldsymbol{\beta}} \sum_{i=1}^{N} \left( y_i - \tilde{\mathbf{x}}_i^T \boldsymbol{\beta} \right)^2 + \alpha^* \|\boldsymbol{\beta}\|_2^2, \quad \tilde{\mathbf{x}}_i = \text{clip}\!\left(\frac{\mathbf{x}_i - \boldsymbol{\mu}_{\text{train}}}{\boldsymbol{\sigma}_{\text{train}}}, -4, 4\right), \quad \hat{P}_{t+h} = P_{\text{Live Base}} \times (1 + \hat{y}_{t+h})$$
                 </div>
                 <p class="text-xs text-slate-400">
-                    where \(\alpha = 10.0\) prevents overfitting across high-dimensional hybrid features, evaluated out-of-sample across rolling forward forecast horizons and walking origins.
+                    where \(\alpha^* \in [0.1, 25000.0]\) is selected via chronological purged walk-forward MAE cross-validation to prevent overfitting and covariate-shift blowups across high-dimensional hybrid features.
                 </p>
             </div>
 

@@ -215,7 +215,11 @@ def compute_shap_feature_attributions(model, X_sample: pd.DataFrame, feature_nam
         pass
 
     # Zero-dependency exact marginal feature attribution engine
-    estimator = model.named_steps['ridge'] if hasattr(model, 'named_steps') and 'ridge' in model.named_steps else model
+    estimator = (
+        model.named_steps.get('ridgecv', model.named_steps.get('ridge', model))
+        if hasattr(model, 'named_steps')
+        else model
+    )
     
     if hasattr(estimator, 'coef_'):
         coefs = np.array(estimator.coef_).flatten()
@@ -537,8 +541,20 @@ def compute_locale_feature_attribution_breakdown(
 from sklearn.ensemble import StackingRegressor
 from sklearn.linear_model import ElasticNet
 from sklearn.model_selection import TimeSeriesSplit
-from sklearn.preprocessing import StandardScaler
+from sklearn.preprocessing import StandardScaler, FunctionTransformer
 from sklearn.pipeline import make_pipeline
+
+ZSCORE_CLIP_BOUND = 4.0
+RIDGE_CV_ALPHAS = [0.1, 1.0, 10.0, 50.0, 100.0, 500.0, 1000.0, 2500.0, 5000.0, 10000.0, 25000.0]
+
+
+def _clip_standardized_features(X: np.ndarray) -> np.ndarray:
+    """
+    Winsorizes standardized z-scores to [-4.0, +4.0] strictly after training-fold StandardScaler fitting.
+    Prevents sparse or newly onboarded live feeds (e.g., high-volume RSS event streams or recent vintage telemetry)
+    from exploding to +/-50 sigma under covariate shift (Issue #777).
+    """
+    return np.clip(np.asarray(X, dtype=float), -ZSCORE_CLIP_BOUND, ZSCORE_CLIP_BOUND)
 
 def build_stacking_ensemble_pipeline(cv: Optional[Any] = None):
     """
@@ -637,34 +653,65 @@ def apply_validation_performance_gating(
     base_price: float,
     hybrid_val_mae: float,
     quant_val_mae: float,
-    persistence_val_mae: float
+    persistence_val_mae: float,
+    recent_hybrid_val_mae: Optional[float] = None,
+    recent_quant_val_mae: Optional[float] = None,
+    recent_persistence_val_mae: Optional[float] = None
 ) -> Tuple[float, Dict[str, Any]]:
     """
     Point-in-time validation-gated shrinkage preventing degraded hybrid/event models from
-    amplifying out-of-sample error over pure quantitative or persistence baselines (Issue #732).
+    amplifying out-of-sample error over pure quantitative or persistence baselines (Issues #732, #777).
 
     Uses ONLY chronological out-of-time validation metrics (zero future leakage):
-    1. Hybrid-vs-Quant Skill Shrinkage: If hybrid validation MAE exceeds quant validation MAE,
-       linearly shrinks the event augmentation delta (hybrid - quant) toward 0 (reaching 0 at >=5% degradation).
-    2. Persistence Degradation Guardrail: If effective model validation MAE exceeds naive persistence MAE,
-       blends the forecast conservatively toward base_price (floor model weight = 0.25).
+    1. Hybrid-vs-Quant Skill Shrinkage: Evaluates degradation on both the full OOS validation split and
+       the recent chronological tail (when provided) so recent covariate shifts are not diluted by older
+       zero-event history. Linearly shrinks the event augmentation delta (hybrid - quant) toward 0
+       (reaching 0 at >=5% degradation).
+    2. Persistence Degradation Guardrail: If effective model validation MAE exceeds naive persistence MAE
+       on either the full validation split or its recent tail, blends the forecast conservatively toward
+       base_price (floor model weight = 0.20).
     """
     hyb_p = float(raw_hybrid_price)
     q_p = float(raw_quant_price)
     b_p = float(base_price)
 
-    event_weight = 1.0
+    deg_ratio = 0.0
     if quant_val_mae > 0 and hybrid_val_mae > quant_val_mae:
-        deg_ratio = (hybrid_val_mae - quant_val_mae) / quant_val_mae
-        event_weight = float(max(0.0, 1.0 - (deg_ratio / 0.05)))
+        deg_ratio = max(deg_ratio, (hybrid_val_mae - quant_val_mae) / quant_val_mae)
+    if (
+        recent_quant_val_mae is not None
+        and recent_hybrid_val_mae is not None
+        and recent_quant_val_mae > 0
+        and recent_hybrid_val_mae > recent_quant_val_mae
+    ):
+        deg_ratio = max(deg_ratio, (recent_hybrid_val_mae - recent_quant_val_mae) / recent_quant_val_mae)
 
+    event_weight = float(max(0.0, 1.0 - (deg_ratio / 0.05))) if deg_ratio > 0 else 1.0
     blended_price = q_p + event_weight * (hyb_p - q_p)
 
     eff_val_mae = min(hybrid_val_mae, quant_val_mae) if event_weight < 1.0 else hybrid_val_mae
-    model_weight = 1.0
+    pers_deg = 0.0
     if persistence_val_mae > 0 and eff_val_mae > persistence_val_mae:
-        pers_deg = (eff_val_mae - persistence_val_mae) / persistence_val_mae
-        model_weight = float(max(0.25, 1.0 - min(0.75, pers_deg * 3.0)))
+        pers_deg = max(pers_deg, (eff_val_mae - persistence_val_mae) / persistence_val_mae)
+
+    if (
+        recent_persistence_val_mae is not None
+        and recent_hybrid_val_mae is not None
+        and recent_quant_val_mae is not None
+        and recent_persistence_val_mae > 0
+    ):
+        recent_eff_val_mae = (
+            min(recent_hybrid_val_mae, recent_quant_val_mae)
+            if event_weight < 1.0
+            else recent_hybrid_val_mae
+        )
+        if recent_eff_val_mae > recent_persistence_val_mae:
+            pers_deg = max(
+                pers_deg,
+                (recent_eff_val_mae - recent_persistence_val_mae) / recent_persistence_val_mae
+            )
+
+    model_weight = float(max(0.20, 1.0 - min(0.80, pers_deg * 3.0))) if pers_deg > 0 else 1.0
 
     final_price = b_p + model_weight * (blended_price - b_p)
     validation_gated = (event_weight < 1.0) or (model_weight < 1.0)
@@ -772,8 +819,9 @@ def train_and_compare_models(split_data: dict, model_type: str = "ridge", log_wa
         model_quant = RandomForestRegressor(n_estimators=100, max_depth=5, random_state=42)
         model_hybrid = RandomForestRegressor(n_estimators=100, max_depth=5, random_state=42)
     else:
-        # Standardized Ridge Pipeline with Purged CV Hyperparameter Tuning (Issues #396, #397)
+        # Standardized & Winsorized Ridge Pipeline with Purged MAE-Scored CV Tuning (Issues #396, #397, #777)
         n_cv_splits = min(5, max(2, len(X_train_quant) // max(1, forecast_horizon * 3)))
+        z_clipper = FunctionTransformer(_clip_standardized_features, validate=False)
         if n_cv_splits >= 2 and len(X_train_quant) >= (forecast_horizon * 6):
             purged_cv = PurgedGroupTimeSeriesSplit(
                 n_splits=n_cv_splits,
@@ -781,11 +829,23 @@ def train_and_compare_models(split_data: dict, model_type: str = "ridge", log_wa
                 embargo_steps=forecast_horizon,
                 chronological_only=True
             )
-            model_quant = make_pipeline(StandardScaler(), RidgeCV(alphas=[0.1, 1.0, 10.0, 50.0, 100.0, 500.0, 1000.0, 2500.0], cv=purged_cv))
-            model_hybrid = make_pipeline(StandardScaler(), RidgeCV(alphas=[0.1, 1.0, 10.0, 50.0, 100.0, 500.0, 1000.0, 2500.0], cv=purged_cv))
+            model_quant = make_pipeline(
+                StandardScaler(),
+                z_clipper,
+                RidgeCV(alphas=RIDGE_CV_ALPHAS, cv=purged_cv, scoring="neg_mean_absolute_error")
+            )
+            model_hybrid = make_pipeline(
+                StandardScaler(),
+                FunctionTransformer(_clip_standardized_features, validate=False),
+                RidgeCV(alphas=RIDGE_CV_ALPHAS, cv=purged_cv, scoring="neg_mean_absolute_error")
+            )
         else:
-            model_quant = make_pipeline(StandardScaler(), Ridge(alpha=10.0))
-            model_hybrid = make_pipeline(StandardScaler(), Ridge(alpha=10.0))
+            model_quant = make_pipeline(StandardScaler(), z_clipper, Ridge(alpha=10.0))
+            model_hybrid = make_pipeline(
+                StandardScaler(),
+                FunctionTransformer(_clip_standardized_features, validate=False),
+                Ridge(alpha=10.0)
+            )
         
     # 1. Fit Baseline Model (Quantitative Features Only)
     model_quant.fit(X_train_quant, y_train)
@@ -925,14 +985,28 @@ def train_and_compare_models(split_data: dict, model_type: str = "ridge", log_wa
         raw_hybrid_price = raw_live_pred
         raw_quant_price = raw_live_pred_quant
 
-    # Validation-Gated Skill & Persistence Shrinkage (Issue #732, strictly PIT-safe OOS metrics)
+    # Recent-tail OOS validation MAEs (strictly historical/PIT-safe, prevents 250d split from diluting recent regime shift, Issue #777)
+    recent_val_n = min(len(y_test_eval), 45)
+    if recent_val_n >= 10:
+        recent_hybrid_mae = float(np.mean(np.abs(y_test_eval[-recent_val_n:] - pred_hybrid[-recent_val_n:])))
+        recent_quant_mae = float(np.mean(np.abs(y_test_eval[-recent_val_n:] - pred_quant[-recent_val_n:])))
+        recent_persistence_mae = float(np.mean(np.abs(y_test_eval[-recent_val_n:] - y_curr_arr[-recent_val_n:])))
+    else:
+        recent_hybrid_mae = None
+        recent_quant_mae = None
+        recent_persistence_mae = None
+
+    # Validation-Gated Skill & Persistence Shrinkage (Issues #732, #777, strictly PIT-safe OOS metrics)
     val_gated_hybrid_price, val_gate_meta = apply_validation_performance_gating(
         raw_hybrid_price=raw_hybrid_price,
         raw_quant_price=raw_quant_price,
         base_price=live_base,
         hybrid_val_mae=float(metrics_hybrid.get('MAE', 0.0)),
         quant_val_mae=float(metrics_quant.get('MAE', 0.0)),
-        persistence_val_mae=float(metrics_persistence.get('MAE', 0.0))
+        persistence_val_mae=float(metrics_persistence.get('MAE', 0.0)),
+        recent_hybrid_val_mae=recent_hybrid_mae,
+        recent_quant_val_mae=recent_quant_mae,
+        recent_persistence_val_mae=recent_persistence_mae
     )
 
     # Plausibility Gating (Issue #428)
@@ -993,6 +1067,9 @@ def train_and_compare_models(split_data: dict, model_type: str = "ridge", log_wa
         "validation_gated": val_gate_meta["validation_gated"],
         "validation_event_weight": val_gate_meta["validation_event_weight"],
         "validation_model_weight": val_gate_meta["validation_model_weight"],
+        "metrics_hybrid_recent_mae": round(recent_hybrid_mae, 4) if recent_hybrid_mae is not None else None,
+        "metrics_quant_recent_mae": round(recent_quant_mae, 4) if recent_quant_mae is not None else None,
+        "metrics_persistence_recent_mae": round(recent_persistence_mae, 4) if recent_persistence_mae is not None else None,
         "forecast_target_date": _compute_forecast_target_date(
             live_origin_date, int(split_data.get('forecast_horizon', 5))
         ),
@@ -1101,14 +1178,17 @@ def train_multi_horizon_models(
             raw_hybrid_price = raw_live_pred
             raw_quant_price = raw_live_pred_quant
 
-        # Validation-Gated Skill & Persistence Shrinkage (Issue #732, strictly PIT-safe OOS metrics)
+        # Validation-Gated Skill & Persistence Shrinkage (Issues #732, #777, strictly PIT-safe OOS metrics)
         val_gated_hybrid_price, val_gate_meta = apply_validation_performance_gating(
             raw_hybrid_price=raw_hybrid_price,
             raw_quant_price=raw_quant_price,
             base_price=live_base,
             hybrid_val_mae=float(res.get('metrics_hybrid', {}).get('MAE', 0.0)),
             quant_val_mae=float(res.get('metrics_quant', {}).get('MAE', 0.0)),
-            persistence_val_mae=float(res.get('metrics_persistence', {}).get('MAE', 0.0))
+            persistence_val_mae=float(res.get('metrics_persistence', {}).get('MAE', 0.0)),
+            recent_hybrid_val_mae=res.get('metrics_hybrid_recent_mae'),
+            recent_quant_val_mae=res.get('metrics_quant_recent_mae'),
+            recent_persistence_val_mae=res.get('metrics_persistence_recent_mae')
         )
 
         # Plausibility Gating (Issue #428)
@@ -1597,6 +1677,10 @@ def compute_conformal_prediction_intervals(
         sorted_residuals = np.sort(residuals)
         if k <= n:
             q = float(sorted_residuals[k - 1])
+            if target_alpha is not None and alpha <= 0.5 * target_alpha and n >= 2:
+                rmse = float(np.sqrt(np.mean(residuals ** 2)))
+                t_mult = min(3.5, float(stats.t.ppf(1.0 - max(0.005, alpha / 2.0), df=max(2, n - 1))))
+                q = max(q, t_mult * rmse)
         else:
             rmse = float(np.sqrt(np.mean(residuals ** 2)))
             t_mult = min(4.0, float(stats.t.ppf(1.0 - max(0.0025, alpha / 2.0), df=max(2, n - 1))))

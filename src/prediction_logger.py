@@ -534,14 +534,18 @@ def compute_adaptive_conformal_alpha(
     region: Optional[str] = None,
     target_alpha: float = 0.05,
     gamma: float = 0.02,
-    lookback_rows: int = 30,
+    lookback_rows: int = 60,
     as_of_date: Optional[Union[str, pd.Timestamp]] = None,
-    df: Optional[pd.DataFrame] = None
+    df: Optional[pd.DataFrame] = None,
+    horizon_days: Optional[int] = None
 ) -> float:
     """
     Replays Adaptive Conformal Inference (Gibbs & Candes 2021) over recent matured live prospective
-    evaluations for a region to dynamically adapt miscoverage alpha_t under distribution shift (Issue #732).
+    evaluations for a region (and optional horizon) to dynamically adapt miscoverage alpha_t under
+    distribution shift (Issues #732, #777).
     Strictly PIT-safe when as_of_date is supplied (only matured target_dt <= as_of_date are observed).
+    Caps effective alpha at target_alpha so short hit streaks never over-tighten intervals below nominal
+    (1 - target_alpha) coverage (e.g., preventing 95% intervals from collapsing to 92% CIs).
     """
     try:
         from src.models import AdaptiveConformalInference
@@ -551,14 +555,28 @@ def compute_adaptive_conformal_alpha(
         if df is None or df.empty or 'within_95ci_hit' not in df.columns:
             return target_alpha
 
-        matured = filter_evaluated_history_by_window(
-            df,
-            window_days=60,
-            region=region,
-            horizon_days=None,
-            include_retroactive=False,
-            as_of_date=as_of_date
-        )
+        matured = pd.DataFrame()
+        if horizon_days is not None:
+            matured_h = filter_evaluated_history_by_window(
+                df,
+                window_days=60,
+                region=region,
+                horizon_days=horizon_days,
+                include_retroactive=False,
+                as_of_date=as_of_date
+            )
+            if not matured_h.empty and len(matured_h['within_95ci_hit'].dropna()) >= 10:
+                matured = matured_h
+
+        if matured.empty:
+            matured = filter_evaluated_history_by_window(
+                df,
+                window_days=60,
+                region=region,
+                horizon_days=None,
+                include_retroactive=False,
+                as_of_date=as_of_date
+            )
         if matured.empty:
             return target_alpha
 
@@ -573,7 +591,7 @@ def compute_adaptive_conformal_alpha(
                 aci.update(y_true=1.0, lower_bound=0.0, upper_bound=2.0)
             else:
                 aci.update(y_true=3.0, lower_bound=0.0, upper_bound=2.0)
-        return float(np.clip(aci.current_alpha, 0.005, 0.25))
+        return float(np.clip(aci.current_alpha, 0.005, target_alpha))
     except Exception as e:
         logger.debug(f"Notice computing adaptive conformal alpha for {region}: {e}")
         return target_alpha
@@ -684,9 +702,10 @@ def log_predictions(
                     region=region,
                     target_alpha=0.05,
                     gamma=0.02,
-                    lookback_rows=30,
+                    lookback_rows=60,
                     as_of_date=origin_as_of,
-                    df=history_df
+                    df=history_df,
+                    horizon_days=h_days
                 )
                 cal_resids = get_regional_calibration_residuals(
                     region=region,
@@ -706,31 +725,32 @@ def log_predictions(
                     )
                     lower_ci = float(low_arr[0] if hasattr(low_arr, '__len__') else low_arr)
                     upper_ci = float(high_arr[0] if hasattr(high_arr, '__len__') else high_arr)
-                    # Recent 14-day matured live residual floor to react rapidly to regime shifts
-                    recent_live = filter_evaluated_history_by_window(
-                        history_df,
-                        window_days=14,
-                        region=region,
-                        horizon_days=None,
-                        include_retroactive=False,
-                        as_of_date=origin_as_of
-                    )
-                    if not recent_live.empty and 'actual_5d_price' in recent_live.columns and 'predicted_5d_price' in recent_live.columns:
-                        rec_r = np.abs(
-                            recent_live['actual_5d_price'].astype(float).values
-                            - recent_live['predicted_5d_price'].astype(float).values
+                    # Recent 14-day matured live residual floor (horizon-specific + all-horizon envelope, Issue #777)
+                    for rec_h_filter in (h_days, None):
+                        recent_live = filter_evaluated_history_by_window(
+                            history_df,
+                            window_days=14,
+                            region=region,
+                            horizon_days=rec_h_filter,
+                            include_retroactive=False,
+                            as_of_date=origin_as_of
                         )
-                        rec_r = rec_r[np.isfinite(rec_r) & (rec_r >= 0.0)]
-                        if len(rec_r) >= 3:
-                            rec_low, rec_high = compute_conformal_prediction_intervals(
-                                pred_price,
-                                rec_r,
-                                alpha=eff_alpha,
-                                min_calibration_samples=15,
-                                target_alpha=0.05
+                        if not recent_live.empty and 'actual_5d_price' in recent_live.columns and 'predicted_5d_price' in recent_live.columns:
+                            rec_r = np.abs(
+                                recent_live['actual_5d_price'].astype(float).values
+                                - recent_live['predicted_5d_price'].astype(float).values
                             )
-                            lower_ci = min(lower_ci, float(rec_low[0] if hasattr(rec_low, '__len__') else rec_low))
-                            upper_ci = max(upper_ci, float(rec_high[0] if hasattr(rec_high, '__len__') else rec_high))
+                            rec_r = rec_r[np.isfinite(rec_r) & (rec_r >= 0.0)]
+                            if len(rec_r) >= 3:
+                                rec_low, rec_high = compute_conformal_prediction_intervals(
+                                    pred_price,
+                                    rec_r,
+                                    alpha=eff_alpha,
+                                    min_calibration_samples=15,
+                                    target_alpha=0.05
+                                )
+                                lower_ci = min(lower_ci, float(rec_low[0] if hasattr(rec_low, '__len__') else rec_low))
+                                upper_ci = max(upper_ci, float(rec_high[0] if hasattr(rec_high, '__len__') else rec_high))
                 else:
                     h_res_std = compute_regional_residual_std(
                         region=region,
