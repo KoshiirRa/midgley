@@ -11,7 +11,7 @@ Features:
 """
 
 from datetime import datetime, date, timedelta
-from typing import List, Union, Optional, Tuple, Set
+from typing import Dict, List, Union, Optional, Tuple, Set
 import pandas as pd
 
 
@@ -211,6 +211,112 @@ class NYMEXTradingCalendar:
                 return True, expiry
 
         return False, None
+
+    @staticmethod
+    def _coerce_date(d: Union[date, datetime, str, pd.Timestamp]) -> date:
+        if isinstance(d, str):
+            return datetime.strptime(d[:10], "%Y-%m-%d").date()
+        if isinstance(d, (datetime, pd.Timestamp)):
+            return d.date()
+        return d
+
+    def get_major_travel_holidays(self, year: int) -> Dict[str, date]:
+        """
+        Returns actual calendar dates (not observed exchange dates) for major U.S.
+        auto-travel holidays in the given year.
+        """
+        # Memorial Day (Last Monday in May)
+        d_may = date(year, 5, 31)
+        memorial_day = d_may - timedelta(days=(d_may.weekday() - 0) % 7)
+
+        # Labor Day (1st Monday in Sept)
+        d_sep = date(year, 9, 1)
+        labor_day = d_sep + timedelta(days=(0 - d_sep.weekday() + 7) % 7)
+
+        # Thanksgiving Day (4th Thursday in Nov)
+        d_nov = date(year, 11, 1)
+        thanksgiving = d_nov + timedelta(days=(3 - d_nov.weekday() + 7) % 7 + 21)
+
+        return {
+            "new_years": date(year, 1, 1),
+            "memorial_day": memorial_day,
+            "independence_day": date(year, 7, 4),
+            "labor_day": labor_day,
+            "thanksgiving": thanksgiving,
+            "christmas": date(year, 12, 25),
+        }
+
+    def get_prev_trading_day(self, ref_date: Union[date, datetime, str, pd.Timestamp]) -> date:
+        """Returns the last trading day strictly before ref_date."""
+        cur = self._coerce_date(ref_date) - timedelta(days=1)
+        while not self.is_trading_day(cur):
+            cur -= timedelta(days=1)
+        return cur
+
+    def get_holiday_travel_features_for_date(
+        self,
+        d: Union[date, datetime, str, pd.Timestamp],
+        max_days_cap: float = 30.0,
+    ) -> Dict[str, float]:
+        """
+        Computes strictly point-in-time, calendar-deterministic holiday travel and
+        thin-liquidity session features for a single date.
+        """
+        dt = self._coerce_date(d)
+        holidays_curr = self.get_major_travel_holidays(dt.year)
+        holidays_next = self.get_major_travel_holidays(dt.year + 1)
+
+        all_major = list(holidays_curr.values()) + [holidays_next["new_years"]]
+        future_deltas = [(h - dt).days for h in all_major if h >= dt]
+        days_to_major = float(min(future_deltas)) if future_deltas else max_days_cap
+        days_to_major = min(days_to_major, max_days_cap)
+
+        thanksgiving = holidays_curr["thanksgiving"]
+        is_thanksgiving_window = 1.0 if -3 <= (dt - thanksgiving).days <= 3 else 0.0
+
+        is_christmas_newyear_window = (
+            1.0 if ((dt.month == 12 and dt.day >= 22) or (dt.month == 1 and dt.day <= 2)) else 0.0
+        )
+
+        is_summer_holiday_window = 0.0
+        for key in ("memorial_day", "independence_day", "labor_day"):
+            delta = (dt - holidays_curr[key]).days
+            if -3 <= delta <= 1:
+                is_summer_holiday_window = 1.0
+                break
+
+        # Thin-liquidity session: a trading day immediately adjacent (calendar ±1 day) to a NYMEX holiday closure
+        nymex_holidays = (
+            self.get_holidays_for_year(dt.year - 1)
+            | self.get_holidays_for_year(dt.year)
+            | self.get_holidays_for_year(dt.year + 1)
+        )
+        is_thin_liquidity = 0.0
+        if self.is_trading_day(dt):
+            prev_cal = dt - timedelta(days=1)
+            next_cal = dt + timedelta(days=1)
+            if prev_cal in nymex_holidays or next_cal in nymex_holidays:
+                is_thin_liquidity = 1.0
+
+        prev_td = self.get_prev_trading_day(dt)
+        cal_days_since_prev_td = float((dt - prev_td).days)
+
+        return {
+            "days_to_major_holiday": days_to_major,
+            "is_thanksgiving_travel_window": is_thanksgiving_window,
+            "is_christmas_newyear_window": is_christmas_newyear_window,
+            "is_summer_holiday_window": is_summer_holiday_window,
+            "is_thin_liquidity_session": is_thin_liquidity,
+            "calendar_days_since_prev_trading_day": cal_days_since_prev_td,
+        }
+
+    def compute_holiday_travel_features(self, dates: pd.Series) -> pd.DataFrame:
+        """
+        Computes a DataFrame of PIT-safe holiday travel and thin-liquidity features
+        aligned to the index of `dates`.
+        """
+        records = [self.get_holiday_travel_features_for_date(d) for d in pd.to_datetime(dates)]
+        return pd.DataFrame(records, index=dates.index)
 
 
 _GLOBAL_CALENDAR: Optional[NYMEXTradingCalendar] = None
