@@ -42,6 +42,7 @@ logger = logging.getLogger(__name__)
 HISTORY_CSV = os.path.join("data", "prediction_history.csv")
 TELEMETRY_ALERTS_PATH = os.path.join("data", "telemetry_alerts.json")
 FEATURE_AUDIT_PATH = os.path.join("data", "feature_audit_report.json")
+STANDARD_EVALUATION_WINDOW_DAYS = 30
 
 
 def _load_telemetry_alerts() -> dict:
@@ -170,12 +171,13 @@ def send_degradation_webhook_alert(alert_summary: dict, webhook_url: Optional[st
 
 
 def evaluate_model_degradation_alerts(
-    window_days: int | str = 30, 
+    window_days: int | str = STANDARD_EVALUATION_WINDOW_DAYS, 
     repo: str = "KoshiirRa/midgley",
-    df: Optional[pd.DataFrame] = None
+    df: Optional[pd.DataFrame] = None,
+    as_of_date: Optional[str] = None,
 ) -> dict:
     """
-    Evaluates rolling MAE uplift across all active regions.
+    Evaluates rolling MAE uplift across all active regions using the standardized evaluation window.
     If model_uplift_mae_pct < 0.0 for any region with evaluated records,
     triggers automated logging to data/telemetry_alerts.json, sends Webhook alert,
     and opens a GitHub issue flagged with label 'degradation-alert'.
@@ -184,7 +186,14 @@ def evaluate_model_degradation_alerts(
         from src.prediction_logger import compute_regional_scoreboard_breakdown
         if df is None:
             df = load_prediction_records()
-        regional_breakdown = compute_regional_scoreboard_breakdown(window_days=window_days, include_retroactive=False, df=df)
+        breakdown_kwargs: Dict[str, Any] = {
+            "window_days": window_days,
+            "include_retroactive": False,
+            "df": df,
+        }
+        if as_of_date is not None:
+            breakdown_kwargs["as_of_date"] = as_of_date
+        regional_breakdown = compute_regional_scoreboard_breakdown(**breakdown_kwargs)
     except Exception as e:
         logger.warning(f"Could not fetch regional scoreboard breakdown for degradation check: {e}")
         regional_breakdown = []
@@ -195,27 +204,24 @@ def evaluate_model_degradation_alerts(
     for reg_metrics in regional_breakdown:
         uplift = reg_metrics.get("model_uplift_mae_pct", 0.0)
         n_eval = reg_metrics.get("evaluations", 0)
+        n_days = reg_metrics.get("evaluated_days")
         reg_name = reg_metrics.get("region", "Unknown")
 
         if n_eval > 0:
+            entry = {
+                "region": reg_name,
+                "evaluations": n_eval,
+                "model_mae": reg_metrics.get("mae_dollars", 0.0),
+                "naive_mae": reg_metrics.get("naive_persistence_mae", 0.0),
+                "model_uplift_mae_pct": uplift,
+                "status": "DEGRADED" if uplift < 0.0 else "HEALTHY",
+            }
+            if n_days is not None:
+                entry["evaluated_days"] = n_days
             if uplift < 0.0:
-                degraded_regions.append({
-                    "region": reg_name,
-                    "evaluations": n_eval,
-                    "model_mae": reg_metrics.get("mae_dollars", 0.0),
-                    "naive_mae": reg_metrics.get("naive_persistence_mae", 0.0),
-                    "model_uplift_mae_pct": uplift,
-                    "status": "DEGRADED"
-                })
+                degraded_regions.append(entry)
             else:
-                healthy_regions.append({
-                    "region": reg_name,
-                    "evaluations": n_eval,
-                    "model_mae": reg_metrics.get("mae_dollars", 0.0),
-                    "naive_mae": reg_metrics.get("naive_persistence_mae", 0.0),
-                    "model_uplift_mae_pct": uplift,
-                    "status": "HEALTHY"
-                })
+                healthy_regions.append(entry)
 
     is_degraded = len(degraded_regions) > 0
     total_evals = sum(r.get("evaluations", 0) for r in regional_breakdown)
@@ -225,6 +231,8 @@ def evaluate_model_degradation_alerts(
         "degraded_regions": degraded_regions,
         "healthy_regions": healthy_regions,
         "total_evaluations": total_evals,
+        "window_days": window_days,
+        "as_of_date": as_of_date,
         "timestamp": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
         "github_issue_url": None,
         "webhook_sent": False
@@ -248,7 +256,12 @@ def evaluate_model_degradation_alerts(
                 "| :--- | :---: | :---: | :---: | :---: | :---: |"
             ]
             for dr in degraded_regions:
-                body_lines.append(f"| **`{dr['region']}`** | {dr['evaluations']} | `${dr['model_mae']:.4f}/gal` | `${dr['naive_mae']:.4f}/gal` | **`{dr['model_uplift_mae_pct']:+.2f}%`** | 🛑 DEGRADED |")
+                eval_cell = (
+                    f"{dr['evaluated_days']}d ({dr['evaluations']} obs)"
+                    if dr.get("evaluated_days") is not None
+                    else f"{dr['evaluations']}"
+                )
+                body_lines.append(f"| **`{dr['region']}`** | {eval_cell} | `${dr['model_mae']:.4f}/gal` | `${dr['naive_mae']:.4f}/gal` | **`{dr['model_uplift_mae_pct']:+.2f}%`** | 🛑 DEGRADED |")
 
             body_lines.extend([
                 "",
@@ -293,7 +306,7 @@ def format_degradation_markdown_section(degradation_res: Optional[dict] = None) 
     """Formats the Model Degradation & Baseline Underperformance Alerts section for weekly review report."""
     if degradation_res is None:
         try:
-            degradation_res = evaluate_model_degradation_alerts(window_days=30)
+            degradation_res = evaluate_model_degradation_alerts(window_days=STANDARD_EVALUATION_WINDOW_DAYS)
         except Exception as e:
             logger.warning(f"Could not evaluate degradation alerts: {e}")
             degradation_res = {"is_degraded": False, "degraded_regions": [], "healthy_regions": []}
@@ -305,7 +318,12 @@ def format_degradation_markdown_section(degradation_res: Optional[dict] = None) 
     if is_deg:
         deg_rows = ""
         for dr in deg_list:
-            deg_rows += f"| **`{dr['region']}`** | {dr['evaluations']} | `${dr['model_mae']:.4f}/gal` | `${dr['naive_mae']:.4f}/gal` | **`{dr['model_uplift_mae_pct']:+.2f}%`** | 🚨 DEGRADED |\n"
+            eval_cell = (
+                f"{dr['evaluated_days']}d ({dr['evaluations']} obs)"
+                if dr.get("evaluated_days") is not None
+                else f"{dr['evaluations']}"
+            )
+            deg_rows += f"| **`{dr['region']}`** | {eval_cell} | `${dr['model_mae']:.4f}/gal` | `${dr['naive_mae']:.4f}/gal` | **`{dr['model_uplift_mae_pct']:+.2f}%`** | 🚨 DEGRADED |\n"
 
         section = f"""## ⚠️ Model Degradation & Baseline Underperformance Alerts
 
@@ -565,7 +583,11 @@ def _build_issue_eval_markdown(top_issue: dict, ranked: list, reasoning: str, re
     return md
 
 
-def _evaluate_issues_heuristic(issues: list, nat_mae: float, tulsa_mae: float) -> dict:
+def _evaluate_issues_heuristic(
+    issues: list,
+    nat_mae: Optional[float] = None,
+    tulsa_mae: Optional[float] = None,
+) -> dict:
     """
     Deterministic domain-specific keyword scoring fallback to rank open issues by modeling impact.
     Separates title weighting from body weighting with diminishing returns to avoid score saturation,
@@ -689,11 +711,13 @@ def _evaluate_issues_heuristic(issues: list, nat_mae: float, tulsa_mae: float) -
     ranked.sort(key=lambda x: x["impact_score"], reverse=True)
     top_issue = ranked[0] if ranked else None
 
+    nat_mae_str = f"${nat_mae:.4f}" if nat_mae is not None else "N/A"
+    tulsa_mae_str = f"${tulsa_mae:.4f}" if tulsa_mae is not None else "N/A"
     if top_issue:
         reasoning = (
             f"Issue #{top_issue['number']} ('{top_issue['title']}') targets critical domain area "
             f"'{top_issue['category']}'. Enhancing this area directly addresses forecasting variance "
-            f"and provides the largest potential reduction to current errors (National MAE ${nat_mae:.4f}, Tulsa MAE ${tulsa_mae:.4f})."
+            f"and provides the largest potential reduction to current errors (National MAE {nat_mae_str}, Tulsa MAE {tulsa_mae_str})."
         )
         rec_impl = f"Prioritize resolving issue #{top_issue['number']} by adding appropriate domain feature vectors or refining loss calibration."
     else:
@@ -711,7 +735,12 @@ def _evaluate_issues_heuristic(issues: list, nat_mae: float, tulsa_mae: float) -
     }
 
 
-def evaluate_open_issues_for_modelling(issues: list, nat_mae: float = 0.1069, tulsa_mae: float = 0.5611, api_key: str = None) -> dict:
+def evaluate_open_issues_for_modelling(
+    issues: list,
+    nat_mae: Optional[float] = None,
+    tulsa_mae: Optional[float] = None,
+    api_key: str = None,
+) -> dict:
     """
     Evaluates open GitHub issues to determine which issue yields the single biggest improvement to price forecasting.
     Uses Google Gemini 3.8 Flash if GEMINI_API_KEY is available, with deterministic domain heuristic fallback.
@@ -743,6 +772,8 @@ def evaluate_open_issues_for_modelling(issues: list, nat_mae: float = 0.1069, tu
                 for i in issues
             ]
 
+            nat_mae_prompt = f"${nat_mae:.4f}/gal" if nat_mae is not None else "N/A (pending 30d window)"
+            tulsa_mae_prompt = f"${tulsa_mae:.4f}/gal" if tulsa_mae is not None else "N/A (pending 30d window)"
             prompt = f"""
 You are an expert energy quantitative modeling engineer and lead AI architect.
 Review the following list of open GitHub issues for the KoshiirRa/midgley project repository and decide which issue would provide the BIGGEST improvement to energy price forecasting modeling (accuracy, MAE, directional hit rate, regional refining dynamics, physical feeds, or feature engineering).
@@ -750,8 +781,8 @@ Review the following list of open GitHub issues for the KoshiirRa/midgley projec
 CRITICAL RULE: Ignore and assign impact_score 0.0 to any issue proposing tools, scrapers, or services hosted on Apify (apify.com) due to paid platform constraints.
 
 Current Model Performance Metrics:
-- National Wholesale RBOB MAE: ${nat_mae:.4f}/gal
-- Tulsa Metro Retail MAE: ${tulsa_mae:.4f}/gal
+- National Wholesale RBOB MAE: {nat_mae_prompt}
+- Tulsa Metro Retail MAE: {tulsa_mae_prompt}
 
 Open GitHub Issues:
 {json.dumps(issues_summary, indent=2)}
@@ -948,12 +979,23 @@ REGION_METADATA = {
 }
 
 
-def format_mlops_observability_markdown_section(generation_time: Optional[float] = None) -> str:
+def format_mlops_observability_markdown_section(
+    generation_time: Optional[float] = None,
+    df: Optional[pd.DataFrame] = None,
+    window_days: int | str = STANDARD_EVALUATION_WINDOW_DAYS,
+    as_of_date: Optional[str] = None,
+) -> str:
     """Generates MLOps observability & feature attribution markdown for the weekly review report."""
     try:
         from src.prediction_logger import compute_mlops_observability_summary
-        df = load_prediction_records()
-        obs = compute_mlops_observability_summary(window_days=30, include_retroactive=False, df=df)
+        if df is None:
+            df = load_prediction_records(as_of_date=as_of_date)
+        obs = compute_mlops_observability_summary(
+            window_days=window_days,
+            include_retroactive=False,
+            df=df,
+            as_of_date=as_of_date,
+        )
         
         n_eval = obs.get("total_evaluations", 0)
         if n_eval == 0:
@@ -1307,12 +1349,17 @@ def _is_test_region_name(region: Any) -> bool:
     return lower.startswith("test_") or "test" in lower
 
 
-def _sanitize_prediction_records(df: pd.DataFrame) -> pd.DataFrame:
+def _sanitize_prediction_records(
+    df: pd.DataFrame,
+    as_of_date: Optional[str] = None,
+) -> pd.DataFrame:
     """
     Applies consistent data-integrity hygiene to prediction records from either DB or CSV:
     - Filters out Test_Region / Test_* test artifacts.
     - Resets implausible regional/wholesale actual price evaluations to NaN.
     - Resets legacy PADD-fallback-contaminated evaluations on isolated-basis markets (Issue #774, #781).
+    - Enforces PIT maturity when as_of_date is supplied by clearing premature future actuals
+      where forecast_target_date > as_of_date (Issue #783).
     - Recomputes missing error_dollars when actual_5d_price and predicted_5d_price are both valid.
     """
     if df.empty:
@@ -1336,7 +1383,14 @@ def _sanitize_prediction_records(df: pd.DataFrame) -> pd.DataFrame:
             axis=1
         )
         padd_contaminated_mask = _detect_isolated_basis_padd_contamination_mask(cleaned)
-        drop_eval_mask = invalid_eval_mask | padd_contaminated_mask
+        premature_future_mask = pd.Series(False, index=cleaned.index)
+        if as_of_date is not None and 'forecast_target_date' in cleaned.columns:
+            cutoff_str = str(as_of_date)[:10]
+            tgt_norm = cleaned['forecast_target_date'].astype(str).str.slice(0, 10)
+            valid_tgt = tgt_norm.str.match(r"^\d{4}-\d{2}-\d{2}$", na=False)
+            premature_future_mask = valid_tgt & (tgt_norm > cutoff_str) & cleaned['actual_5d_price'].notna()
+
+        drop_eval_mask = invalid_eval_mask | padd_contaminated_mask | premature_future_mask
         if drop_eval_mask.any():
             for c in ['actual_5d_price', 'error_dollars', 'directional_hit', 'within_95ci_hit']:
                 if c in cleaned.columns:
@@ -1381,9 +1435,11 @@ def _select_active_latest_forecasts(df: pd.DataFrame, today_str: str) -> pd.Data
     """
     Selects the single latest active 5-day prospective out-of-time forecast per active region:
     - Excludes test artifacts (Test_*) and consolidated/retired regions (e.g. Greenville_NC).
-    - Prefers prospective non-backtest records and 5-day horizon rows.
+    - Strictly excludes retroactive backtest records (even if no prospective rows exist).
+    - Prefers 5-day horizon rows.
     - Sorts chronologically by (forecast_target_date, log_timestamp) prior to deduplication.
-    - Excludes stale/already-matured forecasts with forecast_target_date < today_str.
+    - Excludes stale/already-matured forecasts with forecast_target_date < today_str and
+      corrupted PIT dates where target precedes issuance or issuance is in the future (Issue #783).
     """
     if df.empty or 'region' not in df.columns:
         return pd.DataFrame()
@@ -1396,7 +1452,7 @@ def _select_active_latest_forecasts(df: pd.DataFrame, today_str: str) -> pd.Data
     if cand.empty:
         return cand
 
-    # Exclude retroactive backtest records from active out-of-time forecast table
+    # Strictly exclude retroactive backtest records from active out-of-time forecast table
     prospective_mask = pd.Series(True, index=cand.index)
     if 'run_type' in cand.columns:
         prospective_mask &= ~cand['run_type'].astype(str).str.upper().str.contains('BACKTEST', na=False)
@@ -1405,8 +1461,9 @@ def _select_active_latest_forecasts(df: pd.DataFrame, today_str: str) -> pd.Data
             lambda v: str(v).strip().lower() in {"true", "1", "1.0", "t"} if pd.notna(v) else False
         )
         prospective_mask &= ~retro_flags
-    if prospective_mask.any():
-        cand = cand[prospective_mask].copy()
+    cand = cand[prospective_mask].copy()
+    if cand.empty:
+        return cand
 
     # Prefer 5-day horizon forecasts when present
     if 'forecast_horizon_days' in cand.columns:
@@ -1429,6 +1486,15 @@ def _select_active_latest_forecasts(df: pd.DataFrame, today_str: str) -> pd.Data
 
     if 'log_timestamp' in cand.columns:
         cand['_log_ts_norm'] = cand['log_timestamp'].astype(str)
+        log_date_norm = cand['_log_ts_norm'].str.slice(0, 10)
+        has_valid_log_date = log_date_norm.str.match(r"^\d{4}-\d{2}-\d{2}$", na=False)
+        pit_valid = pd.Series(True, index=cand.index)
+        if 'forecast_target_date' in cand.columns:
+            pit_valid &= ~has_valid_log_date | (cand['_target_date_norm'] >= log_date_norm)
+        pit_valid &= ~has_valid_log_date | (log_date_norm <= today_str)
+        cand = cand[pit_valid].copy()
+        if cand.empty:
+            return cand
     else:
         cand['_log_ts_norm'] = ""
 
@@ -1441,7 +1507,10 @@ def _select_active_latest_forecasts(df: pd.DataFrame, today_str: str) -> pd.Data
     return latest_df.drop(columns=['_target_date_norm', '_log_ts_norm'], errors='ignore')
 
 
-def load_prediction_records(csv_path: str = HISTORY_CSV) -> pd.DataFrame:
+def load_prediction_records(
+    csv_path: str = HISTORY_CSV,
+    as_of_date: Optional[str] = None,
+) -> pd.DataFrame:
     """
     Loads prediction and evaluation records from unified database (Turso libSQL / SQLite),
     reconciled with prediction_history.csv to preserve both live database records and historical evaluated actuals.
@@ -1576,37 +1645,24 @@ def load_prediction_records(csv_path: str = HISTORY_CSV) -> pd.DataFrame:
     if 'is_retroactive_backtest' in df.columns:
         df['is_retroactive_backtest'] = df['is_retroactive_backtest'].astype(str).str.strip().str.lower().isin(['true', '1', 't', 'yes'])
 
-    # Purge test fixture artifacts and corrupted regional evaluations
-    if 'region' in df.columns:
-        df = df[~df['region'].astype(str).str.startswith("Test_") & ~df['region'].astype(str).str.contains("Test", case=False)].copy()
-
-    if 'region' in df.columns and 'actual_5d_price' in df.columns:
-        from src.prediction_logger import validate_price_plausibility
-        invalid_eval_mask = df.apply(
-            lambda r: pd.notna(r.get('actual_5d_price')) and not validate_price_plausibility(
-                r.get('actual_5d_price'),
-                str(r.get('region', 'National')),
-                is_retail=(str(r.get('region', 'National')) != 'National')
-            ),
-            axis=1
-        )
-        if invalid_eval_mask.any():
-            for c in ['actual_5d_price', 'error_dollars', 'directional_hit', 'within_95ci_hit']:
-                if c in df.columns:
-                    df.loc[invalid_eval_mask, c] = np.nan
-
-    return _sanitize_prediction_records(df)
+    return _sanitize_prediction_records(df, as_of_date=as_of_date)
 
 
-def generate_weekly_markdown_report() -> str:
+def generate_weekly_markdown_report(
+    as_of_date: Optional[str] = None,
+    window_days: int = STANDARD_EVALUATION_WINDOW_DAYS,
+) -> str:
     """
     Parses unified database (Turso / SQLite) with CSV fallback and builds a formatted Markdown report for GitHub Issues.
+    Enforces a standardized rolling evaluation window anchored to `as_of_date` (default: UTC today) across
+    all regions, branches, and sections without silent all-time or retroactive backtest fallbacks (Issue #783).
     Also fetches open repository issues and performs a self-review evaluation to identify
     the issue offering the largest potential modeling improvement.
     """
     gen_start = time.perf_counter()
     now_utc = datetime.now(timezone.utc)
     today_str = now_utc.strftime("%Y-%m-%d")
+    report_as_of = str(as_of_date)[:10] if as_of_date else today_str
     timestamp_utc = now_utc.strftime("%Y-%m-%d %H:%M UTC")
     branch = get_current_git_branch()
 
@@ -1622,39 +1678,36 @@ def generate_weekly_markdown_report() -> str:
     df = load_prediction_records(HISTORY_CSV)
     if df.empty:
         return f"# [{branch}] 📊 Daily Forecast Batch Execution ({timestamp_utc}) | Weekly Model Review Report\n\nNo prediction history found."
-        
+
+    df = _sanitize_prediction_records(df, as_of_date=report_as_of)
     df = df.dropna(subset=['region']).copy()
     active_df = df[~df['region'].astype(str).isin(CONSOLIDATED_RETIRED_REGIONS)].copy()
-    if active_df.empty:
-        active_df = df.copy()
 
-    # Build prospective mask once for honest prospective row counts (excluding retroactive backtests)
+    # Build strict prospective mask (never silently include retroactive backtests in live scoreboards)
     all_prospective_mask = pd.Series(True, index=active_df.index)
     if 'run_type' in active_df.columns:
         all_prospective_mask &= ~active_df['run_type'].astype(str).str.upper().str.contains('BACKTEST', na=False)
     if 'is_retroactive_backtest' in active_df.columns:
         all_prospective_mask &= ~active_df['is_retroactive_backtest'].astype(str).str.strip().str.lower().isin(['true', '1', 't', 'yes'])
-    prospective_df = active_df[all_prospective_mask].copy() if all_prospective_mask.any() else active_df.copy()
+    prospective_df = active_df[all_prospective_mask].copy()
 
-    eval_df = active_df.dropna(subset=['actual_5d_price', 'error_dollars']).copy()
-    # Exclude retroactive backtest rows from active performance summary when prospective rows exist (AGENTS.md Data Integrity)
-    if not eval_df.empty:
-        prospective_mask = pd.Series(True, index=eval_df.index)
-        if 'run_type' in eval_df.columns:
-            prospective_mask &= ~eval_df['run_type'].astype(str).str.upper().str.contains('BACKTEST', na=False)
-        if 'is_retroactive_backtest' in eval_df.columns:
-            prospective_mask &= ~eval_df['is_retroactive_backtest'].astype(str).str.strip().str.lower().isin(['true', '1', 't', 'yes'])
-        if prospective_mask.any():
-            eval_df = eval_df[prospective_mask].copy()
-    
-    nat_sub = eval_df[eval_df['region'] == 'National'] if not eval_df.empty else pd.DataFrame()
-    tulsa_sub = eval_df[eval_df['region'] == 'Tulsa_OK'] if not eval_df.empty else pd.DataFrame()
-    
-    nat_mae = round(float(nat_sub['error_dollars'].mean()), 4) if not nat_sub.empty else 0.1069
-    tulsa_mae = round(float(tulsa_sub['error_dollars'].mean()), 4) if not tulsa_sub.empty else None
+    eval_df = prospective_df.dropna(subset=['actual_5d_price', 'error_dollars']).copy()
+
+    # Standardized rolling calendar window bounds anchored to report_as_of
+    as_of_ts = pd.to_datetime(report_as_of, errors='coerce')
+    win_start_str = (
+        (as_of_ts - pd.to_timedelta(int(window_days), unit='D')).strftime("%Y-%m-%d")
+        if pd.notna(as_of_ts)
+        else report_as_of
+    )
+    window_caption = f"*Standardized Evaluation Window: `{window_days}`-day rolling prospective period (`{win_start_str}` to `{report_as_of}`, UTC, retroactive backtests excluded).*"
 
     # Evaluate Model Degradation & Baseline Underperformance Alerts upfront so top table & recommendations align
-    degradation_res = evaluate_model_degradation_alerts(window_days=30, df=eval_df)
+    degradation_res = evaluate_model_degradation_alerts(
+        window_days=window_days,
+        df=eval_df,
+        as_of_date=report_as_of,
+    )
     degradation_section_md = format_degradation_markdown_section(degradation_res)
     degraded_map = {
         r.get("region"): r
@@ -1662,7 +1715,7 @@ def generate_weekly_markdown_report() -> str:
         if isinstance(r, dict) and r.get("region")
     }
 
-    # Dynamic Rolling Accuracy Summary Table across ALL Active Regions
+    # Dynamic Rolling Accuracy Summary Table across ALL Active Regions using standardized rolling window
     summary_rows = ""
     regions_summary = {}
     from src.prediction_logger import compute_rolling_scoreboard_metrics
@@ -1673,23 +1726,23 @@ def generate_weekly_markdown_report() -> str:
             "architecture": "Localized Ridge + LLM Event Vector Engine"
         })
         reg_eval = eval_df[eval_df['region'] == reg]
-        if not reg_eval.empty:
-            reg_rolling = compute_rolling_scoreboard_metrics(
-                window_days=30,
+        reg_rolling = (
+            compute_rolling_scoreboard_metrics(
+                window_days=window_days,
                 region=reg,
                 include_retroactive=False,
-                df=eval_df
+                df=eval_df,
+                as_of_date=report_as_of,
             )
-            if reg_rolling.get("total_evaluations", 0) > 0:
-                mae = reg_rolling["mae_dollars"]
-                rmse = reg_rolling["rmse_dollars"]
-                hit_rate = reg_rolling["directional_hit_rate_pct"]
-                n_days = reg_rolling["total_evaluations"]
-            else:
-                mae = round(float(reg_eval['error_dollars'].mean()), 4)
-                rmse = round(float(np.sqrt((reg_eval['error_dollars'] ** 2).mean())), 4)
-                hit_rate = round(float(reg_eval['directional_hit'].mean() * 100.0), 2)
-                n_days = len(reg_eval)
+            if not reg_eval.empty
+            else {"total_evaluations": 0, "evaluated_days": 0}
+        )
+        if reg_rolling.get("total_evaluations", 0) > 0:
+            mae = reg_rolling["mae_dollars"]
+            rmse = reg_rolling["rmse_dollars"]
+            hit_rate = reg_rolling["directional_hit_rate_pct"]
+            n_days = reg_rolling["evaluated_days"]
+            n_obs = reg_rolling["total_evaluations"]
             if reg in degraded_map:
                 uplift_pct = degraded_map[reg].get("model_uplift_mae_pct", 0.0)
                 status_str = f"🚨 Degraded ({uplift_pct:+.1f}% vs Naive)"
@@ -1697,22 +1750,34 @@ def generate_weekly_markdown_report() -> str:
                 status_str = "🟢 Optimal"
             else:
                 status_str = "⚠️ Calibrating"
-            summary_rows += f"| **{meta['display_name']}** | {meta['architecture']} | {n_days} | **`${mae:.4f}/gal`** | **`{hit_rate:.2f}%`** | {status_str} |\n"
+            summary_rows += f"| **{meta['display_name']}** | {meta['architecture']} | {n_days}d ({n_obs} obs) | **`${mae:.4f}/gal`** | **`{hit_rate:.2f}%`** | {status_str} |\n"
             regions_summary[reg] = {
                 "mae": mae,
                 "rmse": rmse,
                 "hit_rate_pct": hit_rate,
-                "sample_count": n_days,
+                "evaluated_days": n_days,
+                "sample_count": n_obs,
                 "display_name": meta.get("display_name", reg)
             }
         else:
             n_prospective = len(prospective_df[prospective_df['region'] == reg])
-            n_total = n_prospective if n_prospective > 0 else len(active_df[active_df['region'] == reg])
-            pending_status = "⏳ Pending Local Ground Truth" if reg in ISOLATED_BASIS_REGIONS else "⏳ New Region"
-            summary_rows += f"| **{meta['display_name']}** | {meta['architecture']} | 0 / {n_total} (Pending) | *Pending Horizon* | *Pending Horizon* | {pending_status} |\n"
+            if reg in ISOLATED_BASIS_REGIONS:
+                pending_status = "⏳ Pending Local Ground Truth"
+            elif not reg_eval.empty:
+                pending_status = f"⏳ Stale (No Evals in {window_days}d Window)"
+            else:
+                pending_status = "⏳ New Region"
+            summary_rows += f"| **{meta['display_name']}** | {meta['architecture']} | 0 / {n_prospective} (Pending) | *Pending Horizon* | *Pending Horizon* | {pending_status} |\n"
+
+    if not summary_rows:
+        summary_rows = "| *No active regions available* | N/A | 0 | N/A | N/A | ⏳ Pending |\n"
+
+    # Derive headline MAEs from the same standardized rolling window (no all-time mismatch or hardcoded constants)
+    nat_mae: Optional[float] = regions_summary.get("National", {}).get("mae")
+    tulsa_mae: Optional[float] = regions_summary.get("Tulsa_OK", {}).get("mae")
 
     # Latest forecast predictions per active region (prospective 5-day horizon, non-stale)
-    latest_df = _select_active_latest_forecasts(df, today_str=today_str)
+    latest_df = _select_active_latest_forecasts(active_df, today_str=report_as_of)
     latest_rows = ""
     if latest_df.empty:
         latest_rows = "| *No active out-of-time forecasts available* | N/A | N/A | N/A | N/A |\n"
@@ -1729,26 +1794,28 @@ def generate_weekly_markdown_report() -> str:
             dir_str = _format_projected_direction(curr_p, fore_p)
             latest_rows += f"| **{region}** | {curr_str} | {fore_str} | {dir_str} | `{target_d}` |\n"
 
-    # Automated Recommendations (aligned with degradation check and actual regional sample availability)
+    # Automated Recommendations (aligned with standardized rolling window and degradation alerts)
     recommendations = []
     if "National" in degraded_map:
         deg_nat = degraded_map["National"]
         recommendations.append(
-            f"🚨 **National Model Calibration Alert:** Rolling 30-day Model MAE (`${deg_nat['model_mae']:.4f}/gal`) is underperforming "
+            f"🚨 **National Model Calibration Alert:** Rolling {window_days}-day Model MAE (`${deg_nat['model_mae']:.4f}/gal`) is underperforming "
             f"the naive persistence baseline (`${deg_nat['naive_mae']:.4f}/gal`, uplift `{deg_nat['model_uplift_mae_pct']:+.2f}%`). "
             "Prioritize bifurcating physical supply shock decay half-lives (Issue #631) and retuning Ridge regularization $\\alpha$."
         )
+    elif nat_mae is None:
+        recommendations.append(f"⏳ **National Model Calibration:** Pending mature {window_days}-day prospective NYMEX RBOB ground-truth evaluation observations.")
     elif nat_mae < 0.12:
         recommendations.append("✅ **National Model Calibration:** Ridge $\\alpha=10.0$ parameter is performing in optimal range ($MAE < \\$0.12/gal$) and outperforming persistence. Maintain baseline feature weights.")
     else:
         recommendations.append("⚠️ **National Model Calibration:** Consider retuning Ridge regularization parameter $\\alpha$ or calibrating LLM news decay half-lives.")
         
-    if tulsa_sub.empty or tulsa_mae is None:
+    if tulsa_mae is None:
         recommendations.append("⏳ **Tulsa Regional Calibration:** Pending mature EIA PADD 2 / Oklahoma weekly retail ground-truth evaluation observations.")
     elif "Tulsa_OK" in degraded_map:
         deg_tul = degraded_map["Tulsa_OK"]
         recommendations.append(
-            f"🚨 **Tulsa Regional Calibration Alert:** Rolling 30-day Model MAE (`${deg_tul['model_mae']:.4f}/gal`) is underperforming "
+            f"🚨 **Tulsa Regional Calibration Alert:** Rolling {window_days}-day Model MAE (`${deg_tul['model_mae']:.4f}/gal`) is underperforming "
             f"naive persistence (`${deg_tul['naive_mae']:.4f}/gal`, uplift `{deg_tul['model_uplift_mae_pct']:+.2f}%`). Inspect Cushing WTI Crack Spread and local refinery turnaround schedules."
         )
     elif tulsa_mae < 0.60:
@@ -1785,7 +1852,7 @@ def generate_weekly_markdown_report() -> str:
         return refresh_all_historical_benchmarks()
 
     tasks = {
-        "issues_eval": lambda: _safe_run("issues_eval", lambda: evaluate_open_issues_for_modelling(issues, nat_mae=nat_mae, tulsa_mae=(tulsa_mae if tulsa_mae is not None else 0.5611))),
+        "issues_eval": lambda: _safe_run("issues_eval", lambda: evaluate_open_issues_for_modelling(issues, nat_mae=nat_mae, tulsa_mae=tulsa_mae)),
         "issues_tagging": lambda: _safe_run("issues_tagging", lambda: audit_and_tag_open_issues(issues=issues)),
         "catalog": lambda: _safe_run("catalog", _run_catalog),
         "benchmarks": lambda: _safe_run("benchmarks", _run_benchmarks),
@@ -1793,7 +1860,7 @@ def generate_weekly_markdown_report() -> str:
         "core": lambda: _safe_run("core", lambda: format_core_markdown_section(days_back=7)),
         "ai_radar": lambda: _safe_run("ai_radar", lambda: format_ai_radar_markdown_section(limit=6)),
         "praxist": lambda: _safe_run("praxist", format_praxist_research_markdown_section),
-        "refinery": lambda: _safe_run("refinery", lambda: format_refinery_outage_attribution_markdown(window_days=30)),
+        "refinery": lambda: _safe_run("refinery", lambda: format_refinery_outage_attribution_markdown(window_days=window_days)),
         "feature_audit": lambda: _safe_run("feature_audit", format_feature_leakage_audit_markdown_section),
         "scenario_plausibility": lambda: _safe_run("scenario_plausibility", format_scenario_plausibility_markdown_section),
         "memory_reflection": lambda: _safe_run("memory_reflection", lambda: format_qualitative_anomaly_reflections_markdown(max_anomalies=3)),
@@ -1853,11 +1920,11 @@ def generate_weekly_markdown_report() -> str:
                 audit_summary={
                     "nat_mae": nat_mae,
                     "tulsa_mae": tulsa_mae,
-                    "total_records": len(eval_df),
+                    "total_records": sum(r.get("sample_count", 0) for r in regions_summary.values()),
                     "regions": regions_summary
                 },
                 degradation_alerts=degradation_res,
-                window_days=30
+                window_days=window_days
             )
     except Exception as e:
         logger.debug(f"Notice logging weekly audit to W&B: {e}")
@@ -1876,7 +1943,12 @@ def generate_weekly_markdown_report() -> str:
     gen_status = "🟢 OPTIMAL" if gen_time < 10.0 else "⚠️ SLOW"
     gen_badge = f"Report Generation Time: `{gen_time:.1f}s` (Target `< 10.0s`) {gen_status}"
 
-    mlops_obs_md = format_mlops_observability_markdown_section(generation_time=gen_time)
+    mlops_obs_md = format_mlops_observability_markdown_section(
+        generation_time=gen_time,
+        df=active_df,
+        window_days=window_days,
+        as_of_date=report_as_of,
+    )
 
     from src.version import get_model_version
     model_ver = get_model_version()
@@ -1888,6 +1960,8 @@ def generate_weekly_markdown_report() -> str:
 ---
 
 ## 📈 Rolling Accuracy & Performance Summary
+
+{window_caption}
 
 | Region / Target | Model Architecture | Evaluated Days | Mean Absolute Error (MAE) | Directional Hit Rate | Status |
 | :--- | :--- | :---: | :---: | :---: | :---: |
