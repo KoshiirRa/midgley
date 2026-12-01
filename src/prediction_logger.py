@@ -1629,35 +1629,78 @@ def backfill_new_region_history(
     return n_logged
 
 
-def generate_performance_report() -> pd.DataFrame:
+STANDARD_EVALUATION_WINDOW_DAYS = 30
+
+
+def _normalize_as_of_timestamp(as_of_date: Optional[Union[str, pd.Timestamp]]) -> pd.Timestamp:
+    """Normalizes an optional as_of_date into a tz-naive date-level Timestamp (or pd.NaT)."""
+    if as_of_date is None:
+        return pd.NaT
+    ts = pd.to_datetime(as_of_date, errors='coerce')
+    if pd.isna(ts):
+        return pd.NaT
+    if getattr(ts, 'tzinfo', None) is not None:
+        ts = ts.tz_localize(None)
+    return ts.normalize()
+
+
+def _is_test_region_identifier(region: Any) -> bool:
+    """Returns True if region represents a test fixture/artifact."""
+    reg_str = str(region or "").strip()
+    if not reg_str:
+        return True
+    lower = reg_str.lower()
+    return lower.startswith("test_") or "test" in lower
+
+
+def generate_performance_report(
+    window_days: int | str = STANDARD_EVALUATION_WINDOW_DAYS,
+    include_retroactive: bool = False,
+    as_of_date: Optional[Union[str, pd.Timestamp]] = None,
+) -> pd.DataFrame:
     """
-    Calculates summary performance metrics aggregated by Model Version and Region.
+    Calculates summary performance metrics aggregated by Model Version and Region
+    using the standardized evaluation window (default: 30-day rolling prospective window, Issue #783).
     """
     df = backfill_actual_prices_and_evaluate()
     if df.empty or df['actual_5d_price'].dropna().empty:
         print("\n[Prediction Tracker] No completed prediction evaluations available yet.")
         return pd.DataFrame()
-        
-    evaluated_df = df.dropna(subset=['actual_5d_price']).copy()
-    
+
+    evaluated_df = filter_evaluated_history_by_window(
+        df,
+        window_days=window_days,
+        include_retroactive=include_retroactive,
+        as_of_date=as_of_date,
+    )
+    if evaluated_df.empty:
+        print("\n[Prediction Tracker] No completed prediction evaluations available in standardized window.")
+        return pd.DataFrame()
+
+    evaluated_df = evaluated_df[~evaluated_df['region'].apply(_is_test_region_identifier)].copy()
+    if evaluated_df.empty:
+        return pd.DataFrame()
+
     report_rows = []
     grouped = evaluated_df.groupby(['region', 'model_version'])
-    
+
     for (region, version), group in grouped:
         mae = group['error_dollars'].mean()
         rmse = np.sqrt((group['error_dollars'] ** 2).mean())
         hit_rate = group['directional_hit'].mean() * 100.0
         n_eval = len(group)
-        
+        n_days = int(group['target_dt'].dt.normalize().nunique()) if 'target_dt' in group.columns else n_eval
+
         report_rows.append({
             "Region": region,
             "Model Version": version,
-            "Evaluated Days": n_eval,
+            "Evaluated Days": n_days,
+            "Evaluated Obs": n_eval,
             "MAE ($/gal)": round(mae, 4),
             "RMSE ($/gal)": round(rmse, 4),
             "Directional Accuracy (%)": round(hit_rate, 2)
         })
-        
+
     report_df = pd.DataFrame(report_rows)
     return report_df
 
@@ -1685,13 +1728,19 @@ def _infer_horizon_days(row) -> int:
 
 def filter_evaluated_history_by_window(
     df: pd.DataFrame, 
-    window_days: int | str = 30, 
+    window_days: int | str = STANDARD_EVALUATION_WINDOW_DAYS, 
     region: str = None,
     horizon_days: Optional[int | str] = None,
     include_retroactive: bool = False,
     as_of_date: Optional[Union[str, pd.Timestamp]] = None
 ) -> pd.DataFrame:
-    """Filters evaluated prediction history records by rolling window (in days), region, forecast horizon, retroactive backtest status, and optional PIT as_of_date cutoff (Issue #389, #732)."""
+    """
+    Filters evaluated prediction history records by rolling window (in days), region, forecast horizon,
+    retroactive backtest status, and optional PIT as_of_date cutoff (Issue #389, #732, #783).
+    When as_of_date is supplied, both the upper PIT cutoff (target_dt <= as_of_date) and the rolling
+    window anchor (target_dt >= as_of_date - window_days) are locked to as_of_date so cross-region
+    and cross-branch comparisons share an identical calendar evaluation period.
+    """
     if df.empty or 'actual_5d_price' not in df.columns:
         return pd.DataFrame()
 
@@ -1717,13 +1766,15 @@ def filter_evaluated_history_by_window(
     if eval_df.empty:
         return eval_df
 
-    eval_df['target_dt'] = pd.to_datetime(eval_df['forecast_target_date'], errors='coerce')
+    eval_df['target_dt'] = pd.to_datetime(
+        eval_df['forecast_target_date'].astype(str).str.slice(0, 10),
+        errors='coerce',
+    )
     eval_df = eval_df.dropna(subset=['target_dt']).sort_values('target_dt')
 
-    if as_of_date is not None and not eval_df.empty:
-        as_of_ts = pd.to_datetime(as_of_date, errors='coerce')
-        if pd.notna(as_of_ts):
-            eval_df = eval_df[eval_df['target_dt'] <= as_of_ts]
+    as_of_ts = _normalize_as_of_timestamp(as_of_date)
+    if pd.notna(as_of_ts) and not eval_df.empty:
+        eval_df = eval_df[eval_df['target_dt'] <= as_of_ts]
 
     if eval_df.empty:
         return eval_df
@@ -1731,8 +1782,8 @@ def filter_evaluated_history_by_window(
     if window_days is not None and str(window_days).lower() != "all":
         try:
             w_int = int(window_days)
-            max_dt = eval_df['target_dt'].max()
-            cutoff_dt = max_dt - pd.to_timedelta(w_int, unit='D')
+            anchor_dt = as_of_ts if pd.notna(as_of_ts) else eval_df['target_dt'].max()
+            cutoff_dt = anchor_dt - pd.to_timedelta(w_int, unit='D')
             eval_df = eval_df[eval_df['target_dt'] >= cutoff_dt]
         except (ValueError, TypeError):
             pass
@@ -1752,15 +1803,18 @@ def filter_evaluated_history_by_window(
 
 
 def compute_rolling_scoreboard_metrics(
-    window_days: int | str = 30, 
+    window_days: int | str = STANDARD_EVALUATION_WINDOW_DAYS, 
     region: str = None,
     horizon_days: Optional[int | str] = None,
     include_retroactive: bool = False,
-    df: Optional[pd.DataFrame] = None
+    df: Optional[pd.DataFrame] = None,
+    as_of_date: Optional[Union[str, pd.Timestamp]] = None,
 ) -> dict:
     """
     Computes rolling performance metrics (MAE, RMSE, MAPE, Directional Hit Rate %,
     Naive Persistence Baseline MAE, and Model MAE Uplift %) over a given rolling day window and horizon.
+    Reports both distinct evaluated calendar days (`evaluated_days`) and total evaluated forecast
+    observations (`total_evaluations`), along with explicit `window_start_date` and `window_end_date` bounds.
     """
     if df is None:
         df = backfill_actual_prices_and_evaluate()
@@ -1769,17 +1823,35 @@ def compute_rolling_scoreboard_metrics(
         window_days=window_days, 
         region=region, 
         horizon_days=horizon_days,
-        include_retroactive=include_retroactive
+        include_retroactive=include_retroactive,
+        as_of_date=as_of_date,
     )
 
     h_filter = int(horizon_days) if (horizon_days is not None and str(horizon_days).lower() not in ["all", "none", ""]) else "All"
+    as_of_ts = _normalize_as_of_timestamp(as_of_date)
+
+    win_end_ts = as_of_ts if pd.notna(as_of_ts) else (filtered_df['target_dt'].max() if not filtered_df.empty else pd.NaT)
+    win_start_ts = pd.NaT
+    if pd.notna(win_end_ts) and window_days is not None and str(window_days).lower() != "all":
+        try:
+            win_start_ts = win_end_ts - pd.to_timedelta(int(window_days), unit='D')
+        except (ValueError, TypeError):
+            win_start_ts = filtered_df['target_dt'].min() if not filtered_df.empty else pd.NaT
+    elif not filtered_df.empty:
+        win_start_ts = filtered_df['target_dt'].min()
+
+    window_start_str = win_start_ts.strftime("%Y-%m-%d") if pd.notna(win_start_ts) else None
+    window_end_str = win_end_ts.strftime("%Y-%m-%d") if pd.notna(win_end_ts) else None
 
     if filtered_df.empty:
         return {
             "window_days": window_days,
+            "window_start_date": window_start_str,
+            "window_end_date": window_end_str,
             "region_filter": region or "All",
             "horizon_filter": h_filter,
             "include_retroactive": include_retroactive,
+            "evaluated_days": 0,
             "total_evaluations": 0,
             "mae_dollars": 0.0,
             "rmse_dollars": 0.0,
@@ -1797,6 +1869,7 @@ def compute_rolling_scoreboard_metrics(
     hits = filtered_df['directional_hit'].astype(float).values
 
     n_eval = len(filtered_df)
+    n_days = int(filtered_df['target_dt'].dt.normalize().nunique()) if 'target_dt' in filtered_df.columns else n_eval
     mae = float(np.mean(np.abs(actuals - preds)))
     rmse = float(np.sqrt(np.mean((actuals - preds) ** 2)))
     mape = float(np.mean(np.abs((actuals - preds) / actuals)) * 100.0)
@@ -1833,9 +1906,12 @@ def compute_rolling_scoreboard_metrics(
 
     return {
         "window_days": window_days,
+        "window_start_date": window_start_str,
+        "window_end_date": window_end_str,
         "region_filter": region or "All",
         "horizon_filter": h_filter,
         "include_retroactive": include_retroactive,
+        "evaluated_days": n_days,
         "total_evaluations": n_eval,
         "mae_dollars": round(mae, 4),
         "rmse_dollars": round(rmse, 4),
@@ -1851,12 +1927,13 @@ def compute_rolling_scoreboard_metrics(
 
 
 def compute_regional_scoreboard_breakdown(
-    window_days: int | str = 30,
+    window_days: int | str = STANDARD_EVALUATION_WINDOW_DAYS,
     horizon_days: Optional[int | str] = None,
     include_retroactive: bool = False,
-    df: Optional[pd.DataFrame] = None
+    df: Optional[pd.DataFrame] = None,
+    as_of_date: Optional[Union[str, pd.Timestamp]] = None,
 ) -> list[dict]:
-    """Computes rolling performance metrics for each active region under optional horizon filter."""
+    """Computes rolling performance metrics for each active region under optional horizon and PIT as_of_date filters."""
     if df is None:
         df = backfill_actual_prices_and_evaluate()
     if df.empty or 'actual_5d_price' not in df.columns:
@@ -1877,7 +1954,11 @@ def compute_regional_scoreboard_breakdown(
     if eval_df.empty:
         return []
 
-    regions = [str(r) for r in eval_df['region'].dropna().unique() if pd.notna(r) and str(r).strip()]
+    regions = [
+        str(r)
+        for r in eval_df['region'].dropna().unique()
+        if pd.notna(r) and str(r).strip() and not _is_test_region_identifier(r)
+    ]
     breakdown = []
 
     for reg in sorted(regions):
@@ -1886,12 +1967,16 @@ def compute_regional_scoreboard_breakdown(
             region=reg, 
             horizon_days=horizon_days,
             include_retroactive=include_retroactive,
-            df=eval_df
+            df=eval_df,
+            as_of_date=as_of_date,
         )
         if metrics["total_evaluations"] > 0:
             breakdown.append({
                 "region": reg,
+                "evaluated_days": metrics["evaluated_days"],
                 "evaluations": metrics["total_evaluations"],
+                "window_start_date": metrics["window_start_date"],
+                "window_end_date": metrics["window_end_date"],
                 "mae_dollars": metrics["mae_dollars"],
                 "rmse_dollars": metrics["rmse_dollars"],
                 "mape_pct": metrics["mape_pct"],
@@ -1907,11 +1992,12 @@ def compute_regional_scoreboard_breakdown(
 
 
 def compute_horizon_scoreboard_breakdown(
-    window_days: int | str = 30, 
+    window_days: int | str = STANDARD_EVALUATION_WINDOW_DAYS, 
     region: str = None,
     horizons: Optional[list[int]] = None,
     include_retroactive: bool = False,
-    df: Optional[pd.DataFrame] = None
+    df: Optional[pd.DataFrame] = None,
+    as_of_date: Optional[Union[str, pd.Timestamp]] = None,
 ) -> list[dict]:
     """
     Computes rolling performance metrics broken down across discrete forecast horizons (1d through 5d).
@@ -1937,13 +2023,17 @@ def compute_horizon_scoreboard_breakdown(
             region=region, 
             horizon_days=h,
             include_retroactive=include_retroactive,
-            df=df
+            df=df,
+            as_of_date=as_of_date,
         )
         label = horizon_labels.get(h, f"{h}-Day Forward")
         breakdown.append({
             "horizon_days": h,
             "horizon_label": label,
+            "evaluated_days": metrics["evaluated_days"],
             "evaluations": metrics["total_evaluations"],
+            "window_start_date": metrics["window_start_date"],
+            "window_end_date": metrics["window_end_date"],
             "mae_dollars": metrics["mae_dollars"],
             "rmse_dollars": metrics["rmse_dollars"],
             "mape_pct": metrics["mape_pct"],
@@ -2004,9 +2094,10 @@ def get_recent_evaluated_records(
 
 
 def compute_mlops_observability_summary(
-    window_days: int | str = 30,
+    window_days: int | str = STANDARD_EVALUATION_WINDOW_DAYS,
     include_retroactive: bool = False,
-    df: Optional[pd.DataFrame] = None
+    df: Optional[pd.DataFrame] = None,
+    as_of_date: Optional[Union[str, pd.Timestamp]] = None,
 ) -> dict:
     """
     Computes MLOps observability statistics over evaluated predictions:
@@ -2020,13 +2111,15 @@ def compute_mlops_observability_summary(
     filtered_df = filter_evaluated_history_by_window(
         df, 
         window_days=window_days, 
-        include_retroactive=include_retroactive
+        include_retroactive=include_retroactive,
+        as_of_date=as_of_date,
     )
 
     if filtered_df.empty:
         return {
             "window_days": window_days,
             "include_retroactive": include_retroactive,
+            "evaluated_days": 0,
             "total_evaluations": 0,
             "llm_augmentation_win_rate_pct": 0.0,
             "model_vs_persistence_win_rate_pct": 0.0,
@@ -2037,6 +2130,7 @@ def compute_mlops_observability_summary(
         }
 
     n_eval = len(filtered_df)
+    n_days = int(filtered_df['target_dt'].dt.normalize().nunique()) if 'target_dt' in filtered_df.columns else n_eval
 
     # 1. LLM Augmentation Win Rate & Model vs Persistence Win Rate calculation (Issue #390)
     actuals = filtered_df['actual_5d_price'].astype(float)
@@ -2080,6 +2174,7 @@ def compute_mlops_observability_summary(
     return {
         "window_days": window_days,
         "include_retroactive": include_retroactive,
+        "evaluated_days": n_days,
         "total_evaluations": n_eval,
         "llm_augmentation_win_rate_pct": round(llm_win_rate, 2),
         "model_vs_persistence_win_rate_pct": round(model_vs_pers_win_rate, 2),
