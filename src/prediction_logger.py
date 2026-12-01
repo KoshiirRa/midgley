@@ -948,7 +948,7 @@ def _detect_isolated_basis_padd_contamination_mask(
     Identifies legacy PADD-fallback-contaminated actuals on isolated-basis markets
     (Phoenix_AZ, Anchorage_AK, Honolulu_HI, Guam_GU, San_Juan_PR) where PADD 5xCA
     (GASREGW5XCA) or PADD 3 (GASREGWGC) weekly prices were substituted as local
-    ground truth prior to Issue #774 / #781.
+    ground truth prior to Issue #774 / #781 / #785.
 
     Strictly offline-safe: never initiates external network requests.
     """
@@ -957,7 +957,14 @@ def _detect_isolated_basis_padd_contamination_mask(
         return mask
 
     try:
-        from src.eia_retail_feed import ISOLATED_BASIS_REGIONS, REGION_TO_EIA_SERIES
+        from src.eia_retail_feed import (
+            EIARetailFeed,
+            FALLBACK_RETAIL_PRICES,
+            FRED_TO_EIA_V2_SERIES,
+            ISOLATED_BASIS_REGIONS,
+            NON_EIA_WEEKLY_SURVEY_SERIES,
+            REGION_TO_EIA_SERIES,
+        )
     except Exception:
         return mask
 
@@ -985,10 +992,20 @@ def _detect_isolated_basis_padd_contamination_mask(
             if len(dup_indices) > 0:
                 mask.loc[dup_indices] = True
 
-    # 2. Match against known secondary PADD series (from injected feed or local cache only)
+    # 2. Match against known secondary PADD series (from injected feed, local cache, or stored vintages)
     #    when primary local series has no observation for that target date.
     #    Pre-parse each series once into sorted (timestamps_ns, prices) arrays for O(log N) lookup.
     parsed_series_cache: Dict[str, Tuple[np.ndarray, np.ndarray]] = {}
+    offline_vintages_loaded: Optional[List[dict]] = None
+
+    def _load_offline_vintages() -> List[dict]:
+        nonlocal offline_vintages_loaded
+        if offline_vintages_loaded is None:
+            try:
+                offline_vintages_loaded = EIARetailFeed.load_eia_retail_vintages()
+            except Exception:
+                offline_vintages_loaded = []
+        return offline_vintages_loaded
 
     def _get_offline_parsed_series(sid: str) -> Tuple[np.ndarray, np.ndarray]:
         if sid in parsed_series_cache:
@@ -1009,6 +1026,32 @@ def _detect_isolated_basis_padd_contamination_mask(
                     raw_hist = cached
             except Exception:
                 raw_hist = {}
+
+            # Fallback to local JSON vintages so genuine stored local observations are always preserved
+            if not raw_hist:
+                vintages = _load_offline_vintages()
+                matching_regions = [
+                    reg_k for reg_k, s_list in REGION_TO_EIA_SERIES.items()
+                    if s_list and (s_list[0][0] == sid or FRED_TO_EIA_V2_SERIES.get(s_list[0][0]) == sid)
+                ]
+                fallback_const = FALLBACK_RETAIL_PRICES.get(sid)
+                for rec in vintages:
+                    if not isinstance(rec, dict):
+                        continue
+                    if rec.get("series_id") == sid and isinstance(rec.get("history"), dict):
+                        for d_k, p_v in rec["history"].items():
+                            if isinstance(p_v, (int, float)) and not isinstance(p_v, bool) and 0.50 <= float(p_v) <= 15.00:
+                                raw_hist[str(d_k)[:10]] = round(float(p_v), 3)
+                    v_date = str(rec.get("valid_date", rec.get("timestamp", "")))[:10]
+                    reg_prices = rec.get("regional_retail_prices")
+                    if v_date and len(v_date) == 10 and isinstance(reg_prices, dict):
+                        for reg_k in matching_regions:
+                            raw_p = reg_prices.get(reg_k)
+                            if isinstance(raw_p, (int, float)) and not isinstance(raw_p, bool) and 0.50 <= float(raw_p) <= 15.00:
+                                f_p = float(raw_p)
+                                if fallback_const is None or abs(f_p - fallback_const) > 1e-4:
+                                    raw_hist[v_date] = round(f_p, 3)
+                                    break
 
         if not raw_hist:
             empty = (np.array([], dtype="datetime64[D]"), np.array([], dtype=float))
@@ -1063,18 +1106,28 @@ def _detect_isolated_basis_padd_contamination_mask(
                 continue
             primary_sid = series_list[0][0]
             padd_sid = series_list[1][0]
-            padd_parsed = _get_offline_parsed_series(padd_sid)
-            if padd_parsed[0].size == 0:
-                continue
-
+            primary_parsed = _get_offline_parsed_series(primary_sid)
             tgt_day = tgt_days[pos_i]
+
             # Skip flagging if genuine primary local series has an observation for this target date
-            if _lookup_window_price(_get_offline_parsed_series(primary_sid), tgt_day) is not None:
+            if _lookup_window_price(primary_parsed, tgt_day) is not None:
                 continue
 
-            padd_val = _lookup_window_price(padd_parsed, tgt_day)
-            row_act = float(act_num.at[idx])
-            if padd_val is not None and abs(row_act - padd_val) <= 1e-3:
+            padd_parsed = _get_offline_parsed_series(padd_sid)
+            if padd_parsed[0].size > 0:
+                padd_val = _lookup_window_price(padd_parsed, tgt_day)
+                row_act = float(act_num.at[idx])
+                if padd_val is not None and abs(row_act - padd_val) <= 1e-3:
+                    mask.at[idx] = True
+            elif (
+                eia_feed is None
+                and primary_sid in NON_EIA_WEEKLY_SURVEY_SERIES
+                and primary_parsed[0].size == 0
+            ):
+                # Offline cache miss (e.g., expired 24h TTL on GASREGWGC / GASREGW5XCA):
+                # EIA weekly retail surveys do not publish AZ, AK, HI, GU, or PR series, so
+                # legacy eia_retail_feed:<region> rows with zero local history came from the
+                # pre-#774 PADD fallback (Issue #785).
                 mask.at[idx] = True
 
     return mask
@@ -1759,9 +1812,40 @@ def filter_evaluated_history_by_window(
     if eval_df.empty:
         return eval_df
 
+    # Exclude PADD-fallback-contaminated isolated-basis actuals before any single-region slicing
+    # so dashboards, APIs, scoreboards, and live guardrails never consume proxy actuals (Issue #785).
+    try:
+        from src.eia_retail_feed import ISOLATED_BASIS_REGIONS
+        reg_filter_lower = str(region).lower() if region and str(region).lower() not in ["all", "none", ""] else None
+        iso_lower = {r.lower() for r in ISOLATED_BASIS_REGIONS}
+        if reg_filter_lower is None or reg_filter_lower in iso_lower:
+            padd_mask = _detect_isolated_basis_padd_contamination_mask(eval_df)
+            if padd_mask.any():
+                eval_df = eval_df[~padd_mask]
+    except Exception:
+        pass
+
+    if eval_df.empty:
+        return eval_df
+
     if region and str(region).lower() not in ["all", "none", ""]:
         reg_target = str(region).lower()
         eval_df = eval_df[eval_df['region'].astype(str).str.lower() == reg_target]
+
+    if eval_df.empty:
+        return eval_df
+
+    # Exclude implausible non-fuel / corrupted actual prices (e.g., $275k FRED retail sales or CA < $4.00)
+    if 'region' in eval_df.columns:
+        act_vals = pd.to_numeric(eval_df['actual_5d_price'], errors='coerce')
+        plausible_mask = pd.Series(True, index=eval_df.index)
+        reg_vals = eval_df['region'].astype(str)
+        # Fast vectorized check for the common case, delegating edge cases to validate_price_plausibility
+        for idx, act_v, reg_v in zip(eval_df.index, act_vals, reg_vals):
+            if pd.isna(act_v) or not validate_price_plausibility(float(act_v), reg_v, is_retail=(reg_v != "National")):
+                plausible_mask.at[idx] = False
+        if not plausible_mask.all():
+            eval_df = eval_df[plausible_mask]
 
     if eval_df.empty:
         return eval_df

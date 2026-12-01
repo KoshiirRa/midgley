@@ -96,6 +96,14 @@ if __name__ == "__main__":
     print("\n" + "=" * 80)
     print(f"  STEP {total_steps}/{total_steps}: UPDATING LIVE README TABLE & PUBLIC WEB DASHBOARD (docs/)...")
     print("=" * 80)
+    if os.environ.get("TESTING") != "1":
+        try:
+            from src.prediction_logger import cleanse_prediction_history
+            cleansed_rows = cleanse_prediction_history()
+            if cleansed_rows > 0:
+                logger.info(f"Pre-export ledger hygiene cleansed {cleansed_rows} corrupted/contaminated record(s).")
+        except Exception as e:
+            logger.warning(f"Pre-export prediction ledger cleanse notice: {e}")
     try:
         update_readme_forecasts()
     except Exception as e:
