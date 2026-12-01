@@ -588,7 +588,8 @@ class AgentMemoryManager:
     def reflect_on_anomalies(
         self,
         anomalies: List[Dict[str, Any]],
-        api_key: Optional[str] = None
+        api_key: Optional[str] = None,
+        sync_pending: bool = True,
     ) -> List[Dict[str, Any]]:
         """
         Synthesizes qualitative post-mortems for forecast anomalies using Hindsight, Gemini, or Offline Lexicon.
@@ -596,13 +597,14 @@ class AgentMemoryManager:
         if not anomalies:
             return []
 
-        # Reconcile pending memories before reflection
-        if self.hindsight_client.is_configured:
+        # Reconcile pending memories before reflection only when explicitly enabled
+        if sync_pending and self.hindsight_client.is_configured:
             self.sync_pending_memories(limit=50)
 
         # 1. Try Hindsight Cloud Run API first
         if self.is_cloud_engine_active:
-            cloud_ref = self.hindsight_client.reflect(anomalies)
+            max_attempts = 1 if getattr(self.hindsight_client, "timeout", 60.0) <= 10.0 else 2
+            cloud_ref = self.hindsight_client.reflect(anomalies, max_attempts=max_attempts)
             if cloud_ref.get("reflections"):
                 for r in cloud_ref["reflections"]:
                     self.sqlite_store.save_reflection(r)
@@ -845,7 +847,8 @@ def extract_top_prediction_anomalies(
     history_csv: str = HISTORY_CSV,
     max_anomalies: int = 3,
     error_threshold: float = 0.25,
-    lookback_days: Optional[int] = 30
+    lookback_days: Optional[int] = 30,
+    df: Optional[pd.DataFrame] = None,
 ) -> List[Dict[str, Any]]:
     """
     Extracts top prospective residual outliers and unpredicted directional flips
@@ -853,8 +856,9 @@ def extract_top_prediction_anomalies(
     and simulation records and scoping to the rolling evaluation window.
     """
     try:
-        from src.prediction_logger import read_prediction_history
-        df = read_prediction_history(history_csv)
+        if df is None:
+            from src.prediction_logger import read_prediction_history
+            df = read_prediction_history(history_csv)
         if df is None or df.empty:
             return []
 
@@ -865,6 +869,10 @@ def extract_top_prediction_anomalies(
         # Exclude retroactive backtests and simulations from live episodic reflections
         if "is_backtest" in eval_df.columns:
             eval_df = eval_df[~eval_df["is_backtest"].apply(_is_truthy_flag)]
+        if "is_retroactive_backtest" in eval_df.columns:
+            eval_df = eval_df[~eval_df["is_retroactive_backtest"].apply(_is_truthy_flag)]
+        if "run_type" in eval_df.columns:
+            eval_df = eval_df[~eval_df["run_type"].astype(str).str.upper().str.contains("BACKTEST", na=False)]
         if "is_simulation" in eval_df.columns:
             eval_df = eval_df[~eval_df["is_simulation"].apply(_is_truthy_flag)]
         if "source" in eval_df.columns:
@@ -882,45 +890,58 @@ def extract_top_prediction_anomalies(
             if not window_df.empty:
                 eval_df = window_df
 
+        # Vectorized pre-filter to only anomaly candidate rows before dict construction
+        err_s = pd.to_numeric(eval_df['error_dollars'], errors='coerce').fillna(0.0)
+        pred_s = pd.to_numeric(eval_df['predicted_5d_price'], errors='coerce').fillna(0.0)
+        if 'current_base_price' in eval_df.columns:
+            curr_s = pd.to_numeric(eval_df['current_base_price'], errors='coerce').fillna(pred_s)
+        elif 'current_price' in eval_df.columns:
+            curr_s = pd.to_numeric(eval_df['current_price'], errors='coerce').fillna(pred_s)
+        else:
+            curr_s = pred_s
+        dhit_s = (
+            pd.to_numeric(eval_df['directional_hit'], errors='coerce').fillna(1.0)
+            if 'directional_hit' in eval_df.columns
+            else pd.Series(1.0, index=eval_df.index)
+        )
+        anom_mask = (err_s.abs() >= error_threshold) | ((dhit_s == 0.0) & ((pred_s - curr_s).abs() >= 0.05))
+        cand_df = eval_df[anom_mask]
+        if cand_df.empty:
+            return []
+
         # Calculate anomaly classification, deduplicating by (region, forecast_target_date)
         best_by_key: Dict[tuple, Dict[str, Any]] = {}
-        for _, row in eval_df.iterrows():
-            err = float(row.get('error_dollars', 0.0))
-            pred = float(row.get('predicted_5d_price', 0.0))
-            curr = float(row.get('current_base_price', row.get('current_price', pred)))
+        for idx, row in cand_df.iterrows():
+            err = float(err_s.at[idx])
+            pred = float(pred_s.at[idx])
+            curr = float(curr_s.at[idx])
             act = float(row.get('actual_5d_price', pred))
             reg = str(row.get('region', 'National'))
-            d_hit = float(row.get('directional_hit', 1.0)) if pd.notna(row.get('directional_hit', 1.0)) else 1.0
+            d_hit = float(dhit_s.at[idx])
             target_date = str(row.get('forecast_target_date', ''))
 
-            is_anomaly = False
-            anom_type = "NORMAL"
-
             if abs(err) >= error_threshold:
-                is_anomaly = True
                 anom_type = "LARGE_OVERESTIMATE" if pred > act else "LARGE_UNDERESTIMATE"
-            elif d_hit == 0.0 and abs(pred - curr) >= 0.05:
-                is_anomaly = True
+            else:
                 anom_type = "DIRECTIONAL_FLIP"
 
-            if is_anomaly:
-                rec = {
-                    "region": reg,
-                    "forecast_target_date": target_date,
-                    "current_price": curr,
-                    "predicted_price": pred,
-                    "actual_price": act,
-                    "error_dollars": err,
-                    "directional_hit": d_hit,
-                    "anomaly_type": anom_type,
-                    "llm_price_pressure": float(row.get('llm_price_pressure', 0.0)) if pd.notna(row.get('llm_price_pressure', 0.0)) else 0.0,
-                    "llm_supply_disruption": float(row.get('llm_supply_disruption', 0.0)) if pd.notna(row.get('llm_supply_disruption', 0.0)) else 0.0,
-                    "headline": f"Historical shock record on {target_date} ({reg})"
-                }
-                key = (reg, target_date)
-                prev = best_by_key.get(key)
-                if prev is None or abs(rec["error_dollars"]) > abs(prev["error_dollars"]):
-                    best_by_key[key] = rec
+            rec = {
+                "region": reg,
+                "forecast_target_date": target_date,
+                "current_price": curr,
+                "predicted_price": pred,
+                "actual_price": act,
+                "error_dollars": err,
+                "directional_hit": d_hit,
+                "anomaly_type": anom_type,
+                "llm_price_pressure": float(row.get('llm_price_pressure', 0.0)) if pd.notna(row.get('llm_price_pressure', 0.0)) else 0.0,
+                "llm_supply_disruption": float(row.get('llm_supply_disruption', 0.0)) if pd.notna(row.get('llm_supply_disruption', 0.0)) else 0.0,
+                "headline": f"Historical shock record on {target_date} ({reg})"
+            }
+            key = (reg, target_date)
+            prev = best_by_key.get(key)
+            if prev is None or abs(rec["error_dollars"]) > abs(prev["error_dollars"]):
+                best_by_key[key] = rec
 
         anomalies = list(best_by_key.values())
         # Sort by largest absolute error
@@ -933,22 +954,34 @@ def extract_top_prediction_anomalies(
 
 def format_qualitative_anomaly_reflections_markdown(
     manager: Optional[AgentMemoryManager] = None,
-    max_anomalies: int = 3
+    max_anomalies: int = 3,
+    df: Optional[pd.DataFrame] = None,
+    cloud_timeout: float = 4.0,
 ) -> str:
     """
     Renders the Markdown section for Agent 7 Weekly Review report (Issue #230).
+    Bounds remote Hindsight latency and skips synchronous bulk cloud backlog sync
+    so report generation stays within the < 10.0s latency target.
     """
     if manager is None:
         manager = AgentMemoryManager()
+        if hasattr(manager, "hindsight_client") and getattr(manager.hindsight_client, "timeout", 60.0) > cloud_timeout:
+            manager.hindsight_client.timeout = cloud_timeout
 
-    anomalies = extract_top_prediction_anomalies(max_anomalies=max_anomalies)
+    if df is not None:
+        try:
+            anomalies = extract_top_prediction_anomalies(max_anomalies=max_anomalies, df=df)
+        except TypeError:
+            anomalies = extract_top_prediction_anomalies(max_anomalies=max_anomalies)
+    else:
+        anomalies = extract_top_prediction_anomalies(max_anomalies=max_anomalies)
     if not anomalies:
         return """## 🧠 Qualitative Anomaly Post-Mortems & Episodic Memory (Issue #230)
 
 > [!NOTE]
 > **Zero Critical Anomalies:** All evaluated forecasts in the current rolling window remained within normal residual tolerance ($|\\text{error}| < \\$0.25/\\text{gal}$). Agent memory banks synchronized."""
 
-    reflections = manager.reflect_on_anomalies(anomalies)
+    reflections = manager.reflect_on_anomalies(anomalies, sync_pending=False)
 
     lines = [
         "## 🧠 Qualitative Anomaly Post-Mortems & Episodic Memory (Issue #230)",

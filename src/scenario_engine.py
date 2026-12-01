@@ -335,7 +335,80 @@ def _days_until_window(target_d: date, window: Tuple[int, int, int, int]) -> int
     return (candidate_start - target_d).days
 
 
-def _evaluate_live_telemetry_trigger(telemetry_hook: str, scenario_id: str) -> Tuple[bool, float, str]:
+def _telemetry_cache_key(telemetry_hook: str, scenario_id: str) -> Optional[Tuple[str, str]]:
+    """Returns a canonical deduplication key for a live telemetry hook, or None if no live fetch is needed."""
+    if telemetry_hook == "noaa_spc":
+        loc_zip = "74101" if "tulsa" in scenario_id else "27834"
+        return ("noaa_spc", loc_zip)
+    if telemetry_hook in ("usgs_temp", "usgs_stage", "usgs_flow"):
+        return ("usgs_water", "all")
+    if telemetry_hook == "usgs_seismic":
+        return ("usgs_seismic", "bay_area")
+    if telemetry_hook == "noaa_freeze":
+        hub_code = (
+            "tulsa_cushing" if "tulsa" in scenario_id
+            else ("cincinnati_catlettsburg" if "cincinnati" in scenario_id else "gulf_coast_houston")
+        )
+        return ("noaa_freeze", hub_code)
+    return None
+
+
+def _fetch_single_telemetry_key(key: Tuple[str, str]) -> Any:
+    """Fetches a single live telemetry payload for a deduplicated (kind, target) key."""
+    kind, target = key
+    try:
+        if kind == "noaa_spc":
+            from src.noaa_weather import extract_spc_convective_risk
+            return extract_spc_convective_risk(location_or_zip=target)
+        if kind == "usgs_water":
+            from src.usgs_water_feed import USGSWaterFeedConnector
+            return USGSWaterFeedConnector().fetch_live_water_telemetry()
+        if kind == "usgs_seismic":
+            from src.usgs_seismic import USGSSeismicConnector
+            return USGSSeismicConnector().fetch_live_seismic_telemetry(corridor=target)
+        if kind == "noaa_freeze":
+            from src.noaa_weather import PirateWeatherConnector
+            return PirateWeatherConnector().fetch_hub_weather(target)
+    except Exception as e:
+        logger.debug(f"Live telemetry prefetch notice for {key}: {e}")
+    return None
+
+
+def _prefetch_live_telemetry(scenario_items: List[Tuple[str, Dict[str, Any]]]) -> Dict[Tuple[str, str], Any]:
+    """
+    Deduplicates and concurrently prefetches all distinct live telemetry sensors required
+    across a batch of scenarios, avoiding redundant sequential HTTP/cache lookups.
+    """
+    keys: List[Tuple[str, str]] = []
+    seen = set()
+    for scen_id, spec in scenario_items:
+        k = _telemetry_cache_key(spec.get("telemetry_hook", "evergreen"), scen_id)
+        if k is not None and k not in seen:
+            seen.add(k)
+            keys.append(k)
+
+    if not keys:
+        return {}
+
+    from concurrent.futures import ThreadPoolExecutor
+
+    results: Dict[Tuple[str, str], Any] = {}
+    with ThreadPoolExecutor(max_workers=min(len(keys), 6)) as pool:
+        future_map = {k: pool.submit(_fetch_single_telemetry_key, k) for k in keys}
+        for k, fut in future_map.items():
+            try:
+                results[k] = fut.result()
+            except Exception as e:
+                logger.debug(f"Telemetry prefetch worker notice for {k}: {e}")
+                results[k] = None
+    return results
+
+
+def _evaluate_live_telemetry_trigger(
+    telemetry_hook: str,
+    scenario_id: str,
+    prefetched: Optional[Dict[Tuple[str, str], Any]] = None,
+) -> Tuple[bool, float, str]:
     """
     Queries live real-time sensors to determine if an ACTIVE_THREAT exists.
     Returns (is_active_threat, telemetry_score_boost, trigger_reason).
@@ -344,11 +417,16 @@ def _evaluate_live_telemetry_trigger(telemetry_hook: str, scenario_id: str) -> T
         return False, 0.0, "Evergreen year-round baseline."
 
     try:
+        key = _telemetry_cache_key(telemetry_hook, scenario_id)
+
         # 1. NOAA Convective Severe Weather (SPC Outlooks)
         if telemetry_hook == "noaa_spc":
-            from src.noaa_weather import extract_spc_convective_risk
-            loc_zip = "74101" if "tulsa" in scenario_id else "27834"
-            spc = extract_spc_convective_risk(location_or_zip=loc_zip)
+            if prefetched is not None and key in prefetched:
+                spc = prefetched[key] or {}
+            else:
+                from src.noaa_weather import extract_spc_convective_risk
+                loc_zip = "74101" if "tulsa" in scenario_id else "27834"
+                spc = extract_spc_convective_risk(location_or_zip=loc_zip)
             cat_risk = spc.get("categorical_risk", "NONE")
             num_score = spc.get("risk_score", 0.0)
             if num_score >= 0.60 or cat_risk in ["ENH", "MDT", "HIGH"]:
@@ -358,9 +436,12 @@ def _evaluate_live_telemetry_trigger(telemetry_hook: str, scenario_id: str) -> T
 
         # 2. USGS Water Telemetry (Thermal & Stage Height / Drought)
         elif telemetry_hook in ["usgs_temp", "usgs_stage", "usgs_flow"]:
-            from src.usgs_water_feed import USGSWaterFeedConnector
-            water_conn = USGSWaterFeedConnector()
-            water_data = water_conn.fetch_live_water_telemetry()
+            if prefetched is not None and key in prefetched:
+                water_data = prefetched[key] or {}
+            else:
+                from src.usgs_water_feed import USGSWaterFeedConnector
+                water_conn = USGSWaterFeedConnector()
+                water_data = water_conn.fetch_live_water_telemetry()
             risk_indices = water_data.get("risk_indices", {})
 
             if telemetry_hook == "usgs_temp":
@@ -378,19 +459,25 @@ def _evaluate_live_telemetry_trigger(telemetry_hook: str, scenario_id: str) -> T
 
         # 3. USGS Seismic Telemetry
         elif telemetry_hook == "usgs_seismic":
-            from src.usgs_seismic import USGSSeismicConnector
-            seismic_conn = USGSSeismicConnector()
-            seismic_live = seismic_conn.fetch_live_seismic_telemetry(corridor="bay_area")
+            if prefetched is not None and key in prefetched:
+                seismic_live = prefetched[key] or {}
+            else:
+                from src.usgs_seismic import USGSSeismicConnector
+                seismic_conn = USGSSeismicConnector()
+                seismic_live = seismic_conn.fetch_live_seismic_telemetry(corridor="bay_area")
             live_risk = seismic_live.get("indices", {}).get("bay_area_seismic_risk_index", 0.0)
             if live_risk >= 0.40:
                 return True, 1.0, f"USGS Bay Area seismic event activity detected (Risk index: {live_risk:.2f})."
 
         # 4. NOAA Arctic Deep Freeze & Polar Vortex Outbreak (Pirate Weather HRRR / ERA5 Reanalysis)
         elif telemetry_hook == "noaa_freeze":
-            from src.noaa_weather import PirateWeatherConnector
-            pw_conn = PirateWeatherConnector()
             hub_code = "tulsa_cushing" if "tulsa" in scenario_id else ("cincinnati_catlettsburg" if "cincinnati" in scenario_id else "gulf_coast_houston")
-            hub_w = pw_conn.fetch_hub_weather(hub_code)
+            if prefetched is not None and key in prefetched:
+                hub_w = prefetched[key] or {}
+            else:
+                from src.noaa_weather import PirateWeatherConnector
+                pw_conn = PirateWeatherConnector()
+                hub_w = pw_conn.fetch_hub_weather(hub_code)
             temp = float(hub_w.get("temperature", 65.0))
             freeze_risk = float(hub_w.get("freeze_off_risk_index", 0.0))
             if temp <= 20.0 or freeze_risk >= 0.80:
@@ -407,7 +494,8 @@ def _evaluate_live_telemetry_trigger(telemetry_hook: str, scenario_id: str) -> T
 def evaluate_scenario_plausibility(
     scenario_id: str,
     target_date: Optional[Union[str, datetime, date]] = None,
-    live_telemetry: bool = True
+    live_telemetry: bool = True,
+    _prefetched_telemetry: Optional[Dict[Tuple[str, str], Any]] = None,
 ) -> Dict[str, Any]:
     """
     Evaluates the seasonal and physical plausibility of a given scenario ID.
@@ -482,7 +570,11 @@ def evaluate_scenario_plausibility(
     telem_boost = 0.0
     trigger_desc = "No live telemetry trigger."
     if live_telemetry and telemetry_hook != "evergreen":
-        active_threat, telem_boost, trigger_desc = _evaluate_live_telemetry_trigger(telemetry_hook, scenario_id)
+        active_threat, telem_boost, trigger_desc = _evaluate_live_telemetry_trigger(
+            telemetry_hook,
+            scenario_id,
+            prefetched=_prefetched_telemetry,
+        )
 
     # Determine Status and Score
     if active_threat:
@@ -639,16 +731,25 @@ def get_all_scenarios_with_plausibility(
     """
     results: List[Dict[str, Any]] = []
 
-    # 1. Preset Scenarios from Catalog
+    # 1. Preset Scenarios from Catalog (filter locale first, then prefetch distinct live telemetry concurrently)
+    candidate_items: List[Tuple[str, Dict[str, Any]]] = []
+    norm_loc = locale.lower().replace("_", "").replace("-", "") if locale else None
     for scen_id, spec in SCENARIO_CLIMATOLOGY_REGISTRY.items():
-        plaus = evaluate_scenario_plausibility(scen_id, target_date=target_date, live_telemetry=live_telemetry)
-
-        # Locale filter
-        if locale:
-            norm_loc = locale.lower().replace("_", "").replace("-", "")
+        if norm_loc:
             scen_locs = [l.lower().replace("_", "").replace("-", "") for l in spec.get("locales", ["national"])]
             if norm_loc not in scen_locs and "national" not in scen_locs:
                 continue
+        candidate_items.append((scen_id, spec))
+
+    prefetched = _prefetch_live_telemetry(candidate_items) if live_telemetry else None
+
+    for scen_id, spec in candidate_items:
+        plaus = evaluate_scenario_plausibility(
+            scen_id,
+            target_date=target_date,
+            live_telemetry=live_telemetry,
+            _prefetched_telemetry=prefetched,
+        )
 
         # Active only filter
         if active_only and plaus["plausibility_status"] == PlausibilityStatus.SEASONALLY_DORMANT.value:
@@ -719,3 +820,304 @@ def enrich_scenario_with_episodic_memory(
         "precedents": precedents,
         "prompt_context": prompt_block
     }
+
+
+SCENARIOS_CATALOG: Dict[str, Dict[str, Any]] = {
+    "hormuz_blockade": {
+        "name": "Strait of Hormuz Tanker Blockade (21M bpd)",
+        "headline": "Geopolitical escalation shuts down Strait of Hormuz tanker transit across 21M bpd crude pipeline.",
+        "shock_pct": 0.0288,
+        "category": "geopolitical",
+        "season_window": "Year-Round",
+        "telemetry_hook": "evergreen",
+        "locales": ["national"]
+    },
+    "suez_rerouting": {
+        "name": "Red Sea / Suez Canal Rerouting Crisis",
+        "headline": "Red Sea marine security incidents force product tankers to detour around Cape of Good Hope.",
+        "shock_pct": 0.0532,
+        "category": "geopolitical",
+        "season_window": "Year-Round",
+        "telemetry_hook": "evergreen",
+        "locales": ["national"]
+    },
+    "tulsa_tornado": {
+        "name": "West Tulsa HF Sinclair Refinery EF-3 Tornado Shock",
+        "headline": "Direct tornado strike forces emergency shutdown of West Tulsa HF Sinclair refinery (85,000 bpd).",
+        "shock_pct": 0.0458,
+        "category": "convective_severe",
+        "season_window": "Mar 15 – Jun 30",
+        "telemetry_hook": "noaa_spc",
+        "locales": ["tulsa", "national"]
+    },
+    "cushing_spill": {
+        "name": "Cushing Keystone Pipeline Rupture & Terminal Lock",
+        "headline": "Keystone pipeline pressure drop causes crude oil spill near Cushing, OK hub.",
+        "shock_pct": 0.0458,
+        "category": "infrastructure",
+        "season_window": "Year-Round",
+        "telemetry_hook": "evergreen",
+        "locales": ["tulsa", "national"]
+    },
+    "marathon_outage": {
+        "name": "Marathon Catlettsburg KY Refinery Unplanned Outage",
+        "headline": "Catlettsburg refinery fluid catalytic cracker trip causes tri-state gasoline tight market.",
+        "shock_pct": 0.0478,
+        "category": "infrastructure",
+        "season_window": "Year-Round",
+        "telemetry_hook": "evergreen",
+        "locales": ["cincinnati", "national"]
+    },
+    "whiting_refinery_outage": {
+        "name": "BP Whiting IN Refinery Electrical Substation Outage & Unit Trip",
+        "headline": "Plant-wide power failure forces emergency shutdown of BP Whiting 435,000 bpd refinery, triggering Midwest supply spike.",
+        "shock_pct": 0.0740,
+        "category": "infrastructure",
+        "season_window": "Year-Round",
+        "telemetry_hook": "evergreen",
+        "locales": ["chicago", "national"]
+    },
+    "lemont_des_plaines_lockout": {
+        "name": "CITGO Lemont Des Plaines Barge Canal Lockout",
+        "headline": "Illinois Waterway lock maintenance and barge groundings restrict marine fuel transfers from CITGO Lemont.",
+        "shock_pct": 0.0325,
+        "category": "hydrological",
+        "season_window": "Year-Round",
+        "telemetry_hook": "usgs_flow",
+        "locales": ["chicago", "national"]
+    },
+    "great_lakes_polar_vortex": {
+        "name": "Great Lakes Polar Vortex Freeze-Off & Terminal Disruption",
+        "headline": "Sub-zero Arctic blast and Lake Michigan freeze halts terminal rack loading and refinery cooling water loops across Chicagoland.",
+        "shock_pct": 0.0428,
+        "category": "meteorological",
+        "season_window": "Dec 01 – Mar 15",
+        "telemetry_hook": "openmeteo_freeze",
+        "locales": ["chicago", "national"]
+    },
+    "gulf_hurricane_shut_in": {
+        "name": "Category 4 Gulf Hurricane Landfall (Houston Ship Channel Surge)",
+        "headline": "Severe hurricane forces storm surge closures and emergency flaring across Baytown, Galveston Bay, and Port Arthur refineries.",
+        "shock_pct": 0.1228,
+        "category": "meteorological_tropical",
+        "season_window": "Jun 01 – Nov 30",
+        "telemetry_hook": "noaa_nhc",
+        "locales": ["houston", "national"]
+    },
+    "colonial_line1_origin_trip": {
+        "name": "Colonial Pipeline Line 1 Origin Metering Trip",
+        "headline": "Pasadena breakout station electrical failure halts outbound shipments on Colonial Line 1, trapping supply in USGC storage.",
+        "shock_pct": -0.0333,
+        "category": "infrastructure",
+        "season_window": "Year-Round",
+        "telemetry_hook": "evergreen",
+        "locales": ["houston", "national"]
+    },
+    "gulf_hard_freeze": {
+        "name": "Severe Gulf Coast Hard Freeze (Winter Storm Uri Repeat)",
+        "headline": "Deep Arctic freeze drops Upper Texas Coast below 15°F, freezing uninsulated boiler lines and taking 1.5M bpd capacity offline.",
+        "shock_pct": 0.0860,
+        "category": "meteorological",
+        "season_window": "Dec 01 – Mar 01",
+        "telemetry_hook": "openmeteo_freeze",
+        "locales": ["houston", "national"]
+    },
+    "socal_refinery_fccu_outage": {
+        "name": "El Segundo / Torrance FCCU & Alkylation Unit Unplanned Trip",
+        "headline": "Emergency electrostatic precipitator and FCCU trip at PBF Torrance or Chevron El Segundo triggers acute LA CARBOB spot shortage.",
+        "shock_pct": 0.0859,
+        "category": "infrastructure",
+        "season_window": "Year-Round",
+        "telemetry_hook": "evergreen",
+        "locales": ["los_angeles", "national"]
+    },
+    "usgs_newport_inglewood_quake": {
+        "name": "USGS Newport-Inglewood / Palos Verdes Fault Seismic Trip (M>=5.5)",
+        "headline": "Magnitude 5.8 earthquake along Newport-Inglewood fault forces automatic safety shut-ins across Wilmington and Carson refining complexes.",
+        "shock_pct": 0.1125,
+        "category": "geophysical",
+        "season_window": "Year-Round",
+        "telemetry_hook": "usgs_seismic",
+        "locales": ["los_angeles", "national"]
+    },
+    "santa_ana_psps_shutoff": {
+        "name": "Santa Ana Red Flag Wildfire & SCE/LADWP Grid PSPS Curtailment",
+        "headline": "Severe offshore Santa Ana windstorm triggers SCE Public Safety Power Shutoffs and pipeline pump station curtailments across LA Basin.",
+        "shock_pct": 0.0491,
+        "category": "meteorological_fire",
+        "season_window": "Sep 01 – Dec 15",
+        "telemetry_hook": "noaa_spc_fire",
+        "locales": ["los_angeles", "national"]
+    },
+    "mississippi_low_water": {
+        "name": "Lower Mississippi & Ohio River Low-Water Barge Bottleneck",
+        "headline": "Severe drought restricts barge draft levels on Mississippi and Ohio rivers, raising Midwest rack freight.",
+        "shock_pct": 0.0420,
+        "category": "hydrological",
+        "season_window": "Aug 15 – Dec 15",
+        "telemetry_hook": "usgs_stage",
+        "locales": ["cincinnati", "tulsa", "national"]
+    },
+    "hayward_quake": {
+        "name": "USGS Hayward Fault M>=6.0 Seismic Quake & Pipeline Shutoff",
+        "headline": "Magnitude 6.4 earthquake triggers emergency shutdown of SF Bay Area crude and product pipelines.",
+        "shock_pct": 0.0848,
+        "category": "geophysical",
+        "season_window": "Year-Round",
+        "telemetry_hook": "usgs_seismic",
+        "locales": ["oakland", "national"]
+    },
+    "pge_psps_shutoff": {
+        "name": "PG&E PSPS Red Flag Wildfire Power Shutoff & Refinery Blackout",
+        "headline": "High wind red flag wildfire threat triggers PG&E power shutoff across Contra Costa refining corridor.",
+        "shock_pct": 0.0707,
+        "category": "meteorological_fire",
+        "season_window": "Jul 01 – Nov 15",
+        "telemetry_hook": "noaa_spc_fire",
+        "locales": ["oakland", "national"]
+    },
+    "chevron_hydrocracker": {
+        "name": "Chevron Richmond Refinery Unplanned Hydrocracker Outage",
+        "headline": "Unplanned hydrocracker unit trip at Chevron Richmond refinery causes West Coast price surge.",
+        "shock_pct": 0.0576,
+        "category": "infrastructure",
+        "season_window": "Year-Round",
+        "telemetry_hook": "evergreen",
+        "locales": ["oakland", "national"]
+    },
+    "carb_transition": {
+        "name": "CARB CaRFG Summer-Blend Transition Compliance Surge",
+        "headline": "Statutory CARB summer-blend vapor pressure transition tightens California RFG supply.",
+        "shock_pct": 0.0444,
+        "category": "regulatory_spec",
+        "season_window": "Feb 15 – May 01",
+        "telemetry_hook": "spec_calendar",
+        "locales": ["oakland", "los_angeles", "national"]
+    },
+    "colonial_outage": {
+        "name": "Colonial Pipeline Mainline Outage / Cyberattack Shock",
+        "headline": "Colonial Pipeline Line 1 emergency shutdown halts batch shipments into Selma NC breakout tank farms.",
+        "shock_pct": 0.0754,
+        "category": "infrastructure",
+        "season_window": "Year-Round",
+        "telemetry_hook": "evergreen",
+        "locales": ["greenville", "charlotte", "newark", "national"]
+    },
+    "greenville_hurricane": {
+        "name": "Category 3 Atlantic Hurricane Landfall & Tar River Flooding",
+        "headline": "Major Hurricane landfall inundates Eastern NC coastal distribution highways and Tar River transport routes.",
+        "shock_pct": 0.0662,
+        "category": "meteorological",
+        "season_window": "Jun 01 – Nov 30",
+        "telemetry_hook": "noaa_nhc",
+        "locales": ["greenville", "charlotte", "national"]
+    },
+    "selma_outage": {
+        "name": "Selma NC Distribution Hub Tank Farm Outage & Grid Blackout Shock",
+        "headline": "Severe convective microburst knocks out Duke Energy substation at Selma breakout hub, suspending rack loading.",
+        "shock_pct": 0.0569,
+        "category": "convective_severe",
+        "season_window": "Apr 01 – Aug 31",
+        "telemetry_hook": "noaa_spc",
+        "locales": ["greenville", "charlotte", "national"]
+    },
+    "port_st_lucie_hurricane": {
+        "name": "Category 3 Atlantic Hurricane & Port Everglades Marine Shutdown",
+        "headline": "Major Hurricane storm surge forces emergency closure of Port Everglades and Port Canaveral marine petroleum berths.",
+        "shock_pct": 0.0666,
+        "category": "meteorological",
+        "season_window": "Jun 01 – Nov 30",
+        "telemetry_hook": "noaa_nhc",
+        "locales": ["port_st_lucie", "national"]
+    },
+    "weekend_opec_post": {
+        "name": "Weekend Executive OPEC Talkdown Post",
+        "headline": "Executive social post demanding immediate OPEC price cuts re-anchors market opens downward.",
+        "shock_pct": -0.0185,
+        "category": "executive_social",
+        "season_window": "Year-Round",
+        "telemetry_hook": "evergreen",
+        "locales": ["national"]
+    },
+    "weekend_tariff_declaration": {
+        "name": "Weekend Foreign Energy Tariff Declaration",
+        "headline": "Executive social post announcing immediate 25% energy import tariff causes weekend open gap surge.",
+        "shock_pct": 0.0210,
+        "category": "executive_social",
+        "season_window": "Year-Round",
+        "telemetry_hook": "evergreen",
+        "locales": ["national"]
+    },
+    "houston_ship_channel_closure": {
+        "name": "Houston Ship Channel Torrential Runoff & Marine Closure",
+        "headline": "USGS San Jacinto runoff surge closes Houston Ship Channel to crude tankers and fuel barges, halting 2.7M bpd refining corridor.",
+        "shock_pct": 0.0512,
+        "category": "hydrological",
+        "season_window": "May 01 – Oct 31",
+        "telemetry_hook": "usgs_flow",
+        "locales": ["national", "tulsa"]
+    },
+    "carquinez_atmospheric_river": {
+        "name": "Carquinez Strait Atmospheric River Runoff & Tanker Berthing Halt",
+        "headline": "USGS Sacramento River discharge surge through Carquinez Strait suspends crude tanker berthing at Martinez & Benicia refineries.",
+        "shock_pct": 0.0435,
+        "category": "hydrological",
+        "season_window": "Nov 01 – Apr 01",
+        "telemetry_hook": "usgs_flow",
+        "locales": ["oakland", "national"]
+    },
+    "summer_refinery_thermal_cutback": {
+        "name": "Delaware & Ohio River Summer Refinery Cooling Water Thermal Curtailment",
+        "headline": "USGS river water temperature exceeds 28°C, impairing refinery cooling tower efficiency and triggering statutory run cuts.",
+        "shock_pct": 0.0385,
+        "category": "hydrological",
+        "season_window": "Jun 15 – Sep 15",
+        "telemetry_hook": "usgs_temp",
+        "locales": ["newark", "cincinnati", "national"]
+    },
+    "polar_vortex_freeze": {
+        "name": "Polar Vortex Arctic Blast & Gulf Coast Refining Freeze-Off Shock",
+        "headline": "Severe arctic blast triggers wellhead freeze-offs, electrical grid failure, and emergency refinery shutdowns across Texas and Midcontinent.",
+        "shock_pct": 0.0625,
+        "category": "meteorological",
+        "season_window": "Dec 01 – Feb 28",
+        "telemetry_hook": "noaa_freeze",
+        "locales": ["tulsa", "cincinnati", "national"]
+    },
+    "suncor_commerce_city_freeze_outage": {
+        "name": "Suncor Commerce City Total Freeze / Outage",
+        "headline": "Severe Arctic cold front causes equipment freeze damage and fires at Suncor Commerce City, forcing total shutdown of Colorado's sole 103 kbpd refinery.",
+        "shock_pct": 0.1220,
+        "category": "infrastructure",
+        "season_window": "Year-Round",
+        "telemetry_hook": "evergreen",
+        "locales": ["denver", "national"]
+    },
+    "front_range_ozone_rfg_transition": {
+        "name": "Front Range Severe Ozone Nonattainment Summer RFG Transition",
+        "headline": "Statutory EPA Severe Ozone nonattainment mandate cuts over to 7.8 psi summer blend, driving Denver rack supply tightness.",
+        "shock_pct": 0.0570,
+        "category": "regulatory_spec",
+        "season_window": "May 01 – Sep 15",
+        "telemetry_hook": "spec_calendar",
+        "locales": ["denver", "national"]
+    },
+    "buckeye_pipeline_linden_disruption": {
+        "name": "Buckeye Pipeline Linden Terminal Disruption",
+        "headline": "Midstream valve and pumping failure at Buckeye Pipeline Linden hub curtails refined product deliveries across Long Island and Upstate NY.",
+        "shock_pct": 0.0819,
+        "category": "infrastructure",
+        "season_window": "Year-Round",
+        "telemetry_hook": "evergreen",
+        "locales": ["new_york", "national"]
+    },
+    "ny_harbor_barge_freeze_halt": {
+        "name": "Hudson River Winter Freeze & Barge Lightering Halt",
+        "headline": "Severe Arctic cold freeze creates thick ice floes along the Hudson River, halting coastal fuel barges into Upstate NY terminal racks.",
+        "shock_pct": 0.0560,
+        "category": "weather",
+        "season_window": "Dec 01 – Feb 28",
+        "telemetry_hook": "noaa_freeze",
+        "locales": ["new_york", "national"]
+    }
+}
