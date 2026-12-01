@@ -36,7 +36,7 @@ def fetch_cincinnati_market_data(
     if live_oh_price is None:
         live_oh_price = live_current_price if live_current_price is not None else fetch_live_metro_retail_price("Cincinnati_OH")["price"]
     if live_ky_price is None:
-        live_ky_price = live_current_price if live_current_price is not None else fetch_live_metro_retail_price("Cincinnati_KY")["price"]
+        live_ky_price = fetch_live_metro_retail_price("Cincinnati_KY")["price"]
 
     if end_date is None:
         end_date = datetime.now().strftime("%Y-%m-%d")

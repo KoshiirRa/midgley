@@ -371,6 +371,18 @@
                 </p>
             </div>
 
+            <!-- Equation 5.1b: Climatology-Relative HDD Anomaly, Hard-Freeze Duration & Holiday Travel Calendar -->
+            <div class="math-box p-6 rounded-r-2xl space-y-4 border-l-cyan-500">
+                <h4 class="text-sm uppercase tracking-wider text-cyan-400 font-bold">Equation 5.1b: Winter Hard-Freeze Duration &amp; PIT Holiday Travel Calendar</h4>
+                <div class="text-center text-base sm:text-lg font-mono py-4 px-2 bg-slate-950 rounded-xl border border-slate-800 text-cyan-200 overflow-x-auto">
+                    $$\Delta\text{HDD}_t = \text{HDD}_t - \text{HDD}_{\text{clim}}(d_t), \qquad F_t = \mathbf{1}\!\left[(65 - \text{HDD}_t) \le \tau_{\text{hub}}\right], \qquad D_t^{\text{freeze}} = F_t \cdot (D_{t-1}^{\text{freeze}} + 1)$$
+                </div>
+                <p class="text-xs text-slate-400 leading-relaxed">
+                    <strong>Region-Calibrated Hard-Freeze Thresholds (\(\tau_{\text{hub}}\)):</strong> Gulf Coast / PADD 3 (\(20^\circ\text{F}\)), Mid-Continent / Southeast (\(15^\circ\text{F}\)), Great Lakes / Northeast (\(5^\circ\text{F}\)), West Coast (\(28^\circ\text{F}\)). Captures multi-day refinery boiler/steam freeze-off duration (<code class="text-cyan-300">hard_freeze_consecutive_days</code>) and 5-day rolling cold-snap anomalies (<code class="text-cyan-300">hdd_anomaly_5d_rolling</code>) with zero lookahead.<br>
+                    <strong>PIT-Safe Holiday Travel &amp; Thin-Liquidity Calendar:</strong> Deterministic NYMEX calendar features (<code class="text-cyan-300">days_to_major_holiday</code>, <code class="text-cyan-300">is_thanksgiving_travel_window</code>, <code class="text-cyan-300">is_christmas_newyear_window</code>, <code class="text-cyan-300">is_summer_holiday_window</code>, <code class="text-cyan-300">is_thin_liquidity_session</code>, <code class="text-cyan-300">calendar_days_since_prev_trading_day</code>) model pre-holiday retail margin stickiness and holiday-adjacent wholesale liquidity gaps.
+                </p>
+            </div>
+
             <!-- Equation 5.2: NOAA NHC Tropical Cyclone Wind Swaths & EIA-820 Refining Capacity Intersect (Issue #634) -->
             <div class="math-box p-6 rounded-r-2xl space-y-4 border-l-amber-500">
                 <h4 class="text-sm uppercase tracking-wider text-amber-400 font-bold">Equation 5.2: Capacity-Weighted PADD 3 Refining Exposure Score</h4>
