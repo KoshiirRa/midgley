@@ -155,12 +155,41 @@ def run_national_pipeline(use_llm_api: bool = False, model_type: str = "ridge"):
         h_preds_hybrid = h_res['predictions_hybrid']
         h_preds_quant = h_res['predictions_quant']
         
+        x_test_hyb = h_splits.get('X_test_hybrid')
+        x_live_hyb = h_splits.get('X_live_hybrid', x_test_hyb.iloc[-1:] if x_test_hyb is not None and len(x_test_hyb) > 0 else None)
+        hist_press_vals = (
+            x_test_hyb['event_overall_price_pressure'].values
+            if x_test_hyb is not None and 'event_overall_price_pressure' in x_test_hyb.columns
+            else 0.0
+        )
+        hist_disr_vals = (
+            x_test_hyb['event_supply_disruption'].values
+            if x_test_hyb is not None and 'event_supply_disruption' in x_test_hyb.columns
+            else 0.0
+        )
+        live_llm_press = (
+            float(pd.to_numeric(x_live_hyb['event_overall_price_pressure'].iloc[-1], errors='coerce'))
+            if x_live_hyb is not None and 'event_overall_price_pressure' in x_live_hyb.columns and len(x_live_hyb) > 0
+            else 0.0
+        )
+        if not np.isfinite(live_llm_press):
+            live_llm_press = 0.0
+        live_llm_disr = (
+            float(pd.to_numeric(x_live_hyb['event_supply_disruption'].iloc[-1], errors='coerce'))
+            if x_live_hyb is not None and 'event_supply_disruption' in x_live_hyb.columns and len(x_live_hyb) > 0
+            else 0.0
+        )
+        if not np.isfinite(live_llm_disr):
+            live_llm_disr = 0.0
+
         # Backfill historical test split
         h_log_df = pd.DataFrame({
             'date': h_test_dates.values,
             'current_price': h_test_current_prices.values,
             'predicted_5d_price': h_preds_hybrid,
             'quant_baseline_5d_price': h_preds_quant,
+            'llm_price_pressure': hist_press_vals,
+            'llm_supply_disruption': hist_disr_vals,
             'forecast_horizon_days': h
         })
         
@@ -182,8 +211,10 @@ def run_national_pipeline(use_llm_api: bool = False, model_type: str = "ridge"):
             current_base_price=current_live_price,
             live_scoreboard=sb_nat
         )
+        live_quant_pred = float(live_guard_meta.get("gated_quant_price", live_quant_pred))
         if live_guard_meta["live_guardrail_active"]:
             h_res['live_pred_price'] = live_pred
+            h_res['live_pred_quant_price'] = live_quant_pred
             h_res['live_guardrail_meta'] = live_guard_meta
             logger.info(
                 f"Closed-loop live skill guardrail active for National h={h} "
@@ -196,6 +227,8 @@ def run_national_pipeline(use_llm_api: bool = False, model_type: str = "ridge"):
             'current_price': current_live_price,
             'predicted_5d_price': live_pred,
             'quant_baseline_5d_price': live_quant_pred,
+            'llm_price_pressure': live_llm_press,
+            'llm_supply_disruption': live_llm_disr,
             'forecast_horizon_days': h,
             'is_retroactive_backtest': False
         }])

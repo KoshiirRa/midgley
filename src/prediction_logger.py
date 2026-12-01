@@ -1936,6 +1936,9 @@ def _compute_scoreboard_metrics_from_filtered(
             "include_retroactive": include_retroactive,
             "evaluated_days": 0,
             "total_evaluations": 0,
+            "quant_compared_evaluations": 0,
+            "llm_active_evaluations": 0,
+            "llm_tie_evaluations": 0,
             "mae_dollars": 0.0,
             "rmse_dollars": 0.0,
             "mape_pct": 0.0,
@@ -1943,6 +1946,10 @@ def _compute_scoreboard_metrics_from_filtered(
             "naive_persistence_mae": 0.0,
             "quant_baseline_mae": 0.0,
             "model_uplift_mae_pct": 0.0,
+            "llm_mae_uplift_pct": 0.0,
+            "model_vs_persistence_win_rate_pct": 0.0,
+            "llm_vs_quant_win_rate_pct": 0.0,
+            "llm_active_win_rate_pct": 0.0,
             "empirical_95ci_coverage_pct": 0.0,
         }
 
@@ -1953,7 +1960,8 @@ def _compute_scoreboard_metrics_from_filtered(
 
     n_eval = len(filtered_df)
     n_days = int(filtered_df['target_dt'].dt.normalize().nunique()) if 'target_dt' in filtered_df.columns else n_eval
-    mae = float(np.mean(np.abs(actuals - preds)))
+    hybrid_errors = np.abs(actuals - preds)
+    mae = float(np.mean(hybrid_errors))
     rmse = float(np.sqrt(np.mean((actuals - preds) ** 2)))
     mape = float(np.mean(np.abs((actuals - preds) / actuals)) * 100.0)
     hit_rate = float(np.mean(hits) * 100.0)
@@ -1973,19 +1981,53 @@ def _compute_scoreboard_metrics_from_filtered(
     else:
         model_uplift = 0.0
 
-    # Model vs Persistence win rate & LLM vs Quant win rate (Issue #390)
-    pers_wins = (np.abs(actuals - preds) <= naive_errors).sum()
+    # Model vs Persistence win rate & LLM vs Quant win rate (Issues #390, #789)
+    pers_wins = int((hybrid_errors <= naive_errors).sum())
     model_vs_pers_win_rate = float((pers_wins / n_eval) * 100.0)
 
-    if 'quant_baseline_5d_price' in filtered_df.columns and filtered_df['quant_baseline_5d_price'].notna().any():
-        quant_preds = filtered_df['quant_baseline_5d_price'].astype(float).fillna(pd.Series(bases, index=filtered_df.index))
-        quant_errors = np.abs(actuals - quant_preds.values)
-        quant_mae = float(np.mean(quant_errors)) if len(quant_errors) > 0 else mae
-        llm_wins = (np.abs(actuals - preds) <= quant_errors).sum()
-        llm_vs_quant_win_rate = float((llm_wins / n_eval) * 100.0)
+    quant_compared_evaluations = 0
+    llm_active_evaluations = 0
+    llm_tie_evaluations = 0
+    llm_active_win_rate = 0.0
+    llm_mae_uplift_pct = 0.0
+
+    if 'quant_baseline_5d_price' in filtered_df.columns:
+        raw_quant_series = pd.to_numeric(filtered_df['quant_baseline_5d_price'], errors='coerce')
+        valid_q_mask = raw_quant_series.notna().to_numpy()
+    else:
+        raw_quant_series = pd.Series(np.nan, index=filtered_df.index, dtype=float)
+        valid_q_mask = np.zeros(n_eval, dtype=bool)
+
+    if valid_q_mask.any():
+        # Strictly evaluate LLM vs Pure Quant over rows with genuine quant_baseline_5d_price
+        # (never silently substitute naive persistence current_base_price for missing rows, Issue #789).
+        q_actuals = actuals[valid_q_mask]
+        q_preds = preds[valid_q_mask]
+        q_quant = raw_quant_series.to_numpy(dtype=float)[valid_q_mask]
+        q_hybrid_errors = np.abs(q_actuals - q_preds)
+        q_quant_errors = np.abs(q_actuals - q_quant)
+        quant_compared_evaluations = int(len(q_quant))
+        quant_mae = float(np.mean(q_quant_errors)) if quant_compared_evaluations > 0 else mae
+        q_hybrid_mae = float(np.mean(q_hybrid_errors)) if quant_compared_evaluations > 0 else mae
+        llm_mae_uplift_pct = (
+            float(((quant_mae - q_hybrid_mae) / quant_mae) * 100.0)
+            if quant_mae > 0
+            else 0.0
+        )
+
+        llm_wins = int((q_hybrid_errors <= q_quant_errors).sum())
+        llm_vs_quant_win_rate = float((llm_wins / quant_compared_evaluations) * 100.0)
+
+        active_mask = np.abs(q_preds - q_quant) > 1e-6
+        llm_active_evaluations = int(active_mask.sum())
+        llm_tie_evaluations = int(quant_compared_evaluations - llm_active_evaluations)
+        if llm_active_evaluations > 0:
+            active_wins = int((q_hybrid_errors[active_mask] < q_quant_errors[active_mask]).sum())
+            llm_active_win_rate = float((active_wins / llm_active_evaluations) * 100.0)
     else:
         quant_mae = naive_mae
         llm_vs_quant_win_rate = model_vs_pers_win_rate
+        llm_mae_uplift_pct = model_uplift
 
     return {
         "window_days": window_days,
@@ -1996,6 +2038,9 @@ def _compute_scoreboard_metrics_from_filtered(
         "include_retroactive": include_retroactive,
         "evaluated_days": n_days,
         "total_evaluations": n_eval,
+        "quant_compared_evaluations": quant_compared_evaluations,
+        "llm_active_evaluations": llm_active_evaluations,
+        "llm_tie_evaluations": llm_tie_evaluations,
         "mae_dollars": round(mae, 4),
         "rmse_dollars": round(rmse, 4),
         "mape_pct": round(mape, 2),
@@ -2003,8 +2048,10 @@ def _compute_scoreboard_metrics_from_filtered(
         "naive_persistence_mae": round(naive_mae, 4),
         "quant_baseline_mae": round(quant_mae, 4),
         "model_uplift_mae_pct": round(model_uplift, 2),
+        "llm_mae_uplift_pct": round(llm_mae_uplift_pct, 2),
         "model_vs_persistence_win_rate_pct": round(model_vs_pers_win_rate, 2),
         "llm_vs_quant_win_rate_pct": round(llm_vs_quant_win_rate, 2),
+        "llm_active_win_rate_pct": round(llm_active_win_rate, 2),
         "empirical_95ci_coverage_pct": round(ci_coverage, 2),
     }
 
@@ -2126,9 +2173,15 @@ def compute_regional_scoreboard_breakdown(
                 "mape_pct": metrics["mape_pct"],
                 "directional_hit_rate_pct": metrics["directional_hit_rate_pct"],
                 "naive_persistence_mae": metrics["naive_persistence_mae"],
+                "quant_baseline_mae": metrics.get("quant_baseline_mae", 0.0),
                 "model_uplift_mae_pct": metrics["model_uplift_mae_pct"],
+                "llm_mae_uplift_pct": metrics.get("llm_mae_uplift_pct", 0.0),
                 "model_vs_persistence_win_rate_pct": metrics.get("model_vs_persistence_win_rate_pct", 0.0),
                 "llm_vs_quant_win_rate_pct": metrics.get("llm_vs_quant_win_rate_pct", 0.0),
+                "llm_active_win_rate_pct": metrics.get("llm_active_win_rate_pct", 0.0),
+                "llm_active_evaluations": metrics.get("llm_active_evaluations", 0),
+                "llm_tie_evaluations": metrics.get("llm_tie_evaluations", 0),
+                "quant_compared_evaluations": metrics.get("quant_compared_evaluations", 0),
                 "empirical_95ci_coverage_pct": metrics["empirical_95ci_coverage_pct"],
             })
 
@@ -2183,9 +2236,15 @@ def compute_horizon_scoreboard_breakdown(
             "mape_pct": metrics["mape_pct"],
             "directional_hit_rate_pct": metrics["directional_hit_rate_pct"],
             "naive_persistence_mae": metrics["naive_persistence_mae"],
+            "quant_baseline_mae": metrics.get("quant_baseline_mae", 0.0),
             "model_uplift_mae_pct": metrics["model_uplift_mae_pct"],
+            "llm_mae_uplift_pct": metrics.get("llm_mae_uplift_pct", 0.0),
             "model_vs_persistence_win_rate_pct": metrics.get("model_vs_persistence_win_rate_pct", 0.0),
             "llm_vs_quant_win_rate_pct": metrics.get("llm_vs_quant_win_rate_pct", 0.0),
+            "llm_active_win_rate_pct": metrics.get("llm_active_win_rate_pct", 0.0),
+            "llm_active_evaluations": metrics.get("llm_active_evaluations", 0),
+            "llm_tie_evaluations": metrics.get("llm_tie_evaluations", 0),
+            "quant_compared_evaluations": metrics.get("quant_compared_evaluations", 0),
             "empirical_95ci_coverage_pct": metrics["empirical_95ci_coverage_pct"],
         })
 
@@ -2265,7 +2324,14 @@ def compute_mlops_observability_summary(
             "include_retroactive": include_retroactive,
             "evaluated_days": 0,
             "total_evaluations": 0,
+            "quant_compared_evaluations": 0,
+            "llm_active_evaluations": 0,
+            "llm_tie_evaluations": 0,
             "llm_augmentation_win_rate_pct": 0.0,
+            "llm_active_win_rate_pct": 0.0,
+            "llm_mae_uplift_pct": 0.0,
+            "hybrid_mae_dollars": 0.0,
+            "quant_baseline_mae": 0.0,
             "model_vs_persistence_win_rate_pct": 0.0,
             "ci_95_coverage_pct": 0.0,
             "avg_llm_price_pressure": 0.0,
@@ -2273,33 +2339,18 @@ def compute_mlops_observability_summary(
             "provenance_breakdown": {}
         }
 
-    n_eval = len(filtered_df)
-    n_days = int(filtered_df['target_dt'].dt.normalize().nunique()) if 'target_dt' in filtered_df.columns else n_eval
-
-    # 1. LLM Augmentation Win Rate & Model vs Persistence Win Rate calculation (Issue #390)
-    actuals = filtered_df['actual_5d_price'].astype(float)
-    preds = filtered_df['predicted_5d_price'].astype(float)
-    bases = filtered_df['current_base_price'].astype(float)
-    
-    hybrid_errors = (actuals - preds).abs()
-    pers_errors = (actuals - bases).abs()
-    pers_wins = (hybrid_errors <= pers_errors).sum()
-    model_vs_pers_win_rate = float((pers_wins / n_eval) * 100.0)
-
-    if 'quant_baseline_5d_price' in filtered_df.columns and filtered_df['quant_baseline_5d_price'].notna().any():
-        quant_preds = filtered_df['quant_baseline_5d_price'].astype(float).fillna(bases)
-        quant_errors = (actuals - quant_preds).abs()
-        llm_wins = (hybrid_errors <= quant_errors).sum()
-        llm_win_rate = float((llm_wins / n_eval) * 100.0)
-    else:
-        llm_win_rate = model_vs_pers_win_rate
-
-    # 2. 95% CI Coverage Hit Rate
-    if 'within_95ci_hit' in filtered_df.columns and filtered_df['within_95ci_hit'].notna().any():
-        ci_hits = filtered_df['within_95ci_hit'].dropna().astype(float)
-        ci_coverage = float(ci_hits.mean() * 100.0) if len(ci_hits) > 0 else 0.0
-    else:
-        ci_coverage = 0.0
+    # Reuse the single canonical scoreboard evaluator so MLOps observability and rolling
+    # scoreboards never diverge on pure-quant comparison or tie accounting (Issue #789).
+    sb = _compute_scoreboard_metrics_from_filtered(
+        filtered_df,
+        window_days=window_days,
+        region=None,
+        horizon_days=None,
+        include_retroactive=include_retroactive,
+        as_of_date=as_of_date,
+    )
+    n_eval = sb["total_evaluations"]
+    n_days = sb["evaluated_days"]
 
     # 3. Average Feature Attribution Scores
     avg_pressure = float(filtered_df['llm_price_pressure'].dropna().mean()) if 'llm_price_pressure' in filtered_df.columns and filtered_df['llm_price_pressure'].notna().any() else 0.0
@@ -2320,9 +2371,16 @@ def compute_mlops_observability_summary(
         "include_retroactive": include_retroactive,
         "evaluated_days": n_days,
         "total_evaluations": n_eval,
-        "llm_augmentation_win_rate_pct": round(llm_win_rate, 2),
-        "model_vs_persistence_win_rate_pct": round(model_vs_pers_win_rate, 2),
-        "ci_95_coverage_pct": round(ci_coverage, 2),
+        "quant_compared_evaluations": sb["quant_compared_evaluations"],
+        "llm_active_evaluations": sb["llm_active_evaluations"],
+        "llm_tie_evaluations": sb["llm_tie_evaluations"],
+        "llm_augmentation_win_rate_pct": sb["llm_vs_quant_win_rate_pct"],
+        "llm_active_win_rate_pct": sb["llm_active_win_rate_pct"],
+        "llm_mae_uplift_pct": sb["llm_mae_uplift_pct"],
+        "hybrid_mae_dollars": sb["mae_dollars"],
+        "quant_baseline_mae": sb["quant_baseline_mae"],
+        "model_vs_persistence_win_rate_pct": sb["model_vs_persistence_win_rate_pct"],
+        "ci_95_coverage_pct": sb["empirical_95ci_coverage_pct"],
         "avg_llm_price_pressure": round(avg_pressure, 4),
         "avg_llm_supply_disruption": round(avg_disruption, 4),
         "provenance_breakdown": provenance_bdown

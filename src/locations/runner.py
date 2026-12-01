@@ -403,6 +403,18 @@ def run_regional_pipeline(
             hist_pred = hist_base * (1.0 + pred_ret_hybrid)
             hist_quant = hist_base * (1.0 + pred_ret_quant)
 
+        x_test_hybrid = h_splits.get('X_test_hybrid')
+        hist_llm_press = (
+            x_test_hybrid['event_overall_price_pressure']
+            if x_test_hybrid is not None and 'event_overall_price_pressure' in x_test_hybrid.columns
+            else None
+        )
+        hist_llm_disr = (
+            x_test_hybrid['event_supply_disruption']
+            if x_test_hybrid is not None and 'event_supply_disruption' in x_test_hybrid.columns
+            else None
+        )
+
         try:
             backfill_new_region_history(
                 test_dates=h_test_dates,
@@ -411,7 +423,9 @@ def run_regional_pipeline(
                 region=logger_region_key,
                 model_version=model_tag,
                 forecast_horizon_days=h,
-                quant_baseline_prices=hist_quant
+                quant_baseline_prices=hist_quant,
+                llm_price_pressures=hist_llm_press,
+                llm_supply_disruptions=hist_llm_disr,
             )
         except Exception as e:
             logger.debug(f"Regional backfill history update skipped: {e}")
@@ -419,6 +433,20 @@ def run_regional_pipeline(
         # Log active out-of-time h-day horizon forecast
         last_row_hybrid = h_splits.get('X_live_hybrid', h_splits['X_test_hybrid'].iloc[-1:])
         last_row_quant = h_splits.get('X_live_quant', h_splits['X_test_quant'].iloc[-1:])
+        live_llm_press = (
+            float(pd.to_numeric(last_row_hybrid['event_overall_price_pressure'].iloc[-1], errors='coerce'))
+            if last_row_hybrid is not None and 'event_overall_price_pressure' in last_row_hybrid.columns and len(last_row_hybrid) > 0
+            else 0.0
+        )
+        if not np.isfinite(live_llm_press):
+            live_llm_press = 0.0
+        live_llm_disr = (
+            float(pd.to_numeric(last_row_hybrid['event_supply_disruption'].iloc[-1], errors='coerce'))
+            if last_row_hybrid is not None and 'event_supply_disruption' in last_row_hybrid.columns and len(last_row_hybrid) > 0
+            else 0.0
+        )
+        if not np.isfinite(live_llm_disr):
+            live_llm_disr = 0.0
         raw_pred_h = float(h_res.get('live_pred_price', h_res['model_hybrid'].predict(last_row_hybrid)[0]))
         raw_quant_h = float(h_res.get('live_pred_quant_price', h_res['model_quant'].predict(last_row_quant)[0]))
         last_hist_price_h = float(h_splits.get('live_current_price', h_splits['test_df']['gasoline_rbob'].iloc[-1]))
@@ -462,6 +490,7 @@ def run_regional_pipeline(
                 current_base_price=live_pump_price,
                 live_scoreboard=primary_scoreboard
             )
+            h_quant = _prim_guard.get("gated_quant_price", h_quant)
             if _prim_guard["live_guardrail_active"] and h == 5:
                 logger.info(
                     f"Closed-loop live skill guardrail active for {logger_region_key} "
@@ -475,6 +504,8 @@ def run_regional_pipeline(
             'current_price': live_pump_price,
             'predicted_5d_price': h_forecast,
             'quant_baseline_5d_price': h_quant,
+            'llm_price_pressure': live_llm_press,
+            'llm_supply_disruption': live_llm_disr,
             'forecast_horizon_days': h,
             'is_retroactive_backtest': False
         }])
@@ -555,7 +586,9 @@ def run_regional_pipeline(
                         region=sec_key,
                         model_version=sec_model_tag,
                         forecast_horizon_days=h,
-                        quant_baseline_prices=sec_hist_quant
+                        quant_baseline_prices=sec_hist_quant,
+                        llm_price_pressures=hist_llm_press,
+                        llm_supply_disruptions=hist_llm_disr,
                     )
                 except Exception as e:
                     logger.debug(f"Secondary regional backfill skipped for {sec_key}: {e}")
@@ -584,18 +617,21 @@ def run_regional_pipeline(
 
                 if sec_scoreboards.get(sec_key):
                     from src.models import apply_live_skill_guardrail
-                    sec_forecast, _ = apply_live_skill_guardrail(
+                    sec_forecast, _sec_guard = apply_live_skill_guardrail(
                         raw_hybrid_price=sec_forecast,
                         raw_quant_price=sec_quant,
                         current_base_price=sec_base_price,
                         live_scoreboard=sec_scoreboards[sec_key]
                     )
+                    sec_quant = _sec_guard.get("gated_quant_price", sec_quant)
 
                 sec_today_df = pd.DataFrame([{
                     'date': last_date,
                     'current_price': sec_base_price,
                     'predicted_5d_price': sec_forecast,
                     'quant_baseline_5d_price': sec_quant,
+                    'llm_price_pressure': live_llm_press,
+                    'llm_supply_disruption': live_llm_disr,
                     'forecast_horizon_days': h,
                     'is_retroactive_backtest': False
                 }])
