@@ -1,6 +1,6 @@
 {
   "status": "success",
-  "timestamp": "2026-12-01T01:27:31.615088",
+  "timestamp": "2026-12-01T11:15:53.343824",
   "locale": {
     "code": "port_st_lucie",
     "region_id": "Port_St_Lucie_FL",
@@ -18,7 +18,7 @@
       "served_granularity": "METRO",
       "is_fallback_granularity": false,
       "cache_status": "HIT_FRESH",
-      "timestamp": "2026-12-01T01:26:57Z"
+      "timestamp": "2026-12-01T11:15:20Z"
     },
     "cache_hit": false,
     "cache_age_seconds": 0.0,
@@ -27,24 +27,24 @@
   "forecast": {
     "model_version": "v1.6 Ipatieff",
     "forecast_horizon_days": 5,
-    "target_date": "2026-12-04",
+    "target_date": "2026-12-07",
     "current_base_price": 3.317,
-    "predicted_price_per_gal": 3.281,
-    "expected_change_dollars": -0.036,
-    "expected_change_percent": -1.09,
+    "predicted_price_per_gal": 3.28,
+    "expected_change_dollars": -0.037,
+    "expected_change_percent": -1.12,
     "projected_direction": "DOWN",
-    "prediction_lower_95ci": 2.865,
-    "prediction_upper_95ci": 3.697,
+    "prediction_lower_95ci": 2.864,
+    "prediction_upper_95ci": 3.696,
     "calibration_method": "conformal",
     "calibration_sample_size": 68,
     "directional_hit_rate_historical": 0.4138,
     "historical_mae_dollars": 0.1663,
     "evaluation_sample_size": 29,
     "day_1_price": 3.31,
-    "day_2_price": 3.303,
-    "day_3_price": 3.294,
-    "day_4_price": 3.287,
-    "day_5_price": 3.281,
+    "day_2_price": 3.3,
+    "day_3_price": 3.293,
+    "day_4_price": 3.286,
+    "day_5_price": 3.28,
     "feature_attributions": {
       "regional_logistics": {
         "name": "Regional Logistics & Hub Delivery",
@@ -65,7 +65,7 @@
       "weather_environmental": {
         "name": "Weather & Environmental Signals",
         "category": "weather_environmental",
-        "delta_dollars": -0.005,
+        "delta_dollars": -0.006,
         "share_pct": 15.0,
         "direction": "DOWN",
         "description": "Favorable multi-basin weather conditions"
@@ -96,7 +96,7 @@
       }
     },
     "driver_breakdown": {
-      "summary_text": "Port St Lucie FL forecast $-0.036/gal (-1.09%): Driven primarily by Regional Logistics & Hub Delivery ($-0.013/gal), Futures & Commodity Benchmark ($-0.009/gal).",
+      "summary_text": "Port St Lucie FL forecast $-0.037/gal (-1.12%): Driven primarily by Regional Logistics & Hub Delivery ($-0.013/gal), Futures & Commodity Benchmark ($-0.009/gal).",
       "key_drivers": [
         {
           "category": "Regional Logistics & Hub Delivery",
@@ -117,8 +117,8 @@
         {
           "category": "Weather & Environmental Signals",
           "description": "Favorable multi-basin weather conditions",
-          "impact_dollars": -0.005,
-          "impact_pct": -0.15,
+          "impact_dollars": -0.006,
+          "impact_pct": -0.18,
           "share_pct": 15.0,
           "direction": "DOWN"
         },
@@ -169,8 +169,8 @@
     {
       "category": "Weather & Environmental Signals",
       "description": "Favorable multi-basin weather conditions",
-      "impact_dollars": -0.005,
-      "impact_pct": -0.15,
+      "impact_dollars": -0.006,
+      "impact_pct": -0.18,
       "share_pct": 15.0,
       "direction": "DOWN"
     },
@@ -200,7 +200,7 @@
     }
   ],
   "driver_breakdown": {
-    "summary_text": "Port St Lucie FL forecast $-0.036/gal (-1.09%): Driven primarily by Regional Logistics & Hub Delivery ($-0.013/gal), Futures & Commodity Benchmark ($-0.009/gal).",
+    "summary_text": "Port St Lucie FL forecast $-0.037/gal (-1.12%): Driven primarily by Regional Logistics & Hub Delivery ($-0.013/gal), Futures & Commodity Benchmark ($-0.009/gal).",
     "components": {
       "regional_logistics": {
         "name": "Regional Logistics & Hub Delivery",
@@ -221,7 +221,7 @@
       "weather_environmental": {
         "name": "Weather & Environmental Signals",
         "category": "weather_environmental",
-        "delta_dollars": -0.005,
+        "delta_dollars": -0.006,
         "share_pct": 15.0,
         "direction": "DOWN",
         "description": "Favorable multi-basin weather conditions"

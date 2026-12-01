@@ -1,6 +1,6 @@
 {
   "status": "success",
-  "timestamp": "2026-12-01T01:27:30.628727",
+  "timestamp": "2026-12-01T11:15:51.231486",
   "locale": {
     "code": "tulsa",
     "region_id": "Tulsa_OK",
@@ -18,7 +18,7 @@
       "served_granularity": "METRO",
       "is_fallback_granularity": false,
       "cache_status": "HIT_FRESH",
-      "timestamp": "2026-12-01T01:26:53Z"
+      "timestamp": "2026-12-01T11:15:19Z"
     },
     "cache_hit": false,
     "cache_age_seconds": 0.0,
@@ -27,29 +27,29 @@
   "forecast": {
     "model_version": "v1.6 Ipatieff",
     "forecast_horizon_days": 5,
-    "target_date": "2026-12-04",
+    "target_date": "2026-12-07",
     "current_base_price": 2.936,
-    "predicted_price_per_gal": 2.911,
-    "expected_change_dollars": -0.025,
-    "expected_change_percent": -0.85,
+    "predicted_price_per_gal": 2.91,
+    "expected_change_dollars": -0.026,
+    "expected_change_percent": -0.89,
     "projected_direction": "DOWN",
-    "prediction_lower_95ci": 2.318,
-    "prediction_upper_95ci": 3.504,
+    "prediction_lower_95ci": 2.317,
+    "prediction_upper_95ci": 3.503,
     "calibration_method": "conformal",
     "calibration_sample_size": 68,
     "directional_hit_rate_historical": 0.3793,
     "historical_mae_dollars": 0.2924,
     "evaluation_sample_size": 29,
     "day_1_price": 2.931,
-    "day_2_price": 2.926,
+    "day_2_price": 2.925,
     "day_3_price": 2.92,
-    "day_4_price": 2.916,
-    "day_5_price": 2.911,
+    "day_4_price": 2.915,
+    "day_5_price": 2.91,
     "feature_attributions": {
       "regional_logistics": {
         "name": "Regional Logistics & Hub Delivery",
         "category": "regional_logistics",
-        "delta_dollars": -0.007,
+        "delta_dollars": -0.008,
         "share_pct": 30.0,
         "direction": "DOWN",
         "description": "Ecodeveloped pipeline loading flows"
@@ -57,7 +57,7 @@
       "refining_crack_margin": {
         "name": "Refining Yield & Crack Spread",
         "category": "refining_crack_margin",
-        "delta_dollars": -0.007,
+        "delta_dollars": -0.008,
         "share_pct": 30.0,
         "direction": "DOWN",
         "description": "Narrowing refining margins and elevated product yield"
@@ -89,28 +89,28 @@
       "tax_regulatory": {
         "name": "Tax & Regulatory Overhead",
         "category": "tax_regulatory",
-        "delta_dollars": -0.001,
+        "delta_dollars": 0.0,
         "share_pct": 2.0,
-        "direction": "DOWN",
-        "description": "Tax relief or off-peak RVP specification"
+        "direction": "FLAT",
+        "description": "Fixed statutory tax overhead"
       }
     },
     "driver_breakdown": {
-      "summary_text": "Tulsa OK forecast $-0.025/gal (-0.85%): Driven primarily by Regional Logistics & Hub Delivery ($-0.007/gal), Refining Yield & Crack Spread ($-0.007/gal).",
+      "summary_text": "Tulsa OK forecast $-0.026/gal (-0.89%): Driven primarily by Regional Logistics & Hub Delivery ($-0.008/gal), Refining Yield & Crack Spread ($-0.008/gal).",
       "key_drivers": [
         {
           "category": "Regional Logistics & Hub Delivery",
           "description": "Ecodeveloped pipeline loading flows",
-          "impact_dollars": -0.007,
-          "impact_pct": -0.24,
+          "impact_dollars": -0.008,
+          "impact_pct": -0.27,
           "share_pct": 30.0,
           "direction": "DOWN"
         },
         {
           "category": "Refining Yield & Crack Spread",
           "description": "Narrowing refining margins and elevated product yield",
-          "impact_dollars": -0.007,
-          "impact_pct": -0.24,
+          "impact_dollars": -0.008,
+          "impact_pct": -0.27,
           "share_pct": 30.0,
           "direction": "DOWN"
         },
@@ -140,11 +140,11 @@
         },
         {
           "category": "Tax & Regulatory Overhead",
-          "description": "Tax relief or off-peak RVP specification",
-          "impact_dollars": -0.001,
-          "impact_pct": -0.03,
+          "description": "Fixed statutory tax overhead",
+          "impact_dollars": 0.0,
+          "impact_pct": 0.0,
           "share_pct": 2.0,
-          "direction": "DOWN"
+          "direction": "FLAT"
         }
       ]
     }
@@ -153,16 +153,16 @@
     {
       "category": "Regional Logistics & Hub Delivery",
       "description": "Ecodeveloped pipeline loading flows",
-      "impact_dollars": -0.007,
-      "impact_pct": -0.24,
+      "impact_dollars": -0.008,
+      "impact_pct": -0.27,
       "share_pct": 30.0,
       "direction": "DOWN"
     },
     {
       "category": "Refining Yield & Crack Spread",
       "description": "Narrowing refining margins and elevated product yield",
-      "impact_dollars": -0.007,
-      "impact_pct": -0.24,
+      "impact_dollars": -0.008,
+      "impact_pct": -0.27,
       "share_pct": 30.0,
       "direction": "DOWN"
     },
@@ -192,20 +192,20 @@
     },
     {
       "category": "Tax & Regulatory Overhead",
-      "description": "Tax relief or off-peak RVP specification",
-      "impact_dollars": -0.001,
-      "impact_pct": -0.03,
+      "description": "Fixed statutory tax overhead",
+      "impact_dollars": 0.0,
+      "impact_pct": 0.0,
       "share_pct": 2.0,
-      "direction": "DOWN"
+      "direction": "FLAT"
     }
   ],
   "driver_breakdown": {
-    "summary_text": "Tulsa OK forecast $-0.025/gal (-0.85%): Driven primarily by Regional Logistics & Hub Delivery ($-0.007/gal), Refining Yield & Crack Spread ($-0.007/gal).",
+    "summary_text": "Tulsa OK forecast $-0.026/gal (-0.89%): Driven primarily by Regional Logistics & Hub Delivery ($-0.008/gal), Refining Yield & Crack Spread ($-0.008/gal).",
     "components": {
       "regional_logistics": {
         "name": "Regional Logistics & Hub Delivery",
         "category": "regional_logistics",
-        "delta_dollars": -0.007,
+        "delta_dollars": -0.008,
         "share_pct": 30.0,
         "direction": "DOWN",
         "description": "Ecodeveloped pipeline loading flows"
@@ -213,7 +213,7 @@
       "refining_crack_margin": {
         "name": "Refining Yield & Crack Spread",
         "category": "refining_crack_margin",
-        "delta_dollars": -0.007,
+        "delta_dollars": -0.008,
         "share_pct": 30.0,
         "direction": "DOWN",
         "description": "Narrowing refining margins and elevated product yield"
@@ -245,10 +245,10 @@
       "tax_regulatory": {
         "name": "Tax & Regulatory Overhead",
         "category": "tax_regulatory",
-        "delta_dollars": -0.001,
+        "delta_dollars": 0.0,
         "share_pct": 2.0,
-        "direction": "DOWN",
-        "description": "Tax relief or off-peak RVP specification"
+        "direction": "FLAT",
+        "description": "Fixed statutory tax overhead"
       }
     }
   }

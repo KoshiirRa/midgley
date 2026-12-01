@@ -1,6 +1,6 @@
 {
   "status": "success",
-  "timestamp": "2026-12-01T01:27:31.795883",
+  "timestamp": "2026-12-01T11:15:53.741893",
   "locale": {
     "code": "bayarea",
     "region_id": "BayArea_CA",
@@ -18,7 +18,7 @@
       "served_granularity": "METRO",
       "is_fallback_granularity": false,
       "cache_status": "HIT_FRESH",
-      "timestamp": "2026-12-01T01:26:59Z"
+      "timestamp": "2026-12-01T11:15:20Z"
     },
     "cache_hit": false,
     "cache_age_seconds": 0.0,
@@ -27,29 +27,29 @@
   "forecast": {
     "model_version": "v1.6 Ipatieff",
     "forecast_horizon_days": 5,
-    "target_date": "2026-12-04",
+    "target_date": "2026-12-07",
     "current_base_price": 5.518,
-    "predicted_price_per_gal": 5.467,
-    "expected_change_dollars": -0.051,
-    "expected_change_percent": -0.92,
+    "predicted_price_per_gal": 5.465,
+    "expected_change_dollars": -0.053,
+    "expected_change_percent": -0.96,
     "projected_direction": "DOWN",
-    "prediction_lower_95ci": 4.496,
-    "prediction_upper_95ci": 6.438,
+    "prediction_lower_95ci": 4.494,
+    "prediction_upper_95ci": 6.436,
     "calibration_method": "conformal",
     "calibration_sample_size": 68,
     "directional_hit_rate_historical": 0.3793,
     "historical_mae_dollars": 0.4426,
     "evaluation_sample_size": 29,
-    "day_1_price": 5.508,
-    "day_2_price": 5.498,
-    "day_3_price": 5.487,
-    "day_4_price": 5.477,
-    "day_5_price": 5.467,
+    "day_1_price": 5.507,
+    "day_2_price": 5.496,
+    "day_3_price": 5.486,
+    "day_4_price": 5.476,
+    "day_5_price": 5.465,
     "feature_attributions": {
       "tax_regulatory": {
         "name": "Tax & Regulatory Overhead",
         "category": "tax_regulatory",
-        "delta_dollars": -0.018,
+        "delta_dollars": -0.019,
         "share_pct": 35.0,
         "direction": "DOWN",
         "description": "Tax relief or off-peak RVP specification"
@@ -65,7 +65,7 @@
       "futures_commodity": {
         "name": "Futures & Commodity Benchmark",
         "category": "futures_commodity",
-        "delta_dollars": -0.01,
+        "delta_dollars": -0.011,
         "share_pct": 20.0,
         "direction": "DOWN",
         "description": "Softening NYMEX energy futures contract prices"
@@ -96,13 +96,13 @@
       }
     },
     "driver_breakdown": {
-      "summary_text": "BayArea CA forecast $-0.051/gal (-0.92%): Driven primarily by Tax & Regulatory Overhead ($-0.018/gal), Refining Yield & Crack Spread ($-0.013/gal).",
+      "summary_text": "BayArea CA forecast $-0.053/gal (-0.96%): Driven primarily by Tax & Regulatory Overhead ($-0.019/gal), Refining Yield & Crack Spread ($-0.013/gal).",
       "key_drivers": [
         {
           "category": "Tax & Regulatory Overhead",
           "description": "Tax relief or off-peak RVP specification",
-          "impact_dollars": -0.018,
-          "impact_pct": -0.33,
+          "impact_dollars": -0.019,
+          "impact_pct": -0.34,
           "share_pct": 35.0,
           "direction": "DOWN"
         },
@@ -117,8 +117,8 @@
         {
           "category": "Futures & Commodity Benchmark",
           "description": "Softening NYMEX energy futures contract prices",
-          "impact_dollars": -0.01,
-          "impact_pct": -0.18,
+          "impact_dollars": -0.011,
+          "impact_pct": -0.2,
           "share_pct": 20.0,
           "direction": "DOWN"
         },
@@ -153,8 +153,8 @@
     {
       "category": "Tax & Regulatory Overhead",
       "description": "Tax relief or off-peak RVP specification",
-      "impact_dollars": -0.018,
-      "impact_pct": -0.33,
+      "impact_dollars": -0.019,
+      "impact_pct": -0.34,
       "share_pct": 35.0,
       "direction": "DOWN"
     },
@@ -169,8 +169,8 @@
     {
       "category": "Futures & Commodity Benchmark",
       "description": "Softening NYMEX energy futures contract prices",
-      "impact_dollars": -0.01,
-      "impact_pct": -0.18,
+      "impact_dollars": -0.011,
+      "impact_pct": -0.2,
       "share_pct": 20.0,
       "direction": "DOWN"
     },
@@ -200,12 +200,12 @@
     }
   ],
   "driver_breakdown": {
-    "summary_text": "BayArea CA forecast $-0.051/gal (-0.92%): Driven primarily by Tax & Regulatory Overhead ($-0.018/gal), Refining Yield & Crack Spread ($-0.013/gal).",
+    "summary_text": "BayArea CA forecast $-0.053/gal (-0.96%): Driven primarily by Tax & Regulatory Overhead ($-0.019/gal), Refining Yield & Crack Spread ($-0.013/gal).",
     "components": {
       "tax_regulatory": {
         "name": "Tax & Regulatory Overhead",
         "category": "tax_regulatory",
-        "delta_dollars": -0.018,
+        "delta_dollars": -0.019,
         "share_pct": 35.0,
         "direction": "DOWN",
         "description": "Tax relief or off-peak RVP specification"
@@ -221,7 +221,7 @@
       "futures_commodity": {
         "name": "Futures & Commodity Benchmark",
         "category": "futures_commodity",
-        "delta_dollars": -0.01,
+        "delta_dollars": -0.011,
         "share_pct": 20.0,
         "direction": "DOWN",
         "description": "Softening NYMEX energy futures contract prices"

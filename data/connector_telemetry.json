@@ -1,7 +1,7 @@
 {
   "created_at": "2026-11-28 17:59:05",
-  "last_updated": "2026-12-01 01:27:37",
-  "total_events": 48,
+  "last_updated": "2026-12-01 11:15:59",
+  "total_events": 56,
   "events": [
     {
       "timestamp": "2026-11-28 17:59:05",
@@ -482,6 +482,86 @@
       "data_age_hours": 0.0,
       "is_stale": false,
       "details": "Submitted CL (challenge 10bf88e1-1de7-4ae0-af7d-f6564557df7f): direction=bullish, confidence=0.9177, scored=True"
+    },
+    {
+      "timestamp": "2026-12-01 10:55:33",
+      "connector_name": "Reachability_EXECUTIVE_SOCIAL",
+      "target": "Trump energy oil gasoline tariffs OPEC",
+      "status": "SUCCESS",
+      "latency_ms": 299.72,
+      "data_age_hours": 0.0,
+      "is_stale": false,
+      "details": "Resolved via rss_syndication (5 items)"
+    },
+    {
+      "timestamp": "2026-12-01 11:00:11",
+      "connector_name": "HindsightHosted",
+      "target": "health",
+      "status": "SUCCESS",
+      "latency_ms": 168.97,
+      "data_age_hours": 0.0,
+      "is_stale": false,
+      "details": ""
+    },
+    {
+      "timestamp": "2026-12-01 11:00:15",
+      "connector_name": "HindsightHosted",
+      "target": "health",
+      "status": "SUCCESS",
+      "latency_ms": 55.23,
+      "data_age_hours": 0.0,
+      "is_stale": false,
+      "details": ""
+    },
+    {
+      "timestamp": "2026-12-01 11:00:17",
+      "connector_name": "HindsightHosted",
+      "target": "health",
+      "status": "SUCCESS",
+      "latency_ms": 131.1,
+      "data_age_hours": 0.0,
+      "is_stale": false,
+      "details": ""
+    },
+    {
+      "timestamp": "2026-12-01 11:11:11",
+      "connector_name": "Reachability_EXECUTIVE_SOCIAL",
+      "target": "Trump energy oil gasoline tariffs OPEC",
+      "status": "SUCCESS",
+      "latency_ms": 267.34,
+      "data_age_hours": 0.0,
+      "is_stale": false,
+      "details": "Resolved via rss_syndication (5 items)"
+    },
+    {
+      "timestamp": "2026-12-01 11:15:49",
+      "connector_name": "HindsightHosted",
+      "target": "Midgley",
+      "status": "SUCCESS",
+      "latency_ms": 593.5,
+      "data_age_hours": 0.0,
+      "is_stale": false,
+      "details": "Stats: 524 docs, 430 obs, 0 refs"
+    },
+    {
+      "timestamp": "2026-12-01 11:15:57",
+      "connector_name": "HeadlineArena",
+      "target": "RB",
+      "status": "ALREADY_SUBMITTED_TODAY",
+      "latency_ms": 2590.0,
+      "data_age_hours": 0.0,
+      "is_stale": false,
+      "details": "Challenge 9eff4f61-fcb1-4893-8208-fe39e34da0ff already predicted (HTTP 400)"
+    },
+    {
+      "timestamp": "2026-12-01 11:15:59",
+      "connector_name": "HeadlineArena",
+      "target": "CL",
+      "status": "ALREADY_SUBMITTED_TODAY",
+      "latency_ms": 1574.03,
+      "data_age_hours": 0.0,
+      "is_stale": false,
+      "details": "Challenge 10bf88e1-1de7-4ae0-af7d-f6564557df7f already predicted (HTTP 400)"
     }
   ]
 }
