@@ -1041,6 +1041,13 @@ def format_mlops_observability_markdown_section(
             return "ℹ️ *No evaluated prediction history available for MLOps observability metrics.*"
             
         win_rate = obs.get("llm_augmentation_win_rate_pct", 0.0)
+        active_win_rate = obs.get("llm_active_win_rate_pct", 0.0)
+        active_evals = int(obs.get("llm_active_evaluations", 0) or 0)
+        tie_evals = int(obs.get("llm_tie_evaluations", 0) or 0)
+        llm_mae_uplift = float(obs.get("llm_mae_uplift_pct", 0.0) or 0.0)
+        hybrid_mae = float(obs.get("hybrid_mae_dollars", 0.0) or 0.0)
+        quant_mae = float(obs.get("quant_baseline_mae", 0.0) or 0.0)
+        pers_win_rate = float(obs.get("model_vs_persistence_win_rate_pct", 0.0) or 0.0)
         ci_cov = obs.get("ci_95_coverage_pct", 0.0)
         avg_press = obs.get("avg_llm_price_pressure", 0.0)
         avg_disr = obs.get("avg_llm_supply_disruption", 0.0)
@@ -1058,11 +1065,23 @@ def format_mlops_observability_markdown_section(
             gen_status = "🟢 Optimal" if generation_time < 10.0 else "⚠️ SLOW"
             gen_time_row = f"\n| **Report Generation Latency** | **`{generation_time:.1f}s`** | `< 10.0s` | {gen_status} |"
 
+        if active_evals > 0:
+            active_wr_val = f"**`{active_win_rate:.1f}%`** ({active_evals} active / {tie_evals} ties)"
+            active_wr_status = "✅ Outperforming" if active_win_rate >= 50.0 else "⚠️ Calibration Active"
+        else:
+            active_wr_val = f"**`N/A`** (0 active / {tie_evals} ties)"
+            active_wr_status = "ℹ️ No Active Deltas"
+
+        llm_uplift_status = "✅ Improving Quant" if llm_mae_uplift >= 0.0 else "⚠️ Degrading Quant"
+
         section = f"""## 📊 Extended MLOps Observability & Feature Attribution (30-Day Window)
 
 | Metric / Dimension | Metric Value | Benchmark Target | Status |
 | :--- | :---: | :---: | :---: |
 | **LLM Augmentation Win Rate (vs Pure Quant)** | **`{win_rate:.1f}%`** | `> 55.0%` | {"✅ Outperforming" if win_rate >= 55 else "⚠️ Calibration Active"} |
+| **Active-Delta LLM Win Rate (Excl. Ties)** | {active_wr_val} | `> 50.0%` | {active_wr_status} |
+| **LLM vs Pure Quant MAE Uplift** | **`{llm_mae_uplift:+.2f}%`** (`${hybrid_mae:.4f}` vs `${quant_mae:.4f}`) | `>= 0.0%` | {llm_uplift_status} |
+| **Model vs Naive Persistence Win Rate** | **`{pers_win_rate:.1f}%`** | `> 55.0%` | {"✅ Outperforming" if pers_win_rate >= 55 else "⚠️ Calibration Active"} |
 | **95% Confidence Interval Coverage** | **`{ci_cov:.1f}%`** | `> 90.0%` | {"✅ Well Calibrated" if ci_cov >= 90 else "ℹ️ Active Tracking"} |
 | **Weights & Biases (W&B) Dashboard** | [wandb.ai/midgley-gas-forecasting](https://wandb.ai) | Continuous Run Tracking | {wandb_status} |
 | **Mean LLM Price Pressure Vector** | `{avg_press:+.4f}` | `-1.0 to +1.0` | 🟢 Balanced |
@@ -1640,19 +1659,35 @@ def load_prediction_records(
             if 'forecast_horizon_days' in db_df.columns:
                 db_df['forecast_horizon_days'] = pd.to_numeric(db_df['forecast_horizon_days'], errors='coerce').fillna(5).astype(int)
 
-            if 'current_base_price' not in db_df.columns and 'point_in_time_features' in db_df.columns:
-                def _extract_pit_base(val):
+            if 'point_in_time_features' in db_df.columns:
+                def _parse_pit_dict(val):
                     if not val or pd.isna(val):
-                        return np.nan
+                        return None
                     try:
                         parsed = json.loads(val) if isinstance(val, str) else val
-                        if isinstance(parsed, dict):
-                            bp = parsed.get('current_base_price', parsed.get('base_price'))
-                            return float(bp) if bp is not None else np.nan
+                        return parsed if isinstance(parsed, dict) else None
                     except Exception:
-                        pass
-                    return np.nan
-                db_df['current_base_price'] = db_df['point_in_time_features'].apply(_extract_pit_base)
+                        return None
+
+                pit_dicts = db_df['point_in_time_features'].apply(_parse_pit_dict)
+                if 'current_base_price' not in db_df.columns:
+                    db_df['current_base_price'] = pit_dicts.apply(
+                        lambda d: float(d.get('current_base_price', d.get('base_price')))
+                        if isinstance(d, dict) and d.get('current_base_price', d.get('base_price')) is not None
+                        else np.nan
+                    )
+                if 'quant_baseline_5d_price' not in db_df.columns:
+                    db_df['quant_baseline_5d_price'] = pit_dicts.apply(
+                        lambda d: float(d.get('quant_baseline_5d_price'))
+                        if isinstance(d, dict) and d.get('quant_baseline_5d_price') is not None
+                        else np.nan
+                    )
+                if 'data_source_provenance' not in db_df.columns:
+                    db_df['data_source_provenance'] = pit_dicts.apply(
+                        lambda d: d.get('data_source_provenance')
+                        if isinstance(d, dict) and d.get('data_source_provenance')
+                        else np.nan
+                    )
     except Exception as e:
         logger.debug(f"Notice: Database query failed ({e}), falling back to CSV datastore.")
 
@@ -1673,34 +1708,35 @@ def load_prediction_records(
             csv_only_order = [idx for idx in csv_indexed.index if idx not in db_indexed.index]
             df = merged.loc[db_order + csv_only_order].reset_index()
 
-            # Secondary horizon-aware base-price enrichment when DB and CSV forecast_ids differ (Issue #737)
+            # Secondary horizon-aware base-price & quant-baseline enrichment when DB and CSV forecast_ids differ (Issues #737, #789)
             if (
-                'current_base_price' in csv_dedup.columns
-                and {'region', 'forecast_target_date', 'forecast_horizon_days'}.issubset(df.columns)
+                {'region', 'forecast_target_date', 'forecast_horizon_days'}.issubset(df.columns)
                 and {'region', 'forecast_target_date', 'forecast_horizon_days'}.issubset(csv_dedup.columns)
             ):
-                if 'current_base_price' not in df.columns:
-                    df['current_base_price'] = np.nan
-                missing_bp = df['current_base_price'].isna()
-                if missing_bp.any():
-                    csv_bp = csv_dedup.dropna(subset=['current_base_price'])
-                    if not csv_bp.empty:
-                        csv_keys = pd.MultiIndex.from_arrays([
-                            csv_bp['region'].astype(str),
-                            csv_bp['forecast_target_date'].astype(str).str.slice(0, 10),
-                            pd.to_numeric(csv_bp['forecast_horizon_days'], errors='coerce').fillna(5).astype(int),
-                        ])
-                        bp_series = pd.Series(csv_bp['current_base_price'].to_numpy(), index=csv_keys)
-                        bp_series = bp_series[~bp_series.index.duplicated(keep='last')]
+                for enrich_col in ('current_base_price', 'quant_baseline_5d_price'):
+                    if enrich_col not in csv_dedup.columns:
+                        continue
+                    if enrich_col not in df.columns:
+                        df[enrich_col] = np.nan
+                    missing_mask = df[enrich_col].isna()
+                    if missing_mask.any():
+                        csv_valid = csv_dedup.dropna(subset=[enrich_col])
+                        if not csv_valid.empty:
+                            csv_keys = pd.MultiIndex.from_arrays([
+                                csv_valid['region'].astype(str),
+                                csv_valid['forecast_target_date'].astype(str).str.slice(0, 10),
+                                pd.to_numeric(csv_valid['forecast_horizon_days'], errors='coerce').fillna(5).astype(int),
+                            ])
+                            val_series = pd.Series(csv_valid[enrich_col].to_numpy(), index=csv_keys)
+                            val_series = val_series[~val_series.index.duplicated(keep='last')]
 
-                        miss_slice = df.loc[missing_bp]
-                        miss_keys = pd.MultiIndex.from_arrays([
-                            miss_slice['region'].astype(str),
-                            miss_slice['forecast_target_date'].astype(str).str.slice(0, 10),
-                            pd.to_numeric(miss_slice['forecast_horizon_days'], errors='coerce').fillna(5).astype(int),
-                        ])
-                        enriched_vals = bp_series.reindex(miss_keys).to_numpy()
-                        df.loc[missing_bp, 'current_base_price'] = enriched_vals
+                            miss_slice = df.loc[missing_mask]
+                            miss_keys = pd.MultiIndex.from_arrays([
+                                miss_slice['region'].astype(str),
+                                miss_slice['forecast_target_date'].astype(str).str.slice(0, 10),
+                                pd.to_numeric(miss_slice['forecast_horizon_days'], errors='coerce').fillna(5).astype(int),
+                            ])
+                            df.loc[missing_mask, enrich_col] = val_series.reindex(miss_keys).to_numpy()
 
             # Preserve legacy rows lacking forecast_id instead of silently dropping them
             if not db_missing_id.empty or not csv_missing_id.empty:
@@ -1717,7 +1753,8 @@ def load_prediction_records(
     # Numeric coercion for prediction and evaluation columns
     for col in ['predicted_5d_price', 'prediction_lower_95ci', 'prediction_upper_95ci',
                 'llm_price_pressure', 'llm_supply_disruption', 'actual_5d_price',
-                'error_dollars', 'directional_hit', 'within_95ci_hit', 'current_base_price']:
+                'error_dollars', 'directional_hit', 'within_95ci_hit', 'current_base_price',
+                'quant_baseline_5d_price', 'llm_augmentation_delta']:
         if col in df.columns:
             df[col] = pd.to_numeric(df[col], errors='coerce')
     if 'forecast_horizon_days' in df.columns:

@@ -32,16 +32,28 @@ def is_testing_environment() -> bool:
     )
 
 
-def load_prediction_dataset(csv_path: Optional[str] = None) -> pd.DataFrame:
-    """Loads and preprocesses prediction history dataframe."""
+def load_prediction_dataset(
+    csv_path: Optional[str] = None,
+    include_retroactive: bool = False,
+) -> pd.DataFrame:
+    """Loads and preprocesses evaluated prospective prediction history dataframe."""
     path = csv_path or PREDICTION_HISTORY_CSV
     if not os.path.exists(path):
         return pd.DataFrame()
     try:
-        from src.prediction_logger import read_prediction_history
+        from src.prediction_logger import read_prediction_history, _is_test_region_identifier
         df = read_prediction_history(path)
         if 'actual_5d_price' in df.columns:
             df = df.dropna(subset=['actual_5d_price']).copy()
+        if not df.empty and 'region' in df.columns:
+            df = df[~df['region'].apply(_is_test_region_identifier)].copy()
+        if not df.empty and not include_retroactive:
+            if 'is_retroactive_backtest' in df.columns:
+                retro_mask = df['is_retroactive_backtest'].astype(str).str.strip().str.lower().isin(['true', '1', '1.0', 't', 'yes'])
+                df = df[~retro_mask].copy()
+            if 'run_type' in df.columns:
+                rt_mask = df['run_type'].astype(str).str.upper().str.contains('BACKTEST|RETRO', na=False)
+                df = df[~rt_mask].copy()
         if not df.empty:
             # Parse dates
             if 'forecast_target_date' in df.columns:
@@ -94,14 +106,15 @@ def calculate_longitudinal_learning_curves(
     df['base'] = pd.to_numeric(df['current_base_price'], errors='coerce')
     df['hit'] = pd.to_numeric(df.get('directional_hit', 0), errors='coerce').fillna(0)
 
-    # Calculate LLM win vs pure quant baseline
+    # Calculate LLM win vs pure quant baseline (exclude NaN quant rows rather than scoring as losses, Issue #789)
     if 'quant_baseline_5d_price' in df.columns:
         df['quant_base'] = pd.to_numeric(df['quant_baseline_5d_price'], errors='coerce')
         llm_err = np.abs(df['actual'] - df['pred'])
         quant_err = np.abs(df['actual'] - df['quant_base'])
-        df['llm_won'] = np.where(llm_err <= quant_err, 1.0, 0.0)
+        has_quant = df['quant_base'].notna()
+        df['llm_won'] = np.where(has_quant, np.where(llm_err <= quant_err, 1.0, 0.0), np.nan)
     else:
-        df['llm_won'] = 0.5
+        df['llm_won'] = np.nan
 
     df = df.dropna(subset=['actual', 'pred', 'base', 'target_date_dt']).sort_values('target_date_dt')
     if len(df) < 10:
@@ -142,7 +155,8 @@ def calculate_longitudinal_learning_curves(
             n_mae = float(np.mean(n_err))
             uplift = float(((n_mae - m_mae) / n_mae) * 100.0) if n_mae > 0 else 0.0
             h_rate = float(np.mean(window_df['hit']) * 100.0)
-            llm_win = float(np.mean(window_df['llm_won']) * 100.0)
+            valid_llm = window_df['llm_won'].dropna()
+            llm_win = float(valid_llm.mean() * 100.0) if len(valid_llm) > 0 else 50.0
 
             date_str = current_end.strftime("%Y-%m-%d")
             date_points.append(date_str)
@@ -189,9 +203,10 @@ def get_multi_window_performance_summary(df: Optional[pd.DataFrame] = None) -> L
         df['quant_base'] = pd.to_numeric(df['quant_baseline_5d_price'], errors='coerce')
         llm_err = np.abs(df['actual'] - df['pred'])
         quant_err = np.abs(df['actual'] - df['quant_base'])
-        df['llm_won'] = np.where(llm_err <= quant_err, 1.0, 0.0)
+        has_quant = df['quant_base'].notna()
+        df['llm_won'] = np.where(has_quant, np.where(llm_err <= quant_err, 1.0, 0.0), np.nan)
     else:
-        df['llm_won'] = 0.5
+        df['llm_won'] = np.nan
 
     clean_df = df.dropna(subset=['actual', 'pred', 'base', 'target_date_dt']).sort_values('target_date_dt')
     if clean_df.empty:
@@ -222,7 +237,8 @@ def get_multi_window_performance_summary(df: Optional[pd.DataFrame] = None) -> L
         n_mae = float(np.mean(np.abs(w_df['actual'] - w_df['base'])))
         uplift = float(((n_mae - m_mae) / n_mae) * 100.0) if n_mae > 0 else 0.0
         hit_rate = float(np.mean(w_df['hit']) * 100.0)
-        llm_win = float(np.mean(w_df['llm_won']) * 100.0)
+        valid_llm = w_df['llm_won'].dropna()
+        llm_win = float(valid_llm.mean() * 100.0) if len(valid_llm) > 0 else 50.0
 
         results.append({
             "window_name": label,
