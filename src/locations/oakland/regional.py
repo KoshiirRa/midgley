@@ -50,7 +50,7 @@ def fetch_oakland_market_data(
     if live_oakland_price is None:
         live_oakland_price = live_current_price if live_current_price is not None else fetch_live_metro_retail_price("Oakland_CA")["price"]
     if live_bayarea_price is None:
-        live_bayarea_price = live_current_price if live_current_price is not None else fetch_live_metro_retail_price("BayArea_CA")["price"]
+        live_bayarea_price = fetch_live_metro_retail_price("BayArea_CA")["price"]
 
     if end_date is None:
         end_date = datetime.now().strftime("%Y-%m-%d")
