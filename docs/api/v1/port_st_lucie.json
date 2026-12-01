@@ -1,6 +1,6 @@
 {
   "status": "success",
-  "timestamp": "2026-12-01T11:15:53.343824",
+  "timestamp": "2026-12-01T18:56:10.998782",
   "locale": {
     "code": "port_st_lucie",
     "region_id": "Port_St_Lucie_FL",
@@ -8,7 +8,7 @@
     "padd_region": "PADD 1C South Atlantic"
   },
   "live_lookup": {
-    "current_price_per_gal": 3.317,
+    "current_price_per_gal": 3.289,
     "source": "AAA Metro Daily CSV (Port St. Lucie, FL)",
     "provenance": {
       "source": "AAA Metro Daily CSV (Port St. Lucie, FL)",
@@ -18,7 +18,7 @@
       "served_granularity": "METRO",
       "is_fallback_granularity": false,
       "cache_status": "HIT_FRESH",
-      "timestamp": "2026-12-01T11:15:20Z"
+      "timestamp": "2026-12-01T18:55:20Z"
     },
     "cache_hit": false,
     "cache_age_seconds": 0.0,
@@ -28,23 +28,23 @@
     "model_version": "v1.6 Ipatieff",
     "forecast_horizon_days": 5,
     "target_date": "2026-12-07",
-    "current_base_price": 3.317,
-    "predicted_price_per_gal": 3.28,
+    "current_base_price": 3.289,
+    "predicted_price_per_gal": 3.252,
     "expected_change_dollars": -0.037,
     "expected_change_percent": -1.12,
     "projected_direction": "DOWN",
-    "prediction_lower_95ci": 2.864,
-    "prediction_upper_95ci": 3.696,
+    "prediction_lower_95ci": 2.836,
+    "prediction_upper_95ci": 3.668,
     "calibration_method": "conformal",
     "calibration_sample_size": 68,
     "directional_hit_rate_historical": 0.4138,
     "historical_mae_dollars": 0.1663,
     "evaluation_sample_size": 29,
-    "day_1_price": 3.31,
-    "day_2_price": 3.3,
-    "day_3_price": 3.293,
-    "day_4_price": 3.286,
-    "day_5_price": 3.28,
+    "day_1_price": 3.282,
+    "day_2_price": 3.272,
+    "day_3_price": 3.265,
+    "day_4_price": 3.258,
+    "day_5_price": 3.252,
     "feature_attributions": {
       "regional_logistics": {
         "name": "Regional Logistics & Hub Delivery",
@@ -102,7 +102,7 @@
           "category": "Regional Logistics & Hub Delivery",
           "description": "Ecodeveloped pipeline loading flows",
           "impact_dollars": -0.013,
-          "impact_pct": -0.39,
+          "impact_pct": -0.4,
           "share_pct": 35.0,
           "direction": "DOWN"
         },
@@ -154,7 +154,7 @@
       "category": "Regional Logistics & Hub Delivery",
       "description": "Ecodeveloped pipeline loading flows",
       "impact_dollars": -0.013,
-      "impact_pct": -0.39,
+      "impact_pct": -0.4,
       "share_pct": 35.0,
       "direction": "DOWN"
     },

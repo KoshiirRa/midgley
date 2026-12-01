@@ -10854,5 +10854,28 @@
       "overall_price_pressure": 0.88
     },
     "discord_notified": true
+  },
+  {
+    "timestamp": "2026-12-01T18:55:04.902824",
+    "headline": "Iran raises temperature in Strait of Hormuz, testing Trump\u2019s strategic patience",
+    "source": "Geopolitical_Strait_of_Hormuz",
+    "url": "https://news.google.com/rss/articles/CBMioAFBVV95cUxQd09MZnd3MkpGTi1RWGxOaG1BN0FPYTU4MFU2TnVwbDZ1NDU1YmM2NUxISkpvR0xWZ3NJZ3F2YjJnRjFNS1FTUEpYN3h2N0tQWFBkZTFvLXQ5ZzQ0ZkJQOE9tY25aQVhwSUNiQlNXWGRCUEw4djJmaUJQMTQwMDkwa2hhLUZpbEJVQXBJb1ZzV2xEMi01YXhuVkNoSHNGMGNG0gGmAUFVX3lxTFBfZUx5TkU4TjJKNlZRNlNTcVN1MlhodzBJTms2NDBBaF80bW5nQVFpdVNaY0xZei1JX0pNdWRLY18xcGpJdmlzZUd1b0QxbERYWGFDX293Sm05QV9INnFsbUwzSDkzaGhGZlBuV0M1T1NNdEZJUXVSZkt0MGo1TWk5T09OTjBOdDJhNm01VkJjY1BiYUtqVWgyLW5YT0V0MDFwMzhXb3c?oc=5",
+    "raw_url": "https://news.google.com/rss/articles/CBMioAFBVV95cUxQd09MZnd3MkpGTi1RWGxOaG1BN0FPYTU4MFU2TnVwbDZ1NDU1YmM2NUxISkpvR0xWZ3NJZ3F2YjJnRjFNS1FTUEpYN3h2N0tQWFBkZTFvLXQ5ZzQ0ZkJQOE9tY25aQVhwSUNiQlNXWGRCUEw4djJmaUJQMTQwMDkwa2hhLUZpbEJVQXBJb1ZzV2xEMi01YXhuVkNoSHNGMGNG0gGmAUFVX3lxTFBfZUx5TkU4TjJKNlZRNlNTcVN1MlhodzBJTms2NDBBaF80bW5nQVFpdVNaY0xZei1JX0pNdWRLY18xcGpJdmlzZUd1b0QxbERYWGFDX293Sm05QV9INnFsbUwzSDkzaGhGZlBuV0M1T1NNdEZJUXVSZkt0MGo1TWk5T09OTjBOdDJhNm01VkJjY1BiYUtqVWgyLW5YT0V0MDFwMzhXb3c?oc=5",
+    "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMioAFBVV95cUxQd09MZnd3MkpGTi1RWGxOaG1BN0FPYTU4MFU2TnVwbDZ1NDU1YmM2NUxISkpvR0xWZ3NJZ3F2YjJnRjFNS1FTUEpYN3h2N0tQWFBkZTFvLXQ5ZzQ0ZkJQOE9tY25aQVhwSUNiQlNXWGRCUEw4djJmaUJQMTQwMDkwa2hhLUZpbEJVQXBJb1ZzV2xEMi01YXhuVkNoSHNGMGNG0gGmAUFVX3lxTFBfZUx5TkU4TjJKNlZRNlNTcVN1MlhodzBJTms2NDBBaF80bW5nQVFpdVNaY0xZei1JX0pNdWRLY18xcGpJdmlzZUd1b0QxbERYWGFDX293Sm05QV9INnFsbUwzSDkzaGhGZlBuV0M1T1NNdEZJUXVSZkt0MGo1TWk5T09OTjBOdDJhNm01VkJjY1BiYUtqVWgyLW5YT0V0MDFwMzhXb3c?oc=5",
+    "is_anomaly": true,
+    "target_locales": [
+      "National"
+    ],
+    "discovered_sources": [],
+    "scores": {
+      "geopolitical_risk": 0.75,
+      "supply_disruption": 0.4,
+      "upstream_offshore_shutin": 0.0,
+      "downstream_refinery_damage": 0.4,
+      "demand_sentiment": 0.0,
+      "opec_action": 0.15,
+      "overall_price_pressure": 0.58
+    },
+    "discord_notified": true
   }
 ]

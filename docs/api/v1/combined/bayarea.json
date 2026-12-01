@@ -1,6 +1,6 @@
 {
   "status": "success",
-  "timestamp": "2026-12-01T11:15:53.741893",
+  "timestamp": "2026-12-01T18:56:11.332668",
   "locale": {
     "code": "bayarea",
     "region_id": "BayArea_CA",
@@ -8,7 +8,7 @@
     "padd_region": "PADD 5 West Coast"
   },
   "live_lookup": {
-    "current_price_per_gal": 5.518,
+    "current_price_per_gal": 5.506,
     "source": "AAA Metro Daily CSV (San Francisco, CA)",
     "provenance": {
       "source": "AAA Metro Daily CSV (San Francisco, CA)",
@@ -18,7 +18,7 @@
       "served_granularity": "METRO",
       "is_fallback_granularity": false,
       "cache_status": "HIT_FRESH",
-      "timestamp": "2026-12-01T11:15:20Z"
+      "timestamp": "2026-12-01T18:55:25Z"
     },
     "cache_hit": false,
     "cache_age_seconds": 0.0,
@@ -28,23 +28,23 @@
     "model_version": "v1.6 Ipatieff",
     "forecast_horizon_days": 5,
     "target_date": "2026-12-07",
-    "current_base_price": 5.518,
-    "predicted_price_per_gal": 5.465,
+    "current_base_price": 5.506,
+    "predicted_price_per_gal": 5.453,
     "expected_change_dollars": -0.053,
     "expected_change_percent": -0.96,
     "projected_direction": "DOWN",
-    "prediction_lower_95ci": 4.494,
-    "prediction_upper_95ci": 6.436,
+    "prediction_lower_95ci": 4.482,
+    "prediction_upper_95ci": 6.424,
     "calibration_method": "conformal",
     "calibration_sample_size": 68,
     "directional_hit_rate_historical": 0.3793,
     "historical_mae_dollars": 0.4426,
     "evaluation_sample_size": 29,
-    "day_1_price": 5.507,
-    "day_2_price": 5.496,
-    "day_3_price": 5.486,
-    "day_4_price": 5.476,
-    "day_5_price": 5.465,
+    "day_1_price": 5.495,
+    "day_2_price": 5.484,
+    "day_3_price": 5.474,
+    "day_4_price": 5.464,
+    "day_5_price": 5.453,
     "feature_attributions": {
       "tax_regulatory": {
         "name": "Tax & Regulatory Overhead",
@@ -102,7 +102,7 @@
           "category": "Tax & Regulatory Overhead",
           "description": "Tax relief or off-peak RVP specification",
           "impact_dollars": -0.019,
-          "impact_pct": -0.34,
+          "impact_pct": -0.35,
           "share_pct": 35.0,
           "direction": "DOWN"
         },
@@ -154,7 +154,7 @@
       "category": "Tax & Regulatory Overhead",
       "description": "Tax relief or off-peak RVP specification",
       "impact_dollars": -0.019,
-      "impact_pct": -0.34,
+      "impact_pct": -0.35,
       "share_pct": 35.0,
       "direction": "DOWN"
     },
