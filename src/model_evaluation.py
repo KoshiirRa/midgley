@@ -32,6 +32,84 @@ def compute_pinball_loss(
     return float(np.mean(loss))
 
 
+def evaluate_interval_calibration(
+    actuals: Union[np.ndarray, List[float], pd.Series],
+    lower_bounds: Union[np.ndarray, List[float], pd.Series],
+    upper_bounds: Union[np.ndarray, List[float], pd.Series],
+    nominal_confidence: float = 0.95,
+    min_acceptable_coverage: Optional[float] = None
+) -> Dict[str, Any]:
+    """
+    Evaluates prediction interval calibration using empirical coverage, exact binomial
+    unconditional coverage testing, mean interval width, and the proper Winkler interval score
+    (Issue #778). Reports unavailable/insufficient evaluation honestly without fallback scores.
+    """
+    y_true = np.asarray(actuals, dtype=float)
+    y_low = np.asarray(lower_bounds, dtype=float)
+    y_high = np.asarray(upper_bounds, dtype=float)
+
+    finite_mask = np.isfinite(y_true) & np.isfinite(y_low) & np.isfinite(y_high)
+    y_true = y_true[finite_mask]
+    y_low = y_low[finite_mask]
+    y_high = y_high[finite_mask]
+
+    n = len(y_true)
+    nominal_pct = round(nominal_confidence * 100.0, 2)
+    min_cov = (
+        float(min_acceptable_coverage)
+        if min_acceptable_coverage is not None
+        else max(0.0, float(nominal_confidence) - 0.05)
+    )
+
+    if n == 0:
+        return {
+            "sample_size": 0,
+            "nominal_coverage_pct": nominal_pct,
+            "empirical_coverage_pct": 0.0,
+            "coverage_gap_pct": round(-nominal_pct, 2),
+            "mean_interval_width": 0.0,
+            "winkler_score": 0.0,
+            "binomial_p_value": 1.0,
+            "calibration_gate_passed": False,
+            "calibration_status": "INSUFFICIENT_DATA",
+        }
+
+    in_bounds = (y_true >= y_low) & (y_true <= y_high)
+    n_hits = int(np.sum(in_bounds))
+    emp_cov = float(n_hits / n)
+    widths = np.maximum(0.0, y_high - y_low)
+    alpha = max(1e-4, 1.0 - float(nominal_confidence))
+
+    below_penalty = np.maximum(0.0, y_low - y_true)
+    above_penalty = np.maximum(0.0, y_true - y_high)
+    winkler = float(np.mean(widths + (2.0 / alpha) * (below_penalty + above_penalty)))
+
+    binom_res = stats.binomtest(k=n_hits, n=n, p=float(nominal_confidence), alternative="two-sided")
+    p_val = float(binom_res.pvalue)
+
+    if n < 5:
+        status = "INSUFFICIENT_DATA"
+        gate_passed = False
+    elif emp_cov < min_cov:
+        status = "UNDER_COVERED"
+        gate_passed = False
+    else:
+        status = "WELL_CALIBRATED"
+        gate_passed = True
+
+    return {
+        "sample_size": n,
+        "nominal_coverage_pct": nominal_pct,
+        "empirical_coverage_pct": round(emp_cov * 100.0, 2),
+        "coverage_gap_pct": round((emp_cov - float(nominal_confidence)) * 100.0, 2),
+        "mean_interval_width": round(float(np.mean(widths)), 4),
+        "winkler_score": round(winkler, 4),
+        "binomial_p_value": round(p_val, 4),
+        "calibration_gate_passed": gate_passed,
+        "calibration_status": status,
+    }
+
+
 def diebold_mariano_test(
     e1: np.ndarray,
     e2: np.ndarray,
