@@ -79,7 +79,7 @@ jobs:
 
       - name: Fetch Issue Details & Execute Antigravity CLI (agy) on dev-vm
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.GH_PAT || secrets.GITHUB_TOKEN }}
           ISSUE_NUMBER: ${{ needs.select-runner.outputs.issue_number }}
           DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
           DISCORD_CHANNEL_ID: ${{ needs.select-runner.outputs.discord_channel_id }}
@@ -284,7 +284,7 @@ jobs:
 
       - name: Execute Gemini CLI Agent on GitHub Cloud & Open Draft PR
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.GH_PAT || secrets.GITHUB_TOKEN }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_CLI_TRUST_WORKSPACE: "true"
           ISSUE_NUMBER: ${{ needs.select-runner.outputs.issue_number }}

@@ -219,14 +219,16 @@ def run_regional_pipeline(
     # Fit Asymmetric Pass-Through ECM for region using authentic retail history (Issues #443, #607, #608, #732)
     ecm_model = None
     try:
-        reg_col = f"{reg_clean}_retail_gasoline"
+        candidate_reg_cols = [f"{reg_clean}_retail_gasoline", f"{logger_region_key.lower()}_retail_gasoline"]
         wholesale_series = market_df['gasoline_rbob']
         retail_series = None
-        if reg_col in market_df.columns:
-            cand_series = market_df[reg_col]
-            spread_var = float(np.var((cand_series - wholesale_series).dropna().values))
-            if spread_var >= 1e-6:
-                retail_series = cand_series
+        for cand_col in candidate_reg_cols:
+            if cand_col in market_df.columns:
+                cand_series = market_df[cand_col]
+                spread_var = float(np.var((cand_series - wholesale_series).dropna().values))
+                if spread_var >= 1e-6:
+                    retail_series = cand_series
+                    break
         if retail_series is None:
             from src.eia_retail_feed import get_regional_retail_history
             retail_series = get_regional_retail_history(logger_region_key, market_df['date'], live_pump_price)
@@ -277,19 +279,41 @@ def run_regional_pipeline(
     except Exception as e:
         logger.debug(f"Notice checking rolling degradation guardrail for {logger_region_key}: {e}")
 
-    # Pre-fetch secondary dual-anchor retail prices once per regional run (Issue #591)
+    # Pre-fetch secondary dual-anchor retail prices and fit dedicated secondary ECMs once per regional run (Issue #591, #781)
     dual_anchor_map = {
         "Oakland_CA": [("BayArea_CA", "bayarea_avg_retail_gasoline", 5.05)],
         "Cincinnati_OH": [("Cincinnati_KY", "cincinnati_ky_retail_gasoline", 3.19)]
     }
     sec_cached_prices: Dict[str, float] = {}
+    sec_ecm_models: Dict[str, Optional[AsymmetricECM]] = {}
     if logger_region_key in dual_anchor_map:
-        for sec_key, _, sec_default in dual_anchor_map[logger_region_key]:
+        wholesale_series_sec = market_df['gasoline_rbob']
+        for sec_key, sec_col, sec_default in dual_anchor_map[logger_region_key]:
             try:
                 sec_live = fetch_live_metro_retail_price(sec_key).get("price")
                 sec_cached_prices[sec_key] = float(sec_live) if sec_live and pd.notna(sec_live) else sec_default
             except Exception:
                 sec_cached_prices[sec_key] = sec_default
+
+            # Fit dedicated secondary AsymmetricECM anchored to sec_key's own retail series
+            # to avoid equilibrium rack-margin bias from reusing the primary metro's ECM (Issue #781).
+            sec_ecm = None
+            try:
+                sec_retail_series = None
+                if sec_col in market_df.columns:
+                    cand_sec = market_df[sec_col]
+                    sec_spread_var = float(np.var((cand_sec - wholesale_series_sec).dropna().values))
+                    if sec_spread_var >= 1e-6:
+                        sec_retail_series = cand_sec
+                if sec_retail_series is None:
+                    from src.eia_retail_feed import get_regional_retail_history
+                    sec_retail_series = get_regional_retail_history(sec_key, market_df['date'], sec_cached_prices[sec_key])
+                cand_ecm = AsymmetricECM(wholesale_lags=3, retail_lags=2)
+                cand_ecm.fit(retail_data=sec_retail_series, wholesale_series=wholesale_series_sec)
+                sec_ecm = cand_ecm
+            except Exception as e:
+                logger.debug(f"Dedicated AsymmetricECM fitting skipped for secondary {sec_key}: {e}")
+            sec_ecm_models[sec_key] = sec_ecm
 
     is_ca = bool("ca" in reg_clean or "oakland" in reg_clean or "bayarea" in reg_clean or "los_angeles" in reg_clean)
 
@@ -434,16 +458,52 @@ def run_regional_pipeline(
         except Exception as e:
             logger.debug(f"Live prediction logging skipped for {logger_region_key}: {e}")
 
-        # Process dual-anchor secondary sub-regions (Issue #464, #732)
+        # Process dual-anchor secondary sub-regions (Issue #464, #732, #781)
         if logger_region_key in dual_anchor_map:
-            sec_pipeline_tag = "ECM" if (ecm_model and ecm_model.is_fitted) else None
             for sec_key, sec_col, sec_default in dual_anchor_map[logger_region_key]:
                 sec_base_price = sec_cached_prices.get(sec_key, sec_default)
+                sec_ecm = sec_ecm_models.get(sec_key)
+                sec_pipeline_tag = "ECM" if (sec_ecm and sec_ecm.is_fitted) else None
                 sec_model_tag = resolve_model_tag(region=sec_key, model_type=model_type, pipeline=sec_pipeline_tag)
+                sec_is_ca = bool("ca" in sec_key.lower() or "oakland" in sec_key.lower() or "bayarea" in sec_key.lower() or "los_angeles" in sec_key.lower())
 
-                sec_hist_base = h_splits['test_df'].get(sec_col, h_splits['test_df']['gasoline_rbob'] + (sec_base_price - latest_rbob))
-                sec_hist_pred = sec_hist_base * (1.0 + pred_ret_hybrid)
-                sec_hist_quant = sec_hist_base * (1.0 + pred_ret_quant)
+                if sec_col in h_splits['test_df'].columns:
+                    sec_hist_base = h_splits['test_df'][sec_col]
+                else:
+                    from src.eia_retail_feed import get_regional_retail_history
+                    sec_hist_base = get_regional_retail_history(sec_key, h_test_dates, sec_base_price)
+
+                if sec_ecm and sec_ecm.is_fitted:
+                    sec_hist_pred_vals = []
+                    sec_hist_quant_vals = []
+                    for idx in range(len(h_test_dates)):
+                        t_ret = float(sec_hist_base.iloc[idx] if hasattr(sec_hist_base, 'iloc') else sec_hist_base[idx])
+                        t_whl = float(rbob_hist.iloc[idx] if hasattr(rbob_hist, 'iloc') else rbob_hist[idx])
+                        t_pred_whl = float(h_preds_hybrid.iloc[idx] if hasattr(h_preds_hybrid, 'iloc') else h_preds_hybrid[idx])
+                        t_quant_whl = float(h_preds_quant.iloc[idx] if hasattr(h_preds_quant, 'iloc') else h_preds_quant[idx])
+                        t_date = str(h_test_dates.iloc[idx] if hasattr(h_test_dates, 'iloc') else h_test_dates[idx])
+                        t_tax = get_known_future_tax_deltas(region=sec_key, as_of_date=t_date, horizon_days=h)
+                        sec_hist_pred_vals.append(sec_ecm.forecast_horizon(
+                            current_retail=t_ret,
+                            current_wholesale=t_whl,
+                            future_wholesale_deltas=[t_pred_whl - t_whl],
+                            horizon_days=h,
+                            forward_tax_delta=t_tax,
+                            is_california=sec_is_ca
+                        ))
+                        sec_hist_quant_vals.append(sec_ecm.forecast_horizon(
+                            current_retail=t_ret,
+                            current_wholesale=t_whl,
+                            future_wholesale_deltas=[t_quant_whl - t_whl],
+                            horizon_days=h,
+                            forward_tax_delta=t_tax,
+                            is_california=sec_is_ca
+                        ))
+                    sec_hist_pred = pd.Series(sec_hist_pred_vals, index=h_test_dates.index)
+                    sec_hist_quant = pd.Series(sec_hist_quant_vals, index=h_test_dates.index)
+                else:
+                    sec_hist_pred = sec_hist_base * (1.0 + pred_ret_hybrid)
+                    sec_hist_quant = sec_hist_base * (1.0 + pred_ret_quant)
 
                 try:
                     backfill_new_region_history(
@@ -459,9 +519,8 @@ def run_regional_pipeline(
                     logger.debug(f"Secondary regional backfill skipped for {sec_key}: {e}")
 
                 sec_tax_delta_h = get_known_future_tax_deltas(region=sec_key, as_of_date=str(last_date), horizon_days=h)
-                sec_is_ca = bool("ca" in sec_key.lower() or "oakland" in sec_key.lower() or "bayarea" in sec_key.lower() or "los_angeles" in sec_key.lower())
-                if ecm_model and ecm_model.is_fitted:
-                    sec_forecast = round(ecm_model.forecast_horizon(
+                if sec_ecm and sec_ecm.is_fitted:
+                    sec_forecast = round(sec_ecm.forecast_horizon(
                         current_retail=sec_base_price,
                         current_wholesale=latest_rbob,
                         future_wholesale_deltas=[raw_pred_h - latest_rbob],
@@ -469,7 +528,7 @@ def run_regional_pipeline(
                         forward_tax_delta=sec_tax_delta_h,
                         is_california=sec_is_ca
                     ), 4)
-                    sec_quant = round(ecm_model.forecast_horizon(
+                    sec_quant = round(sec_ecm.forecast_horizon(
                         current_retail=sec_base_price,
                         current_wholesale=latest_rbob,
                         future_wholesale_deltas=[raw_quant_h - latest_rbob],

@@ -303,6 +303,47 @@ FALLBACK_RETAIL_PRICES: Dict[str, float] = {
 
 
 
+# Isolated-basis / non-contiguous markets that must not substitute PADD-level retail
+# averages (e.g., GASREGW5XCA or GASREGWGC) as local ground truth (Issues #774, #781).
+ISOLATED_BASIS_REGIONS = frozenset({
+    "Phoenix_AZ",
+    "Anchorage_AK",
+    "Honolulu_HI",
+    "Guam_GU",
+    "San_Juan_PR",
+})
+
+# Custom island/territorial agency series IDs that are NOT valid St. Louis FRED series IDs.
+# Querying FRED fredgraph.csv with these IDs returns unrelated macroeconomic series (e.g., 1947-2001
+# Census retail sales in millions of dollars), poisoning caches and breaking ECM calibration (Issue #781).
+NON_FRED_SERIES_IDS = frozenset({
+    "GEO_RETAIL_GUAM",
+    "GEODESWGUAM",
+    "GASREGWGUAM",
+    "GASDESWGUAM",
+    "DACO_RETAIL_PR",
+    "DACODESWPR",
+    "GASREGWPR",
+    "GASDESWPR",
+})
+
+MIN_PLAUSIBLE_FUEL_PRICE = 0.50
+MAX_PLAUSIBLE_FUEL_PRICE = 15.00
+
+
+def _is_plausible_fuel_price(val: Any) -> bool:
+    """Returns True if val is a finite numeric fuel price in [$0.50, $15.00]/gal."""
+    if isinstance(val, bool) or val is None:
+        return False
+    try:
+        f_val = float(val)
+    except (TypeError, ValueError):
+        return False
+    if pd.isna(f_val) or f_val == float("inf") or f_val == float("-inf"):
+        return False
+    return MIN_PLAUSIBLE_FUEL_PRICE <= f_val <= MAX_PLAUSIBLE_FUEL_PRICE
+
+
 class EIARetailFeed:
     """
     Zero-cost EIA Weekly Retail Gasoline Price Ingestion Engine.
@@ -336,12 +377,16 @@ class EIARetailFeed:
             self._series_cache[series_id] = date_map
             return date_map
 
-        # Check lookup cache
+        # Check lookup cache (reject corrupted non-fuel entries, e.g., FRED retail sales $275k)
         cache_key = f"eia_retail_series_{series_id}"
         try:
             from src.lookup_cache import global_cache
             cached = global_cache.get(cache_key)
-            if cached and isinstance(cached, dict) and all(isinstance(v, (int, float)) for v in cached.values()):
+            if (
+                cached
+                and isinstance(cached, dict)
+                and all(_is_plausible_fuel_price(v) for v in cached.values())
+            ):
                 self._series_cache[series_id] = cached
                 return cached
         except Exception:
@@ -349,13 +394,15 @@ class EIARetailFeed:
 
         # 1. Attempt official EIA API v2 client first (Section 4.1)
         eia_v2_id = FRED_TO_EIA_V2_SERIES.get(series_id, series_id if series_id.startswith(("EMM_", "EMD_")) else None)
-        if eia_v2_id:
+        if eia_v2_id and eia_v2_id.startswith(("EMM_", "EMD_")):
             try:
                 from src.eia_api_client import get_eia_client
                 eia_client = get_eia_client()
                 v2_data = eia_client.fetch_retail_gasoline_series(eia_v2_id)
                 if v2_data:
-                    date_map.update(v2_data)
+                    for d_k, p_v in v2_data.items():
+                        if _is_plausible_fuel_price(p_v):
+                            date_map[str(d_k)[:10]] = round(float(p_v), 3)
             except Exception as e:
                 logger.debug(f"Direct EIA API v2 query for {eia_v2_id} failed: {e}")
 
@@ -379,7 +426,7 @@ class EIARetailFeed:
                                     mm, dd, val_s = m.group(1), m.group(2), m.group(3)
                                     try:
                                         val = float(val_s)
-                                        if val > 0:
+                                        if _is_plausible_fuel_price(val):
                                             date_map[f"{yr}-{mm}-{dd}"] = round(val, 3)
                                     except ValueError:
                                         continue
@@ -388,15 +435,15 @@ class EIARetailFeed:
                 except Exception as e:
                     logger.debug(f"EIA DNAV LeafHandler fetch failed for {dnav_sid} ({e}), trying fallback.")
 
-        # 3. Query FRED CSV endpoint if EIA v2 / DNAV are unavailable
-        if not date_map:
+        # 3. Query FRED CSV endpoint if EIA v2 / DNAV are unavailable (skip non-FRED territorial IDs)
+        if not date_map and series_id not in NON_FRED_SERIES_IDS:
             fred_id = series_id if not series_id.startswith(("EMM_", "EMD_")) else None
             if not fred_id:
                 for k, v in FRED_TO_EIA_V2_SERIES.items():
                     if v == series_id and not k.startswith(("EMM_", "EMD_")):
                         fred_id = k
                         break
-            if fred_id:
+            if fred_id and fred_id not in NON_FRED_SERIES_IDS:
                 fred_query_id = CANONICAL_FRED_CSV_SERIES.get(fred_id, fred_id)
                 try:
                     url = f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={fred_query_id}"
@@ -404,16 +451,23 @@ class EIARetailFeed:
                     with urllib.request.urlopen(req, timeout=4) as resp:
                         if resp.status == 200:
                             lines = resp.read().decode('utf-8').strip().split('\n')
+                            parsed_fred: Dict[str, float] = {}
+                            implausible_count = 0
                             for line in lines[1:]:  # Skip header
                                 parts = line.split(',')
                                 if len(parts) == 2 and parts[1] != '.' and parts[1].strip():
                                     try:
                                         d_str = parts[0].strip()
                                         val = float(parts[1].strip())
-                                        if val > 0:
-                                            date_map[d_str] = round(val, 3)
+                                        if _is_plausible_fuel_price(val):
+                                            parsed_fred[d_str] = round(val, 3)
+                                        else:
+                                            implausible_count += 1
                                     except ValueError:
                                         continue
+                            # Reject series entirely if FRED returned an unrelated non-fuel dataset
+                            if parsed_fred and implausible_count == 0:
+                                date_map.update(parsed_fred)
                 except Exception as e:
                     logger.debug(f"FRED fetch failed for {fred_query_id} ({e}), trying fallback.")
 
@@ -437,7 +491,7 @@ class EIARetailFeed:
                             try:
                                 parsed_v = json.loads(vj) if isinstance(vj, str) else vj
                                 p_val = float(parsed_v.get("price", 0.0)) if isinstance(parsed_v, dict) else 0.0
-                                if p_val > 0:
+                                if _is_plausible_fuel_price(p_val):
                                     date_map[od] = round(p_val, 3)
                             except Exception:
                                 continue
@@ -457,7 +511,7 @@ class EIARetailFeed:
                     continue
                 if rec.get("series_id") == series_id and isinstance(rec.get("history"), dict):
                     for d_k, p_v in rec["history"].items():
-                        if isinstance(p_v, (int, float)) and not isinstance(p_v, bool) and float(p_v) > 0:
+                        if _is_plausible_fuel_price(p_v):
                             date_map[str(d_k)[:10]] = round(float(p_v), 3)
                 # Also parse snapshot format {"valid_date": "YYYY-MM-DD", "regional_retail_prices": {...}}
                 v_date = str(rec.get("valid_date", rec.get("timestamp", "")))[:10]
@@ -465,11 +519,11 @@ class EIARetailFeed:
                 if v_date and len(v_date) == 10 and isinstance(reg_prices, dict):
                     for reg_k in matching_regions:
                         raw_p = reg_prices.get(reg_k)
-                        if isinstance(raw_p, (int, float)) and not isinstance(raw_p, bool):
+                        if _is_plausible_fuel_price(raw_p):
                             f_p = float(raw_p)
                             # Reject synthetic fallback constants stored in offline snapshots
                             fallback_const = FALLBACK_RETAIL_PRICES.get(series_id)
-                            if f_p > 0 and (fallback_const is None or abs(f_p - fallback_const) > 1e-4):
+                            if fallback_const is None or abs(f_p - fallback_const) > 1e-4:
                                 date_map[v_date] = round(f_p, 3)
                                 break
 
@@ -510,14 +564,7 @@ class EIARetailFeed:
         # Issue #774: Isolated-basis / non-contiguous markets must not substitute
         # PADD-level retail averages (e.g., GASREGW5XCA or GASREGWGC) as local
         # ground truth when their primary local/state/territory series is absent.
-        isolated_basis_regions = {
-            "Phoenix_AZ",
-            "Anchorage_AK",
-            "Honolulu_HI",
-            "Guam_GU",
-            "San_Juan_PR",
-        }
-        eval_series_configs = series_configs[:1] if region in isolated_basis_regions else series_configs
+        eval_series_configs = series_configs[:1] if region in ISOLATED_BASIS_REGIONS else series_configs
 
         for series_id, _ in eval_series_configs:
             history = self.fetch_series_history(series_id)
@@ -654,19 +701,44 @@ def get_regional_retail_history(
     candidate_sids = [sid for sid, _ in series_info] if series_info else ["GASREGW"]
     primary_sid = candidate_sids[0]
 
+    dt_index = pd.to_datetime(dates)
+    min_dt = dt_index.min() if len(dt_index) > 0 else None
+    max_dt = dt_index.max() if len(dt_index) > 0 else None
+
     history_dict: Dict[str, float] = {}
     selected_sid = primary_sid
     for sid in candidate_sids:
-        candidate_hist = feed.fetch_series_history(sid)
-        if candidate_hist and len(set(candidate_hist.values())) > 1:
+        raw_hist = feed.fetch_series_history(sid)
+        if not raw_hist:
+            continue
+        candidate_hist = {
+            str(k)[:10]: float(v)
+            for k, v in raw_hist.items()
+            if _is_plausible_fuel_price(v)
+        }
+        if not candidate_hist:
+            continue
+        # Verify the series has genuine variance overlapping the requested target dates
+        # so stale/discontinued histories (e.g., ending decades before target span) do not
+        # forward-fill into a flat constant that breaks AsymmetricECM fitting (Issue #781).
+        if min_dt is not None and max_dt is not None:
+            s_cand = pd.Series(candidate_hist, dtype=float)
+            s_cand.index = pd.to_datetime(s_cand.index, errors="coerce")
+            s_cand = s_cand[s_cand.index.notna()].sort_index()
+            if not s_cand.empty:
+                comb_idx = s_cand.index.union(dt_index).sort_values()
+                aligned_cand = s_cand.reindex(comb_idx).ffill().bfill().reindex(dt_index)
+                if float(aligned_cand.var(ddof=0)) >= 1e-6:
+                    history_dict = candidate_hist
+                    selected_sid = sid
+                    break
+        elif len(set(candidate_hist.values())) > 1:
             history_dict = candidate_hist
             selected_sid = sid
             break
-        if candidate_hist and not history_dict:
+        if not history_dict:
             history_dict = candidate_hist
             selected_sid = sid
-
-    dt_index = pd.to_datetime(dates)
 
     if history_dict:
         eia_series = pd.Series(history_dict, name="retail_price", dtype=float)

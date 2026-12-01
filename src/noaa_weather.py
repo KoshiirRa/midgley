@@ -1022,6 +1022,44 @@ def get_degree_days_vintages_as_of(as_of_date: str, hub_code: str = None, filepa
         return []
 
 
+HUB_HARD_FREEZE_THRESHOLDS_F: Dict[str, float] = {
+    "Houston_TX": 20.0,
+    "Port_St_Lucie_FL": 20.0,
+    "Tulsa_OK": 15.0,
+    "Charlotte_NC": 15.0,
+    "Greenville_NC": 15.0,
+    "Newark_DE": 15.0,
+    "Chicago_IL": 5.0,
+    "Cincinnati_OH": 5.0,
+    "Boston_MA": 5.0,
+    "Oakland_CA": 28.0,
+    "Los_Angeles_CA": 28.0,
+}
+
+
+def get_hub_hard_freeze_threshold_f(hub_or_region: Optional[str] = None) -> float:
+    """
+    Returns the region/hub-specific hard-freeze temperature threshold (in °F)
+    below which uninsulated refinery boiler/steam lines or rack equipment face
+    elevated freeze-off risk.
+    """
+    if not hub_or_region:
+        return 20.0
+    key = str(hub_or_region).strip().lower()
+    for hub_name, thresh in HUB_HARD_FREEZE_THRESHOLDS_F.items():
+        if hub_name.lower() == key or hub_name.split("_")[0].lower() in key:
+            return thresh
+    if any(tok in key for tok in ("gulf", "texas", "louisiana", "padd3", "padd_3", "florida")):
+        return 20.0
+    if any(tok in key for tok in ("chicago", "great_lakes", "midwest", "boston", "new_england", "denver")):
+        return 5.0
+    if any(tok in key for tok in ("bay_area", "california", "socal", "norcal", "padd5")):
+        return 28.0
+    if any(tok in key for tok in ("tulsa", "oklahoma", "cushing", "delaware", "carolina", "midcontinent")):
+        return 15.0
+    return 20.0
+
+
 class OpenMeteoDegreeDaysConnector:
     """
     Zero-Cost Open-Meteo & NOAA High-Resolution Degree Days Weather Connector (Issue #288).
@@ -1089,6 +1127,7 @@ class OpenMeteoDegreeDaysConnector:
                     mean_t = (max_t + min_t) / 2.0
                     hdd = max(0.0, 65.0 - mean_t)
                     cdd = max(0.0, mean_t - 65.0)
+                    hard_freeze_thresh = get_hub_hard_freeze_threshold_f(hub_key)
                     res = {
                         "hub_code": hub_code,
                         "name": hub["name"],
@@ -1098,6 +1137,8 @@ class OpenMeteoDegreeDaysConnector:
                         "heating_degree_days_hdd": round(hdd, 1),
                         "cooling_degree_days_cdd": round(cdd, 1),
                         "freeze_warning": min_t <= 32.0,
+                        "hard_freeze_warning": min_t <= hard_freeze_thresh,
+                        "hard_freeze_threshold_f": hard_freeze_thresh,
                         "extreme_heat_warning": max_t >= 95.0,
                         "source": "Open-Meteo Weather API (Zero-Cost)",
                         "is_free_alternative": True,
@@ -1114,6 +1155,7 @@ class OpenMeteoDegreeDaysConnector:
         except Exception as e:
             logger.debug(f"Open-Meteo degree days fetch notice ({hub_code}): {e}")
             
+        hard_freeze_thresh = get_hub_hard_freeze_threshold_f(hub_key)
         res = {
             "hub_code": hub_code,
             "name": hub["name"],
@@ -1123,6 +1165,8 @@ class OpenMeteoDegreeDaysConnector:
             "heating_degree_days_hdd": 0.0,
             "cooling_degree_days_cdd": 0.0,
             "freeze_warning": False,
+            "hard_freeze_warning": False,
+            "hard_freeze_threshold_f": hard_freeze_thresh,
             "extreme_heat_warning": False,
             "source": "Open-Meteo Anchor Fallback (Zero-Cost)",
             "is_free_alternative": True,
