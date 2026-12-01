@@ -94,7 +94,7 @@
             <!-- Run Selector Dropdown & Download Buttons -->
             <div class="flex items-center gap-2">
                 <select id="runSelect" onchange="switchRun(this.value)" class="bg-slate-800 text-slate-200 text-xs font-mono px-3 py-1.5 rounded-lg border border-slate-700 focus:outline-none focus:border-blue-500">
-                    <option value="2026-12-01_11-15-22">2026-12-01 11:15:05 (LIVE_PROSPECTIVE)</option>
+                    <option value="2026-12-01_18-55-40">2026-12-01 11:15:05 (LIVE_PROSPECTIVE)</option>
                 </select>
                 <a id="jsonLink" href="runs/latest.json" target="_blank" class="px-2.5 py-1 rounded-lg bg-blue-600/20 hover:bg-blue-600/30 text-blue-300 border border-blue-500/40 transition text-xs font-mono flex items-center gap-1">
                     <i class="fa-solid fa-code"></i> JSON Payload
@@ -446,9 +446,9 @@ Evaluated tail-risk catalysts specific to execution [2026-12-01 11:15:05]:
                 </div>
 
                 <div class="p-4 rounded-xl bg-slate-950/80 border border-slate-800 space-y-2">
-                    <p class="text-amber-300 font-bold">Adaptive Conformal &amp; RMSE 95% Prediction Intervals (Issues #214, #449, #732):</p>
-                    <p class="text-blue-300">$$\alpha_{t+1} = \alpha_t + \gamma(\alpha^* - \text{miss}_t), \quad \text{PI}_{95\%} = \hat{y}_{t+h} \pm \max\!\left(q_{1-\alpha_t}(|e|),\; t_{1-\alpha_t/2} \cdot \text{RMSE}_r\right)$$</p>
-                    <p class="text-slate-400 text-[11px]">Computes point-in-time Adaptive Conformal Inference (ACI) prediction bands with a Student-$t$ RMSE small-sample and distribution-shift floor.</p>
+                    <p class="text-amber-300 font-bold">Horizon-Specific Adaptive Conformal &amp; RMSE 95% Prediction Intervals (Issues #214, #449, #732, #778):</p>
+                    <p class="text-blue-300">$$\alpha_{t+1,h} = \alpha_{t,h} + \gamma(\alpha^* - \text{miss}_{t,h}), \quad \text{PI}_{95\%,h} = \hat{y}_{t+h} \pm \max\!\left(q_{1-\alpha_{t,h}}(|e_h|),\; t_{1-\alpha_{t,h}/2} \cdot \text{RMSE}_{r,h}\right)$$</p>
+                    <p class="text-slate-400 text-[11px]">Computes point-in-time horizon-specific Adaptive Conformal Inference (ACI) bands (with optional signed-residual asymmetric quantiles) and a Student-$t$ RMSE small-sample/shift floor, backed by standardized $z$-score clipping ($|z| \le 3.5$) and two-stage live LLM-vs-Quant / persistence skill gating.</p>
                 </div>
 
                 <div class="p-4 rounded-xl bg-slate-950/80 border border-slate-800 space-y-2">

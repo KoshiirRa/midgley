@@ -327,6 +327,17 @@ NON_FRED_SERIES_IDS = frozenset({
     "GASDESWPR",
 })
 
+# Isolated-basis primary series not published in U.S. EIA weekly retail gasoline surveys
+# (EIA weekly retail covers 9 states and 10 cities; AZ, AK, HI, GU, and PR are absent).
+# Used for offline PADD-fallback contamination detection when local caches expire (Issue #785).
+NON_EIA_WEEKLY_SURVEY_SERIES = frozenset({
+    "DACO_RETAIL_PR",
+    "GEO_RETAIL_GUAM",
+    "GASREGWAZ",
+    "GASREGWAK",
+    "GASREGWHI",
+})
+
 MIN_PLAUSIBLE_FUEL_PRICE = 0.50
 MAX_PLAUSIBLE_FUEL_PRICE = 15.00
 
