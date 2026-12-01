@@ -10831,5 +10831,28 @@
       "overall_price_pressure": 0.58
     },
     "discord_notified": true
+  },
+  {
+    "timestamp": "2026-12-01T01:26:46.753702",
+    "headline": "Third tanker hits naval mine in Strait of Hormuz, IRGC claims",
+    "source": "Geopolitical_Strait_of_Hormuz",
+    "url": "https://news.google.com/rss/articles/CBMihAFBVV95cUxNcDJfbC1GLXJiWGxuWS15c0hGcTZiNGpkdDFERDgyRUctT2k2T0xQVjg3NWhsREl0Tjl2OGhCaERFYVdmNE9WVlFFUi1pYlhNQXhYeFZjMWVoaEkyS1U0Y2NiX2hKTnVOaXJPUkpaYjNPSC1zSlowd0tIcXRDX2YyUG1ZSk3SAYoBQVVfeXFMTjBTcUtiMng3STQtT2tHQ2VvenRseDJ4VC1XcmttSXh3Ny1JaEtycDNtSmhRMzRHQk9UUk13UXltT0ZFLWJFWE1YenJPaXMya2RMMGdMWk56dTl0dGJhWDdEWFpUa0JzYmMwSkpBVi1YUndFd19EMUJHOU1CWEVyVHRHS2JaVjhFRXlB?oc=5",
+    "raw_url": "https://news.google.com/rss/articles/CBMihAFBVV95cUxNcDJfbC1GLXJiWGxuWS15c0hGcTZiNGpkdDFERDgyRUctT2k2T0xQVjg3NWhsREl0Tjl2OGhCaERFYVdmNE9WVlFFUi1pYlhNQXhYeFZjMWVoaEkyS1U0Y2NiX2hKTnVOaXJPUkpaYjNPSC1zSlowd0tIcXRDX2YyUG1ZSk3SAYoBQVVfeXFMTjBTcUtiMng3STQtT2tHQ2VvenRseDJ4VC1XcmttSXh3Ny1JaEtycDNtSmhRMzRHQk9UUk13UXltT0ZFLWJFWE1YenJPaXMya2RMMGdMWk56dTl0dGJhWDdEWFpUa0JzYmMwSkpBVi1YUndFd19EMUJHOU1CWEVyVHRHS2JaVjhFRXlB?oc=5",
+    "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMihAFBVV95cUxNcDJfbC1GLXJiWGxuWS15c0hGcTZiNGpkdDFERDgyRUctT2k2T0xQVjg3NWhsREl0Tjl2OGhCaERFYVdmNE9WVlFFUi1pYlhNQXhYeFZjMWVoaEkyS1U0Y2NiX2hKTnVOaXJPUkpaYjNPSC1zSlowd0tIcXRDX2YyUG1ZSk3SAYoBQVVfeXFMTjBTcUtiMng3STQtT2tHQ2VvenRseDJ4VC1XcmttSXh3Ny1JaEtycDNtSmhRMzRHQk9UUk13UXltT0ZFLWJFWE1YenJPaXMya2RMMGdMWk56dTl0dGJhWDdEWFpUa0JzYmMwSkpBVi1YUndFd19EMUJHOU1CWEVyVHRHS2JaVjhFRXlB?oc=5",
+    "is_anomaly": true,
+    "target_locales": [
+      "National"
+    ],
+    "discovered_sources": [],
+    "scores": {
+      "geopolitical_risk": 0.95,
+      "supply_disruption": 0.85,
+      "upstream_offshore_shutin": 0.0,
+      "downstream_refinery_damage": 0.85,
+      "demand_sentiment": -0.05,
+      "opec_action": 0.0,
+      "overall_price_pressure": 0.88
+    },
+    "discord_notified": true
   }
 ]

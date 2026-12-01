@@ -1,7 +1,7 @@
 {
   "created_at": "2026-11-28 17:59:05",
-  "last_updated": "2026-11-30 11:18:47",
-  "total_events": 44,
+  "last_updated": "2026-12-01 01:27:37",
+  "total_events": 48,
   "events": [
     {
       "timestamp": "2026-11-28 17:59:05",
@@ -442,6 +442,46 @@
       "data_age_hours": 0.0,
       "is_stale": false,
       "details": "Challenge adf514c5-265d-43a8-81e1-dc1d65c88344 already predicted (HTTP 400)"
+    },
+    {
+      "timestamp": "2026-12-01 01:25:42",
+      "connector_name": "Reachability_EXECUTIVE_SOCIAL",
+      "target": "Trump energy oil gasoline tariffs OPEC",
+      "status": "SUCCESS",
+      "latency_ms": 420.12,
+      "data_age_hours": 0.0,
+      "is_stale": false,
+      "details": "Resolved via rss_syndication (5 items)"
+    },
+    {
+      "timestamp": "2026-12-01 01:27:29",
+      "connector_name": "HindsightHosted",
+      "target": "Midgley",
+      "status": "SUCCESS",
+      "latency_ms": 1596.36,
+      "data_age_hours": 0.0,
+      "is_stale": false,
+      "details": "Stats: 523 docs, 429 obs, 0 refs"
+    },
+    {
+      "timestamp": "2026-12-01 01:27:36",
+      "connector_name": "HeadlineArena",
+      "target": "RB",
+      "status": "SUCCESS",
+      "latency_ms": 2936.46,
+      "data_age_hours": 0.0,
+      "is_stale": false,
+      "details": "Submitted RB (challenge 9eff4f61-fcb1-4893-8208-fe39e34da0ff): direction=bullish, confidence=0.9463, scored=True"
+    },
+    {
+      "timestamp": "2026-12-01 01:27:37",
+      "connector_name": "HeadlineArena",
+      "target": "CL",
+      "status": "SUCCESS",
+      "latency_ms": 1323.75,
+      "data_age_hours": 0.0,
+      "is_stale": false,
+      "details": "Submitted CL (challenge 10bf88e1-1de7-4ae0-af7d-f6564557df7f): direction=bullish, confidence=0.9177, scored=True"
     }
   ]
 }
