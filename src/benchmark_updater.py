@@ -24,8 +24,15 @@ def save_historical_benchmark(key: str, data: Any, filename: Optional[str] = Non
     """
     Persists a structured dataset to data/<key>_historical.json with metadata timestamps.
     """
-    os.makedirs(BENCHMARK_STORAGE_DIR, exist_ok=True)
     target_file = filename or os.path.join(BENCHMARK_STORAGE_DIR, f"{key}_historical.json")
+    if (
+        os.environ.get("TESTING") == "1"
+        and os.environ.get("TEST_PERSIST_RECORD") != "1"
+        and os.path.abspath(target_file).startswith(os.path.abspath("data") + os.sep)
+    ):
+        logger.debug(f"TESTING=1: Suppressed production benchmark write to {target_file}")
+        return target_file
+    os.makedirs(os.path.dirname(os.path.abspath(target_file)), exist_ok=True)
     
     payload = {
         "benchmark_key": key,
@@ -213,13 +220,15 @@ class HistoricalBenchmarkManager:
         return {"status": "FAILED", "records": 0}
 
     @classmethod
-    def refresh_all(cls) -> Dict[str, Any]:
+    def refresh_all(cls, timeout_seconds: Optional[float] = None) -> Dict[str, Any]:
         """
         Executes a complete weekly refresh pass across all registered benchmarks concurrently.
+        When `timeout_seconds` is provided, collects all benchmarks that complete within the
+        budget and marks any lagging connectors as `TIMEOUT` rather than stalling the caller.
         """
         logger.info("Starting automated weekly historical benchmark refresh pass...")
         start_time = datetime.now(timezone.utc)
-        from concurrent.futures import ThreadPoolExecutor
+        from concurrent.futures import ThreadPoolExecutor, wait
 
         tasks = {
             "baker_hughes": cls.refresh_baker_hughes,
@@ -235,14 +244,26 @@ class HistoricalBenchmarkManager:
         }
 
         results = {}
-        with ThreadPoolExecutor(max_workers=min(len(tasks), 8)) as pool:
-            futures = {k: pool.submit(fn) for k, fn in tasks.items()}
-            for k, fut in futures.items():
+        pool = ThreadPoolExecutor(max_workers=len(tasks))
+        futures = {k: pool.submit(fn) for k, fn in tasks.items()}
+        done, not_done = wait(futures.values(), timeout=timeout_seconds)
+
+        for k, fut in futures.items():
+            if fut in done:
                 try:
                     results[k] = fut.result()
                 except Exception as e:
                     logger.warning(f"Benchmark '{k}' refresh exception: {e}")
                     results[k] = {"status": "FAILED", "records": 0}
+            else:
+                logger.warning(f"Benchmark '{k}' exceeded {timeout_seconds}s refresh budget; marking TIMEOUT.")
+                results[k] = {"status": "TIMEOUT", "records": 0}
+                fut.cancel()
+
+        if not_done:
+            pool.shutdown(wait=False, cancel_futures=True)
+        else:
+            pool.shutdown(wait=True)
 
         successful = sum(1 for v in results.values() if v.get("status") == "SUCCESS")
         total = len(results)
@@ -256,9 +277,9 @@ class HistoricalBenchmarkManager:
         return summary
 
 
-def refresh_all_historical_benchmarks() -> Dict[str, Any]:
+def refresh_all_historical_benchmarks(timeout_seconds: Optional[float] = None) -> Dict[str, Any]:
     """Convenience functional interface for weekly workflow runners."""
-    return HistoricalBenchmarkManager.refresh_all()
+    return HistoricalBenchmarkManager.refresh_all(timeout_seconds=timeout_seconds)
 
 
 if __name__ == "__main__":

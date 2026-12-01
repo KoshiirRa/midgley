@@ -914,6 +914,12 @@ _GLOBAL_RBOB_ACTUALS_CACHE: Dict[str, float] = {}
 _GLOBAL_ACTUALS_FETCHED_THIS_PROCESS: bool = False
 
 
+CA_PLAUSIBILITY_REGIONS = frozenset({
+    "Oakland_CA", "BayArea_CA", "SanFrancisco_CA", "SanJose_CA",
+    "NorthBay_CA", "Los_Angeles_CA", "Oakland_Diesel",
+})
+
+
 def validate_price_plausibility(price: Optional[float], region: str = "National", is_retail: bool = True) -> bool:
     """
     Validates whether a price observation falls within economically plausible bands (Issue #399, #591, #734).
@@ -928,8 +934,7 @@ def validate_price_plausibility(price: Optional[float], region: str = "National"
         if np.isnan(val) or np.isinf(val):
             return False
         if is_retail:
-            ca_regions = ["Oakland_CA", "BayArea_CA", "SanFrancisco_CA", "SanJose_CA", "NorthBay_CA", "Los_Angeles_CA", "Oakland_Diesel"]
-            if region in ca_regions:
+            if region in CA_PLAUSIBILITY_REGIONS:
                 return 4.00 <= val <= 10.00
             if region != "National":
                 return 1.00 <= val <= 10.00
@@ -938,6 +943,25 @@ def validate_price_plausibility(price: Optional[float], region: str = "National"
         return 0.50 <= val <= 10.00
     except (ValueError, TypeError):
         return False
+
+
+def vectorized_price_plausibility_mask(prices: pd.Series, regions: pd.Series) -> pd.Series:
+    """
+    Vectorized equivalent of validate_price_plausibility(price, region, is_retail=(region != 'National')).
+    Returns a boolean Series aligned to `prices.index` where True means the price is finite and within
+    the region-appropriate plausibility band.
+    """
+    vals = pd.to_numeric(prices, errors="coerce")
+    vals_arr = vals.to_numpy(dtype=float, na_value=np.nan)
+    finite = np.isfinite(vals_arr)
+    regs = regions.fillna("National").astype(str)
+    is_nat = (regs == "National").to_numpy()
+    is_ca = regs.isin(CA_PLAUSIBILITY_REGIONS).to_numpy()
+
+    ok_nat = is_nat & (vals_arr >= 0.50) & (vals_arr <= 7.00)
+    ok_ca = is_ca & (vals_arr >= 4.00) & (vals_arr <= 10.00)
+    ok_other = (~is_nat) & (~is_ca) & (vals_arr >= 1.00) & (vals_arr <= 10.00)
+    return pd.Series(finite & (ok_nat | ok_ca | ok_other), index=prices.index)
 
 
 def _detect_isolated_basis_padd_contamination_mask(
@@ -1168,11 +1192,8 @@ def cleanse_prediction_history(
             #    National wholesale outside [$0.50, $7.00], or non-fuel corruption like $275k) (Issues #591, #734, #781)
             if 'region' in cleansed_df.columns and 'actual_5d_price' in cleansed_df.columns:
                 act_num = pd.to_numeric(cleansed_df['actual_5d_price'], errors='coerce')
-                implausible_mask = pd.Series(False, index=cleansed_df.index)
-                for idx in cleansed_df.index[act_num.notna()]:
-                    reg_val = str(cleansed_df.at[idx, 'region'])
-                    if not validate_price_plausibility(float(act_num.at[idx]), reg_val, is_retail=(reg_val != "National")):
-                        implausible_mask.at[idx] = True
+                has_act = act_num.notna()
+                implausible_mask = has_act & ~vectorized_price_plausibility_mask(act_num, cleansed_df['region'])
 
                 # 2b. Reset legacy PADD-fallback-contaminated actuals on isolated-basis markets (Issues #774, #781)
                 padd_contaminated_mask = _detect_isolated_basis_padd_contamination_mask(cleansed_df, eia_feed=eia_feed)
@@ -1837,13 +1858,7 @@ def filter_evaluated_history_by_window(
 
     # Exclude implausible non-fuel / corrupted actual prices (e.g., $275k FRED retail sales or CA < $4.00)
     if 'region' in eval_df.columns:
-        act_vals = pd.to_numeric(eval_df['actual_5d_price'], errors='coerce')
-        plausible_mask = pd.Series(True, index=eval_df.index)
-        reg_vals = eval_df['region'].astype(str)
-        # Fast vectorized check for the common case, delegating edge cases to validate_price_plausibility
-        for idx, act_v, reg_v in zip(eval_df.index, act_vals, reg_vals):
-            if pd.isna(act_v) or not validate_price_plausibility(float(act_v), reg_v, is_retail=(reg_v != "National")):
-                plausible_mask.at[idx] = False
+        plausible_mask = vectorized_price_plausibility_mask(eval_df['actual_5d_price'], eval_df['region'])
         if not plausible_mask.all():
             eval_df = eval_df[plausible_mask]
 
@@ -1886,31 +1901,15 @@ def filter_evaluated_history_by_window(
     return eval_df
 
 
-def compute_rolling_scoreboard_metrics(
-    window_days: int | str = STANDARD_EVALUATION_WINDOW_DAYS, 
-    region: str = None,
+def _compute_scoreboard_metrics_from_filtered(
+    filtered_df: pd.DataFrame,
+    window_days: int | str = STANDARD_EVALUATION_WINDOW_DAYS,
+    region: Optional[str] = None,
     horizon_days: Optional[int | str] = None,
     include_retroactive: bool = False,
-    df: Optional[pd.DataFrame] = None,
     as_of_date: Optional[Union[str, pd.Timestamp]] = None,
 ) -> dict:
-    """
-    Computes rolling performance metrics (MAE, RMSE, MAPE, Directional Hit Rate %,
-    Naive Persistence Baseline MAE, and Model MAE Uplift %) over a given rolling day window and horizon.
-    Reports both distinct evaluated calendar days (`evaluated_days`) and total evaluated forecast
-    observations (`total_evaluations`), along with explicit `window_start_date` and `window_end_date` bounds.
-    """
-    if df is None:
-        df = backfill_actual_prices_and_evaluate()
-    filtered_df = filter_evaluated_history_by_window(
-        df, 
-        window_days=window_days, 
-        region=region, 
-        horizon_days=horizon_days,
-        include_retroactive=include_retroactive,
-        as_of_date=as_of_date,
-    )
-
+    """Computes scoreboard metric dictionary from an already-filtered DataFrame with `target_dt`."""
     h_filter = int(horizon_days) if (horizon_days is not None and str(horizon_days).lower() not in ["all", "none", ""]) else "All"
     as_of_ts = _normalize_as_of_timestamp(as_of_date)
 
@@ -2010,6 +2009,40 @@ def compute_rolling_scoreboard_metrics(
     }
 
 
+def compute_rolling_scoreboard_metrics(
+    window_days: int | str = STANDARD_EVALUATION_WINDOW_DAYS, 
+    region: str = None,
+    horizon_days: Optional[int | str] = None,
+    include_retroactive: bool = False,
+    df: Optional[pd.DataFrame] = None,
+    as_of_date: Optional[Union[str, pd.Timestamp]] = None,
+) -> dict:
+    """
+    Computes rolling performance metrics (MAE, RMSE, MAPE, Directional Hit Rate %,
+    Naive Persistence Baseline MAE, and Model MAE Uplift %) over a given rolling day window and horizon.
+    Reports both distinct evaluated calendar days (`evaluated_days`) and total evaluated forecast
+    observations (`total_evaluations`), along with explicit `window_start_date` and `window_end_date` bounds.
+    """
+    if df is None:
+        df = backfill_actual_prices_and_evaluate()
+    filtered_df = filter_evaluated_history_by_window(
+        df, 
+        window_days=window_days, 
+        region=region, 
+        horizon_days=horizon_days,
+        include_retroactive=include_retroactive,
+        as_of_date=as_of_date,
+    )
+    return _compute_scoreboard_metrics_from_filtered(
+        filtered_df,
+        window_days=window_days,
+        region=region,
+        horizon_days=horizon_days,
+        include_retroactive=include_retroactive,
+        as_of_date=as_of_date,
+    )
+
+
 def compute_regional_scoreboard_breakdown(
     window_days: int | str = STANDARD_EVALUATION_WINDOW_DAYS,
     horizon_days: Optional[int | str] = None,
@@ -2023,35 +2056,62 @@ def compute_regional_scoreboard_breakdown(
     if df.empty or 'actual_5d_price' not in df.columns:
         return []
 
-    eval_df = df.dropna(subset=['actual_5d_price']).copy()
-    if eval_df.empty:
-        return []
-
-    if not include_retroactive:
-        if 'is_retroactive_backtest' in eval_df.columns:
-            is_retro = eval_df['is_retroactive_backtest'].map(lambda x: str(x).strip().lower() in ['true', '1', '1.0', 't'])
-            eval_df = eval_df[~is_retro]
-        if 'run_type' in eval_df.columns:
-            is_backtest_run = eval_df['run_type'].astype(str).str.upper().str.contains('BACKTEST', na=False)
-            eval_df = eval_df[~is_backtest_run]
-
-    if eval_df.empty:
+    as_of_ts = _normalize_as_of_timestamp(as_of_date)
+    # When as_of_date is supplied, all regions share the exact same rolling calendar window,
+    # so we can filter once upfront; otherwise filter globally on non-window predicates and
+    # apply each region's own max-date window anchor below.
+    upfront_window = window_days if pd.notna(as_of_ts) else "all"
+    base_df = filter_evaluated_history_by_window(
+        df,
+        window_days=upfront_window,
+        region=None,
+        horizon_days=horizon_days,
+        include_retroactive=include_retroactive,
+        as_of_date=as_of_date,
+    )
+    if base_df.empty or 'region' not in base_df.columns:
         return []
 
     regions = [
         str(r)
-        for r in eval_df['region'].dropna().unique()
+        for r in base_df['region'].dropna().unique()
         if pd.notna(r) and str(r).strip() and not _is_test_region_identifier(r)
     ]
+    if not regions:
+        return []
+
+    reg_lower_series = base_df['region'].astype(str).str.lower()
+    grouped = {k: grp for k, grp in base_df.groupby(reg_lower_series, sort=False)}
     breakdown = []
 
+    apply_per_region_window = (
+        pd.isna(as_of_ts)
+        and window_days is not None
+        and str(window_days).lower() != "all"
+    )
+    w_delta = None
+    if apply_per_region_window:
+        try:
+            w_delta = pd.to_timedelta(int(window_days), unit='D')
+        except (ValueError, TypeError):
+            apply_per_region_window = False
+
     for reg in sorted(regions):
-        metrics = compute_rolling_scoreboard_metrics(
-            window_days=window_days, 
-            region=reg, 
+        reg_df = grouped.get(reg.lower())
+        if reg_df is None or reg_df.empty:
+            continue
+        if apply_per_region_window and w_delta is not None:
+            cutoff_dt = reg_df['target_dt'].max() - w_delta
+            reg_df = reg_df[reg_df['target_dt'] >= cutoff_dt]
+            if reg_df.empty:
+                continue
+
+        metrics = _compute_scoreboard_metrics_from_filtered(
+            reg_df,
+            window_days=window_days,
+            region=reg,
             horizon_days=horizon_days,
             include_retroactive=include_retroactive,
-            df=eval_df,
             as_of_date=as_of_date,
         )
         if metrics["total_evaluations"] > 0:

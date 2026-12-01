@@ -719,3 +719,220 @@ def test_generate_weekly_markdown_report_includes_degradation_and_feature_audit_
 
     assert "## ⚠️ Model Degradation & Baseline Underperformance Alerts" in report
     assert "## 🔬 Quantitative Research Validation & Feature Leakage Audit" in report
+
+
+def test_generate_weekly_markdown_report_enforces_latency_budget_on_slow_task(tmp_path):
+    """
+    Verifies that a stalled external upstream task (e.g., hung Hindsight/catalog call)
+    cannot stall weekly report generation past the configured soft latency budget (Issue #787).
+    """
+    import time
+    import pandas as pd
+
+    csv_file = tmp_path / "latency_budget_history.csv"
+    pd.DataFrame([
+        {
+            "forecast_id": "lat_nat_1",
+            "region": "National",
+            "model_version": "v1.6-Ipatieff",
+            "log_timestamp": "2026-11-25 03:00:00",
+            "forecast_target_date": "2026-11-30",
+            "forecast_horizon_days": 5,
+            "current_base_price": 2.40,
+            "predicted_5d_price": 2.45,
+            "actual_5d_price": 2.44,
+            "error_dollars": 0.01,
+            "directional_hit": 1,
+            "within_95ci_hit": 1,
+            "run_type": "LIVE_PROSPECTIVE",
+            "is_retroactive_backtest": False,
+        }
+    ]).to_csv(csv_file, index=False)
+
+    def _slow_catalog(*args, **kwargs):
+        time.sleep(3.5)
+        return {"catalogs_scanned": 11, "new_items_discovered": 0, "issues_created": []}
+
+    t0 = time.perf_counter()
+    with patch.dict(os.environ, {"MIDGLEY_REPORT_TASK_TIMEOUT_SECONDS": "1.2"}), \
+         patch("src.weekly_issue_reporter.HISTORY_CSV", str(csv_file)), \
+         patch("src.db.client.get_db", side_effect=Exception("Offline DB")), \
+         patch("src.weekly_issue_reporter.fetch_open_github_issues", return_value=[]), \
+         patch("src.catalog_monitor.run_catalog_monitors", side_effect=_slow_catalog), \
+         patch("src.benchmark_updater.refresh_all_historical_benchmarks", return_value={"benchmarks_refreshed": "10/10"}), \
+         patch("src.weekly_issue_reporter.format_arxiv_markdown_section", return_value="## 📚 Relevant Recent arXiv Research Papers\n"), \
+         patch("src.weekly_issue_reporter.format_core_markdown_section", return_value="## 🔬 Relevant CORE Open-Access Research Papers\n"), \
+         patch("src.weekly_issue_reporter.format_ai_radar_markdown_section", return_value="### 📡 Open Source AI Radar\n"), \
+         patch("src.weekly_issue_reporter.format_praxist_research_markdown_section", return_value="### 🔬 PRAXIST\n"), \
+         patch("src.weekly_issue_reporter.format_refinery_outage_attribution_markdown", return_value="### 🏭 Refinery\n"), \
+         patch("src.weekly_issue_reporter.format_feature_leakage_audit_markdown_section", return_value="## 🔬 Feature Audit\n"), \
+         patch("src.weekly_issue_reporter.format_scenario_plausibility_markdown_section", return_value="## 🌪️ Scenario Matrix\n"), \
+         patch("src.weekly_issue_reporter.format_qualitative_anomaly_reflections_markdown", return_value="## 🧠 Reflections\n"):
+        report = generate_weekly_markdown_report(as_of_date="2026-12-01")
+    elapsed = time.perf_counter() - t0
+
+    assert elapsed < 2.8, f"Expected soft deadline to cap report latency, took {elapsed:.2f}s"
+    assert "exceeded 1.2s latency budget" in report
+    assert "🟢 OPTIMAL" in report
+
+
+def test_generate_weekly_markdown_report_reuses_regional_breakdown_without_recomputing(tmp_path):
+    """
+    Verifies generate_weekly_markdown_report() computes regional rolling scoreboard metrics
+    in a single pass via compute_regional_scoreboard_breakdown rather than redundantly invoking
+    compute_rolling_scoreboard_metrics per region (Issue #787).
+    """
+    import pandas as pd
+
+    csv_file = tmp_path / "single_pass_history.csv"
+    pd.DataFrame([
+        {
+            "forecast_id": "sp_nat_1",
+            "region": "National",
+            "model_version": "v1.6-Ipatieff",
+            "log_timestamp": "2026-11-24 03:00:00",
+            "forecast_target_date": "2026-11-29",
+            "forecast_horizon_days": 5,
+            "current_base_price": 2.40,
+            "predicted_5d_price": 2.44,
+            "actual_5d_price": 2.43,
+            "error_dollars": 0.01,
+            "directional_hit": 1,
+            "within_95ci_hit": 1,
+            "run_type": "LIVE_PROSPECTIVE",
+            "is_retroactive_backtest": False,
+        },
+        {
+            "forecast_id": "sp_tul_1",
+            "region": "Tulsa_OK",
+            "model_version": "v1.6-Ipatieff",
+            "log_timestamp": "2026-11-24 03:00:00",
+            "forecast_target_date": "2026-11-29",
+            "forecast_horizon_days": 5,
+            "current_base_price": 2.90,
+            "predicted_5d_price": 2.92,
+            "actual_5d_price": 2.91,
+            "error_dollars": 0.01,
+            "directional_hit": 1,
+            "within_95ci_hit": 1,
+            "run_type": "LIVE_PROSPECTIVE",
+            "is_retroactive_backtest": False,
+        },
+    ]).to_csv(csv_file, index=False)
+
+    with patch("src.weekly_issue_reporter.HISTORY_CSV", str(csv_file)), \
+         patch("src.db.client.get_db", side_effect=Exception("Offline DB")), \
+         patch("src.weekly_issue_reporter.fetch_open_github_issues", return_value=[]), \
+         patch("src.catalog_monitor.run_catalog_monitors", return_value={"catalogs_scanned": 11, "new_items_discovered": 0, "issues_created": []}), \
+         patch("src.benchmark_updater.refresh_all_historical_benchmarks", return_value={"benchmarks_refreshed": "10/10"}), \
+         patch("src.weekly_issue_reporter.format_arxiv_markdown_section", return_value="## 📚 arXiv\n"), \
+         patch("src.weekly_issue_reporter.format_core_markdown_section", return_value="## 🔬 CORE\n"), \
+         patch("src.weekly_issue_reporter.format_ai_radar_markdown_section", return_value="### 📡 AI Radar\n"), \
+         patch("src.weekly_issue_reporter.format_praxist_research_markdown_section", return_value="### 🔬 PRAXIST\n"), \
+         patch("src.weekly_issue_reporter.format_refinery_outage_attribution_markdown", return_value="### 🏭 Refinery\n"), \
+         patch("src.weekly_issue_reporter.format_feature_leakage_audit_markdown_section", return_value="## 🔬 Feature Audit\n"), \
+         patch("src.weekly_issue_reporter.format_scenario_plausibility_markdown_section", return_value="## 🌪️ Scenario Matrix\n"), \
+         patch("src.weekly_issue_reporter.format_qualitative_anomaly_reflections_markdown", return_value="## 🧠 Reflections\n"), \
+         patch("src.prediction_logger.compute_rolling_scoreboard_metrics") as mock_rolling:
+        report = generate_weekly_markdown_report(as_of_date="2026-12-01")
+
+    assert mock_rolling.call_count == 0
+    assert "National Wholesale (RBOB)" in report
+    assert "Tulsa, OK Metro Retail" in report
+
+
+def test_scenario_engine_deduplicates_live_telemetry_across_all_scenarios():
+    """
+    Verifies get_all_scenarios_with_plausibility(live_telemetry=True) prefetches each
+    distinct telemetry sensor at most once across the entire scenario catalog (Issue #787).
+    """
+    from src.scenario_engine import get_all_scenarios_with_plausibility
+
+    with patch("src.usgs_water_feed.USGSWaterFeedConnector.fetch_live_water_telemetry", return_value={"risk_indices": {}}) as mock_water, \
+         patch("src.usgs_seismic.USGSSeismicConnector.fetch_live_seismic_telemetry", return_value={"indices": {}}) as mock_seismic, \
+         patch("src.noaa_weather.extract_spc_convective_risk", return_value={"categorical_risk": "NONE", "risk_score": 0.0}) as mock_spc, \
+         patch("src.noaa_weather.PirateWeatherConnector.fetch_hub_weather", return_value={"temperature": 65.0, "freeze_off_risk_index": 0.0}) as mock_freeze:
+        res = get_all_scenarios_with_plausibility(target_date="2026-12-01", include_prospective=True, live_telemetry=True)
+
+    assert res["count"] > 10
+    assert mock_water.call_count == 1
+    assert mock_seismic.call_count == 1
+    assert mock_spc.call_count <= 2
+    assert mock_freeze.call_count <= 3
+
+
+def test_vectorized_price_plausibility_mask_matches_scalar_validator():
+    """
+    Verifies vectorized_price_plausibility_mask matches validate_price_plausibility
+    identically across wholesale, California retail, non-CA retail, and edge/NaN values (Issue #787).
+    """
+    import numpy as np
+    import pandas as pd
+    from src.prediction_logger import validate_price_plausibility, vectorized_price_plausibility_mask
+
+    cases = [
+        ("National", 0.49),
+        ("National", 0.50),
+        ("National", 2.50),
+        ("National", 7.00),
+        ("National", 7.01),
+        ("National", np.nan),
+        ("National", np.inf),
+        ("Oakland_CA", 3.99),
+        ("Oakland_CA", 4.00),
+        ("Oakland_CA", 5.50),
+        ("Oakland_CA", 10.00),
+        ("Oakland_CA", 10.01),
+        ("Los_Angeles_CA", 3.50),
+        ("Los_Angeles_CA", 4.85),
+        ("Tulsa_OK", 0.99),
+        ("Tulsa_OK", 1.00),
+        ("Tulsa_OK", 2.95),
+        ("Tulsa_OK", 10.00),
+        ("Tulsa_OK", 10.01),
+        ("Tulsa_OK", -np.inf),
+    ]
+    df = pd.DataFrame(cases, columns=["region", "price"])
+    vec = vectorized_price_plausibility_mask(df["price"], df["region"]).tolist()
+    scalar = [
+        validate_price_plausibility(p, r, is_retail=(r != "National"))
+        for r, p in cases
+    ]
+    assert vec == scalar
+
+
+def test_memory_reflection_skips_synchronous_bulk_cloud_sync(tmp_path):
+    """
+    Verifies format_qualitative_anomaly_reflections_markdown skips synchronous 50-item
+    Hindsight backlog sync and uses preloaded evaluation records directly (Issue #787).
+    """
+    import pandas as pd
+    from src.agent_memory import AgentMemoryManager, format_qualitative_anomaly_reflections_markdown
+
+    mgr = AgentMemoryManager(
+        hindsight_url="https://example-hindsight.invalid",
+        hindsight_key="dummy",
+        sqlite_path=str(tmp_path / "mem.sqlite"),
+        vintages_path=str(tmp_path / "vintages.json"),
+        ledger_path=str(tmp_path / "ledger.json"),
+    )
+    eval_df = pd.DataFrame([
+        {
+            "region": "Tulsa_OK",
+            "forecast_target_date": "2026-11-29",
+            "current_base_price": 2.90,
+            "predicted_5d_price": 3.40,
+            "actual_5d_price": 2.95,
+            "error_dollars": 0.45,
+            "directional_hit": 0.0,
+            "run_type": "LIVE_PROSPECTIVE",
+            "is_retroactive_backtest": False,
+        }
+    ])
+
+    with patch.object(mgr, "sync_pending_memories") as mock_sync:
+        md = format_qualitative_anomaly_reflections_markdown(manager=mgr, max_anomalies=3, df=eval_df)
+
+    assert mock_sync.call_count == 0
+    assert "Qualitative Anomaly Post-Mortems" in md
+    assert "Tulsa_OK" in md

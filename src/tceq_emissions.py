@@ -452,7 +452,8 @@ def get_unified_gulf_coast_outages(
         df_unified = df_unified.drop_duplicates(subset=["incident_id"], keep="last")
         df_unified["event_date"] = pd.to_datetime(df_unified["event_date"])
         df_unified = df_unified.sort_values("event_date")
-        df_unified.to_csv(unified_path, index=False)
+        if storage_path is not None or os.environ.get("TESTING") != "1" or os.environ.get("TEST_PERSIST_RECORD") == "1":
+            df_unified.to_csv(unified_path, index=False)
 
     return df_unified
 

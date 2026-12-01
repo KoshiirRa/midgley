@@ -43,6 +43,7 @@ HISTORY_CSV = os.path.join("data", "prediction_history.csv")
 TELEMETRY_ALERTS_PATH = os.path.join("data", "telemetry_alerts.json")
 FEATURE_AUDIT_PATH = os.path.join("data", "feature_audit_report.json")
 STANDARD_EVALUATION_WINDOW_DAYS = 30
+REPORT_ASYNC_TIMEOUT_SECONDS = float(os.environ.get("MIDGLEY_REPORT_TASK_TIMEOUT_SECONDS", "7.5"))
 
 
 def _load_telemetry_alerts() -> dict:
@@ -109,7 +110,7 @@ def check_open_degradation_github_issue(repo: str = "KoshiirRa/midgley") -> bool
     # 1. Try gh CLI
     try:
         cmd = ["gh", "issue", "list", "--repo", repo, "--search", "label:degradation-alert state:open", "--json", "number,title"]
-        result = subprocess.run(cmd, capture_output=True, text=True, check=True)
+        result = subprocess.run(cmd, capture_output=True, text=True, check=True, timeout=6)
         raw_issues = json.loads(result.stdout) if result.stdout else []
         return len(raw_issues) > 0
     except Exception as e:
@@ -121,7 +122,7 @@ def check_open_degradation_github_issue(repo: str = "KoshiirRa/midgley") -> bool
             url = f"https://api.github.com/repos/{repo}/issues?state=open&labels=degradation-alert"
             headers = {"Accept": "application/vnd.github.v3+json", "Authorization": f"Bearer {token}", "User-Agent": "Midgley-Weekly-Reviewer"}
             req = urllib.request.Request(url, headers=headers)
-            with urllib.request.urlopen(req, timeout=10) as response:
+            with urllib.request.urlopen(req, timeout=6) as response:
                 data = json.loads(response.read().decode("utf-8"))
                 return len(data) > 0
         except Exception as e:
@@ -162,7 +163,7 @@ def send_degradation_webhook_alert(alert_summary: dict, webhook_url: Optional[st
             headers={"Content-Type": "application/json", "User-Agent": "Midgley-MLOps-AlertGateway"},
             method="POST"
         )
-        with urllib.request.urlopen(req, timeout=10) as resp:
+        with urllib.request.urlopen(req, timeout=6) as resp:
             logger.info(f"Dispatched model degradation webhook alert to {webhook_url} (HTTP {resp.status})")
             return resp.status in (200, 201, 202, 204)
     except Exception as e:
@@ -170,11 +171,79 @@ def send_degradation_webhook_alert(alert_summary: dict, webhook_url: Optional[st
         return False
 
 
+def _dispatch_degradation_alerts(summary_res: dict, repo: str = "KoshiirRa/midgley") -> dict:
+    """Dispatches webhook, GitHub degradation alert issue, and telemetry ledger persistence."""
+    is_degraded = summary_res.get("is_degraded", False)
+    degraded_regions = summary_res.get("degraded_regions", [])
+
+    if is_degraded:
+        webhook_ok = send_degradation_webhook_alert(summary_res)
+        summary_res["webhook_sent"] = webhook_ok
+
+        # Check if GitHub Issue should be created
+        if not check_open_degradation_github_issue(repo=repo):
+            issue_title = f"[MODEL DEGRADATION ALERT] Model Underperforming Naive Baseline ({len(degraded_regions)} Region(s))"
+            body_lines = [
+                "## ⚠️ Automated Model Degradation & Baseline Underperformance Alert",
+                "",
+                "The weekly MLOps model review engine has detected that the quantitative price forecasting model is **underperforming the naive persistence baseline** (`model_uplift_mae_pct < 0.0`).",
+                "",
+                "### Degraded Region Breakdown:",
+                "| Region | Evaluated Days | Model MAE | Naive Persistence MAE | Uplift vs Baseline | Status |",
+                "| :--- | :---: | :---: | :---: | :---: | :---: |"
+            ]
+            for dr in degraded_regions:
+                eval_cell = (
+                    f"{dr['evaluated_days']}d ({dr['evaluations']} obs)"
+                    if dr.get("evaluated_days") is not None
+                    else f"{dr['evaluations']}"
+                )
+                body_lines.append(f"| **`{dr['region']}`** | {eval_cell} | `${dr['model_mae']:.4f}/gal` | `${dr['naive_mae']:.4f}/gal` | **`{dr['model_uplift_mae_pct']:+.2f}%`** | 🛑 DEGRADED |")
+
+            body_lines.extend([
+                "",
+                "### Recommended Actions:",
+                "1. **Recalibrate Regularization:** Inspect Ridge $\\alpha$ parameter or retune localized metro feature weights.",
+                "2. **Decay Half-Life Adjustment:** Verify exponential decay half-life ($t_{1/2} = 4.0$ days) for breaking qualitative news shocks.",
+                "3. **Feature Engineering:** Inspect physical feed inputs (NOAA NWS, Cboe OVX, Cushing WTI Crack Spread).",
+                "",
+                "---",
+                "*Logged automatically to `data/telemetry_alerts.json` by `src/weekly_issue_reporter.py`.*"
+            ])
+            issue_body = "\n".join(body_lines)
+
+            # Create GitHub issue
+            token = os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN")
+            if os.environ.get("TESTING") != "1":
+                try:
+                    cmd = [
+                        "gh", "issue", "create",
+                        "--repo", repo,
+                        "--title", issue_title,
+                        "--body", issue_body,
+                        "--label", "degradation-alert,modeling,mlops,bug"
+                    ]
+                    env = dict(os.environ)
+                    if token:
+                        env["GH_TOKEN"] = token
+                        env["GITHUB_TOKEN"] = token
+                    res = subprocess.run(cmd, capture_output=True, text=True, check=True, env=env, timeout=10)
+                    summary_res["github_issue_url"] = res.stdout.strip()
+                    logger.info(f"Opened model degradation GitHub issue: {summary_res['github_issue_url']}")
+                except Exception as e:
+                    logger.warning(f"Could not open degradation issue via gh CLI: {e}")
+
+    # Log event to data/telemetry_alerts.json
+    log_degradation_telemetry_alert(summary_res)
+    return summary_res
+
+
 def evaluate_model_degradation_alerts(
     window_days: int | str = STANDARD_EVALUATION_WINDOW_DAYS, 
     repo: str = "KoshiirRa/midgley",
     df: Optional[pd.DataFrame] = None,
     as_of_date: Optional[str] = None,
+    dispatch_alerts: bool = True,
 ) -> dict:
     """
     Evaluates rolling MAE uplift across all active regions using the standardized evaluation window.
@@ -230,6 +299,7 @@ def evaluate_model_degradation_alerts(
         "is_degraded": is_degraded,
         "degraded_regions": degraded_regions,
         "healthy_regions": healthy_regions,
+        "regional_breakdown": regional_breakdown,
         "total_evaluations": total_evals,
         "window_days": window_days,
         "as_of_date": as_of_date,
@@ -238,66 +308,8 @@ def evaluate_model_degradation_alerts(
         "webhook_sent": False
     }
 
-    # Dispatch Webhook if degraded
-    if is_degraded:
-        webhook_ok = send_degradation_webhook_alert(summary_res)
-        summary_res["webhook_sent"] = webhook_ok
-
-        # Check if GitHub Issue should be created
-        if not check_open_degradation_github_issue(repo=repo):
-            issue_title = f"[MODEL DEGRADATION ALERT] Model Underperforming Naive Baseline ({len(degraded_regions)} Region(s))"
-            body_lines = [
-                "## ⚠️ Automated Model Degradation & Baseline Underperformance Alert",
-                "",
-                "The weekly MLOps model review engine has detected that the quantitative price forecasting model is **underperforming the naive persistence baseline** (`model_uplift_mae_pct < 0.0`).",
-                "",
-                "### Degraded Region Breakdown:",
-                "| Region | Evaluated Days | Model MAE | Naive Persistence MAE | Uplift vs Baseline | Status |",
-                "| :--- | :---: | :---: | :---: | :---: | :---: |"
-            ]
-            for dr in degraded_regions:
-                eval_cell = (
-                    f"{dr['evaluated_days']}d ({dr['evaluations']} obs)"
-                    if dr.get("evaluated_days") is not None
-                    else f"{dr['evaluations']}"
-                )
-                body_lines.append(f"| **`{dr['region']}`** | {eval_cell} | `${dr['model_mae']:.4f}/gal` | `${dr['naive_mae']:.4f}/gal` | **`{dr['model_uplift_mae_pct']:+.2f}%`** | 🛑 DEGRADED |")
-
-            body_lines.extend([
-                "",
-                "### Recommended Actions:",
-                "1. **Recalibrate Regularization:** Inspect Ridge $\\alpha$ parameter or retune localized metro feature weights.",
-                "2. **Decay Half-Life Adjustment:** Verify exponential decay half-life ($t_{1/2} = 4.0$ days) for breaking qualitative news shocks.",
-                "3. **Feature Engineering:** Inspect physical feed inputs (NOAA NWS, Cboe OVX, Cushing WTI Crack Spread).",
-                "",
-                "---",
-                "*Logged automatically to `data/telemetry_alerts.json` by `src/weekly_issue_reporter.py`.*"
-            ])
-            issue_body = "\n".join(body_lines)
-
-            # Create GitHub issue
-            token = os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN")
-            if os.environ.get("TESTING") != "1":
-                try:
-                    cmd = [
-                        "gh", "issue", "create",
-                        "--repo", repo,
-                        "--title", issue_title,
-                        "--body", issue_body,
-                        "--label", "degradation-alert,modeling,mlops,bug"
-                    ]
-                    env = dict(os.environ)
-                    if token:
-                        env["GH_TOKEN"] = token
-                        env["GITHUB_TOKEN"] = token
-                    res = subprocess.run(cmd, capture_output=True, text=True, check=True, env=env)
-                    summary_res["github_issue_url"] = res.stdout.strip()
-                    logger.info(f"Opened model degradation GitHub issue: {summary_res['github_issue_url']}")
-                except Exception as e:
-                    logger.warning(f"Could not open degradation issue via gh CLI: {e}")
-
-    # Log event to data/telemetry_alerts.json
-    log_degradation_telemetry_alert(summary_res)
+    if dispatch_alerts:
+        _dispatch_degradation_alerts(summary_res, repo=repo)
 
     return summary_res
 
@@ -352,7 +364,7 @@ def fetch_open_github_issues(repo: str = "KoshiirRa/midgley") -> list:
     # 1. Try gh CLI
     try:
         cmd = ["gh", "issue", "list", "--repo", repo, "--state", "open", "--json", "number,title,body,labels,createdAt,url"]
-        result = subprocess.run(cmd, capture_output=True, text=True, check=True)
+        result = subprocess.run(cmd, capture_output=True, text=True, check=True, timeout=6)
         raw_issues = json.loads(result.stdout)
         issues = []
         for raw in raw_issues:
@@ -488,72 +500,99 @@ def audit_and_tag_open_issues(issues: list = None, repo: str = "KoshiirRa/midgle
     """
     Audits open GitHub issues to ensure every open issue is tagged with appropriate domain labels.
     Identifies untagged issues or issues missing domain taxonomy tags, infers domain labels,
-    and applies label updates via gh CLI or GitHub REST API.
+    and applies label updates concurrently via gh CLI or GitHub REST API.
     Returns list of tagged issue metadata dicts.
     """
     if issues is None:
         issues = fetch_open_github_issues(repo=repo)
 
-    tagged_records = []
     token = os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN")
+    suppress_mutations = (
+        os.environ.get("TESTING") == "1"
+        and os.environ.get("TEST_ALLOW_GITHUB_MUTATIONS") != "1"
+    )
 
+    untagged = []
     for issue in issues:
         existing = issue.get("labels", [])
-        has_domain_label = any(l in DOMAIN_LABELS for l in existing)
-
-        if not has_domain_label:
+        if not any(l in DOMAIN_LABELS for l in existing):
             new_domain_labels = classify_issue_domain_labels(issue)
-            combined_labels = list(dict.fromkeys(existing + new_domain_labels))
-            labels_str = ",".join(new_domain_labels)
-            num = issue["number"]
+            untagged.append((issue, existing, new_domain_labels))
 
-            if dry_run:
-                logger.info(f"[DRY-RUN] Would add labels [{labels_str}] to Issue #{num}")
-                tagged_records.append({
-                    "number": num,
-                    "title": issue["title"],
-                    "html_url": issue.get("html_url", f"https://github.com/{repo}/issues/{num}"),
-                    "added_labels": new_domain_labels
-                })
-                continue
+    if not untagged:
+        logger.info("Audited open issues: tagged 0 issue(s) with domain labels.")
+        return []
 
-            success = False
+    def _tag_single(entry):
+        issue, existing, new_domain_labels = entry
+        combined_labels = list(dict.fromkeys(existing + new_domain_labels))
+        labels_str = ",".join(new_domain_labels)
+        num = issue["number"]
+
+        if dry_run:
+            logger.info(f"[DRY-RUN] Would add labels [{labels_str}] to Issue #{num}")
+            return {
+                "number": num,
+                "title": issue["title"],
+                "html_url": issue.get("html_url", f"https://github.com/{repo}/issues/{num}"),
+                "added_labels": new_domain_labels
+            }
+
+        if suppress_mutations:
+            logger.debug(f"TESTING=1: Suppressed GitHub issue label mutation for Issue #{num}.")
+            return None
+
+        success = False
+        try:
+            env = dict(os.environ)
+            if token:
+                env["GH_TOKEN"] = token
+                env["GITHUB_TOKEN"] = token
+            cmd = ["gh", "issue", "edit", str(num), "--add-label", labels_str, "--repo", repo]
+            subprocess.run(cmd, capture_output=True, text=True, check=True, env=env, timeout=5)
+            success = True
+            logger.info(f"Updated labels for Issue #{num} via gh CLI: +[{labels_str}]")
+        except Exception as e:
+            logger.debug(f"gh CLI edit notice for Issue #{num} ({e}). Trying REST API...")
+
+        if not success and token:
             try:
-                env = dict(os.environ)
-                if token:
-                    env["GH_TOKEN"] = token
-                    env["GITHUB_TOKEN"] = token
-                cmd = ["gh", "issue", "edit", str(num), "--add-label", labels_str, "--repo", repo]
-                res = subprocess.run(cmd, capture_output=True, text=True, check=True, env=env)
-                success = True
-                logger.info(f"Updated labels for Issue #{num} via gh CLI: +[{labels_str}]")
+                url = f"https://api.github.com/repos/{repo}/issues/{num}/labels"
+                headers = {
+                    "Accept": "application/vnd.github.v3+json",
+                    "Authorization": f"Bearer {token}",
+                    "User-Agent": "Midgley-Weekly-Reviewer",
+                    "Content-Type": "application/json"
+                }
+                payload = json.dumps({"labels": combined_labels}).encode("utf-8")
+                req = urllib.request.Request(url, data=payload, headers=headers, method="POST")
+                with urllib.request.urlopen(req, timeout=5):
+                    success = True
+                    logger.info(f"Updated labels for Issue #{num} via REST API: +[{labels_str}]")
             except Exception as e:
-                logger.debug(f"gh CLI edit notice for Issue #{num} ({e}). Trying REST API...")
+                logger.warning(f"Failed to update labels for Issue #{num} via REST API: {e}")
 
-            if not success and token:
-                try:
-                    url = f"https://api.github.com/repos/{repo}/issues/{num}/labels"
-                    headers = {
-                        "Accept": "application/vnd.github.v3+json",
-                        "Authorization": f"Bearer {token}",
-                        "User-Agent": "Midgley-Weekly-Reviewer",
-                        "Content-Type": "application/json"
-                    }
-                    payload = json.dumps({"labels": combined_labels}).encode("utf-8")
-                    req = urllib.request.Request(url, data=payload, headers=headers, method="POST")
-                    with urllib.request.urlopen(req, timeout=10) as response:
-                        success = True
-                        logger.info(f"Updated labels for Issue #{num} via REST API: +[{labels_str}]")
-                except Exception as e:
-                    logger.warning(f"Failed to update labels for Issue #{num} via REST API: {e}")
+        if success:
+            return {
+                "number": num,
+                "title": issue["title"],
+                "html_url": issue.get("html_url", f"https://github.com/{repo}/issues/{num}"),
+                "added_labels": new_domain_labels
+            }
+        return None
 
-            if success:
-                tagged_records.append({
-                    "number": num,
-                    "title": issue["title"],
-                    "html_url": issue.get("html_url", f"https://github.com/{repo}/issues/{num}"),
-                    "added_labels": new_domain_labels
-                })
+    tagged_records = []
+    if dry_run or suppress_mutations or len(untagged) == 1:
+        for entry in untagged:
+            rec = _tag_single(entry)
+            if rec:
+                tagged_records.append(rec)
+    else:
+        from concurrent.futures import ThreadPoolExecutor
+        with ThreadPoolExecutor(max_workers=min(len(untagged), 4)) as pool:
+            for rec in pool.map(_tag_single, untagged):
+                if rec:
+                    tagged_records.append(rec)
 
     logger.info(f"Audited open issues: tagged {len(tagged_records)} issue(s) with domain labels.")
     return tagged_records
@@ -608,7 +647,7 @@ def _evaluate_issues_heuristic(
     active_scens = []
     try:
         from src.scenario_engine import get_all_scenarios_with_plausibility
-        active_scens = get_all_scenarios_with_plausibility(active_only=True).get("scenarios", [])
+        active_scens = get_all_scenarios_with_plausibility(active_only=True, live_telemetry=False).get("scenarios", [])
     except Exception:
         pass
 
@@ -1211,13 +1250,31 @@ def format_praxist_research_markdown_section() -> str:
         return f"### 🔬 Sapient PRAXIST Autonomous Hypothesis Audit\n*PRAXIST evaluation notice: {e}*"
 
 
+def _normalize_scenario_locale(locale_str: str) -> str:
+    """Lightweight locale slug normalizer avoiding heavy FastAPI api_server imports."""
+    raw = str(locale_str or "national").strip()
+    if not raw or raw.lower() in ("national", "us", "usa", "rbob", "us_national"):
+        return "National"
+    try:
+        from src.locations.specs import get_region_spec
+        spec = get_region_spec(raw)
+        if spec is not None:
+            return spec.region_key
+    except Exception:
+        pass
+    return raw
+
+
 def format_scenario_plausibility_markdown_section() -> str:
     """
     Renders the Forward Plausibility Horizon Matrix & Weekly Plausible Shock Stress-Test Audit (Issue #300).
+    Uses lightweight scenario_engine catalog and deduplicated parallel live retail price fetches
+    to avoid FastAPI cold-import latency and redundant live telemetry requests.
     """
     try:
-        from src.scenario_engine import get_all_scenarios_with_plausibility
-        from src.api_server import simulate_shock, SimulateRequest
+        from concurrent.futures import ThreadPoolExecutor
+        from src.scenario_engine import SCENARIOS_CATALOG, get_all_scenarios_with_plausibility
+        from src.live_fuel_feed import fetch_live_metro_retail_price
 
         now_utc = datetime.now(timezone.utc)
         today_str = now_utc.strftime("%Y-%m-%d")
@@ -1286,45 +1343,68 @@ def format_scenario_plausibility_markdown_section() -> str:
         plausible_scenarios = active_threats + in_season + prospective + evergreen[:4]
         stress_count = 0
 
-        def _run_single_stress(ps):
-            sid = ps.get("scenario_id")
-            if not sid:
-                return None
-            locs = ps.get("locales", ["national"])
-            target_loc = locs[0] if locs else "national"
-
-            try:
-                if ps.get("is_prospective"):
-                    custom_pct = ps.get("shock_pct", 0.05)
-                    from src.api_server import fetch_live_metro_retail_price, _normalize_locale
-                    base_res = fetch_live_metro_retail_price(_normalize_locale(target_loc))
-                    base_p = base_res.get("price", 3.184)
-                    dol_imp = round(base_p * custom_pct, 3)
-                    sim_p = round(base_p + dol_imp, 3)
-                    return f"| **{ps.get('name')}** | `{target_loc}` | `${base_p:.3f}` | **`${sim_p:.3f}`** | `{dol_imp:+.3f}` | `{custom_pct*100:+.1f}%` | 🟣 Prospective Forward Synthesis |"
-                else:
-                    req = SimulateRequest(scenario_id=sid, locale=target_loc, target_date=today_str)
-                    res = simulate_shock(req)
-                    sim_info = res.get("simulation", {})
-                    plaus_info = res.get("plausibility", {})
-                    b_p = sim_info.get("baseline_price_per_gal", 0.0)
-                    s_p = sim_info.get("simulated_price_per_gal", 0.0)
-                    d_p = sim_info.get("shock_delta_dollars", 0.0)
-                    pct_p = sim_info.get("shock_delta_percent", 0.0)
-                    st_str = plaus_info.get("status", "EVERGREEN")
-                    return f"| **{ps.get('name')}** | `{target_loc}` | `${b_p:.3f}` | **`${s_p:.3f}`** | `{d_p:+.3f}` | `{pct_p:+.1f}%` | {st_str} ({plaus_info.get('score', 0.8):.2f}) |"
-            except Exception as e:
-                logger.debug(f"Stress test notice for {sid}: {e}")
-                return None
-
         if plausible_scenarios:
-            from concurrent.futures import ThreadPoolExecutor
-            with ThreadPoolExecutor(max_workers=min(len(plausible_scenarios), 8)) as pool:
-                sim_rows = list(pool.map(_run_single_stress, plausible_scenarios))
-            for r in sim_rows:
-                if r:
-                    lines.append(r)
-                    stress_count += 1
+            # Deduplicate normalized target locales and fetch live retail baseline prices concurrently once
+            unique_region_codes = []
+            seen_codes = set()
+            for ps in plausible_scenarios:
+                locs = ps.get("locales", ["national"])
+                target_loc = locs[0] if locs else "national"
+                reg_code = _normalize_scenario_locale(target_loc)
+                if reg_code not in seen_codes:
+                    seen_codes.add(reg_code)
+                    unique_region_codes.append(reg_code)
+
+            def _fetch_price_safe(reg_code: str) -> float:
+                try:
+                    res = fetch_live_metro_retail_price(reg_code)
+                    return float(res.get("price", 3.184))
+                except Exception as e:
+                    logger.debug(f"Live retail baseline fetch notice for {reg_code}: {e}")
+                    return 3.184
+
+            live_prices: Dict[str, float] = {}
+            with ThreadPoolExecutor(max_workers=min(len(unique_region_codes), 6)) as pool:
+                future_prices = {rc: pool.submit(_fetch_price_safe, rc) for rc in unique_region_codes}
+                for rc, fut in future_prices.items():
+                    live_prices[rc] = fut.result()
+
+            for ps in plausible_scenarios:
+                sid = ps.get("scenario_id")
+                if not sid:
+                    continue
+                locs = ps.get("locales", ["national"])
+                target_loc = locs[0] if locs else "national"
+                reg_code = _normalize_scenario_locale(target_loc)
+                base_p = live_prices.get(reg_code, 3.184)
+
+                try:
+                    if ps.get("is_prospective"):
+                        custom_pct = float(ps.get("shock_pct", 0.05))
+                        dol_imp = round(base_p * custom_pct, 3)
+                        sim_p = round(base_p + dol_imp, 3)
+                        lines.append(
+                            f"| **{ps.get('name')}** | `{target_loc}` | `${base_p:.3f}` | **`${sim_p:.3f}`** | "
+                            f"`{dol_imp:+.3f}` | `{custom_pct*100:+.1f}%` | 🟣 Prospective Forward Synthesis |"
+                        )
+                        stress_count += 1
+                    else:
+                        scenario_info = SCENARIOS_CATALOG.get(sid)
+                        if not scenario_info:
+                            continue
+                        shock_pct = float(scenario_info["shock_pct"])
+                        dol_imp = round(base_p * shock_pct, 3)
+                        sim_p = round(base_p + dol_imp, 3)
+                        pct_p = round(shock_pct * 100.0, 2)
+                        st_str = ps.get("plausibility_status", "EVERGREEN")
+                        score_val = float(ps.get("plausibility_score", 0.8))
+                        lines.append(
+                            f"| **{ps.get('name')}** | `{target_loc}` | `${base_p:.3f}` | **`${sim_p:.3f}`** | "
+                            f"`{dol_imp:+.3f}` | `{pct_p:+.1f}%` | {st_str} ({score_val:.2f}) |"
+                        )
+                        stress_count += 1
+                except Exception as e:
+                    logger.debug(f"Stress test notice for {sid}: {e}")
 
         if stress_count == 0:
             lines.append("| *No active seasonal shocks evaluated.* | N/A | N/A | N/A | N/A | N/A | Evergreen Baseline |")
@@ -1371,16 +1451,13 @@ def _sanitize_prediction_records(
 
     if not cleaned.empty and 'region' in cleaned.columns and 'actual_5d_price' in cleaned.columns:
         from src.prediction_logger import (
-            validate_price_plausibility,
+            vectorized_price_plausibility_mask,
             _detect_isolated_basis_padd_contamination_mask,
         )
-        invalid_eval_mask = cleaned.apply(
-            lambda r: pd.notna(r.get('actual_5d_price')) and not validate_price_plausibility(
-                r.get('actual_5d_price'),
-                str(r.get('region', 'National')),
-                is_retail=(str(r.get('region', 'National')) != 'National')
-            ),
-            axis=1
+        has_actual = cleaned['actual_5d_price'].notna()
+        invalid_eval_mask = has_actual & ~vectorized_price_plausibility_mask(
+            cleaned['actual_5d_price'],
+            cleaned['region'],
         )
         padd_contaminated_mask = _detect_isolated_basis_padd_contamination_mask(cleaned)
         premature_future_mask = pd.Series(False, index=cleaned.index)
@@ -1606,21 +1683,24 @@ def load_prediction_records(
                     df['current_base_price'] = np.nan
                 missing_bp = df['current_base_price'].isna()
                 if missing_bp.any():
-                    csv_bp = csv_dedup.dropna(subset=['current_base_price']).copy()
-                    csv_bp['_h'] = pd.to_numeric(csv_bp['forecast_horizon_days'], errors='coerce').fillna(5).astype(int)
-                    bp_lookup = {
-                        (str(r['region']), str(r['forecast_target_date'])[:10], int(r['_h'])): r['current_base_price']
-                        for _, r in csv_bp.iterrows()
-                    }
-                    for idx_row in df.index[missing_bp]:
-                        h_val = pd.to_numeric(df.at[idx_row, 'forecast_horizon_days'], errors='coerce')
-                        key = (
-                            str(df.at[idx_row, 'region']),
-                            str(df.at[idx_row, 'forecast_target_date'])[:10],
-                            int(h_val) if pd.notna(h_val) else 5,
-                        )
-                        if key in bp_lookup:
-                            df.at[idx_row, 'current_base_price'] = bp_lookup[key]
+                    csv_bp = csv_dedup.dropna(subset=['current_base_price'])
+                    if not csv_bp.empty:
+                        csv_keys = pd.MultiIndex.from_arrays([
+                            csv_bp['region'].astype(str),
+                            csv_bp['forecast_target_date'].astype(str).str.slice(0, 10),
+                            pd.to_numeric(csv_bp['forecast_horizon_days'], errors='coerce').fillna(5).astype(int),
+                        ])
+                        bp_series = pd.Series(csv_bp['current_base_price'].to_numpy(), index=csv_keys)
+                        bp_series = bp_series[~bp_series.index.duplicated(keep='last')]
+
+                        miss_slice = df.loc[missing_bp]
+                        miss_keys = pd.MultiIndex.from_arrays([
+                            miss_slice['region'].astype(str),
+                            miss_slice['forecast_target_date'].astype(str).str.slice(0, 10),
+                            pd.to_numeric(miss_slice['forecast_horizon_days'], errors='coerce').fillna(5).astype(int),
+                        ])
+                        enriched_vals = bp_series.reindex(miss_keys).to_numpy()
+                        df.loc[missing_bp, 'current_base_price'] = enriched_vals
 
             # Preserve legacy rows lacking forecast_id instead of silently dropping them
             if not db_missing_id.empty or not csv_missing_id.empty:
@@ -1702,11 +1782,13 @@ def generate_weekly_markdown_report(
     )
     window_caption = f"*Standardized Evaluation Window: `{window_days}`-day rolling prospective period (`{win_start_str}` to `{report_as_of}`, UTC, retroactive backtests excluded).*"
 
-    # Evaluate Model Degradation & Baseline Underperformance Alerts upfront so top table & recommendations align
+    # Evaluate Model Degradation & Baseline Underperformance metrics upfront so top table & recommendations align
+    # (network alert dispatch is overlapped in the concurrent task pool below to minimize report latency)
     degradation_res = evaluate_model_degradation_alerts(
         window_days=window_days,
         df=eval_df,
         as_of_date=report_as_of,
+        dispatch_alerts=False,
     )
     degradation_section_md = format_degradation_markdown_section(degradation_res)
     degraded_map = {
@@ -1714,29 +1796,54 @@ def generate_weekly_markdown_report(
         for r in degradation_res.get("degraded_regions", [])
         if isinstance(r, dict) and r.get("region")
     }
+    regional_breakdown_list = degradation_res.get("regional_breakdown")
+    regional_metrics_map = (
+        {
+            r["region"]: r
+            for r in regional_breakdown_list
+            if isinstance(r, dict) and r.get("region")
+        }
+        if isinstance(regional_breakdown_list, list)
+        else None
+    )
 
     # Dynamic Rolling Accuracy Summary Table across ALL Active Regions using standardized rolling window
     summary_rows = ""
     regions_summary = {}
     from src.prediction_logger import compute_rolling_scoreboard_metrics
     from src.eia_retail_feed import ISOLATED_BASIS_REGIONS
+    prospective_counts = prospective_df['region'].value_counts().to_dict() if not prospective_df.empty else {}
+    eval_region_set = set(eval_df['region'].dropna().unique()) if not eval_df.empty else set()
     for reg in active_df['region'].unique():
         meta = REGION_METADATA.get(reg, {
             "display_name": f"{reg} Retail",
             "architecture": "Localized Ridge + LLM Event Vector Engine"
         })
-        reg_eval = eval_df[eval_df['region'] == reg]
-        reg_rolling = (
-            compute_rolling_scoreboard_metrics(
-                window_days=window_days,
-                region=reg,
-                include_retroactive=False,
-                df=eval_df,
-                as_of_date=report_as_of,
+        if regional_metrics_map is not None:
+            cached_m = regional_metrics_map.get(reg)
+            if cached_m:
+                reg_rolling = {
+                    "total_evaluations": cached_m.get("evaluations", 0),
+                    "evaluated_days": cached_m.get("evaluated_days", 0),
+                    "mae_dollars": cached_m.get("mae_dollars", 0.0),
+                    "rmse_dollars": cached_m.get("rmse_dollars", 0.0),
+                    "directional_hit_rate_pct": cached_m.get("directional_hit_rate_pct", 0.0),
+                }
+            else:
+                reg_rolling = {"total_evaluations": 0, "evaluated_days": 0}
+        else:
+            reg_eval = eval_df[eval_df['region'] == reg]
+            reg_rolling = (
+                compute_rolling_scoreboard_metrics(
+                    window_days=window_days,
+                    region=reg,
+                    include_retroactive=False,
+                    df=reg_eval,
+                    as_of_date=report_as_of,
+                )
+                if not reg_eval.empty
+                else {"total_evaluations": 0, "evaluated_days": 0}
             )
-            if not reg_eval.empty
-            else {"total_evaluations": 0, "evaluated_days": 0}
-        )
         if reg_rolling.get("total_evaluations", 0) > 0:
             mae = reg_rolling["mae_dollars"]
             rmse = reg_rolling["rmse_dollars"]
@@ -1760,10 +1867,10 @@ def generate_weekly_markdown_report(
                 "display_name": meta.get("display_name", reg)
             }
         else:
-            n_prospective = len(prospective_df[prospective_df['region'] == reg])
+            n_prospective = int(prospective_counts.get(reg, 0))
             if reg in ISOLATED_BASIS_REGIONS:
                 pending_status = "⏳ Pending Local Ground Truth"
-            elif not reg_eval.empty:
+            elif reg in eval_region_set:
                 pending_status = f"⏳ Stale (No Evals in {window_days}d Window)"
             else:
                 pending_status = "⏳ New Region"
@@ -1827,21 +1934,51 @@ def generate_weekly_markdown_report(
 
     rec_markdown = "\n".join([f"- {r}" for r in recommendations])
 
-    # Open GitHub Issues Self-Review & Modeling Evaluation
-    issues = fetch_open_github_issues()
-
-    # Concurrently execute independent audit generators and research fetchers to optimize report generation latency (< 10.0s target)
-    from concurrent.futures import ThreadPoolExecutor
+    # Concurrently execute ALL independent audit generators, issue evaluation, alert dispatch,
+    # W&B logging, and research fetchers under a strict soft deadline (< 10.0s target).
+    from concurrent.futures import ThreadPoolExecutor, wait
 
     task_errors: dict[str, str] = {}
+    task_timings: dict[str, float] = {}
 
     def _safe_run(name, fn):
+        t0 = time.perf_counter()
         try:
             return fn()
         except Exception as err:
             logger.warning(f"Error in async report task '{name}': {err}")
             task_errors[name] = str(err)
             return None
+        finally:
+            task_timings[name] = round(time.perf_counter() - t0, 3)
+
+    def _run_issues_pipeline():
+        fetched_issues = fetch_open_github_issues()
+        with ThreadPoolExecutor(max_workers=2) as sub_pool:
+            eval_fut = sub_pool.submit(
+                lambda: _safe_run(
+                    "issues_eval",
+                    lambda: evaluate_open_issues_for_modelling(fetched_issues, nat_mae=nat_mae, tulsa_mae=tulsa_mae),
+                )
+            )
+            tag_fut = sub_pool.submit(
+                lambda: _safe_run(
+                    "issues_tagging",
+                    lambda: audit_and_tag_open_issues(issues=fetched_issues),
+                )
+            )
+            return {
+                "issues": fetched_issues,
+                "issues_eval": eval_fut.result(),
+                "issues_tagging": tag_fut.result(),
+            }
+
+    try:
+        async_budget = float(os.environ.get("MIDGLEY_REPORT_TASK_TIMEOUT_SECONDS", str(REPORT_ASYNC_TIMEOUT_SECONDS)))
+    except ValueError:
+        async_budget = REPORT_ASYNC_TIMEOUT_SECONDS
+    elapsed_pre_async = time.perf_counter() - gen_start
+    remaining_budget = max(1.0, async_budget - elapsed_pre_async)
 
     def _run_catalog():
         from src.catalog_monitor import run_catalog_monitors
@@ -1849,11 +1986,35 @@ def generate_weekly_markdown_report(
 
     def _run_benchmarks():
         from src.benchmark_updater import refresh_all_historical_benchmarks
-        return refresh_all_historical_benchmarks()
+        try:
+            return refresh_all_historical_benchmarks(timeout_seconds=min(5.5, remaining_budget))
+        except TypeError:
+            return refresh_all_historical_benchmarks()
+
+    def _run_memory_reflection():
+        try:
+            return format_qualitative_anomaly_reflections_markdown(max_anomalies=3, df=eval_df)
+        except TypeError:
+            return format_qualitative_anomaly_reflections_markdown(max_anomalies=3)
+
+    def _run_wandb_audit():
+        if is_wandb_enabled():
+            return log_weekly_audit_run(
+                audit_summary={
+                    "nat_mae": nat_mae,
+                    "tulsa_mae": tulsa_mae,
+                    "total_records": sum(r.get("sample_count", 0) for r in regions_summary.values()),
+                    "regions": regions_summary
+                },
+                degradation_alerts=degradation_res,
+                window_days=window_days
+            )
+        return None
 
     tasks = {
-        "issues_eval": lambda: _safe_run("issues_eval", lambda: evaluate_open_issues_for_modelling(issues, nat_mae=nat_mae, tulsa_mae=tulsa_mae)),
-        "issues_tagging": lambda: _safe_run("issues_tagging", lambda: audit_and_tag_open_issues(issues=issues)),
+        "issues_pipeline": lambda: _safe_run("issues_pipeline", _run_issues_pipeline),
+        "degradation_dispatch": lambda: _safe_run("degradation_dispatch", lambda: _dispatch_degradation_alerts(degradation_res)),
+        "wandb_audit": lambda: _safe_run("wandb_audit", _run_wandb_audit),
         "catalog": lambda: _safe_run("catalog", _run_catalog),
         "benchmarks": lambda: _safe_run("benchmarks", _run_benchmarks),
         "arxiv": lambda: _safe_run("arxiv", lambda: format_arxiv_markdown_section(days_back=7)),
@@ -1863,26 +2024,56 @@ def generate_weekly_markdown_report(
         "refinery": lambda: _safe_run("refinery", lambda: format_refinery_outage_attribution_markdown(window_days=window_days)),
         "feature_audit": lambda: _safe_run("feature_audit", format_feature_leakage_audit_markdown_section),
         "scenario_plausibility": lambda: _safe_run("scenario_plausibility", format_scenario_plausibility_markdown_section),
-        "memory_reflection": lambda: _safe_run("memory_reflection", lambda: format_qualitative_anomaly_reflections_markdown(max_anomalies=3)),
+        "memory_reflection": lambda: _safe_run("memory_reflection", _run_memory_reflection),
     }
 
-    async_results = {}
-    with ThreadPoolExecutor(max_workers=8) as pool:
-        futures = {k: pool.submit(fn) for k, fn in tasks.items()}
-        for k, fut in futures.items():
-            async_results[k] = fut.result()
+    async_results: Dict[str, Any] = {}
+    timed_out_tasks: List[str] = []
+    pool = ThreadPoolExecutor(max_workers=len(tasks))
+    futures = {k: pool.submit(fn) for k, fn in tasks.items()}
+    done, not_done = wait(futures.values(), timeout=remaining_budget)
 
-    issue_eval = async_results.get("issues_eval") or {}
-    issue_analysis_md = issue_eval.get("summary_markdown", "")
+    for k, fut in futures.items():
+        if fut in done:
+            try:
+                async_results[k] = fut.result()
+            except Exception as err:
+                logger.warning(f"Error collecting async report task '{k}': {err}")
+                task_errors[k] = str(err)
+                async_results[k] = None
+        else:
+            timed_out_tasks.append(k)
+            task_errors[k] = f"exceeded {async_budget:.1f}s latency budget"
+            async_results[k] = None
+            fut.cancel()
 
-    tagged_records = async_results.get("issues_tagging") or []
-    tagging_summary_md = "✅ All open repository issues are fully tagged with standard domain taxonomy labels (`data-ingestion`, `infrastructure`, `modeling`, `dashboard`, `integration`, `api`, `security`)."
-    if tagged_records:
-        lines = [f"Audited **{len(issues)} open repository issues**. Automatically assigned domain taxonomy labels to **{len(tagged_records)} untagged / external issue(s)**:\n"]
-        for rec in tagged_records:
-            lbl_str = ", ".join([f"`{l}`" for l in rec["added_labels"]])
-            lines.append(f"- **[#{rec['number']}]({rec['html_url']}) - {rec['title']}** → Assigned domain labels: {lbl_str}")
-        tagging_summary_md = "\n".join(lines)
+    if not_done:
+        logger.warning(
+            f"Report async batch hit {async_budget:.1f}s soft deadline; deferred {len(timed_out_tasks)} task(s): {timed_out_tasks}"
+        )
+        pool.shutdown(wait=False, cancel_futures=True)
+    else:
+        pool.shutdown(wait=True)
+
+    issues_payload = async_results.get("issues_pipeline") or {}
+    issues = issues_payload.get("issues") or []
+    issue_eval = issues_payload.get("issues_eval") or {}
+    if "issues_pipeline" in timed_out_tasks:
+        issue_analysis_md = f"⚠️ *Open issue modeling analysis deferred (exceeded {async_budget:.1f}s report latency budget).*"
+    else:
+        issue_analysis_md = issue_eval.get("summary_markdown", "")
+
+    tagged_records = issues_payload.get("issues_tagging") or []
+    if "issues_pipeline" in timed_out_tasks:
+        tagging_summary_md = f"⚠️ *Automated issue tagging audit deferred (exceeded {async_budget:.1f}s report latency budget).*"
+    else:
+        tagging_summary_md = "✅ All open repository issues are fully tagged with standard domain taxonomy labels (`data-ingestion`, `infrastructure`, `modeling`, `dashboard`, `integration`, `api`, `security`)."
+        if tagged_records:
+            lines = [f"Audited **{len(issues)} open repository issues**. Automatically assigned domain taxonomy labels to **{len(tagged_records)} untagged / external issue(s)**:\n"]
+            for rec in tagged_records:
+                lbl_str = ", ".join([f"`{l}`" for l in rec["added_labels"]])
+                lines.append(f"- **[#{rec['number']}]({rec['html_url']}) - {rec['title']}** → Assigned domain labels: {lbl_str}")
+            tagging_summary_md = "\n".join(lines)
 
     cat_res = async_results.get("catalog")
     if "catalog" in task_errors:
@@ -1913,39 +2104,51 @@ def generate_weekly_markdown_report(
     else:
         benchmark_summary_md = "ℹ️ *Historical benchmark refresh unavailable.*"
 
-    # Log weekly audit metrics to Weights & Biases (Issue #80, #372)
-    try:
-        if is_wandb_enabled():
-            log_weekly_audit_run(
-                audit_summary={
-                    "nat_mae": nat_mae,
-                    "tulsa_mae": tulsa_mae,
-                    "total_records": sum(r.get("sample_count", 0) for r in regions_summary.values()),
-                    "regions": regions_summary
-                },
-                degradation_alerts=degradation_res,
-                window_days=window_days
-            )
-    except Exception as e:
-        logger.debug(f"Notice logging weekly audit to W&B: {e}")
-
-    arxiv_section_md = async_results.get("arxiv") or ""
-    core_section_md = async_results.get("core") or ""
-    ai_radar_section_md = async_results.get("ai_radar") or ""
-    praxist_section_md = async_results.get("praxist") or ""
-    refinery_outage_attribution_md = async_results.get("refinery") or ""
-    feature_audit_md = async_results.get("feature_audit") or ""
-    scenario_plausibility_md = async_results.get("scenario_plausibility") or ""
-    memory_reflection_md = async_results.get("memory_reflection") or ""
+    arxiv_section_md = async_results.get("arxiv") or (
+        f"## 📚 Relevant Recent arXiv Research Papers\n\n_arXiv preprint scan deferred ({task_errors['arxiv']})._\n"
+        if "arxiv" in task_errors else ""
+    )
+    core_section_md = async_results.get("core") or (
+        f"## 🔬 Relevant CORE Open-Access Research Papers\n\n_CORE research scan deferred ({task_errors['core']})._\n"
+        if "core" in task_errors else ""
+    )
+    ai_radar_section_md = async_results.get("ai_radar") or (
+        f"### 📡 Open Source AI Radar Discovered Models\n*Radar scan deferred ({task_errors['ai_radar']}).*"
+        if "ai_radar" in task_errors else ""
+    )
+    praxist_section_md = async_results.get("praxist") or (
+        f"### 🔬 Sapient PRAXIST Autonomous Hypothesis Audit\n*PRAXIST evaluation deferred ({task_errors['praxist']}).*"
+        if "praxist" in task_errors else ""
+    )
+    refinery_outage_attribution_md = async_results.get("refinery") or (
+        f"### 🏭 Gulf Coast Refinery & Midstream Outage Error Attribution (Issue #406)\n*Outage evaluation deferred ({task_errors['refinery']}).*"
+        if "refinery" in task_errors else ""
+    )
+    feature_audit_md = async_results.get("feature_audit") or (
+        f"## 🔬 Quantitative Research Validation & Feature Leakage Audit (Issue #146)\n*Audit deferred ({task_errors['feature_audit']}).*"
+        if "feature_audit" in task_errors else ""
+    )
+    scenario_plausibility_md = async_results.get("scenario_plausibility") or (
+        f"## 🌪️ Forward Plausibility Horizon Matrix & Climatological Shock Audit (Issue #300)\n*Scenario plausibility audit deferred ({task_errors['scenario_plausibility']}).*"
+        if "scenario_plausibility" in task_errors else ""
+    )
+    memory_reflection_md = async_results.get("memory_reflection") or (
+        f"## 🧠 Qualitative Anomaly Post-Mortems & Episodic Memory (Issue #230)\n*Episodic memory reflection deferred ({task_errors['memory_reflection']}).*"
+        if "memory_reflection" in task_errors else ""
+    )
 
     # Measure total generation time and format telemetry badge
     gen_time = round(time.perf_counter() - gen_start, 1)
+    logger.info(
+        f"Weekly report generated in {gen_time:.1f}s (pre_async={elapsed_pre_async:.2f}s, "
+        f"tasks={task_timings}, deferred={timed_out_tasks})"
+    )
     gen_status = "🟢 OPTIMAL" if gen_time < 10.0 else "⚠️ SLOW"
     gen_badge = f"Report Generation Time: `{gen_time:.1f}s` (Target `< 10.0s`) {gen_status}"
 
     mlops_obs_md = format_mlops_observability_markdown_section(
         generation_time=gen_time,
-        df=active_df,
+        df=eval_df,
         window_days=window_days,
         as_of_date=report_as_of,
     )
