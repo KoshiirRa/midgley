@@ -1312,6 +1312,8 @@ def _sanitize_prediction_records(df: pd.DataFrame) -> pd.DataFrame:
     Applies consistent data-integrity hygiene to prediction records from either DB or CSV:
     - Filters out Test_Region / Test_* test artifacts.
     - Resets implausible regional/wholesale actual price evaluations to NaN.
+    - Resets legacy PADD-fallback-contaminated evaluations on isolated-basis markets (Issue #774, #781).
+    - Recomputes missing error_dollars when actual_5d_price and predicted_5d_price are both valid.
     """
     if df.empty:
         return df
@@ -1321,7 +1323,10 @@ def _sanitize_prediction_records(df: pd.DataFrame) -> pd.DataFrame:
         cleaned = cleaned[~cleaned['region'].apply(_is_test_region_name)].copy()
 
     if not cleaned.empty and 'region' in cleaned.columns and 'actual_5d_price' in cleaned.columns:
-        from src.prediction_logger import validate_price_plausibility
+        from src.prediction_logger import (
+            validate_price_plausibility,
+            _detect_isolated_basis_padd_contamination_mask,
+        )
         invalid_eval_mask = cleaned.apply(
             lambda r: pd.notna(r.get('actual_5d_price')) and not validate_price_plausibility(
                 r.get('actual_5d_price'),
@@ -1330,10 +1335,25 @@ def _sanitize_prediction_records(df: pd.DataFrame) -> pd.DataFrame:
             ),
             axis=1
         )
-        if invalid_eval_mask.any():
+        padd_contaminated_mask = _detect_isolated_basis_padd_contamination_mask(cleaned)
+        drop_eval_mask = invalid_eval_mask | padd_contaminated_mask
+        if drop_eval_mask.any():
             for c in ['actual_5d_price', 'error_dollars', 'directional_hit', 'within_95ci_hit']:
                 if c in cleaned.columns:
-                    cleaned.loc[invalid_eval_mask, c] = np.nan
+                    cleaned.loc[drop_eval_mask, c] = np.nan
+
+        # Backfill missing error_dollars for valid evaluated rows so they are not dropped as Pending
+        if 'predicted_5d_price' in cleaned.columns:
+            if 'error_dollars' not in cleaned.columns:
+                cleaned['error_dollars'] = np.nan
+            act_s = pd.to_numeric(cleaned['actual_5d_price'], errors='coerce')
+            pred_s = pd.to_numeric(cleaned['predicted_5d_price'], errors='coerce')
+            err_s = pd.to_numeric(cleaned['error_dollars'], errors='coerce')
+            missing_err_mask = act_s.notna() & pred_s.notna() & err_s.isna()
+            if missing_err_mask.any():
+                cleaned.loc[missing_err_mask, 'error_dollars'] = (
+                    (act_s[missing_err_mask] - pred_s[missing_err_mask]).abs().round(4)
+                )
 
     return cleaned
 
@@ -1604,7 +1624,19 @@ def generate_weekly_markdown_report() -> str:
         return f"# [{branch}] 📊 Daily Forecast Batch Execution ({timestamp_utc}) | Weekly Model Review Report\n\nNo prediction history found."
         
     df = df.dropna(subset=['region']).copy()
-    eval_df = df.dropna(subset=['actual_5d_price', 'error_dollars']).copy()
+    active_df = df[~df['region'].astype(str).isin(CONSOLIDATED_RETIRED_REGIONS)].copy()
+    if active_df.empty:
+        active_df = df.copy()
+
+    # Build prospective mask once for honest prospective row counts (excluding retroactive backtests)
+    all_prospective_mask = pd.Series(True, index=active_df.index)
+    if 'run_type' in active_df.columns:
+        all_prospective_mask &= ~active_df['run_type'].astype(str).str.upper().str.contains('BACKTEST', na=False)
+    if 'is_retroactive_backtest' in active_df.columns:
+        all_prospective_mask &= ~active_df['is_retroactive_backtest'].astype(str).str.strip().str.lower().isin(['true', '1', 't', 'yes'])
+    prospective_df = active_df[all_prospective_mask].copy() if all_prospective_mask.any() else active_df.copy()
+
+    eval_df = active_df.dropna(subset=['actual_5d_price', 'error_dollars']).copy()
     # Exclude retroactive backtest rows from active performance summary when prospective rows exist (AGENTS.md Data Integrity)
     if not eval_df.empty:
         prospective_mask = pd.Series(True, index=eval_df.index)
@@ -1630,11 +1662,12 @@ def generate_weekly_markdown_report() -> str:
         if isinstance(r, dict) and r.get("region")
     }
 
-    # Dynamic Rolling Accuracy Summary Table across ALL Regions
+    # Dynamic Rolling Accuracy Summary Table across ALL Active Regions
     summary_rows = ""
     regions_summary = {}
     from src.prediction_logger import compute_rolling_scoreboard_metrics
-    for reg in df['region'].unique():
+    from src.eia_retail_feed import ISOLATED_BASIS_REGIONS
+    for reg in active_df['region'].unique():
         meta = REGION_METADATA.get(reg, {
             "display_name": f"{reg} Retail",
             "architecture": "Localized Ridge + LLM Event Vector Engine"
@@ -1673,8 +1706,10 @@ def generate_weekly_markdown_report() -> str:
                 "display_name": meta.get("display_name", reg)
             }
         else:
-            n_total = len(df[df['region'] == reg])
-            summary_rows += f"| **{meta['display_name']}** | {meta['architecture']} | 0 / {n_total} (Pending) | *Pending Horizon* | *Pending Horizon* | ⏳ New Region |\n"
+            n_prospective = len(prospective_df[prospective_df['region'] == reg])
+            n_total = n_prospective if n_prospective > 0 else len(active_df[active_df['region'] == reg])
+            pending_status = "⏳ Pending Local Ground Truth" if reg in ISOLATED_BASIS_REGIONS else "⏳ New Region"
+            summary_rows += f"| **{meta['display_name']}** | {meta['architecture']} | 0 / {n_total} (Pending) | *Pending Horizon* | *Pending Horizon* | {pending_status} |\n"
 
     # Latest forecast predictions per active region (prospective 5-day horizon, non-stale)
     latest_df = _select_active_latest_forecasts(df, today_str=today_str)
