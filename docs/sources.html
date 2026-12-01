@@ -935,7 +935,7 @@
                         <p class="text-xs text-slate-400">NOAA NWS weather alerts, SPC convective outlooks, NHC hurricane cones, USGS river stages, USACE locks, and earthquake ShakeMaps.</p>
                     </div>
                 </div>
-                <span class="text-xs px-2.5 py-1 rounded-full bg-cyan-500/10 text-cyan-400 border border-cyan-500/20 font-mono">9 Feeds</span>
+                <span class="text-xs px-2.5 py-1 rounded-full bg-cyan-500/10 text-cyan-400 border border-cyan-500/20 font-mono">10 Feeds</span>
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -966,6 +966,35 @@
                     <div class="flex items-center justify-between text-[11px] text-slate-400 pt-2 border-t border-slate-800/60">
                         <span>Provider: National Weather Service</span>
                         <span class="text-emerald-400 font-semibold">$0 Open API</span>
+                    </div>
+                </div>
+
+                <!-- Card 4.1b: Winter Weather & TSA Travel Vintage Logger -->
+                <div class="feed-card p-5 rounded-2xl bg-slate-900 border border-slate-800 flex flex-col justify-between space-y-4" data-tags="winter freeze blizzard tsa holiday travel throughput bitemporal vintage noaa">
+                    <div class="space-y-3">
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="flex items-center gap-2.5">
+                                <div class="p-2 rounded-xl bg-cyan-500/10 text-cyan-400 border border-cyan-500/20">
+                                    <i class="fa-solid fa-snowflake"></i>
+                                </div>
+                                <div>
+                                    <h4 class="text-sm font-bold text-white">Winter Freeze &amp; TSA Travel Vintages</h4>
+                                    <span class="font-mono text-xs text-cyan-400">tsa.gov &bull; api.weather.gov</span>
+                                </div>
+                            </div>
+                            <span class="text-[10px] px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-400 border border-cyan-500/30 font-medium">Daily PIT Vintage</span>
+                        </div>
+                        <p class="text-xs text-slate-300 leading-relaxed">
+                            Logs daily bitemporal vintages separating supply-hub refinery freeze warnings from local winter-storm demand suppression alongside daily TSA checkpoint traveler throughput as a high-frequency holiday travel proxy.
+                        </p>
+                        <div class="p-2.5 rounded-xl bg-slate-950/80 border border-slate-800/80 space-y-1 text-[11px] font-mono">
+                            <div class="text-slate-400"><span class="text-slate-500">Vintages:</span> winter_weather_vintages.json, tsa_travel_vintages.json</div>
+                            <div class="text-slate-400"><span class="text-slate-500">Consumer:</span> <code class="text-blue-300">src/winter_vintage_logger.py</code></div>
+                        </div>
+                    </div>
+                    <div class="flex items-center justify-between text-[11px] text-slate-400 pt-2 border-t border-slate-800/60">
+                        <span>Provider: TSA / NOAA NWS</span>
+                        <span class="text-emerald-400 font-semibold">$0 Public Data</span>
                     </div>
                 </div>
 
@@ -1548,6 +1577,16 @@
                             <td class="py-3 px-3">15-Min Polling</td>
                             <td class="py-3 px-3 text-emerald-400">$0 Open API</td>
                             <td class="py-3 px-3 text-blue-300 font-sans">src/noaa_weather.py</td>
+                        </tr>
+                        <tr class="hover:bg-slate-800/40 transition">
+                            <td class="py-3 px-4 font-bold text-white"><span class="text-cyan-400">TSA / NOAA</span> &bull; Winter &amp; Holiday Vintages</td>
+                            <td class="py-3 px-3 text-slate-400">Winter Freeze / Travel</td>
+                            <td class="py-3 px-3 text-slate-300">tsa.gov &bull; api.weather.gov</td>
+                            <td class="py-3 px-3">HTTPS / User-Agent</td>
+                            <td class="py-3 px-3 text-emerald-400">6 Hours</td>
+                            <td class="py-3 px-3">Daily PIT Vintage</td>
+                            <td class="py-3 px-3 text-emerald-400">$0 Public Data</td>
+                            <td class="py-3 px-3 text-blue-300 font-sans">src/winter_vintage_logger.py</td>
                         </tr>
                         <tr class="hover:bg-slate-800/40 transition">
                             <td class="py-3 px-4 font-bold text-white"><span class="text-cyan-400">USGS Water</span> &bull; River Telemetry</td>

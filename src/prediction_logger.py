@@ -940,69 +940,224 @@ def validate_price_plausibility(price: Optional[float], region: str = "National"
         return False
 
 
-def cleanse_prediction_history(csv_path: Optional[str] = None) -> int:
+def _detect_isolated_basis_padd_contamination_mask(
+    df: pd.DataFrame,
+    eia_feed: Optional[Any] = None,
+) -> pd.Series:
     """
-    Cleanses Test_Region, Test_*, and corrupted test fixture rows from prediction_history.csv (Issue #399, #427, #591, #734).
-    Also clears premature future actual prices (where forecast_target_date > today) and resets corrupted California actual prices.
+    Identifies legacy PADD-fallback-contaminated actuals on isolated-basis markets
+    (Phoenix_AZ, Anchorage_AK, Honolulu_HI, Guam_GU, San_Juan_PR) where PADD 5xCA
+    (GASREGW5XCA) or PADD 3 (GASREGWGC) weekly prices were substituted as local
+    ground truth prior to Issue #774 / #781.
+
+    Strictly offline-safe: never initiates external network requests.
+    """
+    mask = pd.Series(False, index=df.index)
+    if df.empty or 'region' not in df.columns or 'actual_5d_price' not in df.columns:
+        return mask
+
+    try:
+        from src.eia_retail_feed import ISOLATED_BASIS_REGIONS, REGION_TO_EIA_SERIES
+    except Exception:
+        return mask
+
+    act_num = pd.to_numeric(df['actual_5d_price'], errors='coerce')
+    iso_mask = df['region'].astype(str).isin(ISOLATED_BASIS_REGIONS) & act_num.notna()
+    if 'data_source_provenance' in df.columns:
+        prov_mask = df['data_source_provenance'].astype(str).str.startswith("eia_retail_feed:")
+        iso_mask = iso_mask & prov_mask
+    else:
+        return mask
+
+    if not iso_mask.any():
+        return mask
+
+    # 1. Cross-market identical actual price on the same target date across >= 2 isolated PADD-5 markets
+    #    (Phoenix_AZ, Anchorage_AK, Honolulu_HI, Guam_GU cannot share identical pump prices across oceans).
+    padd5_isolated = {"Phoenix_AZ", "Anchorage_AK", "Honolulu_HI", "Guam_GU"}
+    if 'forecast_target_date' in df.columns:
+        p5_cand = df.loc[iso_mask & df['region'].astype(str).isin(padd5_isolated), ['region', 'forecast_target_date']].copy()
+        if not p5_cand.empty:
+            p5_cand['_tgt'] = p5_cand['forecast_target_date'].astype(str).str.slice(0, 10)
+            p5_cand['_act3'] = act_num.loc[p5_cand.index].round(3)
+            reg_counts = p5_cand.groupby(['_tgt', '_act3'])['region'].transform('nunique')
+            dup_indices = p5_cand.index[reg_counts >= 2]
+            if len(dup_indices) > 0:
+                mask.loc[dup_indices] = True
+
+    # 2. Match against known secondary PADD series (from injected feed or local cache only)
+    #    when primary local series has no observation for that target date.
+    #    Pre-parse each series once into sorted (timestamps_ns, prices) arrays for O(log N) lookup.
+    parsed_series_cache: Dict[str, Tuple[np.ndarray, np.ndarray]] = {}
+
+    def _get_offline_parsed_series(sid: str) -> Tuple[np.ndarray, np.ndarray]:
+        if sid in parsed_series_cache:
+            return parsed_series_cache[sid]
+        raw_hist: Dict[str, float] = {}
+        if eia_feed is not None:
+            try:
+                res = eia_feed.fetch_series_history(sid)
+                if isinstance(res, dict):
+                    raw_hist = res
+            except Exception:
+                raw_hist = {}
+        else:
+            try:
+                from src.lookup_cache import global_cache
+                cached = global_cache.get(f"eia_retail_series_{sid}")
+                if isinstance(cached, dict):
+                    raw_hist = cached
+            except Exception:
+                raw_hist = {}
+
+        if not raw_hist:
+            empty = (np.array([], dtype="datetime64[D]"), np.array([], dtype=float))
+            parsed_series_cache[sid] = empty
+            return empty
+
+        valid_items = [
+            (str(k)[:10], float(v))
+            for k, v in raw_hist.items()
+            if isinstance(v, (int, float)) and not isinstance(v, bool) and 0.50 <= float(v) <= 15.00
+        ]
+        if not valid_items:
+            empty = (np.array([], dtype="datetime64[D]"), np.array([], dtype=float))
+            parsed_series_cache[sid] = empty
+            return empty
+
+        s_idx = pd.to_datetime([k for k, _ in valid_items], errors="coerce")
+        vals = np.array([v for _, v in valid_items], dtype=float)
+        ok = ~pd.isna(s_idx)
+        if not ok.any():
+            empty = (np.array([], dtype="datetime64[D]"), np.array([], dtype=float))
+            parsed_series_cache[sid] = empty
+            return empty
+
+        d_arr = s_idx[ok].values.astype("datetime64[D]")
+        v_arr = vals[ok]
+        order = np.argsort(d_arr)
+        result = (d_arr[order], v_arr[order])
+        parsed_series_cache[sid] = result
+        return result
+
+    def _lookup_window_price(parsed: Tuple[np.ndarray, np.ndarray], tgt_day: np.datetime64) -> Optional[float]:
+        d_arr, v_arr = parsed
+        if d_arr.size == 0 or np.isnat(tgt_day):
+            return None
+        pos = int(np.searchsorted(d_arr, tgt_day, side="right")) - 1
+        if pos < 0:
+            return None
+        diff_days = int((tgt_day - d_arr[pos]).astype("timedelta64[D]").astype(int))
+        if 0 <= diff_days <= 7:
+            return float(v_arr[pos])
+        return None
+
+    remaining_indices = df.index[iso_mask & ~mask]
+    if len(remaining_indices) > 0 and 'forecast_target_date' in df.columns:
+        tgt_parsed = pd.to_datetime(df.loc[remaining_indices, 'forecast_target_date'].astype(str).str.slice(0, 10), errors="coerce")
+        tgt_days = tgt_parsed.values.astype("datetime64[D]")
+        for pos_i, idx in enumerate(remaining_indices):
+            reg = str(df.at[idx, 'region'])
+            series_list = REGION_TO_EIA_SERIES.get(reg, [])
+            if len(series_list) < 2:
+                continue
+            primary_sid = series_list[0][0]
+            padd_sid = series_list[1][0]
+            padd_parsed = _get_offline_parsed_series(padd_sid)
+            if padd_parsed[0].size == 0:
+                continue
+
+            tgt_day = tgt_days[pos_i]
+            # Skip flagging if genuine primary local series has an observation for this target date
+            if _lookup_window_price(_get_offline_parsed_series(primary_sid), tgt_day) is not None:
+                continue
+
+            padd_val = _lookup_window_price(padd_parsed, tgt_day)
+            row_act = float(act_num.at[idx])
+            if padd_val is not None and abs(row_act - padd_val) <= 1e-3:
+                mask.at[idx] = True
+
+    return mask
+
+
+def cleanse_prediction_history(
+    csv_path: Optional[str] = None,
+    eia_feed: Optional[Any] = None,
+) -> int:
+    """
+    Cleanses Test_Region, Test_*, and corrupted test fixture rows from prediction_history.csv (Issue #399, #427, #591, #734, #781).
+    Also clears premature future actual prices (where forecast_target_date > today), resets implausible actual
+    prices across all regions, and resets PADD-fallback-contaminated actuals on isolated-basis markets.
     Returns the number of rows purged or corrected.
     """
     path = csv_path or HISTORY_CSV_PATH
     if not os.path.exists(path):
         return 0
     try:
-        df = read_prediction_history(path)
-        initial_len = len(df)
-        if initial_len == 0:
-            return 0
-        
-        # 1. Filter out Test_Region and test artifacts (Issue #427)
-        valid_mask = pd.Series(True, index=df.index)
-        if 'region' in df.columns:
-            valid_mask = valid_mask & ~df['region'].astype(str).str.startswith("Test_") & ~df['region'].astype(str).str.contains("Test", case=False)
-        # Filter out NaN or completely invalid base prices
-        if 'current_base_price' in df.columns:
-            valid_mask = valid_mask & df['current_base_price'].notna() & (df['current_base_price'] > 0.10)
-        cleansed_df = df[valid_mask].copy()
-        purged = initial_len - len(cleansed_df)
+        with file_lock(path):
+            df = read_prediction_history(path)
+            initial_len = len(df)
+            if initial_len == 0:
+                return 0
 
-        # 2. Reset corrupted California actual prices that mistakenly took National $3.061 / $4.465 or < $4.00 (Issue #591, #734)
-        ca_regions = ["Oakland_CA", "BayArea_CA", "SanFrancisco_CA", "SanJose_CA", "NorthBay_CA", "Los_Angeles_CA", "Oakland_Diesel"]
-        if 'region' in cleansed_df.columns and 'actual_5d_price' in cleansed_df.columns:
-            ca_corrupted = (
-                cleansed_df['region'].isin(ca_regions) &
-                cleansed_df['actual_5d_price'].notna() &
-                (cleansed_df['actual_5d_price'] < 4.00)
-            )
-            if ca_corrupted.any():
-                cleansed_df.loc[ca_corrupted, 'actual_5d_price'] = np.nan
-                cleansed_df.loc[ca_corrupted, 'actual_direction'] = np.nan
-                cleansed_df.loc[ca_corrupted, 'error_dollars'] = np.nan
-                cleansed_df.loc[ca_corrupted, 'directional_hit'] = np.nan
-                cleansed_df.loc[ca_corrupted, 'within_95ci_hit'] = np.nan
-                purged += int(ca_corrupted.sum())
+            # 1. Filter out Test_Region and test artifacts (Issue #427)
+            valid_mask = pd.Series(True, index=df.index)
+            if 'region' in df.columns:
+                valid_mask = valid_mask & ~df['region'].astype(str).str.startswith("Test_") & ~df['region'].astype(str).str.contains("Test", case=False)
+            # Filter out NaN or completely invalid base prices
+            if 'current_base_price' in df.columns:
+                base_num = pd.to_numeric(df['current_base_price'], errors='coerce')
+                valid_mask = valid_mask & base_num.notna() & (base_num > 0.10)
+            cleansed_df = df[valid_mask].copy()
+            purged = initial_len - len(cleansed_df)
 
-        # 2. Reset unmatured future actual prices (Issue #427)
-        today_str = datetime.now().strftime("%Y-%m-%d")
-        future_actuals_count = 0
-        if 'forecast_target_date' in cleansed_df.columns and 'actual_5d_price' in cleansed_df.columns:
-            future_mask = cleansed_df['forecast_target_date'].astype(str) > today_str
-            future_actuals_count = (future_mask & cleansed_df['actual_5d_price'].notna()).sum()
-            if future_actuals_count > 0:
-                cleansed_df.loc[future_mask, 'actual_5d_price'] = np.nan
-                if 'actual_direction' in cleansed_df.columns:
-                    cleansed_df.loc[future_mask, 'actual_direction'] = ""
-                if 'error_dollars' in cleansed_df.columns:
-                    cleansed_df.loc[future_mask, 'error_dollars'] = np.nan
-                if 'directional_hit' in cleansed_df.columns:
-                    cleansed_df.loc[future_mask, 'directional_hit'] = np.nan
-                if 'within_95ci_hit' in cleansed_df.columns:
-                    cleansed_df.loc[future_mask, 'within_95ci_hit'] = np.nan
-                logger.info(f"Cleanse: Cleared {future_actuals_count} premature future actuals from {path}.")
+            # 2. Reset implausible actual prices across ALL regions (CA < $4.00, retail outside [$1, $10],
+            #    National wholesale outside [$0.50, $7.00], or non-fuel corruption like $275k) (Issues #591, #734, #781)
+            if 'region' in cleansed_df.columns and 'actual_5d_price' in cleansed_df.columns:
+                act_num = pd.to_numeric(cleansed_df['actual_5d_price'], errors='coerce')
+                implausible_mask = pd.Series(False, index=cleansed_df.index)
+                for idx in cleansed_df.index[act_num.notna()]:
+                    reg_val = str(cleansed_df.at[idx, 'region'])
+                    if not validate_price_plausibility(float(act_num.at[idx]), reg_val, is_retail=(reg_val != "National")):
+                        implausible_mask.at[idx] = True
 
-        if purged > 0 or future_actuals_count > 0:
-            atomic_write_csv(path, cleansed_df, index=False)
-            logger.info(f"Cleanse: Purged {purged} invalid/test fixture rows and corrected future actuals in {path}.")
-        return purged + int(future_actuals_count)
+                # 2b. Reset legacy PADD-fallback-contaminated actuals on isolated-basis markets (Issues #774, #781)
+                padd_contaminated_mask = _detect_isolated_basis_padd_contamination_mask(cleansed_df, eia_feed=eia_feed)
+                corrupted_actuals = implausible_mask | padd_contaminated_mask
+                if corrupted_actuals.any():
+                    cleansed_df.loc[corrupted_actuals, 'actual_5d_price'] = np.nan
+                    if 'actual_direction' in cleansed_df.columns:
+                        cleansed_df.loc[corrupted_actuals, 'actual_direction'] = np.nan
+                    if 'error_dollars' in cleansed_df.columns:
+                        cleansed_df.loc[corrupted_actuals, 'error_dollars'] = np.nan
+                    if 'directional_hit' in cleansed_df.columns:
+                        cleansed_df.loc[corrupted_actuals, 'directional_hit'] = np.nan
+                    if 'within_95ci_hit' in cleansed_df.columns:
+                        cleansed_df.loc[corrupted_actuals, 'within_95ci_hit'] = np.nan
+                    purged += int(corrupted_actuals.sum())
+
+            # 3. Reset unmatured future actual prices (Issue #427)
+            today_str = datetime.now().strftime("%Y-%m-%d")
+            future_actuals_count = 0
+            if 'forecast_target_date' in cleansed_df.columns and 'actual_5d_price' in cleansed_df.columns:
+                future_mask = cleansed_df['forecast_target_date'].astype(str) > today_str
+                future_actuals_count = int((future_mask & cleansed_df['actual_5d_price'].notna()).sum())
+                if future_actuals_count > 0:
+                    cleansed_df.loc[future_mask, 'actual_5d_price'] = np.nan
+                    if 'actual_direction' in cleansed_df.columns:
+                        cleansed_df.loc[future_mask, 'actual_direction'] = ""
+                    if 'error_dollars' in cleansed_df.columns:
+                        cleansed_df.loc[future_mask, 'error_dollars'] = np.nan
+                    if 'directional_hit' in cleansed_df.columns:
+                        cleansed_df.loc[future_mask, 'directional_hit'] = np.nan
+                    if 'within_95ci_hit' in cleansed_df.columns:
+                        cleansed_df.loc[future_mask, 'within_95ci_hit'] = np.nan
+                    logger.info(f"Cleanse: Cleared {future_actuals_count} premature future actuals from {path}.")
+
+            if purged > 0 or future_actuals_count > 0:
+                atomic_write_csv(path, cleansed_df, index=False)
+                logger.info(f"Cleanse: Purged {purged} invalid/corrupted rows and corrected future actuals in {path}.")
+            return purged + int(future_actuals_count)
     except Exception as e:
         logger.warning(f"Failed to cleanse prediction history at {path}: {e}")
         return 0

@@ -343,10 +343,14 @@ def create_feature_matrix(
     df['gas_ma_30'] = df['gasoline_rbob'].rolling(30).mean()
     df['gas_volatility_14'] = df['gas_return_1d'].rolling(14).std()
     
-    # Seasonality
+    # Seasonality & PIT-Safe Holiday Travel / Thin-Liquidity Calendar Features
     df['day_of_year'] = df['date'].dt.dayofyear
     df['sin_day'] = np.sin(2 * np.pi * df['day_of_year'] / 365.25)
     df['cos_day'] = np.cos(2 * np.pi * df['day_of_year'] / 365.25)
+    from src.market_calendar import get_trading_calendar
+    _holiday_df = get_trading_calendar().compute_holiday_travel_features(df['date'])
+    for _hcol in _holiday_df.columns:
+        df[_hcol] = _holiday_df[_hcol].values
     df = df.copy()
     
     # 2. Merge Alternative Physical Data (Cboe OVX Volatility & Baker Hughes Rig Count)
@@ -641,6 +645,17 @@ def create_feature_matrix(
             
         df['hdd_5d_rolling'] = df['hdd_daily'].rolling(5, min_periods=1).mean()
         df['cdd_5d_rolling'] = df['cdd_daily'].rolling(5, min_periods=1).mean()
+
+        # Climatology-relative HDD anomaly & region-specific hard-freeze duration (strictly causal/PIT)
+        from src.noaa_weather import get_hub_hard_freeze_threshold_f
+        _hdd_clim = np.maximum(0.0, 65.0 - _mean_temp_clim)
+        df['hdd_anomaly'] = df['hdd_daily'] - _hdd_clim
+        df['hdd_anomaly_5d_rolling'] = df['hdd_anomaly'].rolling(5, min_periods=1).mean()
+        _hard_freeze_thresh = get_hub_hard_freeze_threshold_f(region)
+        _implied_temp_f = 65.0 - df['hdd_daily']
+        df['hard_freeze_warning_flag'] = (_implied_temp_f <= _hard_freeze_thresh).astype(float)
+        _hf_reset = (df['hard_freeze_warning_flag'] == 0.0).cumsum()
+        df['hard_freeze_consecutive_days'] = df['hard_freeze_warning_flag'].groupby(_hf_reset).cumsum().astype(float)
     except Exception as e:
         logger.warning(f"Could not merge Open-Meteo degree days feed: {e}")
         _mean_temp_clim = 65.0 - 22.0 * np.cos(2.0 * np.pi * (_day_of_year - 15.0) / 365.25)
@@ -649,6 +664,10 @@ def create_feature_matrix(
         df['freeze_warning_flag'] = (df['hdd_daily'] > 25.0).astype(float)
         df['hdd_5d_rolling'] = df['hdd_daily'].rolling(5, min_periods=1).mean()
         df['cdd_5d_rolling'] = df['cdd_daily'].rolling(5, min_periods=1).mean()
+        df['hdd_anomaly'] = 0.0
+        df['hdd_anomaly_5d_rolling'] = 0.0
+        df['hard_freeze_warning_flag'] = 0.0
+        df['hard_freeze_consecutive_days'] = 0.0
     df = df.copy()
 
     # 2. CFTC Commitment of Traders (COT) Energy Positioning Data (Issues #143, #175, #356, #432)
@@ -1426,6 +1445,7 @@ def prepare_chronological_splits(
         'gas_volatility_14', 'ovx_volatility_index', 'ovx_return_1d',
         'us_active_oil_rigs', 'permian_rigs',
         'hdd_5d_rolling', 'cdd_5d_rolling', 'freeze_warning_flag',
+        'hdd_anomaly', 'hdd_anomaly_5d_rolling', 'hard_freeze_warning_flag', 'hard_freeze_consecutive_days',
         'cot_rbob_net_speculative', 'cot_rbob_zscore_3y',
         'cot_commercial_hedger_ratio', 'cot_net_position_delta_1w',
         'ferc_colonial_line1_tariff_per_bbl', 'ferc_plantation_tariff_per_bbl',
@@ -1452,7 +1472,9 @@ def prepare_chronological_splits(
         'rvp_terminal_deadline_days_remaining', 'rvp_spring_ramp_factor', 'rvp_seasonal_compliance_premium',
         'marine_terminal_surge_risk', 'marine_terminal_shallow_draft_risk',
         'rbob_calendar_spread_m1_m2', 'wti_calendar_spread_m1_m2', 'crack_spread_forward_321', 'nymex_backwardation_regime',
-        'sin_day', 'cos_day'
+        'sin_day', 'cos_day',
+        'days_to_major_holiday', 'is_thanksgiving_travel_window', 'is_christmas_newyear_window',
+        'is_summer_holiday_window', 'is_thin_liquidity_session', 'calendar_days_since_prev_trading_day'
     ]
     qlib_features = [c for c in df.columns if c.startswith('qlib_')]
     cospot_features = [c for c in df.columns if c.startswith('cospot_')]
