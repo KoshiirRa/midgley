@@ -64,7 +64,7 @@ def fetch_recent_arxiv_articles(days_back: int = 7, max_results: int = 10) -> Li
 
     try:
         req = urllib.request.Request(url, headers={"User-Agent": "Midgley-Forecast-Engine/1.4"})
-        with urllib.request.urlopen(req, timeout=10) as response:
+        with urllib.request.urlopen(req, timeout=5) as response:
             xml_data = response.read()
 
         root = ET.fromstring(xml_data)

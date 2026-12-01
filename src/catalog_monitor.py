@@ -93,14 +93,14 @@ def save_catalog_state(state: dict):
         logger.error(f"Failed to save catalog state to {STATE_FILE}: {e}")
 
 
-def fetch_catalog_content(url: str) -> str:
-    """Fetches raw text content from the catalog URL."""
+def fetch_catalog_content(url: str, timeout: float = 8.0) -> str:
+    """Fetches raw text content from the catalog URL with bounded network timeout."""
     if os.environ.get("TESTING") == "1" and os.environ.get("TEST_ALLOW_NETWORK") != "1":
         return ""
     try:
         headers = {"User-Agent": "Midgley-Catalog-Monitor/1.0"}
         req = urllib.request.Request(url, headers=headers)
-        with urllib.request.urlopen(req, timeout=20) as resp:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
             return resp.read().decode("utf-8", errors="ignore")
     except Exception as e:
         logger.error(f"Error fetching catalog URL {url}: {e}")
@@ -398,9 +398,9 @@ def get_existing_issues_cache(force_refresh: bool = False) -> list:
         return _EXISTING_ISSUES_CACHE
 
     token = os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN")
-    all_issues = []
 
-    for repo in AUDIT_REPOSITORIES:
+    def _fetch_repo_issues(repo: str) -> list:
+        repo_issues = []
         fetched_for_repo = False
         try:
             cmd = ["gh", "issue", "list", "--repo", repo, "--state", "all", "--limit", "1000", "--json", "number,title,state,body"]
@@ -409,18 +409,18 @@ def get_existing_issues_cache(force_refresh: bool = False) -> list:
                 env["GH_TOKEN"] = token
                 env["GITHUB_TOKEN"] = token
             res = subprocess.run(
-                cmd, capture_output=True, text=True, check=True, env=env, encoding="utf-8", errors="replace"
+                cmd, capture_output=True, text=True, check=True, env=env, encoding="utf-8", errors="replace", timeout=10
             )
             issues = json.loads(res.stdout.strip())
             for iss in issues:
                 iss["repo"] = repo
-            all_issues.extend(issues)
+            repo_issues.extend(issues)
             fetched_for_repo = True
         except Exception as e:
             logger.debug(f"Notice checking existing issues via gh CLI for {repo} ({e}).")
 
         if fetched_for_repo or not token:
-            continue
+            return repo_issues
 
         try:
             api_url = f"https://api.github.com/repos/{repo}/issues?state=all&per_page=100"
@@ -430,13 +430,21 @@ def get_existing_issues_cache(force_refresh: bool = False) -> list:
                 "User-Agent": "Midgley-Catalog-Monitor"
             }
             req = urllib.request.Request(api_url, headers=headers)
-            with urllib.request.urlopen(req, timeout=15) as response:
+            with urllib.request.urlopen(req, timeout=8) as response:
                 res_data = json.loads(response.read().decode("utf-8"))
                 for iss in res_data:
                     iss["repo"] = repo
-                all_issues.extend(res_data)
+                repo_issues.extend(res_data)
         except Exception as e:
             logger.debug(f"Notice checking existing issues via REST API for {repo} ({e}).")
+        return repo_issues
+
+    from concurrent.futures import ThreadPoolExecutor
+
+    all_issues = []
+    with ThreadPoolExecutor(max_workers=min(len(AUDIT_REPOSITORIES), 4)) as pool:
+        for repo_issues in pool.map(_fetch_repo_issues, AUDIT_REPOSITORIES):
+            all_issues.extend(repo_issues)
 
     _EXISTING_ISSUES_CACHE = all_issues
     return _EXISTING_ISSUES_CACHE
@@ -581,9 +589,25 @@ def run_catalog_monitors(dry_run: bool = False, init_baseline: bool = False) -> 
     discovered_new_items = []
     issues_created = []
 
-    for cat_key, info in CATALOG_SOURCES.items():
+    from concurrent.futures import ThreadPoolExecutor
+
+    catalog_items = list(CATALOG_SOURCES.items())
+    fetched_contents = {}
+    with ThreadPoolExecutor(max_workers=min(len(catalog_items), 8)) as pool:
+        future_map = {
+            cat_key: pool.submit(fetch_catalog_content, info["url"])
+            for cat_key, info in catalog_items
+        }
+        for cat_key, fut in future_map.items():
+            try:
+                fetched_contents[cat_key] = fut.result()
+            except Exception as e:
+                logger.error(f"Error fetching catalog '{cat_key}': {e}")
+                fetched_contents[cat_key] = ""
+
+    for cat_key, info in catalog_items:
         logger.info(f"Scanning catalog: {info['name']}...")
-        content = fetch_catalog_content(info["url"])
+        content = fetched_contents.get(cat_key, "")
         if not content:
             continue
 

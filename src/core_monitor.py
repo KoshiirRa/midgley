@@ -164,7 +164,7 @@ def fetch_recent_core_articles(
 
     try:
         req = urllib.request.Request(url, headers=headers)
-        with urllib.request.urlopen(req, timeout=10) as response:
+        with urllib.request.urlopen(req, timeout=5) as response:
             raw_body = response.read().decode("utf-8")
             data = json.loads(raw_body)
 

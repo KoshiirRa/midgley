@@ -258,7 +258,8 @@ class HindsightClient:
     def reflect(
         self,
         anomalies: List[Dict[str, Any]],
-        context: Optional[str] = None
+        context: Optional[str] = None,
+        max_attempts: int = 2,
     ) -> Dict[str, Any]:
         """
         Triggers agentic reflection on historical anomalies to generate qualitative post-mortems.
@@ -278,16 +279,19 @@ class HindsightClient:
         url = f"{self.base_url}/v1/default/banks/{self.bank_id}/reflect"
         data_bytes = json.dumps(payload).encode("utf-8")
 
-        for attempt in range(1, 3):
+        attempts = max(1, int(max_attempts))
+        req_timeout = self.timeout if self.timeout <= 10.0 else self.timeout * 2
+
+        for attempt in range(1, attempts + 1):
             try:
                 req = urllib.request.Request(url, data=data_bytes, headers=self._get_headers(), method="POST")
-                with urllib.request.urlopen(req, timeout=self.timeout * 2) as resp:
+                with urllib.request.urlopen(req, timeout=req_timeout) as resp:
                     res_data = json.loads(resp.read().decode("utf-8"))
                     logger.info(f"Generated reflection via Hindsight bank '{self.bank_id}'")
                     return {"status": "SUCCESS", "reflections": res_data.get("reflections", [res_data])}
             except Exception as e:
                 err_detail = _extract_error_detail(e)
-                if attempt < 2:
+                if attempt < attempts:
                     logger.debug(f"Hindsight reflect attempt {attempt} failed ({err_detail}); retrying...")
                     time.sleep(2.0)
                 else:
