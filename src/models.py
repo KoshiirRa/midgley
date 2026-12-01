@@ -215,7 +215,10 @@ def compute_shap_feature_attributions(model, X_sample: pd.DataFrame, feature_nam
         pass
 
     # Zero-dependency exact marginal feature attribution engine
-    estimator = model.named_steps['ridge'] if hasattr(model, 'named_steps') and 'ridge' in model.named_steps else model
+    if hasattr(model, 'named_steps'):
+        estimator = model.named_steps.get('ridgecv', model.named_steps.get('ridge', model))
+    else:
+        estimator = model
     
     if hasattr(estimator, 'coef_'):
         coefs = np.array(estimator.coef_).flatten()
@@ -534,11 +537,42 @@ def compute_locale_feature_attribution_breakdown(
 
 
 
+from sklearn.base import BaseEstimator, TransformerMixin
 from sklearn.ensemble import StackingRegressor
 from sklearn.linear_model import ElasticNet
 from sklearn.model_selection import TimeSeriesSplit
 from sklearn.preprocessing import StandardScaler
 from sklearn.pipeline import make_pipeline
+
+# Extended L2 regularization grid so high-dimensional multi-feed feature matrices (~100+ features)
+# do not saturate at alpha=2500 during purged chronological CV (Issues #396, #732, #778).
+RIDGE_CV_ALPHAS: List[float] = [
+    0.1, 1.0, 10.0, 50.0, 100.0, 500.0, 1000.0, 2500.0, 5000.0, 10000.0, 25000.0, 50000.0
+]
+
+
+class StandardizedFeatureClipper(BaseEstimator, TransformerMixin):
+    """
+    Stateless, point-in-time-safe standardized z-score Winsorizer (Issue #778).
+    Applied immediately after StandardScaler inside linear pipelines to prevent sparse
+    newly-populated event or vintage features from exploding to +/-5sigma+ during live
+    inference and destabilizing Ridge forecasts.
+    """
+
+    def __init__(self, clip_value: float = 3.5):
+        self.clip_value = clip_value
+
+    def fit(self, X, y=None):
+        arr = np.asarray(X)
+        if arr.ndim == 2:
+            self.n_features_in_ = arr.shape[1]
+        self.is_fitted_ = True
+        return self
+
+    def transform(self, X):
+        arr = np.asarray(X, dtype=float)
+        arr = np.nan_to_num(arr, nan=0.0, posinf=self.clip_value, neginf=-self.clip_value)
+        return np.clip(arr, -self.clip_value, self.clip_value)
 
 def build_stacking_ensemble_pipeline(cv: Optional[Any] = None):
     """
@@ -676,6 +710,99 @@ def apply_validation_performance_gating(
     }
 
 
+def apply_live_skill_guardrail(
+    raw_hybrid_price: float,
+    raw_quant_price: float,
+    current_base_price: float,
+    live_scoreboard: Optional[Dict[str, Any]] = None,
+    min_evaluations: int = 10,
+    persistence_uplift_threshold_pct: float = -2.0,
+    guardrail_alpha: float = 0.5
+) -> Tuple[float, Dict[str, Any]]:
+    """
+    Closed-loop two-stage live skill guardrail using strictly matured prospective evaluations (Issue #778).
+
+    Stage 1 — Live LLM-vs-Quant Skill Shrinkage:
+        When live prospective history (n >= min_evaluations) shows LLM augmentation is degrading pure
+        quantitative accuracy (live_hybrid_mae > live_quant_mae or llm_vs_quant_win_rate_pct < 45%),
+        smoothly shrinks the LLM augmentation delta (raw_hybrid_price - raw_quant_price) toward 0.0
+        (reaching pure quant at >=5% MAE degradation or <=35% LLM win rate). This restores the
+        accurate quantitative signal before any persistence blending is considered.
+
+    Stage 2 — Live Persistence Degradation Guardrail:
+        Evaluates the effective live MAE (using min(live_hybrid_mae, live_quant_mae) when Stage 1
+        shrank LLM delta, else live_hybrid_mae) against live naive persistence MAE. Only if the
+        effective model still underperforms naive persistence below persistence_uplift_threshold_pct
+        does it blend the Stage-1 forecast conservatively toward current_base_price.
+    """
+    hyb_p = float(raw_hybrid_price)
+    q_p = float(raw_quant_price)
+    b_p = float(current_base_price)
+
+    meta: Dict[str, Any] = {
+        "live_guardrail_active": False,
+        "live_event_weight": 1.0,
+        "persistence_blended": False,
+        "effective_uplift_pct": 0.0,
+    }
+    if not live_scoreboard:
+        return round(hyb_p, 4), meta
+
+    n_eval = int(live_scoreboard.get("total_evaluations", 0) or 0)
+    if n_eval < min_evaluations:
+        return round(hyb_p, 4), meta
+
+    live_hyb_mae = float(live_scoreboard.get("mae_dollars", 0.0) or 0.0)
+    live_quant_mae = float(live_scoreboard.get("quant_baseline_mae", 0.0) or 0.0)
+    live_naive_mae = float(live_scoreboard.get("naive_persistence_mae", 0.0) or 0.0)
+    raw_win_rate = live_scoreboard.get("llm_vs_quant_win_rate_pct")
+    live_win_rate = float(raw_win_rate) if raw_win_rate is not None else None
+
+    # Stage 1: Shrink harmful LLM augmentation delta toward pure quant baseline
+    mae_weight = 1.0
+    if live_quant_mae > 0 and live_hyb_mae > live_quant_mae:
+        deg_ratio = (live_hyb_mae - live_quant_mae) / live_quant_mae
+        mae_weight = float(max(0.0, 1.0 - (deg_ratio / 0.05)))
+
+    win_weight = 1.0
+    if live_win_rate is not None and live_win_rate < 45.0:
+        win_weight = float(max(0.0, (live_win_rate - 35.0) / 10.0))
+
+    live_event_weight = min(mae_weight, win_weight)
+    stage1_price = q_p + live_event_weight * (hyb_p - q_p)
+
+    # Stage 2: Check effective live uplift vs naive persistence
+    if live_event_weight < 1.0 and live_quant_mae > 0:
+        eff_live_mae = min(live_hyb_mae, live_quant_mae)
+    else:
+        eff_live_mae = live_hyb_mae
+
+    if live_naive_mae > 0:
+        eff_uplift_pct = ((live_naive_mae - eff_live_mae) / live_naive_mae) * 100.0
+    else:
+        eff_uplift_pct = float(live_scoreboard.get("model_uplift_mae_pct", 0.0) or 0.0)
+
+    persistence_blended = eff_uplift_pct < persistence_uplift_threshold_pct
+    if persistence_blended:
+        final_price = apply_gated_persistence_blending(
+            raw_pred_price=stage1_price,
+            current_base_price=b_p,
+            lambda_vol=1.0,
+            guardrail_active=True,
+            guardrail_alpha=guardrail_alpha,
+        )
+    else:
+        final_price = round(float(stage1_price), 4)
+
+    meta = {
+        "live_guardrail_active": (live_event_weight < 1.0) or persistence_blended,
+        "live_event_weight": round(live_event_weight, 4),
+        "persistence_blended": persistence_blended,
+        "effective_uplift_pct": round(eff_uplift_pct, 2),
+    }
+    return final_price, meta
+
+
 def fit_prospective_model(
     X_train: pd.DataFrame,
     y_train: pd.Series,
@@ -720,7 +847,7 @@ def fit_prospective_model(
         elif model_type == "rf":
             model = RandomForestRegressor(n_estimators=100, max_depth=5, random_state=42)
         else:
-            model = make_pipeline(StandardScaler(), Ridge(alpha=alpha))
+            model = make_pipeline(StandardScaler(), StandardizedFeatureClipper(clip_value=3.5), Ridge(alpha=alpha))
 
     model.fit(X_full, y_full)
     return model
@@ -772,7 +899,7 @@ def train_and_compare_models(split_data: dict, model_type: str = "ridge", log_wa
         model_quant = RandomForestRegressor(n_estimators=100, max_depth=5, random_state=42)
         model_hybrid = RandomForestRegressor(n_estimators=100, max_depth=5, random_state=42)
     else:
-        # Standardized Ridge Pipeline with Purged CV Hyperparameter Tuning (Issues #396, #397)
+        # Standardized Ridge Pipeline with Z-Score Winsorization & Purged CV Tuning (Issues #396, #397, #778)
         n_cv_splits = min(5, max(2, len(X_train_quant) // max(1, forecast_horizon * 3)))
         if n_cv_splits >= 2 and len(X_train_quant) >= (forecast_horizon * 6):
             purged_cv = PurgedGroupTimeSeriesSplit(
@@ -781,11 +908,19 @@ def train_and_compare_models(split_data: dict, model_type: str = "ridge", log_wa
                 embargo_steps=forecast_horizon,
                 chronological_only=True
             )
-            model_quant = make_pipeline(StandardScaler(), RidgeCV(alphas=[0.1, 1.0, 10.0, 50.0, 100.0, 500.0, 1000.0, 2500.0], cv=purged_cv))
-            model_hybrid = make_pipeline(StandardScaler(), RidgeCV(alphas=[0.1, 1.0, 10.0, 50.0, 100.0, 500.0, 1000.0, 2500.0], cv=purged_cv))
+            model_quant = make_pipeline(
+                StandardScaler(),
+                StandardizedFeatureClipper(clip_value=3.5),
+                RidgeCV(alphas=RIDGE_CV_ALPHAS, cv=purged_cv)
+            )
+            model_hybrid = make_pipeline(
+                StandardScaler(),
+                StandardizedFeatureClipper(clip_value=3.5),
+                RidgeCV(alphas=RIDGE_CV_ALPHAS, cv=purged_cv)
+            )
         else:
-            model_quant = make_pipeline(StandardScaler(), Ridge(alpha=10.0))
-            model_hybrid = make_pipeline(StandardScaler(), Ridge(alpha=10.0))
+            model_quant = make_pipeline(StandardScaler(), StandardizedFeatureClipper(clip_value=3.5), Ridge(alpha=10.0))
+            model_hybrid = make_pipeline(StandardScaler(), StandardizedFeatureClipper(clip_value=3.5), Ridge(alpha=10.0))
         
     # 1. Fit Baseline Model (Quantitative Features Only)
     model_quant.fit(X_train_quant, y_train)
@@ -1573,21 +1708,67 @@ def compute_conformal_prediction_intervals(
     calibration_residuals: Union[np.ndarray, List[float]],
     alpha: float = 0.05,
     min_calibration_samples: int = 20,
-    target_alpha: Optional[float] = None
+    target_alpha: Optional[float] = None,
+    asymmetric: bool = False
 ) -> Tuple[np.ndarray, np.ndarray]:
     """
     Computes Split / Adaptive Conformal Prediction Intervals with finite-sample (1 - alpha) coverage guarantee
-    (Issues #358, #467, #732).
-    Given calibration nonconformity scores s_i = |y_i - \\hat{y}_i|, computes the finite-sample order statistic:
-      k = ceil((n + 1) * (1 - alpha))
-    When k > n (small sample or ACI-lowered alpha under distribution shift), smoothly inflates beyond the
-    empirical maximum using Student-t RMSE scaling and a bounded shift buffer.
+    (Issues #358, #467, #732, #778).
+    When asymmetric=False (default):
+      Uses absolute nonconformity scores s_i = |y_i - \\hat{y}_i| and computes the finite-sample order statistic:
+        k = ceil((n + 1) * (1 - alpha))
+      When k > n (small sample or ACI-lowered alpha under distribution shift), smoothly inflates beyond the
+      empirical maximum using Student-t RMSE scaling and a bounded shift buffer.
+    When asymmetric=True:
+      Uses signed residuals r_i = y_i - \\hat{y}_i to compute split lower/upper quantiles at alpha/2 and
+      1 - alpha/2, preventing symmetric over-widening on the opposite side of a persistent directional bias.
     When n < min_calibration_samples, enforces a Student-t RMSE floor to prevent small-sample under-coverage.
     Returns (lower_bounds, upper_bounds) around point predictions y_pred.
     """
-    residuals = np.abs(np.asarray(calibration_residuals, dtype=float))
-    residuals = residuals[np.isfinite(residuals)]
-    n = len(residuals)
+    raw_resids = np.asarray(calibration_residuals, dtype=float)
+    raw_resids = raw_resids[np.isfinite(raw_resids)]
+    preds = np.asarray(y_pred, dtype=float)
+    n = len(raw_resids)
+
+    if asymmetric and n > 0:
+        sorted_signed = np.sort(raw_resids)
+        half_alpha = max(0.001, min(0.49, alpha / 2.0))
+        k_low = math.floor((n + 1) * half_alpha)
+        k_high = math.ceil((n + 1) * (1.0 - half_alpha))
+        mean_r = float(np.mean(raw_resids))
+        std_r = float(np.std(raw_resids, ddof=1)) if n > 1 else float(np.sqrt(np.mean(raw_resids ** 2)))
+        t_mult = min(4.0, float(stats.t.ppf(1.0 - max(0.0025, half_alpha), df=max(2, n - 1))))
+
+        if k_low >= 1:
+            q_low = float(sorted_signed[k_low - 1])
+        else:
+            q_low = min(float(sorted_signed[0]), mean_r - t_mult * max(std_r, 1e-4))
+            if target_alpha is not None and alpha < target_alpha:
+                shift_boost = 1.0 + min(0.50, ((target_alpha - alpha) / max(0.01, target_alpha)) * 0.35)
+                q_low = min(q_low, mean_r - abs(mean_r - float(sorted_signed[0])) * shift_boost)
+
+        if k_high <= n:
+            q_high = float(sorted_signed[k_high - 1])
+        else:
+            q_high = max(float(sorted_signed[-1]), mean_r + t_mult * max(std_r, 1e-4))
+            if target_alpha is not None and alpha < target_alpha:
+                shift_boost = 1.0 + min(0.50, ((target_alpha - alpha) / max(0.01, target_alpha)) * 0.35)
+                q_high = max(q_high, mean_r + abs(float(sorted_signed[-1]) - mean_r) * shift_boost)
+
+        if 2 <= n < min_calibration_samples:
+            z_eff = min(3.5, float(stats.t.ppf(1.0 - max(0.005, half_alpha), df=max(2, n - 1))))
+            q_low = min(q_low, mean_r - z_eff * max(std_r, 1e-4))
+            q_high = max(q_high, mean_r + z_eff * max(std_r, 1e-4))
+
+        if q_high - q_low < 2e-4:
+            q_low -= 1e-4
+            q_high += 1e-4
+
+        lower_bounds = np.round(preds + q_low, 4)
+        upper_bounds = np.round(preds + q_high, 4)
+        return lower_bounds, upper_bounds
+
+    residuals = np.abs(raw_resids)
     if n == 0:
         # Fallback to standard baseline heuristic if no calibration residuals
         q = 1.96 * 0.0612
@@ -1614,7 +1795,6 @@ def compute_conformal_prediction_intervals(
 
         q = max(1e-4, q)
 
-    preds = np.asarray(y_pred, dtype=float)
     lower_bounds = np.round(preds - q, 4)
     upper_bounds = np.round(preds + q, 4)
     return lower_bounds, upper_bounds

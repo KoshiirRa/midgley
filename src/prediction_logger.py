@@ -536,11 +536,15 @@ def compute_adaptive_conformal_alpha(
     gamma: float = 0.02,
     lookback_rows: int = 30,
     as_of_date: Optional[Union[str, pd.Timestamp]] = None,
-    df: Optional[pd.DataFrame] = None
+    df: Optional[pd.DataFrame] = None,
+    horizon_days: Optional[int | str] = None
 ) -> float:
     """
     Replays Adaptive Conformal Inference (Gibbs & Candes 2021) over recent matured live prospective
-    evaluations for a region to dynamically adapt miscoverage alpha_t under distribution shift (Issue #732).
+    evaluations for a region (and horizon when >=5 horizon-specific evaluations exist) to dynamically
+    adapt miscoverage alpha_t under distribution shift (Issues #732, #778).
+    Deduplicates intraday issuances per (forecast_target_date, forecast_horizon_days) so bursty
+    intraday triggers do not compress the calendar lookback window.
     Strictly PIT-safe when as_of_date is supplied (only matured target_dt <= as_of_date are observed).
     """
     try:
@@ -551,18 +555,40 @@ def compute_adaptive_conformal_alpha(
         if df is None or df.empty or 'within_95ci_hit' not in df.columns:
             return target_alpha
 
-        matured = filter_evaluated_history_by_window(
-            df,
-            window_days=60,
-            region=region,
-            horizon_days=None,
-            include_retroactive=False,
-            as_of_date=as_of_date
-        )
-        if matured.empty:
-            return target_alpha
+        def _prepare_hits(frame: pd.DataFrame) -> pd.Series:
+            if frame.empty or 'within_95ci_hit' not in frame.columns:
+                return pd.Series(dtype=float)
+            clean = frame.dropna(subset=['within_95ci_hit']).copy()
+            if clean.empty:
+                return pd.Series(dtype=float)
+            dedupe_cols = [c for c in ('forecast_target_date', 'forecast_horizon_days') if c in clean.columns]
+            if dedupe_cols:
+                clean = clean.drop_duplicates(subset=dedupe_cols, keep='last')
+            return clean['within_95ci_hit'].astype(float).tail(lookback_rows)
 
-        valid_hits = matured['within_95ci_hit'].dropna().astype(float).tail(lookback_rows)
+        valid_hits = pd.Series(dtype=float)
+        if horizon_days is not None:
+            matured_h = filter_evaluated_history_by_window(
+                df,
+                window_days=60,
+                region=region,
+                horizon_days=horizon_days,
+                include_retroactive=False,
+                as_of_date=as_of_date
+            )
+            valid_hits = _prepare_hits(matured_h)
+
+        if len(valid_hits) < 5:
+            matured = filter_evaluated_history_by_window(
+                df,
+                window_days=60,
+                region=region,
+                horizon_days=None,
+                include_retroactive=False,
+                as_of_date=as_of_date
+            )
+            valid_hits = _prepare_hits(matured)
+
         if len(valid_hits) < 5:
             return target_alpha
 
@@ -686,7 +712,8 @@ def log_predictions(
                     gamma=0.02,
                     lookback_rows=30,
                     as_of_date=origin_as_of,
-                    df=history_df
+                    df=history_df,
+                    horizon_days=h_days
                 )
                 cal_resids = get_regional_calibration_residuals(
                     region=region,
@@ -706,20 +733,33 @@ def log_predictions(
                     )
                     lower_ci = float(low_arr[0] if hasattr(low_arr, '__len__') else low_arr)
                     upper_ci = float(high_arr[0] if hasattr(high_arr, '__len__') else high_arr)
-                    # Recent 14-day matured live residual floor to react rapidly to regime shifts
+                    # Recent 14-day matured live residual floor: prefer exact horizon first so 5D residuals
+                    # do not bloat 1D-3D intervals; scale pooled fallback by sqrt(h/5) when sparse (Issue #778).
                     recent_live = filter_evaluated_history_by_window(
                         history_df,
                         window_days=14,
                         region=region,
-                        horizon_days=None,
+                        horizon_days=h_days,
                         include_retroactive=False,
                         as_of_date=origin_as_of
                     )
+                    recent_scale = 1.0
+                    if len(recent_live) < 3:
+                        recent_live = filter_evaluated_history_by_window(
+                            history_df,
+                            window_days=14,
+                            region=region,
+                            horizon_days=None,
+                            include_retroactive=False,
+                            as_of_date=origin_as_of
+                        )
+                        if h_days < 5:
+                            recent_scale = float(np.sqrt(max(1, h_days) / 5.0))
                     if not recent_live.empty and 'actual_5d_price' in recent_live.columns and 'predicted_5d_price' in recent_live.columns:
                         rec_r = np.abs(
                             recent_live['actual_5d_price'].astype(float).values
                             - recent_live['predicted_5d_price'].astype(float).values
-                        )
+                        ) * recent_scale
                         rec_r = rec_r[np.isfinite(rec_r) & (rec_r >= 0.0)]
                         if len(rec_r) >= 3:
                             rec_low, rec_high = compute_conformal_prediction_intervals(
@@ -1746,6 +1786,7 @@ def compute_rolling_scoreboard_metrics(
             "mape_pct": 0.0,
             "directional_hit_rate_pct": 0.0,
             "naive_persistence_mae": 0.0,
+            "quant_baseline_mae": 0.0,
             "model_uplift_mae_pct": 0.0,
             "empirical_95ci_coverage_pct": 0.0,
         }
@@ -1783,9 +1824,11 @@ def compute_rolling_scoreboard_metrics(
     if 'quant_baseline_5d_price' in filtered_df.columns and filtered_df['quant_baseline_5d_price'].notna().any():
         quant_preds = filtered_df['quant_baseline_5d_price'].astype(float).fillna(pd.Series(bases, index=filtered_df.index))
         quant_errors = np.abs(actuals - quant_preds.values)
+        quant_mae = float(np.mean(quant_errors)) if len(quant_errors) > 0 else mae
         llm_wins = (np.abs(actuals - preds) <= quant_errors).sum()
         llm_vs_quant_win_rate = float((llm_wins / n_eval) * 100.0)
     else:
+        quant_mae = naive_mae
         llm_vs_quant_win_rate = model_vs_pers_win_rate
 
     return {
@@ -1799,6 +1842,7 @@ def compute_rolling_scoreboard_metrics(
         "mape_pct": round(mape, 2),
         "directional_hit_rate_pct": round(hit_rate, 2),
         "naive_persistence_mae": round(naive_mae, 4),
+        "quant_baseline_mae": round(quant_mae, 4),
         "model_uplift_mae_pct": round(model_uplift, 2),
         "model_vs_persistence_win_rate_pct": round(model_vs_pers_win_rate, 2),
         "llm_vs_quant_win_rate_pct": round(llm_vs_quant_win_rate, 2),

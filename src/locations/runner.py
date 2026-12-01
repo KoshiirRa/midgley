@@ -241,34 +241,26 @@ def run_regional_pipeline(
     pipeline_tag = "ECM" if (ecm_model and ecm_model.is_fitted) else None
     model_tag = resolve_model_tag(region=logger_region_key, model_type=model_type, pipeline=pipeline_tag)
 
-    # Closed-loop 14-day live degradation guardrail check (read ledger once per region, Issue #214, #732)
-    primary_guardrail_active = False
-    sec_guardrails: Dict[str, bool] = {}
+    # Closed-loop 14-day two-stage live skill guardrail check (read ledger once per region, Issues #214, #732, #778)
+    primary_scoreboard: Optional[Dict[str, Any]] = None
+    sec_scoreboards: Dict[str, Dict[str, Any]] = {}
     try:
         from src.prediction_logger import read_prediction_history, compute_rolling_scoreboard_metrics
         _hist_once = read_prediction_history()
         if not _hist_once.empty:
-            _sb = compute_rolling_scoreboard_metrics(
+            primary_scoreboard = compute_rolling_scoreboard_metrics(
                 window_days=14,
                 region=logger_region_key,
                 include_retroactive=False,
                 df=_hist_once
             )
-            if _sb.get("total_evaluations", 0) >= 10 and _sb.get("model_uplift_mae_pct", 0.0) < -2.0:
-                primary_guardrail_active = True
-                logger.info(
-                    f"Closed-loop degradation guardrail active for {logger_region_key} "
-                    f"(14d live uplift={_sb.get('model_uplift_mae_pct'):+.2f}%)"
-                )
             for sec_key in ("BayArea_CA", "Cincinnati_KY"):
-                _sec_sb = compute_rolling_scoreboard_metrics(
+                sec_scoreboards[sec_key] = compute_rolling_scoreboard_metrics(
                     window_days=14,
                     region=sec_key,
                     include_retroactive=False,
                     df=_hist_once
                 )
-                if _sec_sb.get("total_evaluations", 0) >= 10 and _sec_sb.get("model_uplift_mae_pct", 0.0) < -2.0:
-                    sec_guardrails[sec_key] = True
     except Exception as e:
         logger.debug(f"Notice checking rolling degradation guardrail for {logger_region_key}: {e}")
 
@@ -419,15 +411,21 @@ def run_regional_pipeline(
             h_forecast = round(h_forecast + tax_delta_h, 4)
             h_quant = round(h_quant + tax_delta_h, 4)
 
-        if primary_guardrail_active:
-            from src.models import apply_gated_persistence_blending
-            h_forecast = apply_gated_persistence_blending(
-                raw_pred_price=h_forecast,
+        if primary_scoreboard:
+            from src.models import apply_live_skill_guardrail
+            h_forecast, _prim_guard = apply_live_skill_guardrail(
+                raw_hybrid_price=h_forecast,
+                raw_quant_price=h_quant,
                 current_base_price=live_pump_price,
-                lambda_vol=1.0,
-                guardrail_active=True,
-                guardrail_alpha=0.5
+                live_scoreboard=primary_scoreboard
             )
+            if _prim_guard["live_guardrail_active"] and h == 5:
+                logger.info(
+                    f"Closed-loop live skill guardrail active for {logger_region_key} "
+                    f"(event_w={_prim_guard['live_event_weight']:.2f}, "
+                    f"persistence_blended={_prim_guard['persistence_blended']}, "
+                    f"eff_uplift={_prim_guard['effective_uplift_pct']:+.2f}%)"
+                )
 
         today_df = pd.DataFrame([{
             'date': last_date,
@@ -532,14 +530,13 @@ def run_regional_pipeline(
                     sec_forecast = round(sec_base_price * (1.0 + baseline_return_h) + sec_tax_delta_h, 4)
                     sec_quant = round(sec_base_price * (1.0 + quant_return_h) + sec_tax_delta_h, 4)
 
-                if sec_guardrails.get(sec_key, False):
-                    from src.models import apply_gated_persistence_blending
-                    sec_forecast = apply_gated_persistence_blending(
-                        raw_pred_price=sec_forecast,
+                if sec_scoreboards.get(sec_key):
+                    from src.models import apply_live_skill_guardrail
+                    sec_forecast, _ = apply_live_skill_guardrail(
+                        raw_hybrid_price=sec_forecast,
+                        raw_quant_price=sec_quant,
                         current_base_price=sec_base_price,
-                        lambda_vol=1.0,
-                        guardrail_active=True,
-                        guardrail_alpha=0.5
+                        live_scoreboard=sec_scoreboards[sec_key]
                     )
 
                 sec_today_df = pd.DataFrame([{
