@@ -671,27 +671,36 @@ def apply_validation_performance_gating(
     base_price: float,
     hybrid_val_mae: float,
     quant_val_mae: float,
-    persistence_val_mae: float
+    persistence_val_mae: float,
+    hybrid_val_win_rate_pct: Optional[float] = None,
 ) -> Tuple[float, Dict[str, Any]]:
     """
     Point-in-time validation-gated shrinkage preventing degraded hybrid/event models from
-    amplifying out-of-sample error over pure quantitative or persistence baselines (Issue #732).
+    amplifying out-of-sample error over pure quantitative or persistence baselines (Issues #732, #789).
 
     Uses ONLY chronological out-of-time validation metrics (zero future leakage):
-    1. Hybrid-vs-Quant Skill Shrinkage: If hybrid validation MAE exceeds quant validation MAE,
-       linearly shrinks the event augmentation delta (hybrid - quant) toward 0 (reaching 0 at >=5% degradation).
+    1. Hybrid-vs-Quant Skill Shrinkage: If hybrid validation MAE exceeds quant validation MAE
+       or active-delta validation win rate falls below 45%, linearly shrinks the event augmentation
+       delta (hybrid - quant) toward 0 (reaching 0 at >=5% MAE degradation or <=35% active win rate).
     2. Persistence Degradation Guardrail: If effective model validation MAE exceeds naive persistence MAE,
-       blends the forecast conservatively toward base_price (floor model weight = 0.25).
+       blends BOTH the forecast and the matched pure-quant comparison baseline conservatively toward
+       base_price (floor model weight = 0.25) so persistence shrinkage never contaminates the recorded
+       LLM augmentation delta (predicted - quant_baseline).
     """
     hyb_p = float(raw_hybrid_price)
     q_p = float(raw_quant_price)
     b_p = float(base_price)
 
-    event_weight = 1.0
+    mae_event_weight = 1.0
     if quant_val_mae > 0 and hybrid_val_mae > quant_val_mae:
         deg_ratio = (hybrid_val_mae - quant_val_mae) / quant_val_mae
-        event_weight = float(max(0.0, 1.0 - (deg_ratio / 0.05)))
+        mae_event_weight = float(max(0.0, 1.0 - (deg_ratio / 0.05)))
 
+    win_event_weight = 1.0
+    if hybrid_val_win_rate_pct is not None and float(hybrid_val_win_rate_pct) < 45.0:
+        win_event_weight = float(max(0.0, (float(hybrid_val_win_rate_pct) - 35.0) / 10.0))
+
+    event_weight = min(mae_event_weight, win_event_weight)
     blended_price = q_p + event_weight * (hyb_p - q_p)
 
     eff_val_mae = min(hybrid_val_mae, quant_val_mae) if event_weight < 1.0 else hybrid_val_mae
@@ -701,12 +710,14 @@ def apply_validation_performance_gating(
         model_weight = float(max(0.25, 1.0 - min(0.75, pers_deg * 3.0)))
 
     final_price = b_p + model_weight * (blended_price - b_p)
+    gated_quant_price = b_p + model_weight * (q_p - b_p)
     validation_gated = (event_weight < 1.0) or (model_weight < 1.0)
 
     return round(float(final_price), 4), {
         "validation_gated": validation_gated,
         "validation_event_weight": round(event_weight, 4),
         "validation_model_weight": round(model_weight, 4),
+        "gated_quant_price": round(float(gated_quant_price), 4),
     }
 
 
@@ -720,20 +731,22 @@ def apply_live_skill_guardrail(
     guardrail_alpha: float = 0.5
 ) -> Tuple[float, Dict[str, Any]]:
     """
-    Closed-loop two-stage live skill guardrail using strictly matured prospective evaluations (Issue #778).
+    Closed-loop two-stage live skill guardrail using strictly matured prospective evaluations (Issues #778, #789).
 
     Stage 1 — Live LLM-vs-Quant Skill Shrinkage:
         When live prospective history (n >= min_evaluations) shows LLM augmentation is degrading pure
-        quantitative accuracy (live_hybrid_mae > live_quant_mae or llm_vs_quant_win_rate_pct < 45%),
-        smoothly shrinks the LLM augmentation delta (raw_hybrid_price - raw_quant_price) toward 0.0
-        (reaching pure quant at >=5% MAE degradation or <=35% LLM win rate). This restores the
-        accurate quantitative signal before any persistence blending is considered.
+        quantitative accuracy (live_hybrid_mae > live_quant_mae or active-delta LLM win rate < 45%,
+        preferring tie-free `llm_active_win_rate_pct` when `llm_active_evaluations >= min_evaluations`
+        so zero-delta ties cannot mask harmful LLM shocks), smoothly shrinks the LLM augmentation delta
+        (raw_hybrid_price - raw_quant_price) toward 0.0 (reaching pure quant at >=5% MAE degradation or
+        <=35% win rate). This restores the accurate quantitative signal before any persistence blending.
 
     Stage 2 — Live Persistence Degradation Guardrail:
         Evaluates the effective live MAE (using min(live_hybrid_mae, live_quant_mae) when Stage 1
         shrank LLM delta, else live_hybrid_mae) against live naive persistence MAE. Only if the
         effective model still underperforms naive persistence below persistence_uplift_threshold_pct
-        does it blend the Stage-1 forecast conservatively toward current_base_price.
+        does it blend the Stage-1 forecast (and symmetrically the matched `gated_quant_price` baseline
+        returned in metadata) conservatively toward current_base_price.
     """
     hyb_p = float(raw_hybrid_price)
     q_p = float(raw_quant_price)
@@ -744,6 +757,7 @@ def apply_live_skill_guardrail(
         "live_event_weight": 1.0,
         "persistence_blended": False,
         "effective_uplift_pct": 0.0,
+        "gated_quant_price": round(q_p, 4),
     }
     if not live_scoreboard:
         return round(hyb_p, 4), meta
@@ -755,8 +769,14 @@ def apply_live_skill_guardrail(
     live_hyb_mae = float(live_scoreboard.get("mae_dollars", 0.0) or 0.0)
     live_quant_mae = float(live_scoreboard.get("quant_baseline_mae", 0.0) or 0.0)
     live_naive_mae = float(live_scoreboard.get("naive_persistence_mae", 0.0) or 0.0)
-    raw_win_rate = live_scoreboard.get("llm_vs_quant_win_rate_pct")
-    live_win_rate = float(raw_win_rate) if raw_win_rate is not None else None
+
+    active_evals = int(live_scoreboard.get("llm_active_evaluations", 0) or 0)
+    raw_active_win_rate = live_scoreboard.get("llm_active_win_rate_pct")
+    if raw_active_win_rate is not None and active_evals >= min_evaluations:
+        live_win_rate = float(raw_active_win_rate)
+    else:
+        raw_win_rate = live_scoreboard.get("llm_vs_quant_win_rate_pct")
+        live_win_rate = float(raw_win_rate) if raw_win_rate is not None else None
 
     # Stage 1: Shrink harmful LLM augmentation delta toward pure quant baseline
     mae_weight = 1.0
@@ -791,14 +811,23 @@ def apply_live_skill_guardrail(
             guardrail_active=True,
             guardrail_alpha=guardrail_alpha,
         )
+        gated_quant_price = apply_gated_persistence_blending(
+            raw_pred_price=q_p,
+            current_base_price=b_p,
+            lambda_vol=1.0,
+            guardrail_active=True,
+            guardrail_alpha=guardrail_alpha,
+        )
     else:
         final_price = round(float(stage1_price), 4)
+        gated_quant_price = round(float(q_p), 4)
 
     meta = {
         "live_guardrail_active": (live_event_weight < 1.0) or persistence_blended,
         "live_event_weight": round(live_event_weight, 4),
         "persistence_blended": persistence_blended,
         "effective_uplift_pct": round(eff_uplift_pct, 2),
+        "gated_quant_price": gated_quant_price,
     }
     return final_price, meta
 
@@ -1060,27 +1089,40 @@ def train_and_compare_models(split_data: dict, model_type: str = "ridge", log_wa
         raw_hybrid_price = raw_live_pred
         raw_quant_price = raw_live_pred_quant
 
-    # Validation-Gated Skill & Persistence Shrinkage (Issue #732, strictly PIT-safe OOS metrics)
+    # Validation-Gated Skill & Persistence Shrinkage (Issues #732, #789, strictly PIT-safe OOS metrics)
+    _val_active_mask = np.abs(pred_hybrid - pred_quant) > 1e-6
+    _val_active_n = int(_val_active_mask.sum())
+    if _val_active_n >= 5:
+        _val_h_err = np.abs(y_test_eval[_val_active_mask] - pred_hybrid[_val_active_mask])
+        _val_q_err = np.abs(y_test_eval[_val_active_mask] - pred_quant[_val_active_mask])
+        hybrid_val_active_win_rate: Optional[float] = float(
+            ((_val_h_err < _val_q_err).sum() / _val_active_n) * 100.0
+        )
+    else:
+        hybrid_val_active_win_rate = None
+
     val_gated_hybrid_price, val_gate_meta = apply_validation_performance_gating(
         raw_hybrid_price=raw_hybrid_price,
         raw_quant_price=raw_quant_price,
         base_price=live_base,
         hybrid_val_mae=float(metrics_hybrid.get('MAE', 0.0)),
         quant_val_mae=float(metrics_quant.get('MAE', 0.0)),
-        persistence_val_mae=float(metrics_persistence.get('MAE', 0.0))
+        persistence_val_mae=float(metrics_persistence.get('MAE', 0.0)),
+        hybrid_val_win_rate_pct=hybrid_val_active_win_rate,
     )
+    val_gated_quant_price = float(val_gate_meta.get('gated_quant_price', raw_quant_price))
 
     # Plausibility Gating (Issue #428)
     h_eval = int(split_data.get('forecast_horizon', 5))
     r_std = metrics_hybrid.get('RMSE', 0.05)
     live_pred_price, is_gated, gate_reason = enforce_forecast_plausibility_gate(
         hybrid_pred_price=val_gated_hybrid_price,
-        quant_pred_price=raw_quant_price,
+        quant_pred_price=val_gated_quant_price,
         base_price=live_base,
         horizon_days=h_eval,
         residual_std=r_std
     )
-    live_pred_quant_price = raw_quant_price
+    live_pred_quant_price = val_gated_quant_price
     live_pred_return = (live_pred_price - live_base) / live_base if live_base > 0 else 0.0
     live_pred_quant_return = (live_pred_quant_price - live_base) / live_base if live_base > 0 else 0.0
 
@@ -1128,6 +1170,9 @@ def train_and_compare_models(split_data: dict, model_type: str = "ridge", log_wa
         "validation_gated": val_gate_meta["validation_gated"],
         "validation_event_weight": val_gate_meta["validation_event_weight"],
         "validation_model_weight": val_gate_meta["validation_model_weight"],
+        "validation_hybrid_active_win_rate_pct": (
+            round(hybrid_val_active_win_rate, 2) if hybrid_val_active_win_rate is not None else None
+        ),
         "forecast_target_date": _compute_forecast_target_date(
             live_origin_date, int(split_data.get('forecast_horizon', 5))
         ),
@@ -1236,31 +1281,33 @@ def train_multi_horizon_models(
             raw_hybrid_price = raw_live_pred
             raw_quant_price = raw_live_pred_quant
 
-        # Validation-Gated Skill & Persistence Shrinkage (Issue #732, strictly PIT-safe OOS metrics)
+        # Validation-Gated Skill & Persistence Shrinkage (Issues #732, #789, strictly PIT-safe OOS metrics)
         val_gated_hybrid_price, val_gate_meta = apply_validation_performance_gating(
             raw_hybrid_price=raw_hybrid_price,
             raw_quant_price=raw_quant_price,
             base_price=live_base,
             hybrid_val_mae=float(res.get('metrics_hybrid', {}).get('MAE', 0.0)),
             quant_val_mae=float(res.get('metrics_quant', {}).get('MAE', 0.0)),
-            persistence_val_mae=float(res.get('metrics_persistence', {}).get('MAE', 0.0))
+            persistence_val_mae=float(res.get('metrics_persistence', {}).get('MAE', 0.0)),
+            hybrid_val_win_rate_pct=res.get('validation_hybrid_active_win_rate_pct'),
         )
+        val_gated_quant_price = float(val_gate_meta.get('gated_quant_price', raw_quant_price))
 
         # Plausibility Gating (Issue #428)
         r_std = res.get('metrics_hybrid', {}).get('RMSE', 0.05)
         gated_price, is_gated, gate_reason = enforce_forecast_plausibility_gate(
             hybrid_pred_price=val_gated_hybrid_price,
-            quant_pred_price=raw_quant_price,
+            quant_pred_price=val_gated_quant_price,
             base_price=live_base,
             horizon_days=h,
             residual_std=r_std
         )
         
         res['live_pred_price'] = gated_price
-        res['live_pred_quant_price'] = raw_quant_price
+        res['live_pred_quant_price'] = val_gated_quant_price
         res['live_base_price'] = live_base
         res['live_pred_return'] = (gated_price - live_base) / live_base if live_base > 0 else 0.0
-        res['live_pred_quant_return'] = (raw_quant_price - live_base) / live_base if live_base > 0 else 0.0
+        res['live_pred_quant_return'] = (val_gated_quant_price - live_base) / live_base if live_base > 0 else 0.0
         res['plausibility_gated'] = is_gated
         res['plausibility_reason'] = gate_reason
         res['validation_gated'] = val_gate_meta['validation_gated']
