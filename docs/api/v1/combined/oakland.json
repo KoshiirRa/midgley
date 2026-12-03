@@ -1,6 +1,6 @@
 {
   "status": "success",
-  "timestamp": "2026-12-03T18:05:11.624021",
+  "timestamp": "2026-12-03T19:55:57.650514",
   "locale": {
     "code": "oakland",
     "region_id": "Oakland_CA",
@@ -18,7 +18,7 @@
       "served_granularity": "METRO",
       "is_fallback_granularity": false,
       "cache_status": "HIT_FRESH",
-      "timestamp": "2026-12-03T18:04:52Z"
+      "timestamp": "2026-12-03T19:55:41Z"
     },
     "cache_hit": false,
     "cache_age_seconds": 0.0,
@@ -27,29 +27,29 @@
   "forecast": {
     "model_version": "v1.6 Ipatieff",
     "forecast_horizon_days": 5,
-    "target_date": "2026-12-08",
+    "target_date": "2026-12-09",
     "current_base_price": 5.373,
-    "predicted_price_per_gal": 5.318,
-    "expected_change_dollars": -0.055,
-    "expected_change_percent": -1.02,
+    "predicted_price_per_gal": 5.317,
+    "expected_change_dollars": -0.056,
+    "expected_change_percent": -1.04,
     "projected_direction": "DOWN",
-    "prediction_lower_95ci": 4.774,
-    "prediction_upper_95ci": 5.862,
+    "prediction_lower_95ci": 4.785,
+    "prediction_upper_95ci": 5.849,
     "calibration_method": "conformal",
-    "calibration_sample_size": 65,
-    "directional_hit_rate_historical": 0.6452,
-    "historical_mae_dollars": 0.2668,
+    "calibration_sample_size": 66,
+    "directional_hit_rate_historical": 0.6774,
+    "historical_mae_dollars": 0.2601,
     "evaluation_sample_size": 31,
     "day_1_price": 5.362,
-    "day_2_price": 5.351,
-    "day_3_price": 5.353,
-    "day_4_price": 5.336,
-    "day_5_price": 5.318,
+    "day_2_price": 5.363,
+    "day_3_price": 5.351,
+    "day_4_price": 5.334,
+    "day_5_price": 5.317,
     "feature_attributions": {
       "tax_regulatory": {
         "name": "Tax & Regulatory Overhead",
         "category": "tax_regulatory",
-        "delta_dollars": -0.019,
+        "delta_dollars": -0.02,
         "share_pct": 35.0,
         "direction": "DOWN",
         "description": "Tax relief or off-peak RVP specification"
@@ -96,13 +96,13 @@
       }
     },
     "driver_breakdown": {
-      "summary_text": "Oakland CA forecast $-0.055/gal (-1.02%): Driven primarily by Tax & Regulatory Overhead ($-0.019/gal), Refining Yield & Crack Spread ($-0.014/gal).",
+      "summary_text": "Oakland CA forecast $-0.056/gal (-1.04%): Driven primarily by Tax & Regulatory Overhead ($-0.020/gal), Refining Yield & Crack Spread ($-0.014/gal).",
       "key_drivers": [
         {
           "category": "Tax & Regulatory Overhead",
           "description": "Tax relief or off-peak RVP specification",
-          "impact_dollars": -0.019,
-          "impact_pct": -0.35,
+          "impact_dollars": -0.02,
+          "impact_pct": -0.37,
           "share_pct": 35.0,
           "direction": "DOWN"
         },
@@ -153,8 +153,8 @@
     {
       "category": "Tax & Regulatory Overhead",
       "description": "Tax relief or off-peak RVP specification",
-      "impact_dollars": -0.019,
-      "impact_pct": -0.35,
+      "impact_dollars": -0.02,
+      "impact_pct": -0.37,
       "share_pct": 35.0,
       "direction": "DOWN"
     },
@@ -200,12 +200,12 @@
     }
   ],
   "driver_breakdown": {
-    "summary_text": "Oakland CA forecast $-0.055/gal (-1.02%): Driven primarily by Tax & Regulatory Overhead ($-0.019/gal), Refining Yield & Crack Spread ($-0.014/gal).",
+    "summary_text": "Oakland CA forecast $-0.056/gal (-1.04%): Driven primarily by Tax & Regulatory Overhead ($-0.020/gal), Refining Yield & Crack Spread ($-0.014/gal).",
     "components": {
       "tax_regulatory": {
         "name": "Tax & Regulatory Overhead",
         "category": "tax_regulatory",
-        "delta_dollars": -0.019,
+        "delta_dollars": -0.02,
         "share_pct": 35.0,
         "direction": "DOWN",
         "description": "Tax relief or off-peak RVP specification"
