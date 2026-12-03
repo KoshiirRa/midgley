@@ -1,6 +1,6 @@
 {
   "status": "success",
-  "timestamp": "2026-12-03T19:55:57.650514",
+  "timestamp": "2026-12-03T21:49:57.856039",
   "locale": {
     "code": "oakland",
     "region_id": "Oakland_CA",
@@ -18,7 +18,7 @@
       "served_granularity": "METRO",
       "is_fallback_granularity": false,
       "cache_status": "HIT_FRESH",
-      "timestamp": "2026-12-03T19:55:41Z"
+      "timestamp": "2026-12-03T21:49:42Z"
     },
     "cache_hit": false,
     "cache_age_seconds": 0.0,

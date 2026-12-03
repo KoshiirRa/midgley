@@ -60,18 +60,6 @@
     "valid_date": "2026-03-18"
   },
   {
-    "date": "2015-07-01",
-    "entity": "US_Energy_Secretary_DOE",
-    "person": "US Energy Secretary DOE",
-    "headline": "History of the Strategic Petroleum Reserve - Department of Energy (.gov)",
-    "impact_category": "US_Energy_Secretary_DOE_Statement",
-    "category": "US_Energy_Secretary_DOE_Statement",
-    "source": "Key Movers Live RSS (US_Energy_Secretary_DOE)",
-    "market_reaction_pct": 0.0,
-    "as_of": "2026-12-03 19:31:00",
-    "valid_date": "2015-07-01"
-  },
-  {
     "date": "2026-03-18",
     "entity": "Jerome_Powell",
     "person": "Jerome Powell",
@@ -82,5 +70,17 @@
     "market_reaction_pct": 0.0,
     "as_of": "2026-12-03 19:46:46",
     "valid_date": "2026-03-18"
+  },
+  {
+    "date": "2015-07-01",
+    "entity": "US_Energy_Secretary_DOE",
+    "person": "US Energy Secretary DOE",
+    "headline": "History of the Strategic Petroleum Reserve - Department of Energy (.gov)",
+    "impact_category": "US_Energy_Secretary_DOE_Statement",
+    "category": "US_Energy_Secretary_DOE_Statement",
+    "source": "Key Movers Live RSS (US_Energy_Secretary_DOE)",
+    "market_reaction_pct": 0.0,
+    "as_of": "2026-12-03 21:48:54",
+    "valid_date": "2015-07-01"
   }
 ]

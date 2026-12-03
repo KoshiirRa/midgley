@@ -11112,7 +11112,7 @@
     }
   },
   {
-    "as_of": "2026-12-03 19:41:54",
+    "as_of": "2026-12-03 21:40:28",
     "valid_date": "2026-12-03",
     "corridor_key": "cushing_ok",
     "composite_seismic_risk_index": 0.0,
@@ -11121,7 +11121,7 @@
     "data": {
       "status": "SUCCESS",
       "source": "USGS Earthquake Hazards Program (earthquake.usgs.gov)",
-      "timestamp": "2026-12-03 19:41:54",
+      "timestamp": "2026-12-03 21:40:28",
       "filtered_corridor": "cushing_ok",
       "temporal_window_days": 30,
       "events": [],
@@ -11148,7 +11148,7 @@
     }
   },
   {
-    "as_of": "2026-12-03 19:42:34",
+    "as_of": "2026-12-03 21:40:56",
     "valid_date": "2026-12-03",
     "corridor_key": "mid_atlantic",
     "composite_seismic_risk_index": 0.0,
@@ -11157,7 +11157,7 @@
     "data": {
       "status": "SUCCESS",
       "source": "USGS Earthquake Hazards Program (earthquake.usgs.gov)",
-      "timestamp": "2026-12-03 19:42:34",
+      "timestamp": "2026-12-03 21:40:56",
       "filtered_corridor": "mid_atlantic",
       "temporal_window_days": 30,
       "events": [],
@@ -11184,7 +11184,7 @@
     }
   },
   {
-    "as_of": "2026-12-03 19:47:59",
+    "as_of": "2026-12-03 21:45:04",
     "valid_date": "2026-12-03",
     "corridor_key": "socal",
     "composite_seismic_risk_index": 0.0441,
@@ -11193,7 +11193,7 @@
     "data": {
       "status": "SUCCESS",
       "source": "USGS Earthquake Hazards Program (earthquake.usgs.gov)",
-      "timestamp": "2026-12-03 19:47:59",
+      "timestamp": "2026-12-03 21:45:04",
       "filtered_corridor": "socal",
       "temporal_window_days": 30,
       "events": [
@@ -11209,7 +11209,7 @@
           "depth_km": 12.82,
           "mmi": 5.87,
           "alert": "green",
-          "felt": 29075,
+          "felt": 29092,
           "max_facility_shock": 0.0953,
           "closest_facility": "Chevron El Segundo Refinery",
           "closest_distance_km": 6.32,
@@ -11344,7 +11344,7 @@
             "depth_km": 12.82,
             "mmi": 5.87,
             "alert": "green",
-            "felt": 29075,
+            "felt": 29092,
             "max_facility_shock": 0.0953,
             "closest_facility": "Chevron El Segundo Refinery",
             "closest_distance_km": 6.32,
@@ -11392,7 +11392,7 @@
     }
   },
   {
-    "as_of": "2026-12-03 19:55:44",
+    "as_of": "2026-12-03 21:49:45",
     "valid_date": "2026-12-03",
     "corridor_key": "bay_area",
     "composite_seismic_risk_index": 0.0,
@@ -11401,7 +11401,7 @@
     "data": {
       "status": "SUCCESS",
       "source": "USGS Earthquake Hazards Program (earthquake.usgs.gov)",
-      "timestamp": "2026-12-03 19:55:44",
+      "timestamp": "2026-12-03 21:49:45",
       "filtered_corridor": "bay_area",
       "temporal_window_days": 30,
       "events": [],
