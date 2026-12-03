@@ -1,8 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <!-- Cloudflare Web Analytics -->
-    <script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "1ae2ce4322b14229bad5f1c4bf222a01"}'></script>
+
     <!-- Open Graph / Discord Social Embed Metadata -->
     <meta property="og:site_name" content="Midgley Gas Price Prediction AI">
     <meta property="og:type" content="website">
@@ -85,7 +84,7 @@
                 </a>
                 <div>
                     <h1 class="text-2xl font-bold tracking-tight text-white flex items-center gap-2 flex-wrap">
-                        midgley <span class="text-xs px-2.5 py-0.5 rounded-full bg-orange-500/20 text-orange-400 border border-orange-500/30 font-normal">Release v0.8.7</span> <span class="text-xs px-2.5 py-0.5 rounded-full bg-blue-500/20 text-blue-400 border border-blue-500/30 font-normal">Model v1.6 Ipatieff</span> <span class="text-xs px-2.5 py-0.5 rounded-full bg-purple-500/20 text-purple-300 border border-purple-500/30 font-normal" title="MiroFish Multi-Agent Simulation Cohort Active"><i class="fa-solid fa-users-gear text-[10px] mr-1"></i>Multi-Agent Cohort: ON</span>
+                        midgley <span class="text-xs px-2.5 py-0.5 rounded-full bg-orange-500/20 text-orange-400 border border-orange-500/30 font-normal">Release v0.8.7</span> <span class="text-xs px-2.5 py-0.5 rounded-full bg-blue-500/20 text-blue-400 border border-blue-500/30 font-normal">Model v1.6 Ipatieff</span> <span class="text-xs px-2.5 py-0.5 rounded-full bg-slate-500/20 text-slate-400 border border-slate-500/30 font-normal" title="Standard Linear Scenario Engine Active"><i class="fa-solid fa-users-slash text-[10px] mr-1"></i>Multi-Agent Cohort: OFF</span>
                     </h1>
                     <p class="text-xs text-slate-400">LLM-Augmented Unleaded Gasoline, NOAA Weather & Alternative Physical Data Engine</p>
                 </div>
@@ -239,54 +238,46 @@
             </div>
         </div>
 
-        <!-- Historical Time-Series Chart -->
+                <!-- Historical Time-Series Chart -->
         <div class="p-6 rounded-2xl bg-slate-900 border border-slate-800 space-y-4">
-            <h3 class="text-lg font-bold text-white flex items-center gap-2">
-                <i class="fa-solid fa-chart-line text-purple-400"></i> Historical Ohio vs. Kentucky Retail Gas & RBOB Futures
-            </h3>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                    <i class="fa-solid fa-chart-line text-purple-400"></i> Historical Ohio vs. Kentucky Retail Gas & 5-Day Model Forecast
+                </h3>
+                <span class="text-xs text-slate-400">Live Prospective 5-Day Ledger</span>
+            </div>
+            
             <div class="h-80 w-full">
                 <canvas id="cincinnatiChart" role="img" aria-label="Historical Ohio vs Kentucky retail gas actual prices versus 5-day model forecast time series chart"></canvas>
             </div>
         </div>
-
-        <!-- Regional Counterfactual Scenario Shock Simulator -->
-        <div class="p-6 rounded-2xl bg-slate-900/80 border border-slate-800 space-y-4">
-            <h3 class="text-lg font-bold text-white flex items-center gap-2">
-                <i class="fa-solid fa-ship text-purple-400"></i> Regional Refinery, River Logistics & Policy Shock Scenarios
-            </h3>
-            <p class="text-xs text-slate-400">Estimated real-time Cincinnati pump price impact under localized refinery, downriver Mississippi drought & tax shift events:</p>
-            
-            <div class="grid grid-cols-1 md:grid-cols-4 gap-4 pt-2">
-                <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-2">
-                    <span class="text-xs font-semibold text-rose-400">Catlettsburg Outage</span>
-                    <h4 class="text-sm font-semibold text-white">Marathon 291k bpd FCC Trip</h4>
-                    <p class="text-2xl font-bold text-rose-400">$3.084 <span class="text-xs font-normal text-rose-300">(+$0.165/gal)</span></p>
-                    <p class="text-xs text-slate-500">Tightens Ohio Valley rack loading</p>
-                </div>
-
-                <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-2">
-                    <span class="text-xs font-semibold text-amber-400">Mississippi River Drought</span>
-                    <h4 class="text-sm font-semibold text-white">Cairo Confluence Low Water</h4>
-                    <p class="text-2xl font-bold text-rose-400">$3.064 <span class="text-xs font-normal text-rose-300">(+$0.145/gal)</span></p>
-                    <p class="text-xs text-slate-500">-40% barge draft payload limit</p>
-                </div>
-
-                <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-2">
-                    <span class="text-xs font-semibold text-blue-400">Ohio River Lockout</span>
-                    <h4 class="text-sm font-semibold text-white">Markland Locks Ice Jam</h4>
-                    <p class="text-2xl font-bold text-rose-400">$3.031 <span class="text-xs font-normal text-rose-300">(+$0.112/gal)</span></p>
-                    <p class="text-xs text-slate-500">Forces expensive rail transport</p>
-                </div>
-
-                <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-2">
-                    <span class="text-xs font-semibold text-purple-400">Gas Tax Increase</span>
-                    <h4 class="text-sm font-semibold text-white">Ohio Fuel Tax Hike (+3.5¢)</h4>
-                    <p class="text-2xl font-bold text-purple-400">$2.954 <span class="text-xs font-normal text-purple-300">(+$0.035/gal)</span></p>
-                    <p class="text-xs text-slate-500">Expands cross-river price gap</p>
-                </div>
-            </div>
-        </div>
-
+        <script>
+            window.addEventListener('DOMContentLoaded', () => {
+                const canvasEl = document.getElementById('cincinnatiChart');
+                if (!canvasEl || typeof Chart === 'undefined') return;
+                const chartLabels = ["2026-10-23", "2026-10-26", "2026-10-27", "2026-10-28", "2026-10-29", "2026-10-30", "2026-11-02", "2026-11-03", "2026-11-04", "2026-11-05", "2026-11-06", "2026-11-11", "2026-11-12", "2026-11-13", "2026-11-16", "2026-11-17", "2026-11-18", "2026-11-19", "2026-11-20", "2026-11-23", "2026-11-24", "2026-11-25", "2026-11-27", "2026-11-30", "2026-12-01", "2026-12-02", "2026-12-03", "2026-12-04", "2026-12-07", "2026-12-08"];
+                if (!chartLabels.length) return;
+                new Chart(canvasEl.getContext('2d'), {
+                    type: 'line',
+                    data: {
+                        labels: chartLabels,
+                        datasets: [{"label": "Cincinnati OH Retail Actual ($/gal)", "data": [4.049, 4.38, 4.38, 4.38, 4.38, 4.38, 4.09, 4.09, 4.09, 4.09, 4.09, 3.768, 3.768, 3.768, 3.768, 3.396, 3.396, 3.396, 3.396, 3.396, 3.032, 3.032, 3.032, 3.032, 2.764, 2.764, null, null, null, null], "borderColor": "#a855f7", "backgroundColor": "rgba(168, 85, 247, 0.1)", "borderWidth": 2.5, "fill": true, "spanGaps": true, "tension": 0.2}, {"label": "Northern KY Retail Actual ($/gal)", "data": [4.145, 4.269, 4.269, 4.269, 4.269, 4.269, 4.102, 4.102, 4.102, 4.102, 4.102, 3.868, 3.868, 3.868, 3.868, 3.604, 3.604, 3.604, 3.604, 3.604, 3.38, 3.38, 3.38, 3.38, 3.187, 3.187, null, null, null, null], "borderColor": "#3b82f6", "borderWidth": 2, "fill": false, "spanGaps": true, "tension": 0.2}, {"label": "5-Day Model Forecast ($/gal)", "data": [3.967, 3.945, 3.899, 3.862, 3.966, 4.437, 4.437, 4.386, 4.331, 4.275, 4.208, 4.013, 4.013, 3.57, 3.558, 3.659, 3.501, 3.503, 3.391, 3.255, 3.332, 3.316, 3.179, 3.05, 2.997, 3.153, 3.08, 2.987, 2.958, 3.21], "borderColor": "#38bdf8", "borderDash": [5, 5], "borderWidth": 2, "fill": false, "spanGaps": true, "tension": 0.2}]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        interaction: { mode: 'index', intersect: false },
+                        plugins: {
+                            legend: { labels: { color: '#94a3b8' } }
+                        },
+                        scales: {
+                            x: { grid: { color: '#1e293b' }, ticks: { color: '#94a3b8', maxRotation: 45, minRotation: 0 } },
+                            y: { grid: { color: '#1e293b' }, ticks: { color: '#94a3b8' } }
+                        }
+                    }
+                });
+            });
+        </script>
         
     <!-- Automated Narrative Synthesis Card (Issue #493) -->
     <div class="p-6 rounded-2xl bg-gradient-to-br from-slate-900/90 via-slate-900/80 to-blue-950/40 border border-blue-500/20 shadow-xl space-y-4">
@@ -417,58 +408,40 @@
             </div>
         </div>
 
+        <!-- Counterfactual Shock Scenario Simulations -->
+        <div class="p-6 rounded-2xl bg-slate-900 border border-slate-800 space-y-4">
+            <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                <i class="fa-solid fa-bolt text-purple-400"></i> Cincinnati Regional Shock Scenario Simulations
+            </h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="p-4 rounded-xl bg-slate-800/60 border border-slate-700 space-y-2">
+                    <h4 class="text-xs font-bold text-slate-200">Catlettsburg 291k bpd FCC Trip</h4>
+                    <p class="text-xs text-slate-400">Marathon Catlettsburg refinery outage tightens Ohio Valley rack loading.</p>
+                    <div class="text-sm font-extrabold text-red-400">+ $0.165/gal (+5.65%)</div>
+                </div>
+                <div class="p-4 rounded-xl bg-slate-800/60 border border-slate-700 space-y-2">
+                    <h4 class="text-xs font-bold text-slate-200">Mississippi River Drought (Cairo)</h4>
+                    <p class="text-xs text-slate-400">Cairo confluence low water enforces -40% barge draft payload limit.</p>
+                    <div class="text-sm font-extrabold text-red-400">+ $0.145/gal (+4.97%)</div>
+                </div>
+                <div class="p-4 rounded-xl bg-slate-800/60 border border-slate-700 space-y-2">
+                    <h4 class="text-xs font-bold text-slate-200">Markland Locks Ice Jam</h4>
+                    <p class="text-xs text-slate-400">Ohio River navigation lockout forces expensive rail transport.</p>
+                    <div class="text-sm font-extrabold text-red-400">+ $0.112/gal (+3.84%)</div>
+                </div>
+                <div class="p-4 rounded-xl bg-slate-800/60 border border-slate-700 space-y-2">
+                    <h4 class="text-xs font-bold text-slate-200">Ohio Fuel Tax Hike (+3.5&cent;)</h4>
+                    <p class="text-xs text-slate-400">State motor fuel excise increase expands OH/KY cross-river price gap.</p>
+                    <div class="text-sm font-extrabold text-red-400">+ $0.035/gal (+1.20%)</div>
+                </div>
+            </div>
+        </div>
+
     </main>
 
-    <footer class="border-t border-slate-800 bg-slate-900/60 py-6 text-center text-xs text-slate-500">
-        <p>Project <strong class="text-slate-400">midgley {get_model_version()}</strong> &bull; Released under Apache-2.0 License</p>
+    <footer class="border-t border-slate-800 bg-slate-900/60 py-6 mt-12 text-center text-xs text-slate-500">
+        Midgley Unleaded Gas Price Forecasting Engine &bull; Cincinnati, OH/KY Metro Calibration Agent
     </footer>
 
-    <script>
-        window.addEventListener('DOMContentLoaded', () => {
-            const ctx = document.getElementById('cincinnatiChart').getContext('2d');
-            new Chart(ctx, {
-                type: 'line',
-                data: {
-                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug'],
-                    datasets: [
-                        {
-                            label: 'Cincinnati OH Retail Actual ($/gal)',
-                            data: [3.20, 3.28, 3.35, 3.42, 3.50, 3.55, 3.48, 3.45],
-                            borderColor: '#a855f7',
-                            backgroundColor: 'rgba(168, 85, 247, 0.1)',
-                            borderWidth: 2.5,
-                            fill: true
-                        },
-                        {
-                            label: 'Northern KY Retail Actual ($/gal)',
-                            data: [3.08, 3.16, 3.22, 3.30, 3.38, 3.42, 3.35, 3.325],
-                            borderColor: '#3b82f6',
-                            borderWidth: 2,
-                            fill: false
-                        },
-                        {
-                            label: '5-Day Model Forecast ($/gal)',
-                            data: [3.22, 3.26, 3.32, 3.40, 3.48, 3.52, 3.44, 3.35],
-                            borderColor: '#10b981',
-                            borderDash: [5, 5],
-                            borderWidth: 2,
-                            fill: false
-                        }
-                    ]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: {
-                        legend: { labels: { color: '#94a3b8' } }
-                    },
-                    scales: {
-                        x: { grid: { color: '#1e293b' }, ticks: { color: '#94a3b8' } },
-                        y: { grid: { color: '#1e293b' }, ticks: { color: '#94a3b8' } }
-                    }
-                }
-            });
-        });
-    </script>
 </body>
 </html>

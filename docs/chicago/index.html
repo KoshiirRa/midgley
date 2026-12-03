@@ -1,8 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <!-- Cloudflare Web Analytics -->
-    <script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "1ae2ce4322b14229bad5f1c4bf222a01"}'></script>
+
     <!-- Open Graph / Discord Social Embed Metadata -->
     <meta property="og:site_name" content="Midgley Gas Price Prediction AI">
     <meta property="og:type" content="website">
@@ -85,7 +84,7 @@
                 </a>
                 <div>
                     <h1 class="text-2xl font-bold tracking-tight text-white flex items-center gap-2 flex-wrap">
-                        midgley <span class="text-xs px-2.5 py-0.5 rounded-full bg-orange-500/20 text-orange-400 border border-orange-500/30 font-normal">Release v0.8.7</span> <span class="text-xs px-2.5 py-0.5 rounded-full bg-blue-500/20 text-blue-400 border border-blue-500/30 font-normal">Model v1.6 Ipatieff</span> <span class="text-xs px-2.5 py-0.5 rounded-full bg-purple-500/20 text-purple-300 border border-purple-500/30 font-normal" title="MiroFish Multi-Agent Simulation Cohort Active"><i class="fa-solid fa-users-gear text-[10px] mr-1"></i>Multi-Agent Cohort: ON</span>
+                        midgley <span class="text-xs px-2.5 py-0.5 rounded-full bg-orange-500/20 text-orange-400 border border-orange-500/30 font-normal">Release v0.8.7</span> <span class="text-xs px-2.5 py-0.5 rounded-full bg-blue-500/20 text-blue-400 border border-blue-500/30 font-normal">Model v1.6 Ipatieff</span> <span class="text-xs px-2.5 py-0.5 rounded-full bg-slate-500/20 text-slate-400 border border-slate-500/30 font-normal" title="Standard Linear Scenario Engine Active"><i class="fa-solid fa-users-slash text-[10px] mr-1"></i>Multi-Agent Cohort: OFF</span>
                     </h1>
                     <p class="text-xs text-slate-400">LLM-Augmented Unleaded Gasoline, NOAA Weather & Alternative Physical Data Engine</p>
                 </div>
@@ -209,6 +208,46 @@
             </div>
         </div>
 
+                <!-- Historical Time-Series Chart -->
+        <div class="p-6 rounded-2xl bg-slate-900 border border-slate-800 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                    <i class="fa-solid fa-chart-line text-sky-400"></i> Historical Chicago Retail Prices vs. 5-Day Model Predictions
+                </h3>
+                <span class="text-xs text-slate-400">Live Prospective 5-Day Ledger</span>
+            </div>
+            
+            <div class="h-80 w-full">
+                <canvas id="chicagoChart" role="img" aria-label="Historical Chicago retail gas actual prices versus 5-day model forecast time series chart"></canvas>
+            </div>
+        </div>
+        <script>
+            window.addEventListener('DOMContentLoaded', () => {
+                const canvasEl = document.getElementById('chicagoChart');
+                if (!canvasEl || typeof Chart === 'undefined') return;
+                const chartLabels = ["2026-10-23", "2026-10-26", "2026-10-27", "2026-10-28", "2026-10-29", "2026-10-30", "2026-11-02", "2026-11-03", "2026-11-04", "2026-11-05", "2026-11-06", "2026-11-11", "2026-11-12", "2026-11-13", "2026-11-16", "2026-11-17", "2026-11-18", "2026-11-19", "2026-11-20", "2026-11-23", "2026-11-24", "2026-11-25", "2026-11-27", "2026-11-30", "2026-12-01", "2026-12-02", "2026-12-03", "2026-12-04", "2026-12-07", "2026-12-08"];
+                if (!chartLabels.length) return;
+                new Chart(canvasEl.getContext('2d'), {
+                    type: 'line',
+                    data: {
+                        labels: chartLabels,
+                        datasets: [{"label": "Chicago IL Retail Actual ($/gal)", "data": [4.705, 4.897, 4.897, 4.897, 4.897, 4.897, 4.706, 4.706, 4.706, 4.706, 4.706, 4.461, 4.461, 4.461, 4.461, 4.193, 4.193, 4.193, 4.193, 4.193, 3.953, 3.953, 3.953, 3.953, 3.712, 3.712, null, null, null, null], "borderColor": "#0ea5e9", "backgroundColor": "rgba(14, 165, 233, 0.1)", "borderWidth": 2.5, "fill": true, "spanGaps": true, "tension": 0.2}, {"label": "5-Day Model Forecast ($/gal)", "data": [4.836, 4.827, 4.807, 4.792, 4.829, 5.076, 5.076, 5.024, 4.982, 4.949, 4.92, 4.776, 4.729, 4.486, 4.454, 4.496, 4.37, 4.317, 4.235, 4.105, 4.105, 4.085, 3.983, 3.89, 3.852, 3.858, 3.779, 3.68, 3.666, 3.778], "borderColor": "#3b82f6", "borderDash": [5, 5], "borderWidth": 2, "fill": false, "spanGaps": true, "tension": 0.2}]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        interaction: { mode: 'index', intersect: false },
+                        plugins: {
+                            legend: { labels: { color: '#94a3b8' } }
+                        },
+                        scales: {
+                            x: { grid: { color: '#1e293b' }, ticks: { color: '#94a3b8', maxRotation: 45, minRotation: 0 } },
+                            y: { grid: { color: '#1e293b' }, ticks: { color: '#94a3b8' } }
+                        }
+                    }
+                });
+            });
+        </script>
         
     <!-- Automated Narrative Synthesis Card (Issue #493) -->
     <div class="p-6 rounded-2xl bg-gradient-to-br from-slate-900/90 via-slate-900/80 to-blue-950/40 border border-blue-500/20 shadow-xl space-y-4">

@@ -947,6 +947,171 @@ def build_metro_narrative_card_html(
     return render_narrative_card_html(narrative_data, variant="metro")
 
 
+def build_metro_history_chart_html(
+    region_id: str,
+    canvas_id: str,
+    title: str,
+    accent_hex: str = "#10b981",
+    icon_color_cls: str = "text-emerald-400",
+    aria_label: str = "",
+    history_df: pd.DataFrame | None = None,
+    secondary_region_id: str | None = None,
+    secondary_label: str | None = None,
+    max_points: int = 30,
+) -> str:
+    """Renders a live 5-day Actual vs. Model Forecast Chart.js card from genuine prediction_history rows."""
+    safe_aria = aria_label or f"Historical {region_id} retail gas actual prices versus 5-day model forecast time series chart"
+    labels: list[str] = []
+    actuals: list[float | None] = []
+    preds: list[float | None] = []
+    secondary_actuals: list[float | None] = []
+
+    if history_df is not None and not history_df.empty and "region" in history_df.columns:
+        sub = history_df[history_df["region"] == region_id].copy()
+        if "forecast_horizon_days" in sub.columns:
+            h5 = sub[pd.to_numeric(sub["forecast_horizon_days"], errors="coerce") == 5]
+            if not h5.empty:
+                sub = h5
+        if "is_retroactive_backtest" in sub.columns:
+            retro = sub["is_retroactive_backtest"].astype(str).str.lower().isin(["true", "1", "yes"])
+            sub = sub[~retro]
+        if "forecast_target_date" in sub.columns and not sub.empty:
+            sub = sub.dropna(subset=["forecast_target_date"]).copy()
+            sub["forecast_target_date"] = sub["forecast_target_date"].astype(str).str.slice(0, 10)
+            sort_col = "log_timestamp" if "log_timestamp" in sub.columns else (
+                "issued_at_utc" if "issued_at_utc" in sub.columns else None
+            )
+            if sort_col:
+                sub = sub.sort_values(by=[sort_col], ascending=True, na_position="first")
+            sub = sub.drop_duplicates(subset=["forecast_target_date"], keep="last")
+            sub = sub.sort_values(by=["forecast_target_date"], ascending=True).tail(max_points)
+
+            labels = sub["forecast_target_date"].tolist()
+            for _, row in sub.iterrows():
+                a_val = pd.to_numeric(row.get("actual_5d_price"), errors="coerce")
+                p_val = pd.to_numeric(row.get("predicted_5d_price"), errors="coerce")
+                actuals.append(round(float(a_val), 3) if pd.notna(a_val) else None)
+                preds.append(round(float(p_val), 3) if pd.notna(p_val) else None)
+
+            if secondary_region_id:
+                sec = history_df[history_df["region"] == secondary_region_id].copy()
+                if "forecast_horizon_days" in sec.columns:
+                    sec_h5 = sec[pd.to_numeric(sec["forecast_horizon_days"], errors="coerce") == 5]
+                    if not sec_h5.empty:
+                        sec = sec_h5
+                if "is_retroactive_backtest" in sec.columns:
+                    sec_retro = sec["is_retroactive_backtest"].astype(str).str.lower().isin(["true", "1", "yes"])
+                    sec = sec[~sec_retro]
+                sec_map: dict[str, float | None] = {}
+                if "forecast_target_date" in sec.columns and not sec.empty:
+                    sec = sec.dropna(subset=["forecast_target_date"]).copy()
+                    sec["forecast_target_date"] = sec["forecast_target_date"].astype(str).str.slice(0, 10)
+                    if sort_col and sort_col in sec.columns:
+                        sec = sec.sort_values(by=[sort_col], ascending=True, na_position="first")
+                    sec = sec.drop_duplicates(subset=["forecast_target_date"], keep="last")
+                    for _, srow in sec.iterrows():
+                        sa_val = pd.to_numeric(srow.get("actual_5d_price"), errors="coerce")
+                        sec_map[srow["forecast_target_date"]] = round(float(sa_val), 3) if pd.notna(sa_val) else None
+                secondary_actuals = [sec_map.get(lbl) for lbl in labels]
+
+    # Convert hex accent to rgba for subtle area fill
+    hex_clean = accent_hex.lstrip("#")
+    if len(hex_clean) == 6:
+        r_c, g_c, b_c = int(hex_clean[0:2], 16), int(hex_clean[2:4], 16), int(hex_clean[4:6], 16)
+        fill_rgba = f"rgba({r_c}, {g_c}, {b_c}, 0.1)"
+    else:
+        fill_rgba = "rgba(16, 185, 129, 0.1)"
+
+    datasets = [
+        {
+            "label": f"{region_id.replace('_', ' ')} Retail Actual ($/gal)",
+            "data": actuals,
+            "borderColor": accent_hex,
+            "backgroundColor": fill_rgba,
+            "borderWidth": 2.5,
+            "fill": True,
+            "spanGaps": True,
+            "tension": 0.2,
+        }
+    ]
+    if secondary_region_id and secondary_actuals:
+        datasets.append(
+            {
+                "label": secondary_label or f"{secondary_region_id.replace('_', ' ')} Retail Actual ($/gal)",
+                "data": secondary_actuals,
+                "borderColor": "#3b82f6",
+                "borderWidth": 2,
+                "fill": False,
+                "spanGaps": True,
+                "tension": 0.2,
+            }
+        )
+    datasets.append(
+        {
+            "label": "5-Day Model Forecast ($/gal)",
+            "data": preds,
+            "borderColor": "#38bdf8" if secondary_region_id else "#3b82f6",
+            "borderDash": [5, 5],
+            "borderWidth": 2,
+            "fill": False,
+            "spanGaps": True,
+            "tension": 0.2,
+        }
+    )
+
+    empty_notice = ""
+    if not labels:
+        empty_notice = (
+            '<p class="text-xs text-slate-400 italic">'
+            "No live prospective 5-day history recorded yet for this region."
+            "</p>"
+        )
+
+    labels_json = json.dumps(labels)
+    datasets_json = json.dumps(datasets)
+
+    return f"""        <!-- Historical Time-Series Chart -->
+        <div class="p-6 rounded-2xl bg-slate-900 border border-slate-800 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                    <i class="fa-solid fa-chart-line {icon_color_cls}"></i> {title}
+                </h3>
+                <span class="text-xs text-slate-400">Live Prospective 5-Day Ledger</span>
+            </div>
+            {empty_notice}
+            <div class="h-80 w-full">
+                <canvas id="{canvas_id}" role="img" aria-label="{safe_aria}"></canvas>
+            </div>
+        </div>
+        <script>
+            window.addEventListener('DOMContentLoaded', () => {{
+                const canvasEl = document.getElementById('{canvas_id}');
+                if (!canvasEl || typeof Chart === 'undefined') return;
+                const chartLabels = {labels_json};
+                if (!chartLabels.length) return;
+                new Chart(canvasEl.getContext('2d'), {{
+                    type: 'line',
+                    data: {{
+                        labels: chartLabels,
+                        datasets: {datasets_json}
+                    }},
+                    options: {{
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        interaction: {{ mode: 'index', intersect: false }},
+                        plugins: {{
+                            legend: {{ labels: {{ color: '#94a3b8' }} }}
+                        }},
+                        scales: {{
+                            x: {{ grid: {{ color: '#1e293b' }}, ticks: {{ color: '#94a3b8', maxRotation: 45, minRotation: 0 }} }},
+                            y: {{ grid: {{ color: '#1e293b' }}, ticks: {{ color: '#94a3b8' }} }}
+                        }}
+                    }}
+                }});
+            }});
+        </script>"""
+
+
 def build_national_narrative_card_html(
     current_price: float,
     forecast_price: float,
@@ -2466,6 +2631,7 @@ def generate_public_dashboard():
         logger.warning(f"Could not fetch live metro prices for dashboard generator: {live_err}")
 
     logged_regions = set()
+    df_hist = pd.DataFrame()
     if os.path.exists(HISTORY_CSV_PATH):
         try:
             df_hist = read_prediction_history(HISTORY_CSV_PATH)
@@ -3648,15 +3814,7 @@ def generate_public_dashboard():
             </div>
         </div>
 
-        <!-- Historical Time-Series Chart -->
-        <div class="p-6 rounded-2xl bg-slate-900 border border-slate-800 space-y-4">
-            <h3 class="text-lg font-bold text-white flex items-center gap-2">
-                <i class="fa-solid fa-chart-area text-blue-400"></i> Historical NYMEX RBOB Prices vs. 5-Day Model Predictions
-            </h3>
-            <div class="h-80 w-full">
-                <canvas id="nationalChart" role="img" aria-label="Historical NYMEX RBOB actual prices versus 5-day model forecast time series chart"></canvas>
-            </div>
-        </div>
+        {{HISTORY_CHART}}
 
         <!-- Global Maritime & Geopolitical Shock Scenarios -->
         <div class="p-6 rounded-2xl bg-slate-900/80 border border-slate-800 space-y-4">
@@ -3712,52 +3870,12 @@ def generate_public_dashboard():
     </main>
 
     <footer class="border-t border-slate-800 bg-slate-900/60 py-6 text-center text-xs text-slate-500">
-        <p>Project <strong class="text-slate-400">midgley {get_model_version()}</strong> &bull; Released under Apache-2.0 License</p>
+        <p>Project <strong class="text-slate-400">midgley {{MODEL_VERSION}}</strong> &bull; Released under Apache-2.0 License</p>
     </footer>
 
-    <script>
-        window.addEventListener('DOMContentLoaded', () => {
-            const ctx = document.getElementById('nationalChart').getContext('2d');
-            new Chart(ctx, {
-                type: 'line',
-                data: {
-                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug'],
-                    datasets: [
-                        {
-                            label: 'NYMEX RBOB Actual ($/gal)',
-                            data: [3.10, 3.18, 3.25, 3.32, 3.40, 3.45, 3.38, 3.35],
-                            borderColor: '#3b82f6',
-                            backgroundColor: 'rgba(59, 130, 246, 0.1)',
-                            borderWidth: 2.5,
-                            fill: true
-                        },
-                        {
-                            label: '5-Day Model Forecast ($/gal)',
-                            data: [3.12, 3.16, 3.22, 3.30, 3.38, 3.42, 3.34, 3.25],
-                            borderColor: '#10b981',
-                            borderDash: [5, 5],
-                            borderWidth: 2,
-                            fill: false
-                        }
-                    ]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: {
-                        legend: { labels: { color: '#94a3b8' } }
-                    },
-                    scales: {
-                        x: { grid: { color: '#1e293b' }, ticks: { color: '#94a3b8' } },
-                        y: { grid: { color: '#1e293b' }, ticks: { color: '#94a3b8' } }
-                    }
-                }
-            });
-        });
-    </script>
 </body>
 </html>
-""".replace("{{NAV_NATIONAL}}", nav_national).replace("PREFIX", rel_prefix).replace("{{NAT_BASE}}", f"{prices_map['National']['base']:.3f}").replace("{{NAT_PRED}}", f"{prices_map['National']['pred']:.3f}").replace("{{NAT_TREND_TEXT}}", nat_trend_text).replace("{{NAT_TREND_COLOR}}", nat_trend_color).replace("{{NAT_MAE}}", f"{accuracy_stats['overall_mae_dollars']:.4f}").replace("{{NAT_MAPE}}", accuracy_stats["overall_mape_str"]).replace("{{NAT_RMSE}}", accuracy_stats["overall_rmse_str"]).replace("{{NAT_HIT_RATE}}", get_hit_rate_display('National')).replace("{{NAT_SHOCK_HORMUZ}}", f"{nat_base + 0.500:.3f}").replace("{{NAT_SHOCK_REDSEA}}", f"{nat_base + 0.170:.3f}").replace("{{NAT_SHOCK_PANAMA}}", f"{nat_base + 0.080:.3f}").replace("{{KATEX_MOBILE_CSS}}", KATEX_MOBILE_CSS).replace("{{ANALYTICS_SCRIPT}}", get_analytics_script()).replace("{{HEAD_META}}", head_meta_national).replace("{{NARRATIVE_CARD}}", build_national_narrative_card_html(nat_base, nat_pred)).replace("{{FEATURE_ATTRIBUTION_CARD}}", build_component_attribution_card_html('National', nat_base, nat_pred))
+""".replace("{{NAV_NATIONAL}}", nav_national).replace("PREFIX", rel_prefix).replace("{{NAT_BASE}}", f"{prices_map['National']['base']:.3f}").replace("{{NAT_PRED}}", f"{prices_map['National']['pred']:.3f}").replace("{{NAT_TREND_TEXT}}", nat_trend_text).replace("{{NAT_TREND_COLOR}}", nat_trend_color).replace("{{NAT_MAE}}", f"{accuracy_stats['overall_mae_dollars']:.4f}").replace("{{NAT_MAPE}}", accuracy_stats["overall_mape_str"]).replace("{{NAT_RMSE}}", accuracy_stats["overall_rmse_str"]).replace("{{NAT_HIT_RATE}}", get_hit_rate_display('National')).replace("{{NAT_SHOCK_HORMUZ}}", f"{nat_base + 0.500:.3f}").replace("{{NAT_SHOCK_REDSEA}}", f"{nat_base + 0.170:.3f}").replace("{{NAT_SHOCK_PANAMA}}", f"{nat_base + 0.080:.3f}").replace("{{KATEX_MOBILE_CSS}}", KATEX_MOBILE_CSS).replace("{{ANALYTICS_SCRIPT}}", get_analytics_script()).replace("{{HEAD_META}}", head_meta_national).replace("{{MODEL_VERSION}}", get_model_version()).replace("{{HISTORY_CHART}}", build_metro_history_chart_html('National', 'nationalChart', 'Historical NYMEX RBOB Prices vs. 5-Day Model Predictions', '#3b82f6', 'text-blue-400', 'Historical NYMEX RBOB actual prices versus 5-day model forecast time series chart', history_df=df_hist)).replace("{{NARRATIVE_CARD}}", build_national_narrative_card_html(nat_base, nat_pred)).replace("{{FEATURE_ATTRIBUTION_CARD}}", build_component_attribution_card_html('National', nat_base, nat_pred))
 
     with open(NATIONAL_PATH, "w", encoding="utf-8") as f:
         f.write(build_national_html(""))
@@ -3853,100 +3971,44 @@ def generate_public_dashboard():
             </div>
         </div>
 
-        <!-- Historical Time-Series Chart -->
-        <div class="p-6 rounded-2xl bg-slate-900 border border-slate-800 space-y-4">
-            <h3 class="text-lg font-bold text-white flex items-center gap-2">
-                <i class="fa-solid fa-chart-line text-emerald-400"></i> Historical Tulsa Retail Prices vs. 5-Day Model Predictions
-            </h3>
-            <div class="h-80 w-full">
-                <canvas id="tulsaChart" role="img" aria-label="Historical Tulsa retail gas actual prices versus 5-day model forecast time series chart"></canvas>
-            </div>
-        </div>
-
-        <!-- Regional Counterfactual Scenario Shock Simulator -->
-        <div class="p-6 rounded-2xl bg-slate-900/80 border border-slate-800 space-y-4">
-            <h3 class="text-lg font-bold text-white flex items-center gap-2">
-                <i class="fa-solid fa-cloud-bolt text-amber-400"></i> Regional Tulsa Counterfactual Shock Scenarios
-            </h3>
-            <p class="text-xs text-slate-400">Estimated real-time Tulsa pump price impact under localized refinery & weather disruptions:</p>
-            
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
-                <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-2">
-                    <span class="text-xs font-semibold text-amber-400">EF-3 Tornado Outbreak</span>
-                    <h4 class="text-sm font-semibold text-white">West Tulsa HF Sinclair Strike</h4>
-                    <p class="text-2xl font-bold text-rose-400">${{TULSA_SHOCK_TORNADO}} <span class="text-xs font-normal text-rose-300">(+$0.173/gal)</span></p>
-                    <p class="text-xs text-slate-500">Halts 125,000 bpd refinery loading racks</p>
-                </div>
-
-                <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-2">
-                    <span class="text-xs font-semibold text-blue-400">Cushing Freeze Warning</span>
-                    <h4 class="text-sm font-semibold text-white">Payne County (OKZ066) Sub-Zero Freeze</h4>
-                    <p class="text-2xl font-bold text-rose-400">${{TULSA_SHOCK_FREEZE}} <span class="text-xs font-normal text-rose-300">(+$0.145/gal)</span></p>
-                    <p class="text-xs text-slate-500">Disrupts crude tank farm pumping velocity</p>
-                </div>
-
-                <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-2">
-                    <span class="text-xs font-semibold text-emerald-400">Keystone Pipeline Spill</span>
-                    <h4 class="text-sm font-semibold text-white">Cushing Delivery Feeder Cut</h4>
-                    <p class="text-2xl font-bold text-rose-400">${{TULSA_SHOCK_KEYSTONE}} <span class="text-xs font-normal text-rose-300">(+$0.173/gal)</span></p>
-                    <p class="text-xs text-slate-500">Temporary Canadian crude influx drop</p>
-                </div>
-            </div>
-        </div>
-
+        {{HISTORY_CHART}}
         {{NARRATIVE_CARD}}
         {{FEATURE_ATTRIBUTION_CARD}}
         {{REGIONAL_CARDS}}
 
+        <!-- Counterfactual Shock Scenario Simulations -->
+        <div class="p-6 rounded-2xl bg-slate-900 border border-slate-800 space-y-4">
+            <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                <i class="fa-solid fa-bolt text-emerald-400"></i> Tulsa Regional Shock Scenario Simulations
+            </h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                <div class="p-4 rounded-xl bg-slate-800/60 border border-slate-700 space-y-2">
+                    <h4 class="text-xs font-bold text-slate-200">West Tulsa HF Sinclair Strike (EF-3 Tornado)</h4>
+                    <p class="text-xs text-slate-400">Halts 125,000 bpd refinery loading racks during severe Oklahoma tornado outbreak.</p>
+                    <div class="text-sm font-extrabold text-red-400">+ $0.173/gal ({{TULSA_SHOCK_TORNADO_PCT}})</div>
+                </div>
+                <div class="p-4 rounded-xl bg-slate-800/60 border border-slate-700 space-y-2">
+                    <h4 class="text-xs font-bold text-slate-200">Payne County (OKZ066) Sub-Zero Freeze</h4>
+                    <p class="text-xs text-slate-400">Cushing freeze warning disrupts crude tank farm pumping velocity across PADD 2.</p>
+                    <div class="text-sm font-extrabold text-red-400">+ $0.145/gal ({{TULSA_SHOCK_FREEZE_PCT}})</div>
+                </div>
+                <div class="p-4 rounded-xl bg-slate-800/60 border border-slate-700 space-y-2">
+                    <h4 class="text-xs font-bold text-slate-200">Keystone Pipeline Delivery Feeder Cut</h4>
+                    <p class="text-xs text-slate-400">Temporary Canadian crude influx drop into Cushing storage hub.</p>
+                    <div class="text-sm font-extrabold text-red-400">+ $0.173/gal ({{TULSA_SHOCK_KEYSTONE_PCT}})</div>
+                </div>
+            </div>
+        </div>
+
     </main>
 
-    <footer class="border-t border-slate-800 bg-slate-900/60 py-6 text-center text-xs text-slate-500">
-        <p>Project <strong class="text-slate-400">midgley {get_model_version()}</strong> &bull; Released under Apache-2.0 License</p>
+    <footer class="border-t border-slate-800 bg-slate-900/60 py-6 mt-12 text-center text-xs text-slate-500">
+        Midgley Unleaded Gas Price Forecasting Engine &bull; Tulsa, OK Metro Calibration Agent
     </footer>
 
-    <script>
-        window.addEventListener('DOMContentLoaded', () => {
-            const ctx = document.getElementById('tulsaChart').getContext('2d');
-            new Chart(ctx, {
-                type: 'line',
-                data: {
-                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug'],
-                    datasets: [
-                        {
-                            label: 'Tulsa Retail Gas Actual ($/gal)',
-                            data: [3.45, 3.52, 3.60, 3.75, 3.85, 3.92, 3.88, 3.89],
-                            borderColor: '#10b981',
-                            backgroundColor: 'rgba(16, 185, 129, 0.1)',
-                            borderWidth: 2.5,
-                            fill: true
-                        },
-                        {
-                            label: '5-Day Model Forecast ($/gal)',
-                            data: [3.48, 3.50, 3.58, 3.72, 3.82, 3.90, 3.85, 3.78],
-                            borderColor: '#3b82f6',
-                            borderDash: [5, 5],
-                            borderWidth: 2,
-                            fill: false
-                        }
-                    ]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: {
-                        legend: { labels: { color: '#94a3b8' } }
-                    },
-                    scales: {
-                        x: { grid: { color: '#1e293b' }, ticks: { color: '#94a3b8' } },
-                        y: { grid: { color: '#1e293b' }, ticks: { color: '#94a3b8' } }
-                    }
-                }
-            });
-        });
-    </script>
 </body>
 </html>
-""".replace("{{NAV_TULSA}}", nav_tulsa).replace("PREFIX", rel_prefix).replace("{{TULSA_BASE}}", f"{prices_map['Tulsa_OK']['base']:.3f}").replace("{{TULSA_PRED}}", f"{prices_map['Tulsa_OK']['pred']:.3f}").replace("{{TULSA_TREND_TEXT}}", tulsa_trend_text).replace("{{TULSA_TREND_COLOR}}", tulsa_trend_color).replace("{{TULSA_MAE}}", get_mae_display('Tulsa_OK')).replace("{{TULSA_MAPE}}", accuracy_stats["overall_mape_str"]).replace("{{TULSA_RMSE}}", accuracy_stats["overall_rmse_str"]).replace("{{TULSA_HIT_RATE}}", get_hit_rate_display('Tulsa_OK')).replace("{{TULSA_SHOCK_TORNADO}}", f"{tul_base + 0.173:.3f}").replace("{{TULSA_SHOCK_FREEZE}}", f"{tul_base + 0.145:.3f}").replace("{{TULSA_SHOCK_KEYSTONE}}", f"{tul_base + 0.173:.3f}").replace("{{KATEX_MOBILE_CSS}}", KATEX_MOBILE_CSS).replace("{{ANALYTICS_SCRIPT}}", get_analytics_script()).replace("{{HEAD_META}}", head_meta_tulsa).replace("{{NARRATIVE_CARD}}", build_metro_narrative_card_html('Tulsa_OK', prices_map['Tulsa_OK']['base'], prices_map['Tulsa_OK']['pred'], logistics_hub="Cushing WTI Storage & West Tulsa HF Sinclair")).replace("{{FEATURE_ATTRIBUTION_CARD}}", build_component_attribution_card_html('Tulsa_OK', prices_map['Tulsa_OK']['base'], prices_map['Tulsa_OK']['pred'])).replace("{{REGIONAL_CARDS}}", render_regional_driver_cards_html('tulsa_ok'))
+""".replace("{{NAV_TULSA}}", nav_tulsa).replace("PREFIX", rel_prefix).replace("{{TULSA_BASE}}", f"{prices_map['Tulsa_OK']['base']:.3f}").replace("{{TULSA_PRED}}", f"{prices_map['Tulsa_OK']['pred']:.3f}").replace("{{TULSA_TREND_TEXT}}", tulsa_trend_text).replace("{{TULSA_TREND_COLOR}}", tulsa_trend_color).replace("{{TULSA_MAE}}", get_mae_display('Tulsa_OK')).replace("{{TULSA_MAPE}}", get_mape_display('Tulsa_OK')).replace("{{TULSA_RMSE}}", get_rmse_display('Tulsa_OK')).replace("{{TULSA_HIT_RATE}}", get_hit_rate_display('Tulsa_OK')).replace("{{TULSA_SHOCK_TORNADO_PCT}}", f"+{0.173 / tul_base * 100:.2f}%" if tul_base > 0 else "+0.00%").replace("{{TULSA_SHOCK_FREEZE_PCT}}", f"+{0.145 / tul_base * 100:.2f}%" if tul_base > 0 else "+0.00%").replace("{{TULSA_SHOCK_KEYSTONE_PCT}}", f"+{0.173 / tul_base * 100:.2f}%" if tul_base > 0 else "+0.00%").replace("{{KATEX_MOBILE_CSS}}", KATEX_MOBILE_CSS).replace("{{ANALYTICS_SCRIPT}}", get_analytics_script()).replace("{{HEAD_META}}", head_meta_tulsa).replace("{{HISTORY_CHART}}", build_metro_history_chart_html('Tulsa_OK', 'tulsaChart', 'Historical Tulsa Retail Prices vs. 5-Day Model Predictions', '#10b981', 'text-emerald-400', 'Historical Tulsa retail gas actual prices versus 5-day model forecast time series chart', history_df=df_hist)).replace("{{NARRATIVE_CARD}}", build_metro_narrative_card_html('Tulsa_OK', prices_map['Tulsa_OK']['base'], prices_map['Tulsa_OK']['pred'], logistics_hub="Cushing WTI Storage & West Tulsa HF Sinclair")).replace("{{FEATURE_ATTRIBUTION_CARD}}", build_component_attribution_card_html('Tulsa_OK', prices_map['Tulsa_OK']['base'], prices_map['Tulsa_OK']['pred'])).replace("{{REGIONAL_CARDS}}", render_regional_driver_cards_html('tulsa_ok'))
 
     with open(TULSA_PATH, "w", encoding="utf-8") as f:
         f.write(build_tulsa_html(""))
@@ -4042,100 +4104,44 @@ def generate_public_dashboard():
             </div>
         </div>
 
-        <!-- Historical Time-Series Chart -->
-        <div class="p-6 rounded-2xl bg-slate-900 border border-slate-800 space-y-4">
-            <h3 class="text-lg font-bold text-white flex items-center gap-2">
-                <i class="fa-solid fa-chart-line text-blue-400"></i> Historical Newark Retail Prices vs. 5-Day Model Predictions
-            </h3>
-            <div class="h-80 w-full">
-                <canvas id="newarkChart" role="img" aria-label="Historical Newark retail gas actual prices versus 5-day model forecast time series chart"></canvas>
-            </div>
-        </div>
-
-        <!-- Regional Counterfactual Scenario Shock Simulator -->
-        <div class="p-6 rounded-2xl bg-slate-900/80 border border-slate-800 space-y-4">
-            <h3 class="text-lg font-bold text-white flex items-center gap-2">
-                <i class="fa-solid fa-ship text-purple-400"></i> Regional Newark & Maritime Counterfactual Shock Scenarios
-            </h3>
-            <p class="text-xs text-slate-400">Estimated real-time Newark pump price impact under localized refinery, weather & maritime channel disruptions:</p>
-            
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
-                <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-2">
-                    <span class="text-xs font-semibold text-rose-400">PBF Delaware City Outage</span>
-                    <h4 class="text-sm font-semibold text-white">Fluid Catalytic Cracker Shutdown</h4>
-                    <p class="text-2xl font-bold text-rose-400">${{NEWARK_SHOCK_PBF}} <span class="text-xs font-normal text-rose-300">(+$0.185/gal)</span></p>
-                    <p class="text-xs text-slate-500">Halts 180,000 bpd refinery loading racks</p>
-                </div>
-
-                <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-2">
-                    <span class="text-xs font-semibold text-amber-400">C&D Canal Shoaling Detour</span>
-                    <h4 class="text-sm font-semibold text-white">Emergency 300 nm Delmarva Route</h4>
-                    <p class="text-2xl font-bold text-rose-400">${{NEWARK_SHOCK_CANAL}} <span class="text-xs font-normal text-rose-300">(+$0.097/gal)</span></p>
-                    <p class="text-xs text-slate-500">+35% marine barge freight rate surge</p>
-                </div>
-
-                <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-2">
-                    <span class="text-xs font-semibold text-blue-400">Delaware Bay Ice Lockout</span>
-                    <h4 class="text-sm font-semibold text-white">Big Stone Anchorage Lightering Freeze</h4>
-                    <p class="text-2xl font-bold text-rose-400">${{NEWARK_SHOCK_ICE}} <span class="text-xs font-normal text-rose-300">(+$0.112/gal)</span></p>
-                    <p class="text-xs text-slate-500">Delays foreign crude tanker discharge</p>
-                </div>
-            </div>
-        </div>
-
+        {{HISTORY_CHART}}
         {{NARRATIVE_CARD}}
         {{FEATURE_ATTRIBUTION_CARD}}
         {{REGIONAL_CARDS}}
 
+        <!-- Counterfactual Shock Scenario Simulations -->
+        <div class="p-6 rounded-2xl bg-slate-900 border border-slate-800 space-y-4">
+            <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                <i class="fa-solid fa-bolt text-blue-400"></i> Newark Regional Shock Scenario Simulations
+            </h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                <div class="p-4 rounded-xl bg-slate-800/60 border border-slate-700 space-y-2">
+                    <h4 class="text-xs font-bold text-slate-200">PBF Delaware City FCC Shutdown</h4>
+                    <p class="text-xs text-slate-400">Fluid Catalytic Cracker outage halts 180,000 bpd refinery loading racks.</p>
+                    <div class="text-sm font-extrabold text-red-400">+ $0.185/gal ({{NEWARK_SHOCK_PBF_PCT}})</div>
+                </div>
+                <div class="p-4 rounded-xl bg-slate-800/60 border border-slate-700 space-y-2">
+                    <h4 class="text-xs font-bold text-slate-200">C&amp;D Canal Shoaling Detour</h4>
+                    <p class="text-xs text-slate-400">Emergency 300 nm Delmarva route triggers +35% marine barge freight surge.</p>
+                    <div class="text-sm font-extrabold text-red-400">+ $0.097/gal ({{NEWARK_SHOCK_CANAL_PCT}})</div>
+                </div>
+                <div class="p-4 rounded-xl bg-slate-800/60 border border-slate-700 space-y-2">
+                    <h4 class="text-xs font-bold text-slate-200">Delaware Bay Ice Lockout</h4>
+                    <p class="text-xs text-slate-400">Big Stone Anchorage lightering freeze delays foreign crude tanker discharge.</p>
+                    <div class="text-sm font-extrabold text-red-400">+ $0.112/gal ({{NEWARK_SHOCK_ICE_PCT}})</div>
+                </div>
+            </div>
+        </div>
+
     </main>
 
-    <footer class="border-t border-slate-800 bg-slate-900/60 py-6 text-center text-xs text-slate-500">
-        <p>Project <strong class="text-slate-400">midgley {get_model_version()}</strong> &bull; Released under Apache-2.0 License</p>
+    <footer class="border-t border-slate-800 bg-slate-900/60 py-6 mt-12 text-center text-xs text-slate-500">
+        Midgley Unleaded Gas Price Forecasting Engine &bull; Newark, DE Metro Calibration Agent
     </footer>
 
-    <script>
-        window.addEventListener('DOMContentLoaded', () => {
-            const ctx = document.getElementById('newarkChart').getContext('2d');
-            new Chart(ctx, {
-                type: 'line',
-                data: {
-                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug'],
-                    datasets: [
-                        {
-                            label: 'Newark Retail Gas Actual ($/gal)',
-                            data: [3.10, 3.18, 3.25, 3.32, 3.40, 3.45, 3.38, 3.35],
-                            borderColor: '#3b82f6',
-                            backgroundColor: 'rgba(59, 130, 246, 0.1)',
-                            borderWidth: 2.5,
-                            fill: true
-                        },
-                        {
-                            label: '5-Day Model Forecast ($/gal)',
-                            data: [3.12, 3.16, 3.22, 3.30, 3.38, 3.42, 3.34, 3.25],
-                            borderColor: '#10b981',
-                            borderDash: [5, 5],
-                            borderWidth: 2,
-                            fill: false
-                        }
-                    ]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: {
-                        legend: { labels: { color: '#94a3b8' } }
-                    },
-                    scales: {
-                        x: { grid: { color: '#1e293b' }, ticks: { color: '#94a3b8' } },
-                        y: { grid: { color: '#1e293b' }, ticks: { color: '#94a3b8' } }
-                    }
-                }
-            });
-        });
-    </script>
 </body>
 </html>
-""".replace("{{NAV_NEWARK}}", nav_newark).replace("PREFIX", rel_prefix).replace("{{NEWARK_BASE}}", f"{prices_map['Newark_DE']['base']:.3f}").replace("{{NEWARK_PRED}}", f"{prices_map['Newark_DE']['pred']:.3f}").replace("{{NEWARK_TREND_TEXT}}", new_trend_text).replace("{{NEWARK_TREND_COLOR}}", new_trend_color).replace("{{NEWARK_MAE}}", get_mae_display('Newark_DE')).replace("{{NEWARK_MAPE}}", accuracy_stats["overall_mape_str"]).replace("{{NEWARK_RMSE}}", accuracy_stats["overall_rmse_str"]).replace("{{NEWARK_HIT_RATE}}", get_hit_rate_display('Newark_DE')).replace("{{NEWARK_SHOCK_PBF}}", f"{new_base + 0.185:.3f}").replace("{{NEWARK_SHOCK_CANAL}}", f"{new_base + 0.097:.3f}").replace("{{NEWARK_SHOCK_ICE}}", f"{new_base + 0.112:.3f}").replace("{{KATEX_MOBILE_CSS}}", KATEX_MOBILE_CSS).replace("{{ANALYTICS_SCRIPT}}", get_analytics_script()).replace("{{HEAD_META}}", head_meta_newark).replace("{{NARRATIVE_CARD}}", build_metro_narrative_card_html('Newark_DE', prices_map['Newark_DE']['base'], prices_map['Newark_DE']['pred'], logistics_hub="Delaware City Refinery & PADD 1B Harbor")).replace("{{FEATURE_ATTRIBUTION_CARD}}", build_component_attribution_card_html('Newark_DE', prices_map['Newark_DE']['base'], prices_map['Newark_DE']['pred'])).replace("{{REGIONAL_CARDS}}", render_regional_driver_cards_html('newark_de'))
+""".replace("{{NAV_NEWARK}}", nav_newark).replace("PREFIX", rel_prefix).replace("{{NEWARK_BASE}}", f"{prices_map['Newark_DE']['base']:.3f}").replace("{{NEWARK_PRED}}", f"{prices_map['Newark_DE']['pred']:.3f}").replace("{{NEWARK_TREND_TEXT}}", new_trend_text).replace("{{NEWARK_TREND_COLOR}}", new_trend_color).replace("{{NEWARK_MAE}}", get_mae_display('Newark_DE')).replace("{{NEWARK_MAPE}}", get_mape_display('Newark_DE')).replace("{{NEWARK_RMSE}}", get_rmse_display('Newark_DE')).replace("{{NEWARK_HIT_RATE}}", get_hit_rate_display('Newark_DE')).replace("{{NEWARK_SHOCK_PBF_PCT}}", f"+{0.185 / new_base * 100:.2f}%" if new_base > 0 else "+0.00%").replace("{{NEWARK_SHOCK_CANAL_PCT}}", f"+{0.097 / new_base * 100:.2f}%" if new_base > 0 else "+0.00%").replace("{{NEWARK_SHOCK_ICE_PCT}}", f"+{0.112 / new_base * 100:.2f}%" if new_base > 0 else "+0.00%").replace("{{KATEX_MOBILE_CSS}}", KATEX_MOBILE_CSS).replace("{{ANALYTICS_SCRIPT}}", get_analytics_script()).replace("{{HEAD_META}}", head_meta_newark).replace("{{HISTORY_CHART}}", build_metro_history_chart_html('Newark_DE', 'newarkChart', 'Historical Newark Retail Prices vs. 5-Day Model Predictions', '#3b82f6', 'text-blue-400', 'Historical Newark retail gas actual prices versus 5-day model forecast time series chart', history_df=df_hist)).replace("{{NARRATIVE_CARD}}", build_metro_narrative_card_html('Newark_DE', prices_map['Newark_DE']['base'], prices_map['Newark_DE']['pred'], logistics_hub="Delaware City Refinery & PADD 1B Harbor")).replace("{{FEATURE_ATTRIBUTION_CARD}}", build_component_attribution_card_html('Newark_DE', prices_map['Newark_DE']['base'], prices_map['Newark_DE']['pred'])).replace("{{REGIONAL_CARDS}}", render_regional_driver_cards_html('newark_de'))
 
     with open(NEWARK_PATH, "w", encoding="utf-8") as f:
         f.write(build_newark_html(""))
@@ -4259,114 +4265,49 @@ def generate_public_dashboard():
             </div>
         </div>
 
-        <!-- Historical Time-Series Chart -->
-        <div class="p-6 rounded-2xl bg-slate-900 border border-slate-800 space-y-4">
-            <h3 class="text-lg font-bold text-white flex items-center gap-2">
-                <i class="fa-solid fa-chart-line text-purple-400"></i> Historical Ohio vs. Kentucky Retail Gas & RBOB Futures
-            </h3>
-            <div class="h-80 w-full">
-                <canvas id="cincinnatiChart" role="img" aria-label="Historical Ohio vs Kentucky retail gas actual prices versus 5-day model forecast time series chart"></canvas>
-            </div>
-        </div>
-
-        <!-- Regional Counterfactual Scenario Shock Simulator -->
-        <div class="p-6 rounded-2xl bg-slate-900/80 border border-slate-800 space-y-4">
-            <h3 class="text-lg font-bold text-white flex items-center gap-2">
-                <i class="fa-solid fa-ship text-purple-400"></i> Regional Refinery, River Logistics & Policy Shock Scenarios
-            </h3>
-            <p class="text-xs text-slate-400">Estimated real-time Cincinnati pump price impact under localized refinery, downriver Mississippi drought & tax shift events:</p>
-            
-            <div class="grid grid-cols-1 md:grid-cols-4 gap-4 pt-2">
-                <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-2">
-                    <span class="text-xs font-semibold text-rose-400">Catlettsburg Outage</span>
-                    <h4 class="text-sm font-semibold text-white">Marathon 291k bpd FCC Trip</h4>
-                    <p class="text-2xl font-bold text-rose-400">${{CIN_SHOCK_CATLETTSBURG}} <span class="text-xs font-normal text-rose-300">(+$0.165/gal)</span></p>
-                    <p class="text-xs text-slate-500">Tightens Ohio Valley rack loading</p>
-                </div>
-
-                <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-2">
-                    <span class="text-xs font-semibold text-amber-400">Mississippi River Drought</span>
-                    <h4 class="text-sm font-semibold text-white">Cairo Confluence Low Water</h4>
-                    <p class="text-2xl font-bold text-rose-400">${{CIN_SHOCK_DROUGHT}} <span class="text-xs font-normal text-rose-300">(+$0.145/gal)</span></p>
-                    <p class="text-xs text-slate-500">-40% barge draft payload limit</p>
-                </div>
-
-                <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-2">
-                    <span class="text-xs font-semibold text-blue-400">Ohio River Lockout</span>
-                    <h4 class="text-sm font-semibold text-white">Markland Locks Ice Jam</h4>
-                    <p class="text-2xl font-bold text-rose-400">${{CIN_SHOCK_LOCKOUT}} <span class="text-xs font-normal text-rose-300">(+$0.112/gal)</span></p>
-                    <p class="text-xs text-slate-500">Forces expensive rail transport</p>
-                </div>
-
-                <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-2">
-                    <span class="text-xs font-semibold text-purple-400">Gas Tax Increase</span>
-                    <h4 class="text-sm font-semibold text-white">Ohio Fuel Tax Hike (+3.5¢)</h4>
-                    <p class="text-2xl font-bold text-purple-400">${{CIN_SHOCK_TAX}} <span class="text-xs font-normal text-purple-300">(+$0.035/gal)</span></p>
-                    <p class="text-xs text-slate-500">Expands cross-river price gap</p>
-                </div>
-            </div>
-        </div>
-
+        {{HISTORY_CHART}}
         {{NARRATIVE_CARD}}
         {{FEATURE_ATTRIBUTION_CARD}}
         {{REGIONAL_CARDS}}
 
+        <!-- Counterfactual Shock Scenario Simulations -->
+        <div class="p-6 rounded-2xl bg-slate-900 border border-slate-800 space-y-4">
+            <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                <i class="fa-solid fa-bolt text-purple-400"></i> Cincinnati Regional Shock Scenario Simulations
+            </h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="p-4 rounded-xl bg-slate-800/60 border border-slate-700 space-y-2">
+                    <h4 class="text-xs font-bold text-slate-200">Catlettsburg 291k bpd FCC Trip</h4>
+                    <p class="text-xs text-slate-400">Marathon Catlettsburg refinery outage tightens Ohio Valley rack loading.</p>
+                    <div class="text-sm font-extrabold text-red-400">+ $0.165/gal ({{CIN_SHOCK_CATLETTSBURG_PCT}})</div>
+                </div>
+                <div class="p-4 rounded-xl bg-slate-800/60 border border-slate-700 space-y-2">
+                    <h4 class="text-xs font-bold text-slate-200">Mississippi River Drought (Cairo)</h4>
+                    <p class="text-xs text-slate-400">Cairo confluence low water enforces -40% barge draft payload limit.</p>
+                    <div class="text-sm font-extrabold text-red-400">+ $0.145/gal ({{CIN_SHOCK_DROUGHT_PCT}})</div>
+                </div>
+                <div class="p-4 rounded-xl bg-slate-800/60 border border-slate-700 space-y-2">
+                    <h4 class="text-xs font-bold text-slate-200">Markland Locks Ice Jam</h4>
+                    <p class="text-xs text-slate-400">Ohio River navigation lockout forces expensive rail transport.</p>
+                    <div class="text-sm font-extrabold text-red-400">+ $0.112/gal ({{CIN_SHOCK_LOCKOUT_PCT}})</div>
+                </div>
+                <div class="p-4 rounded-xl bg-slate-800/60 border border-slate-700 space-y-2">
+                    <h4 class="text-xs font-bold text-slate-200">Ohio Fuel Tax Hike (+3.5&cent;)</h4>
+                    <p class="text-xs text-slate-400">State motor fuel excise increase expands OH/KY cross-river price gap.</p>
+                    <div class="text-sm font-extrabold text-red-400">+ $0.035/gal ({{CIN_SHOCK_TAX_PCT}})</div>
+                </div>
+            </div>
+        </div>
+
     </main>
 
-    <footer class="border-t border-slate-800 bg-slate-900/60 py-6 text-center text-xs text-slate-500">
-        <p>Project <strong class="text-slate-400">midgley {get_model_version()}</strong> &bull; Released under Apache-2.0 License</p>
+    <footer class="border-t border-slate-800 bg-slate-900/60 py-6 mt-12 text-center text-xs text-slate-500">
+        Midgley Unleaded Gas Price Forecasting Engine &bull; Cincinnati, OH/KY Metro Calibration Agent
     </footer>
 
-    <script>
-        window.addEventListener('DOMContentLoaded', () => {
-            const ctx = document.getElementById('cincinnatiChart').getContext('2d');
-            new Chart(ctx, {
-                type: 'line',
-                data: {
-                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug'],
-                    datasets: [
-                        {
-                            label: 'Cincinnati OH Retail Actual ($/gal)',
-                            data: [3.20, 3.28, 3.35, 3.42, 3.50, 3.55, 3.48, 3.45],
-                            borderColor: '#a855f7',
-                            backgroundColor: 'rgba(168, 85, 247, 0.1)',
-                            borderWidth: 2.5,
-                            fill: true
-                        },
-                        {
-                            label: 'Northern KY Retail Actual ($/gal)',
-                            data: [3.08, 3.16, 3.22, 3.30, 3.38, 3.42, 3.35, 3.325],
-                            borderColor: '#3b82f6',
-                            borderWidth: 2,
-                            fill: false
-                        },
-                        {
-                            label: '5-Day Model Forecast ($/gal)',
-                            data: [3.22, 3.26, 3.32, 3.40, 3.48, 3.52, 3.44, 3.35],
-                            borderColor: '#10b981',
-                            borderDash: [5, 5],
-                            borderWidth: 2,
-                            fill: false
-                        }
-                    ]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: {
-                        legend: { labels: { color: '#94a3b8' } }
-                    },
-                    scales: {
-                        x: { grid: { color: '#1e293b' }, ticks: { color: '#94a3b8' } },
-                        y: { grid: { color: '#1e293b' }, ticks: { color: '#94a3b8' } }
-                    }
-                }
-            });
-        });
-    </script>
 </body>
 </html>
-""".replace("{{NAV_CINCINNATI}}", nav_cincinnati).replace("PREFIX", rel_prefix).replace("{{CIN_OH_BASE}}", f"{prices_map['Cincinnati_OH']['base']:.3f}").replace("{{CIN_OH_PRED}}", f"{prices_map['Cincinnati_OH']['pred']:.3f}").replace("{{CIN_KY_BASE}}", f"{prices_map['Cincinnati_KY']['base']:.3f}").replace("{{CIN_KY_PRED}}", f"{prices_map['Cincinnati_KY']['pred']:.3f}").replace("{{CINCINNATI_MAE}}", get_mae_display('cincinnati_oh')).replace("{{CINCINNATI_MAPE}}", get_mape_display('cincinnati_oh')).replace("{{CINCINNATI_RMSE}}", get_rmse_display('cincinnati_oh')).replace("{{CINCINNATI_HIT_RATE}}", get_hit_rate_display('cincinnati_oh')).replace("{{CIN_SHOCK_CATLETTSBURG}}", f"{cin_base + 0.165:.3f}").replace("{{CIN_SHOCK_DROUGHT}}", f"{cin_base + 0.145:.3f}").replace("{{CIN_SHOCK_LOCKOUT}}", f"{cin_base + 0.112:.3f}").replace("{{CIN_SHOCK_TAX}}", f"{cin_base + 0.035:.3f}").replace("{{KATEX_MOBILE_CSS}}", KATEX_MOBILE_CSS).replace("{{ANALYTICS_SCRIPT}}", get_analytics_script()).replace("{{HEAD_META}}", head_meta_cincinnati).replace("{{NARRATIVE_CARD}}", build_metro_narrative_card_html('Cincinnati_OH', prices_map['Cincinnati_OH']['base'], prices_map['Cincinnati_OH']['pred'], logistics_hub="Catlettsburg Refinery & Ohio River Tow Navigation")).replace("{{FEATURE_ATTRIBUTION_CARD}}", build_component_attribution_card_html('Cincinnati_OH', prices_map['Cincinnati_OH']['base'], prices_map['Cincinnati_OH']['pred'])).replace("{{REGIONAL_CARDS}}", render_regional_driver_cards_html('cincinnati_oh'))
+""".replace("{{NAV_CINCINNATI}}", nav_cincinnati).replace("PREFIX", rel_prefix).replace("{{CIN_OH_BASE}}", f"{prices_map['Cincinnati_OH']['base']:.3f}").replace("{{CIN_OH_PRED}}", f"{prices_map['Cincinnati_OH']['pred']:.3f}").replace("{{CIN_KY_BASE}}", f"{prices_map['Cincinnati_KY']['base']:.3f}").replace("{{CIN_KY_PRED}}", f"{prices_map['Cincinnati_KY']['pred']:.3f}").replace("{{CINCINNATI_MAE}}", get_mae_display('cincinnati_oh')).replace("{{CINCINNATI_MAPE}}", get_mape_display('cincinnati_oh')).replace("{{CINCINNATI_RMSE}}", get_rmse_display('cincinnati_oh')).replace("{{CINCINNATI_HIT_RATE}}", get_hit_rate_display('cincinnati_oh')).replace("{{CIN_SHOCK_CATLETTSBURG_PCT}}", f"+{0.165 / cin_base * 100:.2f}%" if cin_base > 0 else "+0.00%").replace("{{CIN_SHOCK_DROUGHT_PCT}}", f"+{0.145 / cin_base * 100:.2f}%" if cin_base > 0 else "+0.00%").replace("{{CIN_SHOCK_LOCKOUT_PCT}}", f"+{0.112 / cin_base * 100:.2f}%" if cin_base > 0 else "+0.00%").replace("{{CIN_SHOCK_TAX_PCT}}", f"+{0.035 / cin_base * 100:.2f}%" if cin_base > 0 else "+0.00%").replace("{{KATEX_MOBILE_CSS}}", KATEX_MOBILE_CSS).replace("{{ANALYTICS_SCRIPT}}", get_analytics_script()).replace("{{HEAD_META}}", head_meta_cincinnati).replace("{{HISTORY_CHART}}", build_metro_history_chart_html('Cincinnati_OH', 'cincinnatiChart', 'Historical Ohio vs. Kentucky Retail Gas & 5-Day Model Forecast', '#a855f7', 'text-purple-400', 'Historical Ohio vs Kentucky retail gas actual prices versus 5-day model forecast time series chart', history_df=df_hist, secondary_region_id='Cincinnati_KY', secondary_label='Northern KY Retail Actual ($/gal)')).replace("{{NARRATIVE_CARD}}", build_metro_narrative_card_html('Cincinnati_OH', prices_map['Cincinnati_OH']['base'], prices_map['Cincinnati_OH']['pred'], logistics_hub="Catlettsburg Refinery & Ohio River Tow Navigation")).replace("{{FEATURE_ATTRIBUTION_CARD}}", build_component_attribution_card_html('Cincinnati_OH', prices_map['Cincinnati_OH']['base'], prices_map['Cincinnati_OH']['pred'])).replace("{{REGIONAL_CARDS}}", render_regional_driver_cards_html('cincinnati_oh'))
 
     with open(CINCINNATI_PATH, "w", encoding="utf-8") as f:
         f.write(build_cincinnati_html(""))
@@ -4507,6 +4448,7 @@ def generate_public_dashboard():
             </div>
         </div>
 
+        {{HISTORY_CHART}}
         {{NARRATIVE_CARD}}
         {{FEATURE_ATTRIBUTION_CARD}}
         {{REGIONAL_CARDS}}
@@ -4543,7 +4485,7 @@ def generate_public_dashboard():
 
 </body>
 </html>
-""".replace("{{NAV_CHARLOTTE}}", nav_charlotte).replace("PREFIX", rel_prefix).replace("{{CHARLOTTE_BASE}}", f"{prices_map['Charlotte_NC']['base']:.3f}").replace("{{CHARLOTTE_PRED}}", f"{prices_map['Charlotte_NC']['pred']:.3f}").replace("{{CHARLOTTE_TREND_TEXT}}", clt_trend_text).replace("{{CHARLOTTE_TREND_COLOR}}", clt_trend_color).replace("{{CHARLOTTE_MAE}}", get_mae_display('charlotte_nc')).replace("{{CHARLOTTE_MAPE}}", get_mape_display('charlotte_nc')).replace("{{CHARLOTTE_RMSE}}", get_rmse_display('charlotte_nc')).replace("{{CHARLOTTE_HIT_RATE}}", get_hit_rate_display('charlotte_nc')).replace("{{KATEX_MOBILE_CSS}}", KATEX_MOBILE_CSS).replace("{{ANALYTICS_SCRIPT}}", get_analytics_script()).replace("{{HEAD_META}}", head_meta_charlotte).replace("{{NARRATIVE_CARD}}", build_metro_narrative_card_html('Charlotte_NC', prices_map['Charlotte_NC']['base'], prices_map['Charlotte_NC']['pred'], logistics_hub="Colonial & Plantation Pipeline Paw Creek Terminal")).replace("{{FEATURE_ATTRIBUTION_CARD}}", build_component_attribution_card_html('Charlotte_NC', prices_map['Charlotte_NC']['base'], prices_map['Charlotte_NC']['pred'])).replace("{{REGIONAL_CARDS}}", render_regional_driver_cards_html('charlotte_nc'))
+""".replace("{{NAV_CHARLOTTE}}", nav_charlotte).replace("PREFIX", rel_prefix).replace("{{CHARLOTTE_BASE}}", f"{prices_map['Charlotte_NC']['base']:.3f}").replace("{{CHARLOTTE_PRED}}", f"{prices_map['Charlotte_NC']['pred']:.3f}").replace("{{CHARLOTTE_TREND_TEXT}}", clt_trend_text).replace("{{CHARLOTTE_TREND_COLOR}}", clt_trend_color).replace("{{CHARLOTTE_MAE}}", get_mae_display('charlotte_nc')).replace("{{CHARLOTTE_MAPE}}", get_mape_display('charlotte_nc')).replace("{{CHARLOTTE_RMSE}}", get_rmse_display('charlotte_nc')).replace("{{CHARLOTTE_HIT_RATE}}", get_hit_rate_display('charlotte_nc')).replace("{{KATEX_MOBILE_CSS}}", KATEX_MOBILE_CSS).replace("{{ANALYTICS_SCRIPT}}", get_analytics_script()).replace("{{HEAD_META}}", head_meta_charlotte).replace("{{HISTORY_CHART}}", build_metro_history_chart_html('Charlotte_NC', 'charlotteChart', 'Historical Charlotte Retail Prices vs. 5-Day Model Predictions', '#06b6d4', 'text-cyan-400', 'Historical Charlotte retail gas actual prices versus 5-day model forecast time series chart', history_df=df_hist)).replace("{{NARRATIVE_CARD}}", build_metro_narrative_card_html('Charlotte_NC', prices_map['Charlotte_NC']['base'], prices_map['Charlotte_NC']['pred'], logistics_hub="Colonial & Plantation Pipeline Paw Creek Terminal")).replace("{{FEATURE_ATTRIBUTION_CARD}}", build_component_attribution_card_html('Charlotte_NC', prices_map['Charlotte_NC']['base'], prices_map['Charlotte_NC']['pred'])).replace("{{REGIONAL_CARDS}}", render_regional_driver_cards_html('charlotte_nc'))
 
     with open(CHARLOTTE_PATH, "w", encoding="utf-8") as f:
         f.write(build_charlotte_html(""))
@@ -4639,6 +4581,7 @@ def generate_public_dashboard():
             </div>
         </div>
 
+        {{HISTORY_CHART}}
         {{NARRATIVE_CARD}}
         {{FEATURE_ATTRIBUTION_CARD}}
         {{REGIONAL_CARDS}}
@@ -4675,7 +4618,7 @@ def generate_public_dashboard():
 
 </body>
 </html>
-""".replace("{{NAV_PORT_ST_LUCIE}}", nav_port_st_lucie).replace("PREFIX", rel_prefix).replace("{{PSL_BASE}}", f"{prices_map['Port_St_Lucie_FL']['base']:.3f}").replace("{{PSL_PRED}}", f"{prices_map['Port_St_Lucie_FL']['pred']:.3f}").replace("{{PSL_TREND_TEXT}}", psl_trend_text).replace("{{PSL_TREND_COLOR}}", psl_trend_color).replace("{{PORT_ST_LUCIE_MAE}}", get_mae_display('port_st_lucie_fl')).replace("{{PORT_ST_LUCIE_MAPE}}", get_mape_display('port_st_lucie_fl')).replace("{{PORT_ST_LUCIE_RMSE}}", get_rmse_display('port_st_lucie_fl')).replace("{{PORT_ST_LUCIE_HIT_RATE}}", get_hit_rate_display('port_st_lucie_fl')).replace("{{KATEX_MOBILE_CSS}}", KATEX_MOBILE_CSS).replace("{{ANALYTICS_SCRIPT}}", get_analytics_script()).replace("{{HEAD_META}}", head_meta_port_st_lucie).replace("{{NARRATIVE_CARD}}", build_metro_narrative_card_html('Port_St_Lucie_FL', prices_map['Port_St_Lucie_FL']['base'], prices_map['Port_St_Lucie_FL']['pred'], logistics_hub="Port Everglades Marine Offloading & Waterborne Freight")).replace("{{FEATURE_ATTRIBUTION_CARD}}", build_component_attribution_card_html('Port_St_Lucie_FL', prices_map['Port_St_Lucie_FL']['base'], prices_map['Port_St_Lucie_FL']['pred'])).replace("{{REGIONAL_CARDS}}", render_regional_driver_cards_html('port_st_lucie_fl'))
+""".replace("{{NAV_PORT_ST_LUCIE}}", nav_port_st_lucie).replace("PREFIX", rel_prefix).replace("{{PSL_BASE}}", f"{prices_map['Port_St_Lucie_FL']['base']:.3f}").replace("{{PSL_PRED}}", f"{prices_map['Port_St_Lucie_FL']['pred']:.3f}").replace("{{PSL_TREND_TEXT}}", psl_trend_text).replace("{{PSL_TREND_COLOR}}", psl_trend_color).replace("{{PORT_ST_LUCIE_MAE}}", get_mae_display('port_st_lucie_fl')).replace("{{PORT_ST_LUCIE_MAPE}}", get_mape_display('port_st_lucie_fl')).replace("{{PORT_ST_LUCIE_RMSE}}", get_rmse_display('port_st_lucie_fl')).replace("{{PORT_ST_LUCIE_HIT_RATE}}", get_hit_rate_display('port_st_lucie_fl')).replace("{{KATEX_MOBILE_CSS}}", KATEX_MOBILE_CSS).replace("{{ANALYTICS_SCRIPT}}", get_analytics_script()).replace("{{HEAD_META}}", head_meta_port_st_lucie).replace("{{HISTORY_CHART}}", build_metro_history_chart_html('Port_St_Lucie_FL', 'portStLucieChart', 'Historical Port St. Lucie Retail Prices vs. 5-Day Model Predictions', '#14b8a6', 'text-teal-400', 'Historical Port St. Lucie retail gas actual prices versus 5-day model forecast time series chart', history_df=df_hist)).replace("{{NARRATIVE_CARD}}", build_metro_narrative_card_html('Port_St_Lucie_FL', prices_map['Port_St_Lucie_FL']['base'], prices_map['Port_St_Lucie_FL']['pred'], logistics_hub="Port Everglades Marine Offloading & Waterborne Freight")).replace("{{FEATURE_ATTRIBUTION_CARD}}", build_component_attribution_card_html('Port_St_Lucie_FL', prices_map['Port_St_Lucie_FL']['base'], prices_map['Port_St_Lucie_FL']['pred'])).replace("{{REGIONAL_CARDS}}", render_regional_driver_cards_html('port_st_lucie_fl'))
 
     os.makedirs(PORT_ST_LUCIE_SUB_DIR, exist_ok=True)
     with open(PORT_ST_LUCIE_PATH, "w", encoding="utf-8") as f:
@@ -4772,6 +4715,7 @@ def generate_public_dashboard():
             </div>
         </div>
 
+        {{HISTORY_CHART}}
         {{NARRATIVE_CARD}}
         {{FEATURE_ATTRIBUTION_CARD}}
         {{REGIONAL_CARDS}}
@@ -4808,7 +4752,7 @@ def generate_public_dashboard():
 
 </body>
 </html>
-""".replace("{{NAV_CHICAGO}}", nav_chicago).replace("PREFIX", rel_prefix).replace("{{CHICAGO_BASE}}", f"{prices_map['Chicago_IL']['base']:.3f}").replace("{{CHICAGO_PRED}}", f"{prices_map['Chicago_IL']['pred']:.3f}").replace("{{CHICAGO_TREND_TEXT}}", chi_trend_text).replace("{{CHICAGO_TREND_COLOR}}", chi_trend_color).replace("{{CHICAGO_MAE}}", get_mae_display('chicago_il')).replace("{{CHICAGO_MAPE}}", get_mape_display('chicago_il')).replace("{{CHICAGO_RMSE}}", get_rmse_display('chicago_il')).replace("{{CHICAGO_HIT_RATE}}", get_hit_rate_display('chicago_il')).replace("{{KATEX_MOBILE_CSS}}", KATEX_MOBILE_CSS).replace("{{ANALYTICS_SCRIPT}}", get_analytics_script()).replace("{{HEAD_META}}", head_meta_chicago).replace("{{NARRATIVE_CARD}}", build_metro_narrative_card_html('Chicago_IL', prices_map['Chicago_IL']['base'], prices_map['Chicago_IL']['pred'], logistics_hub="BP Whiting (435 kbpd) & CITGO Lemont (177 kbpd) Refining Complex")).replace("{{FEATURE_ATTRIBUTION_CARD}}", build_component_attribution_card_html('Chicago_IL', prices_map['Chicago_IL']['base'], prices_map['Chicago_IL']['pred'])).replace("{{REGIONAL_CARDS}}", render_regional_driver_cards_html('chicago_il'))
+""".replace("{{NAV_CHICAGO}}", nav_chicago).replace("PREFIX", rel_prefix).replace("{{CHICAGO_BASE}}", f"{prices_map['Chicago_IL']['base']:.3f}").replace("{{CHICAGO_PRED}}", f"{prices_map['Chicago_IL']['pred']:.3f}").replace("{{CHICAGO_TREND_TEXT}}", chi_trend_text).replace("{{CHICAGO_TREND_COLOR}}", chi_trend_color).replace("{{CHICAGO_MAE}}", get_mae_display('chicago_il')).replace("{{CHICAGO_MAPE}}", get_mape_display('chicago_il')).replace("{{CHICAGO_RMSE}}", get_rmse_display('chicago_il')).replace("{{CHICAGO_HIT_RATE}}", get_hit_rate_display('chicago_il')).replace("{{KATEX_MOBILE_CSS}}", KATEX_MOBILE_CSS).replace("{{ANALYTICS_SCRIPT}}", get_analytics_script()).replace("{{HEAD_META}}", head_meta_chicago).replace("{{HISTORY_CHART}}", build_metro_history_chart_html('Chicago_IL', 'chicagoChart', 'Historical Chicago Retail Prices vs. 5-Day Model Predictions', '#0ea5e9', 'text-sky-400', 'Historical Chicago retail gas actual prices versus 5-day model forecast time series chart', history_df=df_hist)).replace("{{NARRATIVE_CARD}}", build_metro_narrative_card_html('Chicago_IL', prices_map['Chicago_IL']['base'], prices_map['Chicago_IL']['pred'], logistics_hub="BP Whiting (435 kbpd) & CITGO Lemont (177 kbpd) Refining Complex")).replace("{{FEATURE_ATTRIBUTION_CARD}}", build_component_attribution_card_html('Chicago_IL', prices_map['Chicago_IL']['base'], prices_map['Chicago_IL']['pred'])).replace("{{REGIONAL_CARDS}}", render_regional_driver_cards_html('chicago_il'))
 
     os.makedirs(CHICAGO_SUB_DIR, exist_ok=True)
     with open(CHICAGO_PATH, "w", encoding="utf-8") as f:
@@ -4905,6 +4849,7 @@ def generate_public_dashboard():
             </div>
         </div>
 
+        {{HISTORY_CHART}}
         {{NARRATIVE_CARD}}
         {{FEATURE_ATTRIBUTION_CARD}}
         {{REGIONAL_CARDS}}
@@ -4941,7 +4886,7 @@ def generate_public_dashboard():
 
 </body>
 </html>
-""".replace("{{NAV_HOUSTON}}", nav_houston).replace("PREFIX", rel_prefix).replace("{{HOUSTON_BASE}}", f"{prices_map['Houston_TX']['base']:.3f}").replace("{{HOUSTON_PRED}}", f"{prices_map['Houston_TX']['pred']:.3f}").replace("{{HOUSTON_TREND_TEXT}}", hou_trend_text).replace("{{HOUSTON_TREND_COLOR}}", hou_trend_color).replace("{{HOUSTON_MAE}}", get_mae_display('houston_tx')).replace("{{HOUSTON_MAPE}}", get_mape_display('houston_tx')).replace("{{HOUSTON_RMSE}}", get_rmse_display('houston_tx')).replace("{{HOUSTON_HIT_RATE}}", get_hit_rate_display('houston_tx')).replace("{{KATEX_MOBILE_CSS}}", KATEX_MOBILE_CSS).replace("{{ANALYTICS_SCRIPT}}", get_analytics_script()).replace("{{HEAD_META}}", head_meta_houston).replace("{{NARRATIVE_CARD}}", build_metro_narrative_card_html('Houston_TX', prices_map['Houston_TX']['base'], prices_map['Houston_TX']['pred'], logistics_hub="ExxonMobil Baytown (560 kbpd) & Motiva Port Arthur (630 kbpd) Refining Complex")).replace("{{FEATURE_ATTRIBUTION_CARD}}", build_component_attribution_card_html('Houston_TX', prices_map['Houston_TX']['base'], prices_map['Houston_TX']['pred'])).replace("{{REGIONAL_CARDS}}", render_regional_driver_cards_html('houston_tx'))
+""".replace("{{NAV_HOUSTON}}", nav_houston).replace("PREFIX", rel_prefix).replace("{{HOUSTON_BASE}}", f"{prices_map['Houston_TX']['base']:.3f}").replace("{{HOUSTON_PRED}}", f"{prices_map['Houston_TX']['pred']:.3f}").replace("{{HOUSTON_TREND_TEXT}}", hou_trend_text).replace("{{HOUSTON_TREND_COLOR}}", hou_trend_color).replace("{{HOUSTON_MAE}}", get_mae_display('houston_tx')).replace("{{HOUSTON_MAPE}}", get_mape_display('houston_tx')).replace("{{HOUSTON_RMSE}}", get_rmse_display('houston_tx')).replace("{{HOUSTON_HIT_RATE}}", get_hit_rate_display('houston_tx')).replace("{{KATEX_MOBILE_CSS}}", KATEX_MOBILE_CSS).replace("{{ANALYTICS_SCRIPT}}", get_analytics_script()).replace("{{HEAD_META}}", head_meta_houston).replace("{{HISTORY_CHART}}", build_metro_history_chart_html('Houston_TX', 'houstonChart', 'Historical Houston Retail Prices vs. 5-Day Model Predictions', '#f59e0b', 'text-amber-400', 'Historical Houston retail gas actual prices versus 5-day model forecast time series chart', history_df=df_hist)).replace("{{NARRATIVE_CARD}}", build_metro_narrative_card_html('Houston_TX', prices_map['Houston_TX']['base'], prices_map['Houston_TX']['pred'], logistics_hub="ExxonMobil Baytown (560 kbpd) & Motiva Port Arthur (630 kbpd) Refining Complex")).replace("{{FEATURE_ATTRIBUTION_CARD}}", build_component_attribution_card_html('Houston_TX', prices_map['Houston_TX']['base'], prices_map['Houston_TX']['pred'])).replace("{{REGIONAL_CARDS}}", render_regional_driver_cards_html('houston_tx'))
 
     os.makedirs(HOUSTON_SUB_DIR, exist_ok=True)
     with open(HOUSTON_PATH, "w", encoding="utf-8") as f:
@@ -5038,6 +4983,7 @@ def generate_public_dashboard():
             </div>
         </div>
 
+        {{HISTORY_CHART}}
         {{NARRATIVE_CARD}}
         {{FEATURE_ATTRIBUTION_CARD}}
         {{REGIONAL_CARDS}}
@@ -5074,7 +5020,7 @@ def generate_public_dashboard():
 
 </body>
 </html>
-""".replace("{{NAV_LOS_ANGELES}}", nav_la).replace("PREFIX", rel_prefix).replace("{{LA_BASE}}", f"{prices_map['Los_Angeles_CA']['base']:.3f}").replace("{{LA_PRED}}", f"{prices_map['Los_Angeles_CA']['pred']:.3f}").replace("{{LA_TREND_TEXT}}", la_trend_text).replace("{{LA_TREND_COLOR}}", la_trend_color).replace("{{LA_MAE}}", get_mae_display('los_angeles_ca')).replace("{{LA_MAPE}}", get_mape_display('los_angeles_ca')).replace("{{LA_RMSE}}", get_rmse_display('los_angeles_ca')).replace("{{LA_HIT_RATE}}", get_hit_rate_display('los_angeles_ca')).replace("{{KATEX_MOBILE_CSS}}", KATEX_MOBILE_CSS).replace("{{ANALYTICS_SCRIPT}}", get_analytics_script()).replace("{{HEAD_META}}", head_meta_la).replace("{{NARRATIVE_CARD}}", build_metro_narrative_card_html('Los_Angeles_CA', prices_map['Los_Angeles_CA']['base'], prices_map['Los_Angeles_CA']['pred'], logistics_hub="Marathon Carson/Wilmington (363 kbpd), Chevron El Segundo (269 kbpd) & PBF Torrance (166 kbpd) CaRFG Complex")).replace("{{FEATURE_ATTRIBUTION_CARD}}", build_component_attribution_card_html('Los_Angeles_CA', prices_map['Los_Angeles_CA']['base'], prices_map['Los_Angeles_CA']['pred'])).replace("{{REGIONAL_CARDS}}", render_regional_driver_cards_html('los_angeles_ca'))
+""".replace("{{NAV_LOS_ANGELES}}", nav_la).replace("PREFIX", rel_prefix).replace("{{LA_BASE}}", f"{prices_map['Los_Angeles_CA']['base']:.3f}").replace("{{LA_PRED}}", f"{prices_map['Los_Angeles_CA']['pred']:.3f}").replace("{{LA_TREND_TEXT}}", la_trend_text).replace("{{LA_TREND_COLOR}}", la_trend_color).replace("{{LA_MAE}}", get_mae_display('los_angeles_ca')).replace("{{LA_MAPE}}", get_mape_display('los_angeles_ca')).replace("{{LA_RMSE}}", get_rmse_display('los_angeles_ca')).replace("{{LA_HIT_RATE}}", get_hit_rate_display('los_angeles_ca')).replace("{{KATEX_MOBILE_CSS}}", KATEX_MOBILE_CSS).replace("{{ANALYTICS_SCRIPT}}", get_analytics_script()).replace("{{HEAD_META}}", head_meta_la).replace("{{HISTORY_CHART}}", build_metro_history_chart_html('Los_Angeles_CA', 'losAngelesChart', 'Historical Los Angeles Retail Prices vs. 5-Day Model Predictions', '#f43f5e', 'text-rose-400', 'Historical Los Angeles retail gas actual prices versus 5-day model forecast time series chart', history_df=df_hist)).replace("{{NARRATIVE_CARD}}", build_metro_narrative_card_html('Los_Angeles_CA', prices_map['Los_Angeles_CA']['base'], prices_map['Los_Angeles_CA']['pred'], logistics_hub="Marathon Carson/Wilmington (363 kbpd), Chevron El Segundo (269 kbpd) & PBF Torrance (166 kbpd) CaRFG Complex")).replace("{{FEATURE_ATTRIBUTION_CARD}}", build_component_attribution_card_html('Los_Angeles_CA', prices_map['Los_Angeles_CA']['base'], prices_map['Los_Angeles_CA']['pred'])).replace("{{REGIONAL_CARDS}}", render_regional_driver_cards_html('los_angeles_ca'))
 
     os.makedirs(LOS_ANGELES_SUB_DIR, exist_ok=True)
     with open(LOS_ANGELES_PATH, "w", encoding="utf-8") as f:
@@ -5171,6 +5117,7 @@ def generate_public_dashboard():
             </div>
         </div>
 
+        {{HISTORY_CHART}}
         {{NARRATIVE_CARD}}
         {{FEATURE_ATTRIBUTION_CARD}}
         {{REGIONAL_CARDS}}
@@ -5207,7 +5154,7 @@ def generate_public_dashboard():
 
 </body>
 </html>
-""".replace("{{NAV_DENVER}}", nav_denver).replace("PREFIX", rel_prefix).replace("{{DENVER_BASE}}", f"{prices_map['Denver_CO']['base']:.3f}").replace("{{DENVER_PRED}}", f"{prices_map['Denver_CO']['pred']:.3f}").replace("{{DENVER_TREND_TEXT}}", denver_trend_text).replace("{{DENVER_TREND_COLOR}}", denver_trend_color).replace("{{DENVER_MAE}}", get_mae_display('denver_co')).replace("{{DENVER_MAPE}}", get_mape_display('denver_co')).replace("{{DENVER_RMSE}}", get_rmse_display('denver_co')).replace("{{DENVER_HIT_RATE}}", get_hit_rate_display('denver_co')).replace("{{KATEX_MOBILE_CSS}}", KATEX_MOBILE_CSS).replace("{{ANALYTICS_SCRIPT}}", get_analytics_script()).replace("{{HEAD_META}}", head_meta_denver).replace("{{NARRATIVE_CARD}}", build_metro_narrative_card_html('Denver_CO', prices_map['Denver_CO']['base'], prices_map['Denver_CO']['pred'], logistics_hub="Suncor Commerce City Refinery (103 kbpd) & Front Range Pipeline System")).replace("{{FEATURE_ATTRIBUTION_CARD}}", build_component_attribution_card_html('Denver_CO', prices_map['Denver_CO']['base'], prices_map['Denver_CO']['pred'])).replace("{{REGIONAL_CARDS}}", render_regional_driver_cards_html('denver_co'))
+""".replace("{{NAV_DENVER}}", nav_denver).replace("PREFIX", rel_prefix).replace("{{DENVER_BASE}}", f"{prices_map['Denver_CO']['base']:.3f}").replace("{{DENVER_PRED}}", f"{prices_map['Denver_CO']['pred']:.3f}").replace("{{DENVER_TREND_TEXT}}", denver_trend_text).replace("{{DENVER_TREND_COLOR}}", denver_trend_color).replace("{{DENVER_MAE}}", get_mae_display('denver_co')).replace("{{DENVER_MAPE}}", get_mape_display('denver_co')).replace("{{DENVER_RMSE}}", get_rmse_display('denver_co')).replace("{{DENVER_HIT_RATE}}", get_hit_rate_display('denver_co')).replace("{{KATEX_MOBILE_CSS}}", KATEX_MOBILE_CSS).replace("{{ANALYTICS_SCRIPT}}", get_analytics_script()).replace("{{HEAD_META}}", head_meta_denver).replace("{{HISTORY_CHART}}", build_metro_history_chart_html('Denver_CO', 'denverChart', 'Historical Denver Retail Prices vs. 5-Day Model Predictions', '#8b5cf6', 'text-violet-400', 'Historical Denver retail gas actual prices versus 5-day model forecast time series chart', history_df=df_hist)).replace("{{NARRATIVE_CARD}}", build_metro_narrative_card_html('Denver_CO', prices_map['Denver_CO']['base'], prices_map['Denver_CO']['pred'], logistics_hub="Suncor Commerce City Refinery (103 kbpd) & Front Range Pipeline System")).replace("{{FEATURE_ATTRIBUTION_CARD}}", build_component_attribution_card_html('Denver_CO', prices_map['Denver_CO']['base'], prices_map['Denver_CO']['pred'])).replace("{{REGIONAL_CARDS}}", render_regional_driver_cards_html('denver_co'))
 
     os.makedirs(DENVER_SUB_DIR, exist_ok=True)
     with open(DENVER_PATH, "w", encoding="utf-8") as f:
@@ -5304,6 +5251,7 @@ def generate_public_dashboard():
             </div>
         </div>
 
+        {{HISTORY_CHART}}
         {{NARRATIVE_CARD}}
         {{FEATURE_ATTRIBUTION_CARD}}
         {{REGIONAL_CARDS}}
@@ -5340,7 +5288,7 @@ def generate_public_dashboard():
 
 </body>
 </html>
-""".replace("{{NAV_NEW_YORK}}", nav_new_york).replace("PREFIX", rel_prefix).replace("{{NY_BASE}}", f"{prices_map['New_York_NY']['base']:.3f}").replace("{{NY_PRED}}", f"{prices_map['New_York_NY']['pred']:.3f}").replace("{{NY_TREND_TEXT}}", ny_trend_text).replace("{{NY_TREND_COLOR}}", ny_trend_color).replace("{{NY_MAE}}", get_mae_display('new_york_ny')).replace("{{NY_MAPE}}", get_mape_display('new_york_ny')).replace("{{NY_RMSE}}", get_rmse_display('new_york_ny')).replace("{{NY_HIT_RATE}}", get_hit_rate_display('new_york_ny')).replace("{{KATEX_MOBILE_CSS}}", KATEX_MOBILE_CSS).replace("{{ANALYTICS_SCRIPT}}", get_analytics_script()).replace("{{HEAD_META}}", head_meta_ny).replace("{{NARRATIVE_CARD}}", build_metro_narrative_card_html('New_York_NY', prices_map['New_York_NY']['base'], prices_map['New_York_NY']['pred'], logistics_hub="Phillips 66 Bayway Refinery (258 kbpd) & Buckeye Pipeline System")).replace("{{FEATURE_ATTRIBUTION_CARD}}", build_component_attribution_card_html('New_York_NY', prices_map['New_York_NY']['base'], prices_map['New_York_NY']['pred'])).replace("{{REGIONAL_CARDS}}", render_regional_driver_cards_html('new_york_ny'))
+""".replace("{{NAV_NEW_YORK}}", nav_new_york).replace("PREFIX", rel_prefix).replace("{{NY_BASE}}", f"{prices_map['New_York_NY']['base']:.3f}").replace("{{NY_PRED}}", f"{prices_map['New_York_NY']['pred']:.3f}").replace("{{NY_TREND_TEXT}}", ny_trend_text).replace("{{NY_TREND_COLOR}}", ny_trend_color).replace("{{NY_MAE}}", get_mae_display('new_york_ny')).replace("{{NY_MAPE}}", get_mape_display('new_york_ny')).replace("{{NY_RMSE}}", get_rmse_display('new_york_ny')).replace("{{NY_HIT_RATE}}", get_hit_rate_display('new_york_ny')).replace("{{KATEX_MOBILE_CSS}}", KATEX_MOBILE_CSS).replace("{{ANALYTICS_SCRIPT}}", get_analytics_script()).replace("{{HEAD_META}}", head_meta_ny).replace("{{HISTORY_CHART}}", build_metro_history_chart_html('New_York_NY', 'newYorkChart', 'Historical New York Retail Prices vs. 5-Day Model Predictions', '#6366f1', 'text-indigo-400', 'Historical New York retail gas actual prices versus 5-day model forecast time series chart', history_df=df_hist)).replace("{{NARRATIVE_CARD}}", build_metro_narrative_card_html('New_York_NY', prices_map['New_York_NY']['base'], prices_map['New_York_NY']['pred'], logistics_hub="Phillips 66 Bayway Refinery (258 kbpd) & Buckeye Pipeline System")).replace("{{FEATURE_ATTRIBUTION_CARD}}", build_component_attribution_card_html('New_York_NY', prices_map['New_York_NY']['base'], prices_map['New_York_NY']['pred'])).replace("{{REGIONAL_CARDS}}", render_regional_driver_cards_html('new_york_ny'))
 
     os.makedirs(NEW_YORK_SUB_DIR, exist_ok=True)
     with open(NEW_YORK_PATH, "w", encoding="utf-8") as f:
