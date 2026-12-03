@@ -1,6 +1,6 @@
 {
   "status": "success",
-  "timestamp": "2026-12-02T17:58:28.314087",
+  "timestamp": "2026-12-03T18:05:12.358994",
   "locale": {
     "code": "cincinnati",
     "region_id": "Cincinnati_OH",
@@ -8,7 +8,7 @@
     "padd_region": "PADD 2 Midwest"
   },
   "live_lookup": {
-    "current_price_per_gal": 2.847,
+    "current_price_per_gal": 2.919,
     "source": "AAA Metro Daily CSV (Cincinnati (OH only), OH)",
     "provenance": {
       "source": "AAA Metro Daily CSV (Cincinnati (OH only), OH)",
@@ -18,7 +18,7 @@
       "served_granularity": "METRO",
       "is_fallback_granularity": false,
       "cache_status": "HIT_FRESH",
-      "timestamp": "2026-12-02T17:57:58Z"
+      "timestamp": "2026-12-03T18:04:50Z"
     },
     "cache_hit": false,
     "cache_age_seconds": 0.0,
@@ -28,23 +28,23 @@
     "model_version": "v1.6 Ipatieff",
     "forecast_horizon_days": 5,
     "target_date": "2026-12-08",
-    "current_base_price": 2.847,
-    "predicted_price_per_gal": 3.209,
+    "current_base_price": 2.919,
+    "predicted_price_per_gal": 3.281,
     "expected_change_dollars": 0.362,
-    "expected_change_percent": 12.72,
+    "expected_change_percent": 12.4,
     "projected_direction": "UP",
-    "prediction_lower_95ci": 2.83,
-    "prediction_upper_95ci": 3.588,
+    "prediction_lower_95ci": 2.902,
+    "prediction_upper_95ci": 3.66,
     "calibration_method": "conformal",
     "calibration_sample_size": 65,
     "directional_hit_rate_historical": 0.6129,
     "historical_mae_dollars": 0.1631,
     "evaluation_sample_size": 31,
-    "day_1_price": 2.919,
-    "day_2_price": 3.02,
-    "day_3_price": 3.102,
-    "day_4_price": 3.162,
-    "day_5_price": 3.209,
+    "day_1_price": 2.991,
+    "day_2_price": 3.064,
+    "day_3_price": 3.174,
+    "day_4_price": 3.234,
+    "day_5_price": 3.281,
     "feature_attributions": {
       "regional_logistics": {
         "name": "Regional Logistics & Hub Delivery",
@@ -96,13 +96,13 @@
       }
     },
     "driver_breakdown": {
-      "summary_text": "Cincinnati OH forecast +$0.362/gal (+12.72%): Driven primarily by Regional Logistics & Hub Delivery (+$0.127/gal), Refining Yield & Crack Spread (+$0.090/gal).",
+      "summary_text": "Cincinnati OH forecast +$0.362/gal (+12.40%): Driven primarily by Regional Logistics & Hub Delivery (+$0.127/gal), Refining Yield & Crack Spread (+$0.090/gal).",
       "key_drivers": [
         {
           "category": "Regional Logistics & Hub Delivery",
           "description": "Delivery hub rack margin expansion & pipeline/barge throughput constraints",
           "impact_dollars": 0.127,
-          "impact_pct": 4.46,
+          "impact_pct": 4.35,
           "share_pct": 35.0,
           "direction": "UP"
         },
@@ -110,7 +110,7 @@
           "category": "Refining Yield & Crack Spread",
           "description": "3-2-1 refining crack margin expansion & regional plant utilization tightness",
           "impact_dollars": 0.09,
-          "impact_pct": 3.16,
+          "impact_pct": 3.08,
           "share_pct": 25.0,
           "direction": "UP"
         },
@@ -118,7 +118,7 @@
           "category": "Futures & Commodity Benchmark",
           "description": "NYMEX RBOB futures momentum and Cushing WTI crude benchmark gains",
           "impact_dollars": 0.072,
-          "impact_pct": 2.53,
+          "impact_pct": 2.47,
           "share_pct": 20.0,
           "direction": "UP"
         },
@@ -126,7 +126,7 @@
           "category": "Tax & Regulatory Overhead",
           "description": "Statutory motor fuel tax fees & CARB summer-blend compliance overhead",
           "impact_dollars": 0.036,
-          "impact_pct": 1.26,
+          "impact_pct": 1.23,
           "share_pct": 10.0,
           "direction": "UP"
         },
@@ -134,7 +134,7 @@
           "category": "Unstructured Intelligence & Sentiment",
           "description": "Geopolitical supply risk news & executive social media hawkish posts",
           "impact_dollars": 0.019,
-          "impact_pct": 0.67,
+          "impact_pct": 0.65,
           "share_pct": 5.0,
           "direction": "UP"
         },
@@ -142,7 +142,7 @@
           "category": "Weather & Environmental Signals",
           "description": "NOAA severe weather risks, convective alerts & freeze warnings",
           "impact_dollars": 0.018,
-          "impact_pct": 0.63,
+          "impact_pct": 0.62,
           "share_pct": 5.0,
           "direction": "UP"
         }
@@ -154,7 +154,7 @@
       "category": "Regional Logistics & Hub Delivery",
       "description": "Delivery hub rack margin expansion & pipeline/barge throughput constraints",
       "impact_dollars": 0.127,
-      "impact_pct": 4.46,
+      "impact_pct": 4.35,
       "share_pct": 35.0,
       "direction": "UP"
     },
@@ -162,7 +162,7 @@
       "category": "Refining Yield & Crack Spread",
       "description": "3-2-1 refining crack margin expansion & regional plant utilization tightness",
       "impact_dollars": 0.09,
-      "impact_pct": 3.16,
+      "impact_pct": 3.08,
       "share_pct": 25.0,
       "direction": "UP"
     },
@@ -170,7 +170,7 @@
       "category": "Futures & Commodity Benchmark",
       "description": "NYMEX RBOB futures momentum and Cushing WTI crude benchmark gains",
       "impact_dollars": 0.072,
-      "impact_pct": 2.53,
+      "impact_pct": 2.47,
       "share_pct": 20.0,
       "direction": "UP"
     },
@@ -178,7 +178,7 @@
       "category": "Tax & Regulatory Overhead",
       "description": "Statutory motor fuel tax fees & CARB summer-blend compliance overhead",
       "impact_dollars": 0.036,
-      "impact_pct": 1.26,
+      "impact_pct": 1.23,
       "share_pct": 10.0,
       "direction": "UP"
     },
@@ -186,7 +186,7 @@
       "category": "Unstructured Intelligence & Sentiment",
       "description": "Geopolitical supply risk news & executive social media hawkish posts",
       "impact_dollars": 0.019,
-      "impact_pct": 0.67,
+      "impact_pct": 0.65,
       "share_pct": 5.0,
       "direction": "UP"
     },
@@ -194,13 +194,13 @@
       "category": "Weather & Environmental Signals",
       "description": "NOAA severe weather risks, convective alerts & freeze warnings",
       "impact_dollars": 0.018,
-      "impact_pct": 0.63,
+      "impact_pct": 0.62,
       "share_pct": 5.0,
       "direction": "UP"
     }
   ],
   "driver_breakdown": {
-    "summary_text": "Cincinnati OH forecast +$0.362/gal (+12.72%): Driven primarily by Regional Logistics & Hub Delivery (+$0.127/gal), Refining Yield & Crack Spread (+$0.090/gal).",
+    "summary_text": "Cincinnati OH forecast +$0.362/gal (+12.40%): Driven primarily by Regional Logistics & Hub Delivery (+$0.127/gal), Refining Yield & Crack Spread (+$0.090/gal).",
     "components": {
       "regional_logistics": {
         "name": "Regional Logistics & Hub Delivery",
