@@ -1,13 +1,12 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <!-- Cloudflare Web Analytics -->
-    <script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "1ae2ce4322b14229bad5f1c4bf222a01"}'></script>
+
     <!-- Open Graph / Discord Social Embed Metadata -->
     <meta property="og:site_name" content="Midgley Gas Price Prediction AI">
     <meta property="og:type" content="website">
-    <meta property="og:title" content="Denver CO Retail Gas Forecast ($2.960 → $2.955 | -0.17%) - Midgley AI">
-    <meta property="og:description" content="5-day retail gas price forecast for Denver Front Range CO metro and PADD 4. Baseline $2.960/gal, projected target $2.955/gal. Suncor Commerce City 103 kbpd refinery and Colorado Front Range 7.8 psi summer RVP logistics.">
+    <meta property="og:title" content="Denver CO Retail Gas Forecast ($2.935 → $3.012 | +2.62%) - Midgley AI">
+    <meta property="og:description" content="5-day retail gas price forecast for Denver Front Range CO metro and PADD 4. Baseline $2.935/gal, projected target $3.012/gal. Suncor Commerce City 103 kbpd refinery and Colorado Front Range 7.8 psi summer RVP logistics.">
     <meta property="og:url" content="https://koshiirra.github.io/midgley/denver.html">
     <meta property="og:image" content="https://koshiirra.github.io/midgley/assets/embeds/denver.png">
     <meta property="og:image:width" content="1200">
@@ -16,12 +15,12 @@
 
     <!-- Twitter Card Metadata -->
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Denver CO Retail Gas Forecast ($2.960 → $2.955 | -0.17%) - Midgley AI">
-    <meta name="twitter:description" content="5-day retail gas price forecast for Denver Front Range CO metro and PADD 4. Baseline $2.960/gal, projected target $2.955/gal. Suncor Commerce City 103 kbpd refinery and Colorado Front Range 7.8 psi summer RVP logistics.">
+    <meta name="twitter:title" content="Denver CO Retail Gas Forecast ($2.935 → $3.012 | +2.62%) - Midgley AI">
+    <meta name="twitter:description" content="5-day retail gas price forecast for Denver Front Range CO metro and PADD 4. Baseline $2.935/gal, projected target $3.012/gal. Suncor Commerce City 103 kbpd refinery and Colorado Front Range 7.8 psi summer RVP logistics.">
     <meta name="twitter:image" content="https://koshiirra.github.io/midgley/assets/embeds/denver.png">
 
     <!-- Discord Theme Accent Color -->
-    <meta name="theme-color" content="#0ea5e9">
+    <meta name="theme-color" content="#ef4444">
 
     <!-- Content Security Policy (Issue #438) -->
     <meta http-equiv="Content-Security-Policy" content="default-src 'self' https: data: 'unsafe-inline' 'unsafe-eval';">
@@ -85,7 +84,7 @@
                 </a>
                 <div>
                     <h1 class="text-2xl font-bold tracking-tight text-white flex items-center gap-2 flex-wrap">
-                        midgley <span class="text-xs px-2.5 py-0.5 rounded-full bg-orange-500/20 text-orange-400 border border-orange-500/30 font-normal">Release v0.8.7</span> <span class="text-xs px-2.5 py-0.5 rounded-full bg-blue-500/20 text-blue-400 border border-blue-500/30 font-normal">Model v1.6 Ipatieff</span> <span class="text-xs px-2.5 py-0.5 rounded-full bg-purple-500/20 text-purple-300 border border-purple-500/30 font-normal" title="MiroFish Multi-Agent Simulation Cohort Active"><i class="fa-solid fa-users-gear text-[10px] mr-1"></i>Multi-Agent Cohort: ON</span>
+                        midgley <span class="text-xs px-2.5 py-0.5 rounded-full bg-orange-500/20 text-orange-400 border border-orange-500/30 font-normal">Release v0.8.7</span> <span class="text-xs px-2.5 py-0.5 rounded-full bg-blue-500/20 text-blue-400 border border-blue-500/30 font-normal">Model v1.6 Ipatieff</span> <span class="text-xs px-2.5 py-0.5 rounded-full bg-slate-500/20 text-slate-400 border border-slate-500/30 font-normal" title="Standard Linear Scenario Engine Active"><i class="fa-solid fa-users-slash text-[10px] mr-1"></i>Multi-Agent Cohort: OFF</span>
                     </h1>
                     <p class="text-xs text-slate-400">LLM-Augmented Unleaded Gasoline, NOAA Weather & Alternative Physical Data Engine</p>
                 </div>
@@ -189,26 +188,66 @@
         <div class="p-6 rounded-2xl bg-slate-900 border border-slate-800 grid grid-cols-1 md:grid-cols-4 gap-6">
             <div class="space-y-1">
                 <span class="text-xs text-slate-400">Current Live Pump Base</span>
-                <p class="text-3xl font-extrabold text-white">$2.960<span class="text-xs text-slate-400 font-normal">/gal</span></p>
+                <p class="text-3xl font-extrabold text-white">$2.935<span class="text-xs text-slate-400 font-normal">/gal</span></p>
                 <p class="text-xs text-slate-500">Live Pump Calibration Anchor</p>
             </div>
             <div class="space-y-1">
                 <span class="text-xs text-slate-400">5-Day Projected Forecast</span>
-                <p class="text-3xl font-extrabold text-emerald-400">$2.955<span class="text-xs text-slate-400 font-normal">/gal</span></p>
-                <p class="text-xs text-sky-300 font-semibold">-0.2% Projected Trend</p>
+                <p class="text-3xl font-extrabold text-emerald-400">$3.012<span class="text-xs text-slate-400 font-normal">/gal</span></p>
+                <p class="text-xs text-rose-300 font-semibold">+2.6% Projected Trend</p>
             </div>
             <div class="space-y-1">
                 <span class="text-xs text-slate-400">Out-of-Time Error (MAE)</span>
                 <p class="text-3xl font-extrabold text-emerald-400">$0.1219<span class="text-xs text-slate-400 font-normal">/gal</span></p>
-                <p class="text-xs text-slate-500">MAPE: 3.28% | RMSE: $0.1543</p>
+                <p class="text-xs text-slate-500">MAPE: 3.34% | RMSE: $0.1531</p>
             </div>
             <div class="space-y-1">
                 <span class="text-xs text-slate-400">Directional Accuracy</span>
-                <p class="text-3xl font-extrabold text-emerald-400">52.79%</p>
+                <p class="text-3xl font-extrabold text-emerald-400">51.81%</p>
                 <p class="text-xs text-slate-500">Out-of-Time Test Hit Rate</p>
             </div>
         </div>
 
+                <!-- Historical Time-Series Chart -->
+        <div class="p-6 rounded-2xl bg-slate-900 border border-slate-800 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                    <i class="fa-solid fa-chart-line text-violet-400"></i> Historical Denver Retail Prices vs. 5-Day Model Predictions
+                </h3>
+                <span class="text-xs text-slate-400">Live Prospective 5-Day Ledger</span>
+            </div>
+            
+            <div class="h-80 w-full">
+                <canvas id="denverChart" role="img" aria-label="Historical Denver retail gas actual prices versus 5-day model forecast time series chart"></canvas>
+            </div>
+        </div>
+        <script>
+            window.addEventListener('DOMContentLoaded', () => {
+                const canvasEl = document.getElementById('denverChart');
+                if (!canvasEl || typeof Chart === 'undefined') return;
+                const chartLabels = ["2026-10-23", "2026-10-26", "2026-10-27", "2026-10-28", "2026-10-29", "2026-10-30", "2026-11-02", "2026-11-03", "2026-11-04", "2026-11-05", "2026-11-06", "2026-11-11", "2026-11-12", "2026-11-13", "2026-11-16", "2026-11-17", "2026-11-18", "2026-11-19", "2026-11-20", "2026-11-23", "2026-11-24", "2026-11-25", "2026-11-27", "2026-11-30", "2026-12-01", "2026-12-02", "2026-12-03", "2026-12-04", "2026-12-07", "2026-12-08"];
+                if (!chartLabels.length) return;
+                new Chart(canvasEl.getContext('2d'), {
+                    type: 'line',
+                    data: {
+                        labels: chartLabels,
+                        datasets: [{"label": "Denver CO Retail Actual ($/gal)", "data": [4.244, 4.407, 4.407, 4.407, 4.407, 4.407, 4.016, 4.016, 4.016, 4.016, 4.016, 3.642, 3.642, 3.642, 3.642, 3.344, 3.344, 3.344, 3.344, 3.344, 3.117, 3.117, 3.117, 3.117, 2.968, 2.968, null, null, null, null], "borderColor": "#8b5cf6", "backgroundColor": "rgba(139, 92, 246, 0.1)", "borderWidth": 2.5, "fill": true, "spanGaps": true, "tension": 0.2}, {"label": "5-Day Model Forecast ($/gal)", "data": [4.274, 4.262, 4.239, 4.211, 4.183, 4.435, 4.435, 4.415, 4.361, 4.292, 4.231, 3.971, 3.9, 3.675, 3.655, 3.692, 3.563, 3.517, 3.44, 3.366, 3.487, 3.462, 3.277, 3.188, 3.156, 3.159, 3.14, 3.027, 3.02, 3.038], "borderColor": "#3b82f6", "borderDash": [5, 5], "borderWidth": 2, "fill": false, "spanGaps": true, "tension": 0.2}]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        interaction: { mode: 'index', intersect: false },
+                        plugins: {
+                            legend: { labels: { color: '#94a3b8' } }
+                        },
+                        scales: {
+                            x: { grid: { color: '#1e293b' }, ticks: { color: '#94a3b8', maxRotation: 45, minRotation: 0 } },
+                            y: { grid: { color: '#1e293b' }, ticks: { color: '#94a3b8' } }
+                        }
+                    }
+                });
+            });
+        </script>
         
     <!-- Automated Narrative Synthesis Card (Issue #493) -->
     <div class="p-6 rounded-2xl bg-gradient-to-br from-slate-900/90 via-slate-900/80 to-blue-950/40 border border-blue-500/20 shadow-xl space-y-4">
@@ -216,16 +255,16 @@
             <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-500/30">
                 <i class="fa-solid fa-brain mr-1.5"></i> Model Narrative & Catalyst Breakdown
             </span>
-            <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-blue-500/10 text-blue-400 border border-blue-500/20">Front Range Refining Equilibrium</span> <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-blue-500/10 text-blue-400 border border-blue-500/20">Denver Rack Clearing Parity</span> 
+            <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-blue-500/10 text-blue-400 border border-blue-500/20">Suncor Outage Risk</span> <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-blue-500/10 text-blue-400 border border-blue-500/20">Isolated PADD 4 Decoupling</span> <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-blue-500/10 text-blue-400 border border-blue-500/20">Front Range Ozone RVP Premium</span> 
         </div>
         <div>
-            <h4 class="text-lg sm:text-xl font-extrabold text-white tracking-tight">Denver & Rocky Mountain retail prices are projected to remain stable.</h4>
-            <p class="text-sm text-slate-300 leading-relaxed mt-2">Denver metropolitan retail prices are projected to hold steady (Suncor Commerce City Refinery (103 kbpd) & Front Range Pipeline System), as balanced throughput from Suncor Commerce City matches Front Range commuter demand across Adams, Arapahoe, Jefferson, and Denver counties.</p>
+            <h4 class="text-lg sm:text-xl font-extrabold text-white tracking-tight">Denver & Rocky Mountain retail prices are projected to increase +$0.077/gal (+2.6%).</h4>
+            <p class="text-sm text-slate-300 leading-relaxed mt-2">Denver metropolitan retail fuel pricing reflects PADD 4's isolated high-altitude refining island (Suncor Commerce City Refinery (103 kbpd) & Front Range Pipeline System). With virtually zero refined product pipeline ingress from the Gulf Coast, unplanned disruptions at Suncor Commerce City, DJ Basin feedstock bottlenecks, or Front Range severe ozone nonattainment reformulated summer blending rules drive localized retail price decoupling from national benchmarks.</p>
         </div>
         
         <div class="mt-4 pt-3 border-t border-slate-800">
             <h5 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Key Attribution Drivers</h5>
-            <div class="space-y-1"><div class="flex items-center justify-between text-xs py-1.5 border-b border-slate-800/80">  <span class="text-slate-300"><i class="fa-solid fa-angle-right text-cyan-400 mr-2"></i>Suncor Commerce City Operable Run Rate & Rack Supply</span>  <span class="font-mono font-bold text-cyan-300">-$0.002/gal</span></div><div class="flex items-center justify-between text-xs py-1.5 border-b border-slate-800/80">  <span class="text-slate-300"><i class="fa-solid fa-angle-right text-cyan-400 mr-2"></i>Front Range Summer Ozone Nonattainment RVP Blending Premium</span>  <span class="font-mono font-bold text-cyan-300">-$0.001/gal</span></div><div class="flex items-center justify-between text-xs py-1.5 border-b border-slate-800/80">  <span class="text-slate-300"><i class="fa-solid fa-angle-right text-cyan-400 mr-2"></i>Rockies Isolated Product Logistics & DJ Basin Sweet Differentials</span>  <span class="font-mono font-bold text-cyan-300">-$0.002/gal</span></div></div>
+            <div class="space-y-1"><div class="flex items-center justify-between text-xs py-1.5 border-b border-slate-800/80">  <span class="text-slate-300"><i class="fa-solid fa-angle-right text-cyan-400 mr-2"></i>Suncor Commerce City Operable Run Rate & Rack Supply</span>  <span class="font-mono font-bold text-cyan-300">+$0.038/gal</span></div><div class="flex items-center justify-between text-xs py-1.5 border-b border-slate-800/80">  <span class="text-slate-300"><i class="fa-solid fa-angle-right text-cyan-400 mr-2"></i>Front Range Summer Ozone Nonattainment RVP Blending Premium</span>  <span class="font-mono font-bold text-cyan-300">+$0.023/gal</span></div><div class="flex items-center justify-between text-xs py-1.5 border-b border-slate-800/80">  <span class="text-slate-300"><i class="fa-solid fa-angle-right text-cyan-400 mr-2"></i>Rockies Isolated Product Logistics & DJ Basin Sweet Differentials</span>  <span class="font-mono font-bold text-cyan-300">+$0.016/gal</span></div></div>
         </div>
         
     </div>
@@ -241,71 +280,71 @@
                 </span>
             </div>
             <p class="text-xs text-slate-300 bg-slate-950 p-3.5 rounded-xl border border-slate-800/90 leading-relaxed">
-                <strong class="text-blue-400 font-semibold">Executive Model Attribution Summary:</strong> Denver CO forecast $-0.005/gal (-0.17%): Driven primarily by Refining Yield & Crack Spread ($-0.002/gal), Regional Logistics & Hub Delivery ($-0.001/gal).
+                <strong class="text-blue-400 font-semibold">Executive Model Attribution Summary:</strong> Denver CO forecast +$0.077/gal (+2.62%): Driven primarily by Refining Yield & Crack Spread (+$0.027/gal), Regional Logistics & Hub Delivery (+$0.019/gal).
             </p>
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5 pt-1">
                 
-                <div class="p-3.5 rounded-xl bg-slate-950 border border-rose-500/30 flex flex-col justify-between space-y-2">
+                <div class="p-3.5 rounded-xl bg-slate-950 border border-emerald-500/30 flex flex-col justify-between space-y-2">
                     <div class="flex items-center justify-between gap-2">
                         <span class="font-semibold text-slate-200 text-xs">Refining Yield & Crack Spread</span>
-                        <span class="px-2 py-0.5 rounded text-xs font-bold bg-rose-500/20 text-rose-300 border border-rose-500/30">-$0.002/gal</span>
+                        <span class="px-2 py-0.5 rounded text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">+$0.027/gal</span>
                     </div>
-                    <p class="text-slate-400 text-xs leading-snug">Narrowing refining margins and elevated product yield</p>
+                    <p class="text-slate-400 text-xs leading-snug">3-2-1 refining crack margin expansion & regional plant utilization tightness</p>
                     <div class="flex items-center justify-between pt-1 border-t border-slate-800/80 text-[11px] text-slate-500">
                         <span>Model Share Weight</span>
                         <span class="font-mono text-slate-300">35.0%</span>
                     </div>
                 </div>
-                <div class="p-3.5 rounded-xl bg-slate-950 border border-rose-500/30 flex flex-col justify-between space-y-2">
+                <div class="p-3.5 rounded-xl bg-slate-950 border border-emerald-500/30 flex flex-col justify-between space-y-2">
                     <div class="flex items-center justify-between gap-2">
                         <span class="font-semibold text-slate-200 text-xs">Regional Logistics & Hub Delivery</span>
-                        <span class="px-2 py-0.5 rounded text-xs font-bold bg-rose-500/20 text-rose-300 border border-rose-500/30">-$0.001/gal</span>
+                        <span class="px-2 py-0.5 rounded text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">+$0.019/gal</span>
                     </div>
-                    <p class="text-slate-400 text-xs leading-snug">Ecodeveloped pipeline loading flows</p>
+                    <p class="text-slate-400 text-xs leading-snug">Delivery hub rack margin expansion & pipeline/barge throughput constraints</p>
                     <div class="flex items-center justify-between pt-1 border-t border-slate-800/80 text-[11px] text-slate-500">
                         <span>Model Share Weight</span>
                         <span class="font-mono text-slate-300">25.0%</span>
                     </div>
                 </div>
-                <div class="p-3.5 rounded-xl bg-slate-950 border border-rose-500/30 flex flex-col justify-between space-y-2">
+                <div class="p-3.5 rounded-xl bg-slate-950 border border-emerald-500/30 flex flex-col justify-between space-y-2">
                     <div class="flex items-center justify-between gap-2">
                         <span class="font-semibold text-slate-200 text-xs">Futures & Commodity Benchmark</span>
-                        <span class="px-2 py-0.5 rounded text-xs font-bold bg-rose-500/20 text-rose-300 border border-rose-500/30">-$0.001/gal</span>
+                        <span class="px-2 py-0.5 rounded text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">+$0.015/gal</span>
                     </div>
-                    <p class="text-slate-400 text-xs leading-snug">Softening NYMEX energy futures contract prices</p>
+                    <p class="text-slate-400 text-xs leading-snug">NYMEX RBOB futures momentum and Cushing WTI crude benchmark gains</p>
                     <div class="flex items-center justify-between pt-1 border-t border-slate-800/80 text-[11px] text-slate-500">
                         <span>Model Share Weight</span>
                         <span class="font-mono text-slate-300">20.0%</span>
                     </div>
                 </div>
-                <div class="p-3.5 rounded-xl bg-slate-950 border border-rose-500/30 flex flex-col justify-between space-y-2">
+                <div class="p-3.5 rounded-xl bg-slate-950 border border-emerald-500/30 flex flex-col justify-between space-y-2">
                     <div class="flex items-center justify-between gap-2">
                         <span class="font-semibold text-slate-200 text-xs">Weather & Environmental Signals</span>
-                        <span class="px-2 py-0.5 rounded text-xs font-bold bg-rose-500/20 text-rose-300 border border-rose-500/30">-$0.001/gal</span>
+                        <span class="px-2 py-0.5 rounded text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">+$0.008/gal</span>
                     </div>
-                    <p class="text-slate-400 text-xs leading-snug">Favorable multi-basin weather conditions</p>
+                    <p class="text-slate-400 text-xs leading-snug">NOAA severe weather risks, convective alerts & freeze warnings</p>
                     <div class="flex items-center justify-between pt-1 border-t border-slate-800/80 text-[11px] text-slate-500">
                         <span>Model Share Weight</span>
                         <span class="font-mono text-slate-300">10.0%</span>
                     </div>
                 </div>
-                <div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800 flex flex-col justify-between space-y-2">
+                <div class="p-3.5 rounded-xl bg-slate-950 border border-emerald-500/30 flex flex-col justify-between space-y-2">
                     <div class="flex items-center justify-between gap-2">
                         <span class="font-semibold text-slate-200 text-xs">Tax & Regulatory Overhead</span>
-                        <span class="px-2 py-0.5 rounded text-xs font-bold bg-slate-500/20 text-slate-400 border border-slate-500/30">$0.000/gal</span>
+                        <span class="px-2 py-0.5 rounded text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">+$0.004/gal</span>
                     </div>
-                    <p class="text-slate-400 text-xs leading-snug">Fixed statutory tax overhead</p>
+                    <p class="text-slate-400 text-xs leading-snug">Statutory motor fuel tax fees & CARB summer-blend compliance overhead</p>
                     <div class="flex items-center justify-between pt-1 border-t border-slate-800/80 text-[11px] text-slate-500">
                         <span>Model Share Weight</span>
                         <span class="font-mono text-slate-300">5.0%</span>
                     </div>
                 </div>
-                <div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800 flex flex-col justify-between space-y-2">
+                <div class="p-3.5 rounded-xl bg-slate-950 border border-emerald-500/30 flex flex-col justify-between space-y-2">
                     <div class="flex items-center justify-between gap-2">
                         <span class="font-semibold text-slate-200 text-xs">Unstructured Intelligence & Sentiment</span>
-                        <span class="px-2 py-0.5 rounded text-xs font-bold bg-slate-500/20 text-slate-400 border border-slate-500/30">$0.000/gal</span>
+                        <span class="px-2 py-0.5 rounded text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">+$0.004/gal</span>
                     </div>
-                    <p class="text-slate-400 text-xs leading-snug">Neutral news sentiment</p>
+                    <p class="text-slate-400 text-xs leading-snug">Geopolitical supply risk news & executive social media hawkish posts</p>
                     <div class="flex items-center justify-between pt-1 border-t border-slate-800/80 text-[11px] text-slate-500">
                         <span>Model Share Weight</span>
                         <span class="font-mono text-slate-300">5.0%</span>

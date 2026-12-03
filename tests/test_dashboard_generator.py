@@ -1198,30 +1198,71 @@ def test_shock_scenarios_computed_from_live_base_prices():
     assert f"${nat_base + 0.170:.3f}" in nat_html
     assert f"${nat_base + 0.080:.3f}" in nat_html
 
-    # Tulsa: base + 0.173, + 0.145, + 0.173
+    # Tulsa: standardized delta-only cards with dynamic % from live base
     tul_html = open(TULSA_PATH, "r", encoding="utf-8").read()
     tul_match = re.search(r"Current Live Pump Base</span>\s*<p[^>]*>\$(\d+\.\d{3})", tul_html)
     assert tul_match, "Could not find Tulsa base price in generated HTML"
     tul_base = float(tul_match.group(1))
-    assert f"${tul_base + 0.173:.3f}" in tul_html
-    assert f"${tul_base + 0.145:.3f}" in tul_html
+    assert f"+ $0.173/gal (+{0.173 / tul_base * 100:.2f}%)" in tul_html
+    assert f"+ $0.145/gal (+{0.145 / tul_base * 100:.2f}%)" in tul_html
     assert "{{TULSA_SHOCK_" not in tul_html
 
-    # Newark: base + 0.185, + 0.097, + 0.112
+    # Newark: standardized delta-only cards with dynamic % from live base
     new_html = open(NEWARK_PATH, "r", encoding="utf-8").read()
     new_match = re.search(r"Current Live Pump Base</span>\s*<p[^>]*>\$(\d+\.\d{3})", new_html)
     assert new_match, "Could not find Newark base price in generated HTML"
     new_base = float(new_match.group(1))
-    assert f"${new_base + 0.185:.3f}" in new_html
-    assert f"${new_base + 0.097:.3f}" in new_html
-    assert f"${new_base + 0.112:.3f}" in new_html
+    assert f"+ $0.185/gal (+{0.185 / new_base * 100:.2f}%)" in new_html
+    assert f"+ $0.097/gal (+{0.097 / new_base * 100:.2f}%)" in new_html
+    assert f"+ $0.112/gal (+{0.112 / new_base * 100:.2f}%)" in new_html
+    assert "{{NEWARK_SHOCK_" not in new_html
 
-    # Cincinnati: base + 0.165, + 0.145, + 0.112, + 0.035
+    # Cincinnati: standardized delta-only cards with dynamic % from live base
     cin_html = open(CINCINNATI_PATH, "r", encoding="utf-8").read()
     cin_match = re.search(r"Ohio Side \(Hamilton Co\.\).*?\$(\d+\.\d{3})\s*<span[^>]*>/gal base</span>", cin_html, re.S)
     assert cin_match, "Could not find Cincinnati base price in generated HTML"
     cin_base = float(cin_match.group(1))
-    assert f"${cin_base + 0.165:.3f}" in cin_html
-    assert f"${cin_base + 0.145:.3f}" in cin_html
-    assert f"${cin_base + 0.112:.3f}" in cin_html
-    assert f"${cin_base + 0.035:.3f}" in cin_html
+    assert f"+ $0.165/gal (+{0.165 / cin_base * 100:.2f}%)" in cin_html
+    assert f"+ $0.145/gal (+{0.145 / cin_base * 100:.2f}%)" in cin_html
+    assert f"+ $0.112/gal (+{0.112 / cin_base * 100:.2f}%)" in cin_html
+    assert f"+ $0.035/gal (+{0.035 / cin_base * 100:.2f}%)" in cin_html
+    assert "{{CIN_SHOCK_" not in cin_html
+
+
+def test_standardized_metro_layout_and_live_charts():
+    """Verify all metro pages share standardized layout, live charts, and no dummy Jan-Aug arrays."""
+    from src.dashboard_generator import (
+        NATIONAL_PATH,
+        TULSA_PATH,
+        NEWARK_PATH,
+        CINCINNATI_PATH,
+        CHARLOTTE_PATH,
+        PORT_ST_LUCIE_PATH,
+        CHICAGO_PATH,
+        HOUSTON_PATH,
+        LOS_ANGELES_PATH,
+        DENVER_PATH,
+        NEW_YORK_PATH,
+    )
+
+    generate_public_dashboard()
+
+    metro_charts = [
+        (NATIONAL_PATH, "nationalChart"),
+        (TULSA_PATH, "tulsaChart"),
+        (NEWARK_PATH, "newarkChart"),
+        (CINCINNATI_PATH, "cincinnatiChart"),
+        (CHARLOTTE_PATH, "charlotteChart"),
+        (PORT_ST_LUCIE_PATH, "portStLucieChart"),
+        (CHICAGO_PATH, "chicagoChart"),
+        (HOUSTON_PATH, "houstonChart"),
+        (LOS_ANGELES_PATH, "losAngelesChart"),
+        (DENVER_PATH, "denverChart"),
+        (NEW_YORK_PATH, "newYorkChart"),
+    ]
+    for path, canvas_id in metro_charts:
+        html = open(path, "r", encoding="utf-8").read()
+        assert f'canvas id="{canvas_id}" role="img" aria-label=' in html, f"Missing live chart canvas in {path}"
+        assert "['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug']" not in html, f"Dummy chart left in {path}"
+        assert "{get_model_version()}" not in html, f"Unrendered footer placeholder in {path}"
+        assert "{{HISTORY_CHART}}" not in html, f"Unreplaced chart token in {path}"

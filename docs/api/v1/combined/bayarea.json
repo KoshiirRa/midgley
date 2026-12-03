@@ -1,6 +1,6 @@
 {
   "status": "success",
-  "timestamp": "2026-12-01T18:56:11.332668",
+  "timestamp": "2026-12-03T18:05:13.595339",
   "locale": {
     "code": "bayarea",
     "region_id": "BayArea_CA",
@@ -8,7 +8,7 @@
     "padd_region": "PADD 5 West Coast"
   },
   "live_lookup": {
-    "current_price_per_gal": 5.506,
+    "current_price_per_gal": 5.498,
     "source": "AAA Metro Daily CSV (San Francisco, CA)",
     "provenance": {
       "source": "AAA Metro Daily CSV (San Francisco, CA)",
@@ -18,7 +18,7 @@
       "served_granularity": "METRO",
       "is_fallback_granularity": false,
       "cache_status": "HIT_FRESH",
-      "timestamp": "2026-12-01T18:55:25Z"
+      "timestamp": "2026-12-03T18:04:52Z"
     },
     "cache_hit": false,
     "cache_age_seconds": 0.0,
@@ -27,24 +27,24 @@
   "forecast": {
     "model_version": "v1.6 Ipatieff",
     "forecast_horizon_days": 5,
-    "target_date": "2026-12-07",
-    "current_base_price": 5.506,
-    "predicted_price_per_gal": 5.453,
-    "expected_change_dollars": -0.053,
-    "expected_change_percent": -0.96,
+    "target_date": "2026-12-08",
+    "current_base_price": 5.498,
+    "predicted_price_per_gal": 5.443,
+    "expected_change_dollars": -0.055,
+    "expected_change_percent": -1.0,
     "projected_direction": "DOWN",
     "prediction_lower_95ci": 4.482,
-    "prediction_upper_95ci": 6.424,
+    "prediction_upper_95ci": 6.404,
     "calibration_method": "conformal",
-    "calibration_sample_size": 68,
-    "directional_hit_rate_historical": 0.3793,
-    "historical_mae_dollars": 0.4426,
-    "evaluation_sample_size": 29,
-    "day_1_price": 5.495,
-    "day_2_price": 5.484,
-    "day_3_price": 5.474,
-    "day_4_price": 5.464,
-    "day_5_price": 5.453,
+    "calibration_sample_size": 65,
+    "directional_hit_rate_historical": 0.3871,
+    "historical_mae_dollars": 0.44,
+    "evaluation_sample_size": 31,
+    "day_1_price": 5.487,
+    "day_2_price": 5.476,
+    "day_3_price": 5.478,
+    "day_4_price": 5.461,
+    "day_5_price": 5.443,
     "feature_attributions": {
       "tax_regulatory": {
         "name": "Tax & Regulatory Overhead",
@@ -57,7 +57,7 @@
       "refining_crack_margin": {
         "name": "Refining Yield & Crack Spread",
         "category": "refining_crack_margin",
-        "delta_dollars": -0.013,
+        "delta_dollars": -0.014,
         "share_pct": 25.0,
         "direction": "DOWN",
         "description": "Narrowing refining margins and elevated product yield"
@@ -73,7 +73,7 @@
       "unstructured_sentiment": {
         "name": "Unstructured Intelligence & Sentiment",
         "category": "unstructured_sentiment",
-        "delta_dollars": -0.005,
+        "delta_dollars": -0.006,
         "share_pct": 10.0,
         "direction": "DOWN",
         "description": "OPEC price pressure talkdown & dovish geopolitical news"
@@ -96,7 +96,7 @@
       }
     },
     "driver_breakdown": {
-      "summary_text": "BayArea CA forecast $-0.053/gal (-0.96%): Driven primarily by Tax & Regulatory Overhead ($-0.019/gal), Refining Yield & Crack Spread ($-0.013/gal).",
+      "summary_text": "BayArea CA forecast $-0.055/gal (-1.00%): Driven primarily by Tax & Regulatory Overhead ($-0.019/gal), Refining Yield & Crack Spread ($-0.014/gal).",
       "key_drivers": [
         {
           "category": "Tax & Regulatory Overhead",
@@ -109,8 +109,8 @@
         {
           "category": "Refining Yield & Crack Spread",
           "description": "Narrowing refining margins and elevated product yield",
-          "impact_dollars": -0.013,
-          "impact_pct": -0.24,
+          "impact_dollars": -0.014,
+          "impact_pct": -0.25,
           "share_pct": 25.0,
           "direction": "DOWN"
         },
@@ -125,8 +125,8 @@
         {
           "category": "Unstructured Intelligence & Sentiment",
           "description": "OPEC price pressure talkdown & dovish geopolitical news",
-          "impact_dollars": -0.005,
-          "impact_pct": -0.09,
+          "impact_dollars": -0.006,
+          "impact_pct": -0.11,
           "share_pct": 10.0,
           "direction": "DOWN"
         },
@@ -161,8 +161,8 @@
     {
       "category": "Refining Yield & Crack Spread",
       "description": "Narrowing refining margins and elevated product yield",
-      "impact_dollars": -0.013,
-      "impact_pct": -0.24,
+      "impact_dollars": -0.014,
+      "impact_pct": -0.25,
       "share_pct": 25.0,
       "direction": "DOWN"
     },
@@ -177,8 +177,8 @@
     {
       "category": "Unstructured Intelligence & Sentiment",
       "description": "OPEC price pressure talkdown & dovish geopolitical news",
-      "impact_dollars": -0.005,
-      "impact_pct": -0.09,
+      "impact_dollars": -0.006,
+      "impact_pct": -0.11,
       "share_pct": 10.0,
       "direction": "DOWN"
     },
@@ -200,7 +200,7 @@
     }
   ],
   "driver_breakdown": {
-    "summary_text": "BayArea CA forecast $-0.053/gal (-0.96%): Driven primarily by Tax & Regulatory Overhead ($-0.019/gal), Refining Yield & Crack Spread ($-0.013/gal).",
+    "summary_text": "BayArea CA forecast $-0.055/gal (-1.00%): Driven primarily by Tax & Regulatory Overhead ($-0.019/gal), Refining Yield & Crack Spread ($-0.014/gal).",
     "components": {
       "tax_regulatory": {
         "name": "Tax & Regulatory Overhead",
@@ -213,7 +213,7 @@
       "refining_crack_margin": {
         "name": "Refining Yield & Crack Spread",
         "category": "refining_crack_margin",
-        "delta_dollars": -0.013,
+        "delta_dollars": -0.014,
         "share_pct": 25.0,
         "direction": "DOWN",
         "description": "Narrowing refining margins and elevated product yield"
@@ -229,7 +229,7 @@
       "unstructured_sentiment": {
         "name": "Unstructured Intelligence & Sentiment",
         "category": "unstructured_sentiment",
-        "delta_dollars": -0.005,
+        "delta_dollars": -0.006,
         "share_pct": 10.0,
         "direction": "DOWN",
         "description": "OPEC price pressure talkdown & dovish geopolitical news"
