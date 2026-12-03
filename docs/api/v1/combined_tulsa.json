@@ -1,6 +1,6 @@
 {
   "status": "success",
-  "timestamp": "2026-12-03T21:49:57.525034",
+  "timestamp": "2026-12-03T22:49:50.688641",
   "locale": {
     "code": "tulsa",
     "region_id": "Tulsa_OK",
@@ -18,7 +18,7 @@
       "served_granularity": "METRO",
       "is_fallback_granularity": false,
       "cache_status": "HIT_FRESH",
-      "timestamp": "2026-12-03T21:49:41Z"
+      "timestamp": "2026-12-03T22:49:36Z"
     },
     "cache_hit": false,
     "cache_age_seconds": 0.0,

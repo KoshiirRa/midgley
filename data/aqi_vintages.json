@@ -14273,7 +14273,7 @@
     }
   },
   {
-    "as_of": "2026-12-03T21:45:06.435142+00:00",
+    "as_of": "2026-12-03T22:44:50.718897+00:00",
     "valid_date": "2026-12-03",
     "entity_key": "macro_composite",
     "zip_code": null,
@@ -14283,7 +14283,7 @@
     "is_unplanned_outage": false,
     "data": {
       "status": "SUCCESS",
-      "as_of": "2026-12-03T21:45:06.435142+00:00",
+      "as_of": "2026-12-03T22:44:50.718897+00:00",
       "indices": {
         "bay_area_outage_risk_index": 0.0,
         "tulsa_outage_risk_index": 0.0,
