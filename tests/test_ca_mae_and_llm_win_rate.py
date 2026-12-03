@@ -185,4 +185,5 @@ def test_weekly_report_top_table_uses_rolling_30d_metrics():
             assert "$2.1298" not in line
             assert "1192" not in line
         if "LLM Augmentation Win Rate (vs Pure Quant)" in line:
-            assert "76." in line or "Outperforming" in line
+            assert "%" in line
+            assert "Outperforming" in line or "Calibration Active" in line
