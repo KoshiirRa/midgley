@@ -1,13 +1,12 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <!-- Cloudflare Web Analytics -->
-    <script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "1ae2ce4322b14229bad5f1c4bf222a01"}'></script>
+
     <!-- Open Graph / Discord Social Embed Metadata -->
     <meta property="og:site_name" content="Midgley Gas Price Prediction AI">
     <meta property="og:type" content="website">
-    <meta property="og:title" content="Newark DE Retail Gas Forecast ($3.543 → $3.401 | -4.01%) - Midgley AI">
-    <meta property="og:description" content="5-day retail gas price forecast for Newark DE metro. Baseline $3.543/gal, projected target $3.401/gal. PBF Delaware City refinery & C&D Canal shoaling model.">
+    <meta property="og:title" content="Newark DE Retail Gas Forecast ($3.449 → $3.307 | -4.12%) - Midgley AI">
+    <meta property="og:description" content="5-day retail gas price forecast for Newark DE metro. Baseline $3.449/gal, projected target $3.307/gal. PBF Delaware City refinery & C&D Canal shoaling model.">
     <meta property="og:url" content="https://koshiirra.github.io/midgley/newark/index.html">
     <meta property="og:image" content="https://koshiirra.github.io/midgley/assets/embeds/newark.png">
     <meta property="og:image:width" content="1200">
@@ -16,8 +15,8 @@
 
     <!-- Twitter Card Metadata -->
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Newark DE Retail Gas Forecast ($3.543 → $3.401 | -4.01%) - Midgley AI">
-    <meta name="twitter:description" content="5-day retail gas price forecast for Newark DE metro. Baseline $3.543/gal, projected target $3.401/gal. PBF Delaware City refinery & C&D Canal shoaling model.">
+    <meta name="twitter:title" content="Newark DE Retail Gas Forecast ($3.449 → $3.307 | -4.12%) - Midgley AI">
+    <meta name="twitter:description" content="5-day retail gas price forecast for Newark DE metro. Baseline $3.449/gal, projected target $3.307/gal. PBF Delaware City refinery & C&D Canal shoaling model.">
     <meta name="twitter:image" content="https://koshiirra.github.io/midgley/assets/embeds/newark.png">
 
     <!-- Discord Theme Accent Color -->
@@ -85,7 +84,7 @@
                 </a>
                 <div>
                     <h1 class="text-2xl font-bold tracking-tight text-white flex items-center gap-2 flex-wrap">
-                        midgley <span class="text-xs px-2.5 py-0.5 rounded-full bg-orange-500/20 text-orange-400 border border-orange-500/30 font-normal">Release v0.8.7</span> <span class="text-xs px-2.5 py-0.5 rounded-full bg-blue-500/20 text-blue-400 border border-blue-500/30 font-normal">Model v1.6 Ipatieff</span> <span class="text-xs px-2.5 py-0.5 rounded-full bg-purple-500/20 text-purple-300 border border-purple-500/30 font-normal" title="MiroFish Multi-Agent Simulation Cohort Active"><i class="fa-solid fa-users-gear text-[10px] mr-1"></i>Multi-Agent Cohort: ON</span>
+                        midgley <span class="text-xs px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-400 border border-amber-500/30 font-normal">Dev Branch v0.8.7-dev</span> <span class="text-xs px-2.5 py-0.5 rounded-full bg-blue-500/20 text-blue-400 border border-blue-500/30 font-normal">Model v1.6 Ipatieff</span> <span class="text-xs px-2.5 py-0.5 rounded-full bg-slate-500/20 text-slate-400 border border-slate-500/30 font-normal" title="Standard Linear Scenario Engine Active"><i class="fa-solid fa-users-slash text-[10px] mr-1"></i>Multi-Agent Cohort: OFF</span>
                     </h1>
                     <p class="text-xs text-slate-400">LLM-Augmented Unleaded Gasoline, NOAA Weather & Alternative Physical Data Engine</p>
                 </div>
@@ -189,18 +188,18 @@
         <div class="p-6 rounded-2xl bg-slate-900 border border-slate-800 grid grid-cols-1 md:grid-cols-4 gap-6">
             <div class="space-y-1">
                 <span class="text-xs text-slate-400">Current Live Pump Base</span>
-                <p class="text-3xl font-extrabold text-white">$3.543<span class="text-xs text-slate-400 font-normal">/gal</span></p>
+                <p class="text-3xl font-extrabold text-white">$3.449<span class="text-xs text-slate-400 font-normal">/gal</span></p>
                 <p class="text-xs text-slate-500">Live Pump Calibration Anchor</p>
             </div>
             <div class="space-y-1">
                 <span class="text-xs text-slate-400">5-Day Projected Forecast</span>
-                <p class="text-3xl font-extrabold text-blue-400">$3.401<span class="text-xs text-slate-400 font-normal">/gal</span></p>
-                <p class="text-xs text-emerald-300 font-semibold">-4.0% Projected Trend</p>
+                <p class="text-3xl font-extrabold text-blue-400">$3.307<span class="text-xs text-slate-400 font-normal">/gal</span></p>
+                <p class="text-xs text-emerald-300 font-semibold">-4.1% Projected Trend</p>
             </div>
             <div class="space-y-1">
                 <span class="text-xs text-slate-400">Out-of-Time Error (MAE)</span>
                 <p class="text-3xl font-extrabold text-emerald-400">$0.2283<span class="text-xs text-slate-400 font-normal">/gal</span></p>
-                <p class="text-xs text-slate-500">MAPE: 8.73% | RMSE: $0.5066</p>
+                <p class="text-xs text-slate-500">MAPE: 6.31% | RMSE: $0.2595</p>
             </div>
             <div class="space-y-1">
                 <span class="text-xs text-slate-400">Directional Accuracy</span>
@@ -209,47 +208,46 @@
             </div>
         </div>
 
-        <!-- Historical Time-Series Chart -->
+                <!-- Historical Time-Series Chart -->
         <div class="p-6 rounded-2xl bg-slate-900 border border-slate-800 space-y-4">
-            <h3 class="text-lg font-bold text-white flex items-center gap-2">
-                <i class="fa-solid fa-chart-line text-blue-400"></i> Historical Newark Retail Prices vs. 5-Day Model Predictions
-            </h3>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                    <i class="fa-solid fa-chart-line text-blue-400"></i> Historical Newark Retail Prices vs. 5-Day Model Predictions
+                </h3>
+                <span class="text-xs text-slate-400">Live Prospective 5-Day Ledger</span>
+            </div>
+            
             <div class="h-80 w-full">
                 <canvas id="newarkChart" role="img" aria-label="Historical Newark retail gas actual prices versus 5-day model forecast time series chart"></canvas>
             </div>
         </div>
-
-        <!-- Regional Counterfactual Scenario Shock Simulator -->
-        <div class="p-6 rounded-2xl bg-slate-900/80 border border-slate-800 space-y-4">
-            <h3 class="text-lg font-bold text-white flex items-center gap-2">
-                <i class="fa-solid fa-ship text-purple-400"></i> Regional Newark & Maritime Counterfactual Shock Scenarios
-            </h3>
-            <p class="text-xs text-slate-400">Estimated real-time Newark pump price impact under localized refinery, weather & maritime channel disruptions:</p>
-            
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
-                <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-2">
-                    <span class="text-xs font-semibold text-rose-400">PBF Delaware City Outage</span>
-                    <h4 class="text-sm font-semibold text-white">Fluid Catalytic Cracker Shutdown</h4>
-                    <p class="text-2xl font-bold text-rose-400">$3.728 <span class="text-xs font-normal text-rose-300">(+$0.185/gal)</span></p>
-                    <p class="text-xs text-slate-500">Halts 180,000 bpd refinery loading racks</p>
-                </div>
-
-                <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-2">
-                    <span class="text-xs font-semibold text-amber-400">C&D Canal Shoaling Detour</span>
-                    <h4 class="text-sm font-semibold text-white">Emergency 300 nm Delmarva Route</h4>
-                    <p class="text-2xl font-bold text-rose-400">$3.640 <span class="text-xs font-normal text-rose-300">(+$0.097/gal)</span></p>
-                    <p class="text-xs text-slate-500">+35% marine barge freight rate surge</p>
-                </div>
-
-                <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-2">
-                    <span class="text-xs font-semibold text-blue-400">Delaware Bay Ice Lockout</span>
-                    <h4 class="text-sm font-semibold text-white">Big Stone Anchorage Lightering Freeze</h4>
-                    <p class="text-2xl font-bold text-rose-400">$3.655 <span class="text-xs font-normal text-rose-300">(+$0.112/gal)</span></p>
-                    <p class="text-xs text-slate-500">Delays foreign crude tanker discharge</p>
-                </div>
-            </div>
-        </div>
-
+        <script>
+            window.addEventListener('DOMContentLoaded', () => {
+                const canvasEl = document.getElementById('newarkChart');
+                if (!canvasEl || typeof Chart === 'undefined') return;
+                const chartLabels = ["2026-10-21", "2026-10-22", "2026-10-23", "2026-10-26", "2026-10-27", "2026-10-28", "2026-10-29", "2026-10-30", "2026-11-02", "2026-11-03", "2026-11-04", "2026-11-05", "2026-11-06", "2026-11-11", "2026-11-12", "2026-11-13", "2026-11-16", "2026-11-17", "2026-11-18", "2026-11-19", "2026-11-20", "2026-11-23", "2026-11-24", "2026-11-25", "2026-11-27", "2026-11-30", "2026-12-01", "2026-12-02", "2026-12-03", "2026-12-04"];
+                if (!chartLabels.length) return;
+                new Chart(canvasEl.getContext('2d'), {
+                    type: 'line',
+                    data: {
+                        labels: chartLabels,
+                        datasets: [{"label": "Newark DE Retail Actual ($/gal)", "data": [4.312, 4.312, 4.312, 4.251, 4.251, 4.251, 4.251, 4.251, 4.232, 4.232, 4.232, 4.232, 4.232, 4.146, 4.146, 4.146, 4.146, 4.064, 4.064, 4.064, 4.064, 4.064, 3.95, 3.95, 3.95, null, null, null, null, null], "borderColor": "#3b82f6", "backgroundColor": "rgba(59, 130, 246, 0.1)", "borderWidth": 2.5, "fill": true, "spanGaps": true, "tension": 0.2}, {"label": "5-Day Model Forecast ($/gal)", "data": [4.017, 4.003, 3.924, 3.964, 3.948, 3.846, 3.89, 3.795, 3.768, 3.822, 3.852, 3.931, 3.935, 4.048, 3.925, 4.144, 3.919, 4.043, 4.199, 4.192, 3.847, 3.77, 3.968, 3.856, 3.791, 3.765, 3.716, 3.536, 3.484, 3.426], "borderColor": "#3b82f6", "borderDash": [5, 5], "borderWidth": 2, "fill": false, "spanGaps": true, "tension": 0.2}]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        interaction: { mode: 'index', intersect: false },
+                        plugins: {
+                            legend: { labels: { color: '#94a3b8' } }
+                        },
+                        scales: {
+                            x: { grid: { color: '#1e293b' }, ticks: { color: '#94a3b8', maxRotation: 45, minRotation: 0 } },
+                            y: { grid: { color: '#1e293b' }, ticks: { color: '#94a3b8' } }
+                        }
+                    }
+                });
+            });
+        </script>
         
     <!-- Automated Narrative Synthesis Card (Issue #493) -->
     <div class="p-6 rounded-2xl bg-gradient-to-br from-slate-900/90 via-slate-900/80 to-blue-950/40 border border-blue-500/20 shadow-xl space-y-4">
@@ -260,7 +258,7 @@
             <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-blue-500/10 text-blue-400 border border-blue-500/20">PADD 1B Inventory Replenishment</span> <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-blue-500/10 text-blue-400 border border-blue-500/20">Delmarva Shipping Flow</span> <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-blue-500/10 text-blue-400 border border-blue-500/20">Harbor Rack Easing</span> 
         </div>
         <div>
-            <h4 class="text-lg sm:text-xl font-extrabold text-white tracking-tight">Newark & Delaware Valley prices are projected to decline -$0.142/gal (-4.0%).</h4>
+            <h4 class="text-lg sm:text-xl font-extrabold text-white tracking-tight">Newark & Delaware Valley prices are projected to decline -$0.142/gal (-4.1%).</h4>
             <p class="text-sm text-slate-300 leading-relaxed mt-2">The Newark metro model projects retail price easing in pump prices (Delaware City Refinery & PADD 1B Harbor), supported by Central Atlantic (PADD 1B) clean product inventory replenishment and smooth Delmarva waterway navigation. Regional refinery operations and waterborne terminal receipts maintain stable supply cushions.</p>
         </div>
         
@@ -282,7 +280,7 @@
                 </span>
             </div>
             <p class="text-xs text-slate-300 bg-slate-950 p-3.5 rounded-xl border border-slate-800/90 leading-relaxed">
-                <strong class="text-blue-400 font-semibold">Executive Model Attribution Summary:</strong> Newark DE forecast $-0.142/gal (-4.01%): Driven primarily by Refining Yield & Crack Spread ($-0.050/gal), Regional Logistics & Hub Delivery ($-0.035/gal).
+                <strong class="text-blue-400 font-semibold">Executive Model Attribution Summary:</strong> Newark DE forecast $-0.142/gal (-4.12%): Driven primarily by Refining Yield & Crack Spread ($-0.050/gal), Regional Logistics & Hub Delivery ($-0.035/gal).
             </p>
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5 pt-1">
                 
@@ -380,51 +378,35 @@
             </div>
         </div>
 
+        <!-- Counterfactual Shock Scenario Simulations -->
+        <div class="p-6 rounded-2xl bg-slate-900 border border-slate-800 space-y-4">
+            <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                <i class="fa-solid fa-bolt text-blue-400"></i> Newark Regional Shock Scenario Simulations
+            </h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                <div class="p-4 rounded-xl bg-slate-800/60 border border-slate-700 space-y-2">
+                    <h4 class="text-xs font-bold text-slate-200">PBF Delaware City FCC Shutdown</h4>
+                    <p class="text-xs text-slate-400">Fluid Catalytic Cracker outage halts 180,000 bpd refinery loading racks.</p>
+                    <div class="text-sm font-extrabold text-red-400">+ $0.185/gal (+5.36%)</div>
+                </div>
+                <div class="p-4 rounded-xl bg-slate-800/60 border border-slate-700 space-y-2">
+                    <h4 class="text-xs font-bold text-slate-200">C&amp;D Canal Shoaling Detour</h4>
+                    <p class="text-xs text-slate-400">Emergency 300 nm Delmarva route triggers +35% marine barge freight surge.</p>
+                    <div class="text-sm font-extrabold text-red-400">+ $0.097/gal (+2.81%)</div>
+                </div>
+                <div class="p-4 rounded-xl bg-slate-800/60 border border-slate-700 space-y-2">
+                    <h4 class="text-xs font-bold text-slate-200">Delaware Bay Ice Lockout</h4>
+                    <p class="text-xs text-slate-400">Big Stone Anchorage lightering freeze delays foreign crude tanker discharge.</p>
+                    <div class="text-sm font-extrabold text-red-400">+ $0.112/gal (+3.25%)</div>
+                </div>
+            </div>
+        </div>
+
     </main>
 
-    <footer class="border-t border-slate-800 bg-slate-900/60 py-6 text-center text-xs text-slate-500">
-        <p>Project <strong class="text-slate-400">midgley {get_model_version()}</strong> &bull; Released under Apache-2.0 License</p>
+    <footer class="border-t border-slate-800 bg-slate-900/60 py-6 mt-12 text-center text-xs text-slate-500">
+        Midgley Unleaded Gas Price Forecasting Engine &bull; Newark, DE Metro Calibration Agent
     </footer>
 
-    <script>
-        window.addEventListener('DOMContentLoaded', () => {
-            const ctx = document.getElementById('newarkChart').getContext('2d');
-            new Chart(ctx, {
-                type: 'line',
-                data: {
-                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug'],
-                    datasets: [
-                        {
-                            label: 'Newark Retail Gas Actual ($/gal)',
-                            data: [3.10, 3.18, 3.25, 3.32, 3.40, 3.45, 3.38, 3.35],
-                            borderColor: '#3b82f6',
-                            backgroundColor: 'rgba(59, 130, 246, 0.1)',
-                            borderWidth: 2.5,
-                            fill: true
-                        },
-                        {
-                            label: '5-Day Model Forecast ($/gal)',
-                            data: [3.12, 3.16, 3.22, 3.30, 3.38, 3.42, 3.34, 3.25],
-                            borderColor: '#10b981',
-                            borderDash: [5, 5],
-                            borderWidth: 2,
-                            fill: false
-                        }
-                    ]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: {
-                        legend: { labels: { color: '#94a3b8' } }
-                    },
-                    scales: {
-                        x: { grid: { color: '#1e293b' }, ticks: { color: '#94a3b8' } },
-                        y: { grid: { color: '#1e293b' }, ticks: { color: '#94a3b8' } }
-                    }
-                }
-            });
-        });
-    </script>
 </body>
 </html>
