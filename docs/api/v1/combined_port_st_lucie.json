@@ -1,6 +1,6 @@
 {
   "status": "success",
-  "timestamp": "2026-12-03T22:49:52.841404",
+  "timestamp": "2026-12-04T10:10:49.462893",
   "locale": {
     "code": "port_st_lucie",
     "region_id": "Port_St_Lucie_FL",
@@ -8,7 +8,7 @@
     "padd_region": "PADD 1C South Atlantic"
   },
   "live_lookup": {
-    "current_price_per_gal": 3.39,
+    "current_price_per_gal": 3.466,
     "source": "AAA Metro Daily CSV (Port St. Lucie, FL)",
     "provenance": {
       "source": "AAA Metro Daily CSV (Port St. Lucie, FL)",
@@ -18,7 +18,7 @@
       "served_granularity": "METRO",
       "is_fallback_granularity": false,
       "cache_status": "HIT_FRESH",
-      "timestamp": "2026-12-03T22:49:36Z"
+      "timestamp": "2026-12-04T10:10:24Z"
     },
     "cache_hit": false,
     "cache_age_seconds": 0.0,
@@ -28,23 +28,23 @@
     "model_version": "v1.6 Ipatieff",
     "forecast_horizon_days": 5,
     "target_date": "2026-12-09",
-    "current_base_price": 3.39,
-    "predicted_price_per_gal": 3.436,
+    "current_base_price": 3.466,
+    "predicted_price_per_gal": 3.512,
     "expected_change_dollars": 0.046,
-    "expected_change_percent": 1.36,
+    "expected_change_percent": 1.33,
     "projected_direction": "UP",
-    "prediction_lower_95ci": 3.032,
-    "prediction_upper_95ci": 3.84,
+    "prediction_lower_95ci": 3.108,
+    "prediction_upper_95ci": 3.916,
     "calibration_method": "conformal",
     "calibration_sample_size": 66,
     "directional_hit_rate_historical": 0.4194,
     "historical_mae_dollars": 0.1609,
     "evaluation_sample_size": 31,
-    "day_1_price": 3.399,
-    "day_2_price": 3.411,
-    "day_3_price": 3.422,
-    "day_4_price": 3.43,
-    "day_5_price": 3.436,
+    "day_1_price": 3.475,
+    "day_2_price": 3.484,
+    "day_3_price": 3.498,
+    "day_4_price": 3.506,
+    "day_5_price": 3.512,
     "feature_attributions": {
       "regional_logistics": {
         "name": "Regional Logistics & Hub Delivery",
@@ -96,13 +96,13 @@
       }
     },
     "driver_breakdown": {
-      "summary_text": "Port St Lucie FL forecast +$0.046/gal (+1.36%): Driven primarily by Regional Logistics & Hub Delivery (+$0.016/gal), Futures & Commodity Benchmark (+$0.011/gal).",
+      "summary_text": "Port St Lucie FL forecast +$0.046/gal (+1.33%): Driven primarily by Regional Logistics & Hub Delivery (+$0.016/gal), Futures & Commodity Benchmark (+$0.011/gal).",
       "key_drivers": [
         {
           "category": "Regional Logistics & Hub Delivery",
           "description": "Delivery hub rack margin expansion & pipeline/barge throughput constraints",
           "impact_dollars": 0.016,
-          "impact_pct": 0.47,
+          "impact_pct": 0.46,
           "share_pct": 35.0,
           "direction": "UP"
         },
@@ -118,7 +118,7 @@
           "category": "Weather & Environmental Signals",
           "description": "NOAA severe weather risks, convective alerts & freeze warnings",
           "impact_dollars": 0.007,
-          "impact_pct": 0.21,
+          "impact_pct": 0.2,
           "share_pct": 15.0,
           "direction": "UP"
         },
@@ -126,7 +126,7 @@
           "category": "Tax & Regulatory Overhead",
           "description": "Statutory motor fuel tax fees & CARB summer-blend compliance overhead",
           "impact_dollars": 0.006,
-          "impact_pct": 0.18,
+          "impact_pct": 0.17,
           "share_pct": 12.0,
           "direction": "UP"
         },
@@ -154,7 +154,7 @@
       "category": "Regional Logistics & Hub Delivery",
       "description": "Delivery hub rack margin expansion & pipeline/barge throughput constraints",
       "impact_dollars": 0.016,
-      "impact_pct": 0.47,
+      "impact_pct": 0.46,
       "share_pct": 35.0,
       "direction": "UP"
     },
@@ -170,7 +170,7 @@
       "category": "Weather & Environmental Signals",
       "description": "NOAA severe weather risks, convective alerts & freeze warnings",
       "impact_dollars": 0.007,
-      "impact_pct": 0.21,
+      "impact_pct": 0.2,
       "share_pct": 15.0,
       "direction": "UP"
     },
@@ -178,7 +178,7 @@
       "category": "Tax & Regulatory Overhead",
       "description": "Statutory motor fuel tax fees & CARB summer-blend compliance overhead",
       "impact_dollars": 0.006,
-      "impact_pct": 0.18,
+      "impact_pct": 0.17,
       "share_pct": 12.0,
       "direction": "UP"
     },
@@ -200,7 +200,7 @@
     }
   ],
   "driver_breakdown": {
-    "summary_text": "Port St Lucie FL forecast +$0.046/gal (+1.36%): Driven primarily by Regional Logistics & Hub Delivery (+$0.016/gal), Futures & Commodity Benchmark (+$0.011/gal).",
+    "summary_text": "Port St Lucie FL forecast +$0.046/gal (+1.33%): Driven primarily by Regional Logistics & Hub Delivery (+$0.016/gal), Futures & Commodity Benchmark (+$0.011/gal).",
     "components": {
       "regional_logistics": {
         "name": "Regional Logistics & Hub Delivery",

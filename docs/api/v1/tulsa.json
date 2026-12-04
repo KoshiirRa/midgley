@@ -1,6 +1,6 @@
 {
   "status": "success",
-  "timestamp": "2026-12-03T22:49:50.688641",
+  "timestamp": "2026-12-04T10:10:48.044997",
   "locale": {
     "code": "tulsa",
     "region_id": "Tulsa_OK",
@@ -8,7 +8,7 @@
     "padd_region": "PADD 2 Midwest"
   },
   "live_lookup": {
-    "current_price_per_gal": 2.907,
+    "current_price_per_gal": 2.884,
     "source": "AAA Metro Daily CSV (Tulsa, OK)",
     "provenance": {
       "source": "AAA Metro Daily CSV (Tulsa, OK)",
@@ -18,7 +18,7 @@
       "served_granularity": "METRO",
       "is_fallback_granularity": false,
       "cache_status": "HIT_FRESH",
-      "timestamp": "2026-12-03T22:49:36Z"
+      "timestamp": "2026-12-04T10:10:21Z"
     },
     "cache_hit": false,
     "cache_age_seconds": 0.0,
@@ -28,23 +28,23 @@
     "model_version": "v1.6 Ipatieff",
     "forecast_horizon_days": 5,
     "target_date": "2026-12-09",
-    "current_base_price": 2.907,
-    "predicted_price_per_gal": 2.95,
+    "current_base_price": 2.884,
+    "predicted_price_per_gal": 2.927,
     "expected_change_dollars": 0.043,
-    "expected_change_percent": 1.48,
+    "expected_change_percent": 1.49,
     "projected_direction": "UP",
-    "prediction_lower_95ci": 2.375,
-    "prediction_upper_95ci": 3.525,
+    "prediction_lower_95ci": 2.352,
+    "prediction_upper_95ci": 3.502,
     "calibration_method": "conformal",
     "calibration_sample_size": 66,
     "directional_hit_rate_historical": 0.3226,
     "historical_mae_dollars": 0.2815,
     "evaluation_sample_size": 31,
-    "day_1_price": 2.916,
-    "day_2_price": 2.929,
-    "day_3_price": 2.938,
-    "day_4_price": 2.945,
-    "day_5_price": 2.95,
+    "day_1_price": 2.893,
+    "day_2_price": 2.901,
+    "day_3_price": 2.915,
+    "day_4_price": 2.922,
+    "day_5_price": 2.927,
     "feature_attributions": {
       "regional_logistics": {
         "name": "Regional Logistics & Hub Delivery",
@@ -96,7 +96,7 @@
       }
     },
     "driver_breakdown": {
-      "summary_text": "Tulsa OK forecast +$0.043/gal (+1.48%): Driven primarily by Regional Logistics & Hub Delivery (+$0.013/gal), Refining Yield & Crack Spread (+$0.013/gal).",
+      "summary_text": "Tulsa OK forecast +$0.043/gal (+1.49%): Driven primarily by Regional Logistics & Hub Delivery (+$0.013/gal), Refining Yield & Crack Spread (+$0.013/gal).",
       "key_drivers": [
         {
           "category": "Regional Logistics & Hub Delivery",
@@ -200,7 +200,7 @@
     }
   ],
   "driver_breakdown": {
-    "summary_text": "Tulsa OK forecast +$0.043/gal (+1.48%): Driven primarily by Regional Logistics & Hub Delivery (+$0.013/gal), Refining Yield & Crack Spread (+$0.013/gal).",
+    "summary_text": "Tulsa OK forecast +$0.043/gal (+1.49%): Driven primarily by Regional Logistics & Hub Delivery (+$0.013/gal), Refining Yield & Crack Spread (+$0.013/gal).",
     "components": {
       "regional_logistics": {
         "name": "Regional Logistics & Hub Delivery",
