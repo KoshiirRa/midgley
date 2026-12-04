@@ -171,18 +171,18 @@
                 <div class="space-y-2">
                     <label for="regionPreset" class="text-xs font-semibold text-slate-300 uppercase tracking-wider">Target Market / Metro Region</label>
                     <select id="regionPreset" aria-label="Target Market or Metro Region" onchange="applyRegionPreset()" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-emerald-500">
-                        <option value="Cincinnati_OH" selected>Cincinnati, OH/KY Retail ($2.920/gal)</option>
-                        <option value="National">National Wholesale RBOB ($2.575/gal)</option>
-                        <option value="Tulsa_OK">Tulsa, OK Retail ($2.908/gal)</option>
-                        <option value="Newark_DE">Newark, DE Retail ($3.450/gal)</option>
+                        <option value="Cincinnati_OH" selected>Cincinnati, OH/KY Retail ($2.894/gal)</option>
+                        <option value="National">National Wholesale RBOB ($2.513/gal)</option>
+                        <option value="Tulsa_OK">Tulsa, OK Retail ($2.885/gal)</option>
+                        <option value="Newark_DE">Newark, DE Retail ($3.440/gal)</option>
                         <option value="Greenville_NC">Greenville, NC Retail ($3.705/gal)</option>
-                        <option value="Charlotte_NC">Charlotte, NC Retail ($3.065/gal)</option>
-                        <option value="Port_St_Lucie_FL">Port St. Lucie, FL Retail ($3.391/gal)</option>
-                        <option value="Chicago_IL">Chicago, IL/IN Retail ($3.779/gal)</option>
-                        <option value="Houston_TX">Houston, TX Retail ($3.048/gal)</option>
-                        <option value="Los_Angeles_CA">Los Angeles, CA Retail ($5.381/gal)</option>
-                        <option value="Oakland_CA">Oakland, CA Retail ($5.374/gal)</option>
-                        <option value="BayArea_CA">SF Bay Area Region ($5.498/gal)</option>
+                        <option value="Charlotte_NC">Charlotte, NC Retail ($3.178/gal)</option>
+                        <option value="Port_St_Lucie_FL">Port St. Lucie, FL Retail ($3.467/gal)</option>
+                        <option value="Chicago_IL">Chicago, IL/IN Retail ($3.775/gal)</option>
+                        <option value="Houston_TX">Houston, TX Retail ($3.039/gal)</option>
+                        <option value="Los_Angeles_CA">Los Angeles, CA Retail ($5.375/gal)</option>
+                        <option value="Oakland_CA">Oakland, CA Retail ($5.366/gal)</option>
+                        <option value="BayArea_CA">SF Bay Area Region ($5.486/gal)</option>
                         <option value="custom">Custom Local Pump Price...</option>
                     </select>
                 </div>
@@ -289,7 +289,7 @@
 
     <!-- Interactive Calculation Script -->
     <script>
-        const REGIONAL_TRAJECTORIES = {"Cincinnati_OH": {"name": "Cincinnati, OH/KY Retail", "base": 2.92, "trajectory": [2.92, 3.007, 3.084, 3.122, 3.103, 3.112]}, "National": {"name": "National Wholesale RBOB", "base": 2.575, "trajectory": [2.575, 2.569, 2.564, 2.562, 2.563, 2.562]}, "Tulsa_OK": {"name": "Tulsa, OK Retail", "base": 2.908, "trajectory": [2.908, 2.927, 2.945, 2.953, 2.949, 2.951]}, "Newark_DE": {"name": "Newark, DE Retail", "base": 3.45, "trajectory": [3.45, 3.431, 3.415, 3.406, 3.411, 3.409]}, "Greenville_NC": {"name": "Greenville, NC Retail", "base": 3.705, "trajectory": [3.705, 3.677, 3.652, 3.639, 3.645, 3.642]}, "Charlotte_NC": {"name": "Charlotte, NC Retail", "base": 3.065, "trajectory": [3.065, 3.095, 3.122, 3.136, 3.129, 3.132]}, "Port_St_Lucie_FL": {"name": "Port St. Lucie, FL Retail", "base": 3.391, "trajectory": [3.391, 3.412, 3.43, 3.439, 3.435, 3.437]}, "Chicago_IL": {"name": "Chicago, IL/IN Retail", "base": 3.779, "trajectory": [3.779, 3.796, 3.81, 3.818, 3.814, 3.816]}, "Houston_TX": {"name": "Houston, TX Retail", "base": 3.048, "trajectory": [3.048, 3.043, 3.038, 3.036, 3.037, 3.037]}, "Los_Angeles_CA": {"name": "Los Angeles, CA Retail", "base": 5.381, "trajectory": [5.381, 5.355, 5.332, 5.32, 5.326, 5.323]}, "Oakland_CA": {"name": "Oakland, CA Retail", "base": 5.374, "trajectory": [5.374, 5.349, 5.326, 5.315, 5.321, 5.318]}, "BayArea_CA": {"name": "SF Bay Area Region", "base": 5.498, "trajectory": [5.498, 5.473, 5.45, 5.439, 5.445, 5.442]}};
+        const REGIONAL_TRAJECTORIES = {"Cincinnati_OH": {"name": "Cincinnati, OH/KY Retail", "base": 2.894, "trajectory": [2.894, 2.976, 3.048, 3.084, 3.066, 3.075]}, "National": {"name": "National Wholesale RBOB", "base": 2.513, "trajectory": [2.513, 2.51, 2.507, 2.506, 2.507, 2.506]}, "Tulsa_OK": {"name": "Tulsa, OK Retail", "base": 2.885, "trajectory": [2.885, 2.901, 2.914, 2.921, 2.918, 2.92]}, "Newark_DE": {"name": "Newark, DE Retail", "base": 3.44, "trajectory": [3.44, 3.421, 3.403, 3.395, 3.399, 3.397]}, "Greenville_NC": {"name": "Greenville, NC Retail", "base": 3.705, "trajectory": [3.705, 3.677, 3.652, 3.639, 3.645, 3.642]}, "Charlotte_NC": {"name": "Charlotte, NC Retail", "base": 3.178, "trajectory": [3.178, 3.2, 3.219, 3.228, 3.224, 3.226]}, "Port_St_Lucie_FL": {"name": "Port St. Lucie, FL Retail", "base": 3.467, "trajectory": [3.467, 3.48, 3.491, 3.497, 3.494, 3.495]}, "Chicago_IL": {"name": "Chicago, IL/IN Retail", "base": 3.775, "trajectory": [3.775, 3.784, 3.792, 3.796, 3.794, 3.795]}, "Houston_TX": {"name": "Houston, TX Retail", "base": 3.039, "trajectory": [3.039, 3.024, 3.01, 3.003, 3.007, 3.005]}, "Los_Angeles_CA": {"name": "Los Angeles, CA Retail", "base": 5.375, "trajectory": [5.375, 5.346, 5.32, 5.307, 5.314, 5.311]}, "Oakland_CA": {"name": "Oakland, CA Retail", "base": 5.366, "trajectory": [5.366, 5.339, 5.316, 5.304, 5.31, 5.307]}, "BayArea_CA": {"name": "SF Bay Area Region", "base": 5.486, "trajectory": [5.486, 5.459, 5.436, 5.424, 5.43, 5.427]}};
 
         function applyVehiclePreset() {
             const val = document.getElementById('vehiclePreset').value;

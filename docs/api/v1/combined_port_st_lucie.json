@@ -1,6 +1,6 @@
 {
   "status": "success",
-  "timestamp": "2026-12-04T10:10:49.462893",
+  "timestamp": "2026-12-04T11:21:20.972813",
   "locale": {
     "code": "port_st_lucie",
     "region_id": "Port_St_Lucie_FL",
@@ -18,7 +18,7 @@
       "served_granularity": "METRO",
       "is_fallback_granularity": false,
       "cache_status": "HIT_FRESH",
-      "timestamp": "2026-12-04T10:10:24Z"
+      "timestamp": "2026-12-04T11:21:06Z"
     },
     "cache_hit": false,
     "cache_age_seconds": 0.0,
@@ -27,29 +27,29 @@
   "forecast": {
     "model_version": "v1.6 Ipatieff",
     "forecast_horizon_days": 5,
-    "target_date": "2026-12-09",
+    "target_date": "2026-12-10",
     "current_base_price": 3.466,
-    "predicted_price_per_gal": 3.512,
-    "expected_change_dollars": 0.046,
-    "expected_change_percent": 1.33,
+    "predicted_price_per_gal": 3.494,
+    "expected_change_dollars": 0.028,
+    "expected_change_percent": 0.81,
     "projected_direction": "UP",
-    "prediction_lower_95ci": 3.108,
-    "prediction_upper_95ci": 3.916,
+    "prediction_lower_95ci": 3.109,
+    "prediction_upper_95ci": 3.879,
     "calibration_method": "conformal",
-    "calibration_sample_size": 66,
-    "directional_hit_rate_historical": 0.4194,
-    "historical_mae_dollars": 0.1609,
-    "evaluation_sample_size": 31,
-    "day_1_price": 3.475,
-    "day_2_price": 3.484,
-    "day_3_price": 3.498,
-    "day_4_price": 3.506,
-    "day_5_price": 3.512,
+    "calibration_sample_size": 70,
+    "directional_hit_rate_historical": 0.4706,
+    "historical_mae_dollars": 0.1472,
+    "evaluation_sample_size": 34,
+    "day_1_price": 3.472,
+    "day_2_price": 3.486,
+    "day_3_price": 3.495,
+    "day_4_price": 3.495,
+    "day_5_price": 3.494,
     "feature_attributions": {
       "regional_logistics": {
         "name": "Regional Logistics & Hub Delivery",
         "category": "regional_logistics",
-        "delta_dollars": 0.016,
+        "delta_dollars": 0.01,
         "share_pct": 35.0,
         "direction": "UP",
         "description": "Delivery hub rack margin expansion & pipeline/barge throughput constraints"
@@ -57,7 +57,7 @@
       "futures_commodity": {
         "name": "Futures & Commodity Benchmark",
         "category": "futures_commodity",
-        "delta_dollars": 0.011,
+        "delta_dollars": 0.007,
         "share_pct": 25.0,
         "direction": "UP",
         "description": "NYMEX RBOB futures momentum and Cushing WTI crude benchmark gains"
@@ -65,7 +65,7 @@
       "weather_environmental": {
         "name": "Weather & Environmental Signals",
         "category": "weather_environmental",
-        "delta_dollars": 0.007,
+        "delta_dollars": 0.004,
         "share_pct": 15.0,
         "direction": "UP",
         "description": "NOAA severe weather risks, convective alerts & freeze warnings"
@@ -73,7 +73,7 @@
       "tax_regulatory": {
         "name": "Tax & Regulatory Overhead",
         "category": "tax_regulatory",
-        "delta_dollars": 0.006,
+        "delta_dollars": 0.003,
         "share_pct": 12.0,
         "direction": "UP",
         "description": "Statutory motor fuel tax fees & CARB summer-blend compliance overhead"
@@ -81,7 +81,7 @@
       "refining_crack_margin": {
         "name": "Refining Yield & Crack Spread",
         "category": "refining_crack_margin",
-        "delta_dollars": 0.004,
+        "delta_dollars": 0.002,
         "share_pct": 8.0,
         "direction": "UP",
         "description": "3-2-1 refining crack margin expansion & regional plant utilization tightness"
@@ -96,45 +96,45 @@
       }
     },
     "driver_breakdown": {
-      "summary_text": "Port St Lucie FL forecast +$0.046/gal (+1.33%): Driven primarily by Regional Logistics & Hub Delivery (+$0.016/gal), Futures & Commodity Benchmark (+$0.011/gal).",
+      "summary_text": "Port St Lucie FL forecast +$0.028/gal (+0.81%): Driven primarily by Regional Logistics & Hub Delivery (+$0.010/gal), Futures & Commodity Benchmark (+$0.007/gal).",
       "key_drivers": [
         {
           "category": "Regional Logistics & Hub Delivery",
           "description": "Delivery hub rack margin expansion & pipeline/barge throughput constraints",
-          "impact_dollars": 0.016,
-          "impact_pct": 0.46,
+          "impact_dollars": 0.01,
+          "impact_pct": 0.29,
           "share_pct": 35.0,
           "direction": "UP"
         },
         {
           "category": "Futures & Commodity Benchmark",
           "description": "NYMEX RBOB futures momentum and Cushing WTI crude benchmark gains",
-          "impact_dollars": 0.011,
-          "impact_pct": 0.32,
+          "impact_dollars": 0.007,
+          "impact_pct": 0.2,
           "share_pct": 25.0,
           "direction": "UP"
         },
         {
           "category": "Weather & Environmental Signals",
           "description": "NOAA severe weather risks, convective alerts & freeze warnings",
-          "impact_dollars": 0.007,
-          "impact_pct": 0.2,
+          "impact_dollars": 0.004,
+          "impact_pct": 0.12,
           "share_pct": 15.0,
           "direction": "UP"
         },
         {
           "category": "Tax & Regulatory Overhead",
           "description": "Statutory motor fuel tax fees & CARB summer-blend compliance overhead",
-          "impact_dollars": 0.006,
-          "impact_pct": 0.17,
+          "impact_dollars": 0.003,
+          "impact_pct": 0.09,
           "share_pct": 12.0,
           "direction": "UP"
         },
         {
           "category": "Refining Yield & Crack Spread",
           "description": "3-2-1 refining crack margin expansion & regional plant utilization tightness",
-          "impact_dollars": 0.004,
-          "impact_pct": 0.12,
+          "impact_dollars": 0.002,
+          "impact_pct": 0.06,
           "share_pct": 8.0,
           "direction": "UP"
         },
@@ -153,40 +153,40 @@
     {
       "category": "Regional Logistics & Hub Delivery",
       "description": "Delivery hub rack margin expansion & pipeline/barge throughput constraints",
-      "impact_dollars": 0.016,
-      "impact_pct": 0.46,
+      "impact_dollars": 0.01,
+      "impact_pct": 0.29,
       "share_pct": 35.0,
       "direction": "UP"
     },
     {
       "category": "Futures & Commodity Benchmark",
       "description": "NYMEX RBOB futures momentum and Cushing WTI crude benchmark gains",
-      "impact_dollars": 0.011,
-      "impact_pct": 0.32,
+      "impact_dollars": 0.007,
+      "impact_pct": 0.2,
       "share_pct": 25.0,
       "direction": "UP"
     },
     {
       "category": "Weather & Environmental Signals",
       "description": "NOAA severe weather risks, convective alerts & freeze warnings",
-      "impact_dollars": 0.007,
-      "impact_pct": 0.2,
+      "impact_dollars": 0.004,
+      "impact_pct": 0.12,
       "share_pct": 15.0,
       "direction": "UP"
     },
     {
       "category": "Tax & Regulatory Overhead",
       "description": "Statutory motor fuel tax fees & CARB summer-blend compliance overhead",
-      "impact_dollars": 0.006,
-      "impact_pct": 0.17,
+      "impact_dollars": 0.003,
+      "impact_pct": 0.09,
       "share_pct": 12.0,
       "direction": "UP"
     },
     {
       "category": "Refining Yield & Crack Spread",
       "description": "3-2-1 refining crack margin expansion & regional plant utilization tightness",
-      "impact_dollars": 0.004,
-      "impact_pct": 0.12,
+      "impact_dollars": 0.002,
+      "impact_pct": 0.06,
       "share_pct": 8.0,
       "direction": "UP"
     },
@@ -200,12 +200,12 @@
     }
   ],
   "driver_breakdown": {
-    "summary_text": "Port St Lucie FL forecast +$0.046/gal (+1.33%): Driven primarily by Regional Logistics & Hub Delivery (+$0.016/gal), Futures & Commodity Benchmark (+$0.011/gal).",
+    "summary_text": "Port St Lucie FL forecast +$0.028/gal (+0.81%): Driven primarily by Regional Logistics & Hub Delivery (+$0.010/gal), Futures & Commodity Benchmark (+$0.007/gal).",
     "components": {
       "regional_logistics": {
         "name": "Regional Logistics & Hub Delivery",
         "category": "regional_logistics",
-        "delta_dollars": 0.016,
+        "delta_dollars": 0.01,
         "share_pct": 35.0,
         "direction": "UP",
         "description": "Delivery hub rack margin expansion & pipeline/barge throughput constraints"
@@ -213,7 +213,7 @@
       "futures_commodity": {
         "name": "Futures & Commodity Benchmark",
         "category": "futures_commodity",
-        "delta_dollars": 0.011,
+        "delta_dollars": 0.007,
         "share_pct": 25.0,
         "direction": "UP",
         "description": "NYMEX RBOB futures momentum and Cushing WTI crude benchmark gains"
@@ -221,7 +221,7 @@
       "weather_environmental": {
         "name": "Weather & Environmental Signals",
         "category": "weather_environmental",
-        "delta_dollars": 0.007,
+        "delta_dollars": 0.004,
         "share_pct": 15.0,
         "direction": "UP",
         "description": "NOAA severe weather risks, convective alerts & freeze warnings"
@@ -229,7 +229,7 @@
       "tax_regulatory": {
         "name": "Tax & Regulatory Overhead",
         "category": "tax_regulatory",
-        "delta_dollars": 0.006,
+        "delta_dollars": 0.003,
         "share_pct": 12.0,
         "direction": "UP",
         "description": "Statutory motor fuel tax fees & CARB summer-blend compliance overhead"
@@ -237,7 +237,7 @@
       "refining_crack_margin": {
         "name": "Refining Yield & Crack Spread",
         "category": "refining_crack_margin",
-        "delta_dollars": 0.004,
+        "delta_dollars": 0.002,
         "share_pct": 8.0,
         "direction": "UP",
         "description": "3-2-1 refining crack margin expansion & regional plant utilization tightness"

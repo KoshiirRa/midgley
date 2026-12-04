@@ -1,6 +1,6 @@
 {
   "status": "success",
-  "timestamp": "2026-12-04T10:10:48.564919",
+  "timestamp": "2026-12-04T11:21:19.943859",
   "locale": {
     "code": "newark",
     "region_id": "Newark_DE",
@@ -18,7 +18,7 @@
       "served_granularity": "METRO",
       "is_fallback_granularity": false,
       "cache_status": "HIT_FRESH",
-      "timestamp": "2026-12-04T10:10:21Z"
+      "timestamp": "2026-12-04T11:21:06Z"
     },
     "cache_hit": false,
     "cache_age_seconds": 0.0,
@@ -27,24 +27,24 @@
   "forecast": {
     "model_version": "v1.6 Ipatieff",
     "forecast_horizon_days": 5,
-    "target_date": "2026-12-09",
+    "target_date": "2026-12-10",
     "current_base_price": 3.439,
-    "predicted_price_per_gal": 3.397,
-    "expected_change_dollars": -0.042,
-    "expected_change_percent": -1.22,
+    "predicted_price_per_gal": 3.396,
+    "expected_change_dollars": -0.043,
+    "expected_change_percent": -1.25,
     "projected_direction": "DOWN",
-    "prediction_lower_95ci": 2.957,
-    "prediction_upper_95ci": 3.837,
+    "prediction_lower_95ci": 2.923,
+    "prediction_upper_95ci": 3.869,
     "calibration_method": "conformal",
-    "calibration_sample_size": 66,
-    "directional_hit_rate_historical": 0.6129,
-    "historical_mae_dollars": 0.1987,
-    "evaluation_sample_size": 31,
-    "day_1_price": 3.431,
+    "calibration_sample_size": 70,
+    "directional_hit_rate_historical": 0.5588,
+    "historical_mae_dollars": 0.2138,
+    "evaluation_sample_size": 34,
+    "day_1_price": 3.43,
     "day_2_price": 3.422,
-    "day_3_price": 3.413,
+    "day_3_price": 3.414,
     "day_4_price": 3.405,
-    "day_5_price": 3.397,
+    "day_5_price": 3.396,
     "feature_attributions": {
       "refining_crack_margin": {
         "name": "Refining Yield & Crack Spread",
@@ -65,7 +65,7 @@
       "futures_commodity": {
         "name": "Futures & Commodity Benchmark",
         "category": "futures_commodity",
-        "delta_dollars": -0.008,
+        "delta_dollars": -0.009,
         "share_pct": 20.0,
         "direction": "DOWN",
         "description": "Softening NYMEX energy futures contract prices"
@@ -96,7 +96,7 @@
       }
     },
     "driver_breakdown": {
-      "summary_text": "Newark DE forecast $-0.042/gal (-1.22%): Driven primarily by Refining Yield & Crack Spread ($-0.015/gal), Regional Logistics & Hub Delivery ($-0.011/gal).",
+      "summary_text": "Newark DE forecast $-0.043/gal (-1.25%): Driven primarily by Refining Yield & Crack Spread ($-0.015/gal), Regional Logistics & Hub Delivery ($-0.011/gal).",
       "key_drivers": [
         {
           "category": "Refining Yield & Crack Spread",
@@ -117,8 +117,8 @@
         {
           "category": "Futures & Commodity Benchmark",
           "description": "Softening NYMEX energy futures contract prices",
-          "impact_dollars": -0.008,
-          "impact_pct": -0.23,
+          "impact_dollars": -0.009,
+          "impact_pct": -0.26,
           "share_pct": 20.0,
           "direction": "DOWN"
         },
@@ -169,8 +169,8 @@
     {
       "category": "Futures & Commodity Benchmark",
       "description": "Softening NYMEX energy futures contract prices",
-      "impact_dollars": -0.008,
-      "impact_pct": -0.23,
+      "impact_dollars": -0.009,
+      "impact_pct": -0.26,
       "share_pct": 20.0,
       "direction": "DOWN"
     },
@@ -200,7 +200,7 @@
     }
   ],
   "driver_breakdown": {
-    "summary_text": "Newark DE forecast $-0.042/gal (-1.22%): Driven primarily by Refining Yield & Crack Spread ($-0.015/gal), Regional Logistics & Hub Delivery ($-0.011/gal).",
+    "summary_text": "Newark DE forecast $-0.043/gal (-1.25%): Driven primarily by Refining Yield & Crack Spread ($-0.015/gal), Regional Logistics & Hub Delivery ($-0.011/gal).",
     "components": {
       "refining_crack_margin": {
         "name": "Refining Yield & Crack Spread",
@@ -221,7 +221,7 @@
       "futures_commodity": {
         "name": "Futures & Commodity Benchmark",
         "category": "futures_commodity",
-        "delta_dollars": -0.008,
+        "delta_dollars": -0.009,
         "share_pct": 20.0,
         "direction": "DOWN",
         "description": "Softening NYMEX energy futures contract prices"

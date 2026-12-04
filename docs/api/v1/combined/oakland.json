@@ -1,6 +1,6 @@
 {
   "status": "success",
-  "timestamp": "2026-12-04T10:10:48.312662",
+  "timestamp": "2026-12-04T11:21:19.631116",
   "locale": {
     "code": "oakland",
     "region_id": "Oakland_CA",
@@ -18,7 +18,7 @@
       "served_granularity": "METRO",
       "is_fallback_granularity": false,
       "cache_status": "HIT_FRESH",
-      "timestamp": "2026-12-04T10:10:26Z"
+      "timestamp": "2026-12-04T11:21:06Z"
     },
     "cache_hit": false,
     "cache_age_seconds": 0.0,
@@ -27,29 +27,29 @@
   "forecast": {
     "model_version": "v1.6 Ipatieff",
     "forecast_horizon_days": 5,
-    "target_date": "2026-12-09",
+    "target_date": "2026-12-10",
     "current_base_price": 5.365,
-    "predicted_price_per_gal": 5.309,
-    "expected_change_dollars": -0.056,
-    "expected_change_percent": -1.04,
+    "predicted_price_per_gal": 5.306,
+    "expected_change_dollars": -0.059,
+    "expected_change_percent": -1.1,
     "projected_direction": "DOWN",
-    "prediction_lower_95ci": 4.777,
-    "prediction_upper_95ci": 5.841,
+    "prediction_lower_95ci": 4.804,
+    "prediction_upper_95ci": 5.808,
     "calibration_method": "conformal",
-    "calibration_sample_size": 66,
-    "directional_hit_rate_historical": 0.6774,
-    "historical_mae_dollars": 0.2601,
-    "evaluation_sample_size": 31,
-    "day_1_price": 5.354,
-    "day_2_price": 5.343,
-    "day_3_price": 5.343,
-    "day_4_price": 5.326,
-    "day_5_price": 5.309,
+    "calibration_sample_size": 70,
+    "directional_hit_rate_historical": 0.7353,
+    "historical_mae_dollars": 0.241,
+    "evaluation_sample_size": 34,
+    "day_1_price": 5.353,
+    "day_2_price": 5.357,
+    "day_3_price": 5.342,
+    "day_4_price": 5.324,
+    "day_5_price": 5.306,
     "feature_attributions": {
       "tax_regulatory": {
         "name": "Tax & Regulatory Overhead",
         "category": "tax_regulatory",
-        "delta_dollars": -0.02,
+        "delta_dollars": -0.021,
         "share_pct": 35.0,
         "direction": "DOWN",
         "description": "Tax relief or off-peak RVP specification"
@@ -57,7 +57,7 @@
       "refining_crack_margin": {
         "name": "Refining Yield & Crack Spread",
         "category": "refining_crack_margin",
-        "delta_dollars": -0.014,
+        "delta_dollars": -0.015,
         "share_pct": 25.0,
         "direction": "DOWN",
         "description": "Narrowing refining margins and elevated product yield"
@@ -65,7 +65,7 @@
       "futures_commodity": {
         "name": "Futures & Commodity Benchmark",
         "category": "futures_commodity",
-        "delta_dollars": -0.011,
+        "delta_dollars": -0.012,
         "share_pct": 20.0,
         "direction": "DOWN",
         "description": "Softening NYMEX energy futures contract prices"
@@ -96,29 +96,29 @@
       }
     },
     "driver_breakdown": {
-      "summary_text": "Oakland CA forecast $-0.056/gal (-1.04%): Driven primarily by Tax & Regulatory Overhead ($-0.020/gal), Refining Yield & Crack Spread ($-0.014/gal).",
+      "summary_text": "Oakland CA forecast $-0.059/gal (-1.10%): Driven primarily by Tax & Regulatory Overhead ($-0.021/gal), Refining Yield & Crack Spread ($-0.015/gal).",
       "key_drivers": [
         {
           "category": "Tax & Regulatory Overhead",
           "description": "Tax relief or off-peak RVP specification",
-          "impact_dollars": -0.02,
-          "impact_pct": -0.37,
+          "impact_dollars": -0.021,
+          "impact_pct": -0.39,
           "share_pct": 35.0,
           "direction": "DOWN"
         },
         {
           "category": "Refining Yield & Crack Spread",
           "description": "Narrowing refining margins and elevated product yield",
-          "impact_dollars": -0.014,
-          "impact_pct": -0.26,
+          "impact_dollars": -0.015,
+          "impact_pct": -0.28,
           "share_pct": 25.0,
           "direction": "DOWN"
         },
         {
           "category": "Futures & Commodity Benchmark",
           "description": "Softening NYMEX energy futures contract prices",
-          "impact_dollars": -0.011,
-          "impact_pct": -0.21,
+          "impact_dollars": -0.012,
+          "impact_pct": -0.22,
           "share_pct": 20.0,
           "direction": "DOWN"
         },
@@ -153,24 +153,24 @@
     {
       "category": "Tax & Regulatory Overhead",
       "description": "Tax relief or off-peak RVP specification",
-      "impact_dollars": -0.02,
-      "impact_pct": -0.37,
+      "impact_dollars": -0.021,
+      "impact_pct": -0.39,
       "share_pct": 35.0,
       "direction": "DOWN"
     },
     {
       "category": "Refining Yield & Crack Spread",
       "description": "Narrowing refining margins and elevated product yield",
-      "impact_dollars": -0.014,
-      "impact_pct": -0.26,
+      "impact_dollars": -0.015,
+      "impact_pct": -0.28,
       "share_pct": 25.0,
       "direction": "DOWN"
     },
     {
       "category": "Futures & Commodity Benchmark",
       "description": "Softening NYMEX energy futures contract prices",
-      "impact_dollars": -0.011,
-      "impact_pct": -0.21,
+      "impact_dollars": -0.012,
+      "impact_pct": -0.22,
       "share_pct": 20.0,
       "direction": "DOWN"
     },
@@ -200,12 +200,12 @@
     }
   ],
   "driver_breakdown": {
-    "summary_text": "Oakland CA forecast $-0.056/gal (-1.04%): Driven primarily by Tax & Regulatory Overhead ($-0.020/gal), Refining Yield & Crack Spread ($-0.014/gal).",
+    "summary_text": "Oakland CA forecast $-0.059/gal (-1.10%): Driven primarily by Tax & Regulatory Overhead ($-0.021/gal), Refining Yield & Crack Spread ($-0.015/gal).",
     "components": {
       "tax_regulatory": {
         "name": "Tax & Regulatory Overhead",
         "category": "tax_regulatory",
-        "delta_dollars": -0.02,
+        "delta_dollars": -0.021,
         "share_pct": 35.0,
         "direction": "DOWN",
         "description": "Tax relief or off-peak RVP specification"
@@ -213,7 +213,7 @@
       "refining_crack_margin": {
         "name": "Refining Yield & Crack Spread",
         "category": "refining_crack_margin",
-        "delta_dollars": -0.014,
+        "delta_dollars": -0.015,
         "share_pct": 25.0,
         "direction": "DOWN",
         "description": "Narrowing refining margins and elevated product yield"
@@ -221,7 +221,7 @@
       "futures_commodity": {
         "name": "Futures & Commodity Benchmark",
         "category": "futures_commodity",
-        "delta_dollars": -0.011,
+        "delta_dollars": -0.012,
         "share_pct": 20.0,
         "direction": "DOWN",
         "description": "Softening NYMEX energy futures contract prices"

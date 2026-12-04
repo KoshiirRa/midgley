@@ -1,7 +1,7 @@
 {
   "benchmark_key": "geopolitical",
-  "last_refreshed_utc": "2026-12-03 22:32:20",
-  "records_count": 1200,
+  "last_refreshed_utc": "2026-12-04 11:19:11",
+  "records_count": 1211,
   "data": [
     {
       "date": "2023-04-27 00:00:00",
@@ -8402,6 +8402,83 @@
       "category": "Iran_Hormuz",
       "chokepoint": "Strait_of_Hormuz",
       "url": ""
+    },
+    {
+      "date": "2026-12-04",
+      "headline": "Mapping 150 ship attacks in Strait of Hormuz and beyond amid Iran-US war",
+      "category": "Geopolitical_Strait_of_Hormuz",
+      "chokepoint": "Strait_of_Hormuz",
+      "url": "https://news.google.com/rss/articles/CBMiswFBVV95cUxON3UtRnNXX2QydTIwb1FpVUNYTzdmaGtkdkVtVTMtNHpwUUdOTm40dVNVMnFJenlIWlRBTlBHZjBPaFA5aXhoZ1ZwUFY3TFp4WnozNjlaeEwwOGowenkzUGRjQkRSanhvNlA5ZWZYd2lGOHlJMkVOZ3ljc19kd1hmQnY0NWpaOWN6ZjZ0S3Bxai0tMTBzSlhydzRlQWVhZlRTdExLOUgwZk81cERrYW9UcGtLa9IBuAFBVV95cUxNUjFueVYtWEFsbWpRdW1Ca29CSHhXQ3VZLUwxbG9nRXVzSTh4TjV1TlJCOFB0OWgtN2ZvNTdrM0psZ0lTWjZkX185UVpDangyRjhEVUpKMnNCTkRLV2xUWlNheVFjakc4OEhKN0xaWnFKak9jQUFYTzFSQS1VcE91aWY1aUwydVdmNmJlVzYtYVhnWl9uSFpFNnZfRWRGVTRnRUwtdTNFRWtpUnl0Qy1DZG9QNTJZUnRT?oc=5"
+    },
+    {
+      "date": "2026-12-04",
+      "headline": "Iran says 3 oil tankers exploded in Strait of Hormuz after striking naval mines",
+      "category": "Geopolitical_Strait_of_Hormuz",
+      "chokepoint": "Strait_of_Hormuz",
+      "url": "https://news.google.com/rss/articles/CBMiwgFBVV95cUxNQ1B1Mzl4T2syZGF1b0dRT25QNE5HOWJrUVpvYkxpRnVOa3IwX1FzcVJnQzBVX3hPQlpCbTRlVlJSWjJHY3VPelBmRlRoT2tlWFk0X0hSc0tOR3lRdzgyVGRQVEkteTd4VTlPa2lNbVZFZndzMXJ3YzFuRzQ5N1J0RWZLSzRBeGZiZU1qcFRzYkNuM1ItaG1iSVFzcExZYVRGOFVLMEhISnR4cmduNTBGZE9SRlV4UG01cTNLS2hoeTZXdw?oc=5"
+    },
+    {
+      "date": "2026-12-04",
+      "headline": "Iran says 3 tankers have struck mines in Strait of Hormuz, and other Mideast news",
+      "category": "Geopolitical_Strait_of_Hormuz",
+      "chokepoint": "Strait_of_Hormuz",
+      "url": "https://news.google.com/rss/articles/CBMitgFBVV95cUxQTmZTTVd2a2dPenRNcjY2b0NFOVRQXzhzQjZrUEhtRFZYUU5NTW1UbF9UMXAyRm8wakVtelZScThvOHNISFJVNC1oV2tBcW5Cem9WbG5BczBfZ1NrTG5tdENWTWJoUkZUbWNtWnJlanpEN2lOVXJfX0dMbjhoU0ZqM3pOWmZHSXdjSlNGSi1BbEduZm4zVXlHMzNqU25wbFppSEI0TEpKU0R3N3Z3aWVUUFpKNXVVdw?oc=5"
+    },
+    {
+      "date": "2026-12-04",
+      "headline": "The New Suez Buffer: China\u2019s Quiet Entrenchment on Israel\u2019s Southern Flank",
+      "category": "Geopolitical_Suez_Bab_el_Mandeb",
+      "chokepoint": "Suez_Bab_el_Mandeb",
+      "url": "https://news.google.com/rss/articles/CBMirwFBVV95cUxPWmxOT0hyeWxJYUZJeEF3bVJsV09WRHhlTzEtTi15blc0WTFRWnRLNmduQ2Zra25Oalc0OHltZTd5SjctQ3FWczV6RjNfVEo5d3R0MUVFdDRCZGpON2tBRzBsYmNkZXJpdTRwSURTRnVkUGFSb09Fbk0wdDF5TjdPWVBQNEFBb3dzYXM2NGlQMUFMdlZCWFhvclNyMmZfMVcyWUppS2lqbGFmZllPeE1n?oc=5"
+    },
+    {
+      "date": "2026-12-04",
+      "headline": "Venezuela Signs $6.4 Billion Continental Resources Oil Deal as Terms Remain Undisclosed",
+      "category": "Geopolitical_Venezuela_Orinoco",
+      "chokepoint": "Venezuela_Orinoco",
+      "url": "https://news.google.com/rss/articles/CBMilwFBVV95cUxONkR4Y0xwdUVwdXZzZVFsTHNZU1YwN2FzMlRQMlh2SzJ2cGh2OXJrekprM3dvR1pIUUY0SDc3VHd1cGp0dGozQ1V6ZHEySFBlQVpMVUFYT0plaXBIclYzYnlSWnJDbW1xcWlBOS1USnpKdkJtOFRROHBxeEFvVF9BelUxdjZFdDY2Y2tGaXExajhaNWpONkw4?oc=5"
+    },
+    {
+      "date": "2026-12-03",
+      "headline": "Latest Oil Market News and Analysis for Dec. 4",
+      "category": "Iran_Hormuz",
+      "chokepoint": "Strait_of_Hormuz",
+      "url": ""
+    },
+    {
+      "date": "2026-12-03",
+      "headline": "Venezuelan opposition figure Edmundo Gonzalez returns from exile",
+      "category": "Venezuela",
+      "chokepoint": "Venezuela_Orinoco",
+      "url": ""
+    },
+    {
+      "date": "2026-12-03",
+      "headline": "Houthi rebels strike central Riyadh for first time in years-long war",
+      "category": "Iran_Hormuz",
+      "chokepoint": "Strait_of_Hormuz",
+      "url": ""
+    },
+    {
+      "date": "2026-12-03",
+      "headline": "Why Europe's New Energy Security Plan May Not Survive the Next Crisis",
+      "category": "Iran_Hormuz",
+      "chokepoint": "Strait_of_Hormuz",
+      "url": ""
+    },
+    {
+      "date": "2026-12-03",
+      "headline": "Navy commander among 4 Syrian officers killed in Houthi attack in Saudi Arabia, officials say",
+      "category": "Suez_RedSea",
+      "chokepoint": "Suez_Bab_el_Mandeb",
+      "url": ""
+    },
+    {
+      "date": "2026-12-03",
+      "headline": "PERSPECTIVE: Oil Prices Unlikely to Fall as Houthi Attacks Threaten Saudi Export Routes, Middle East Expert Warns",
+      "category": "Geopolitical_Suez_Bab_el_Mandeb",
+      "chokepoint": "Suez_Bab_el_Mandeb",
+      "url": "https://news.google.com/rss/articles/CBMiygFBVV95cUxOYno4ZG1kRXdsN1E5STFFZHFnZHZENl9helRxQ2JzT0F1dlQyYks1cTRsM1RwM29PaGF3WlJ6VDd3cm5WcWlmQldKMlpKdlNHR2RLMG9CYXBLdEFQRzA4YmRQUWVUTVluMEhLSVpyU09id3VYeGp3Ni1qMlVGY20zdjZkQnRKN3dzcFRGMkRIRGw4YjI0clUwaFNfMXFRQU9EUk1DSVljZ0VtcFFCYW9mR2ZmQXBkeldBYTU1RUxVREFPRDNLNHlmRFVn?oc=5"
     }
   ]
 }
