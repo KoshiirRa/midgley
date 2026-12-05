@@ -11165,13 +11165,13 @@
     "error": "<urlopen error timed out>"
   },
   "https://news.google.com/rss/articles/CBMiuAFBVV95cUxPdFRxaTROTkdRdkg1ZXl3WFdSMEtPQ2M3b0xZdTdtU0tUTUxFelBQTXNFTVp2dzVmLU1VSGZKWWxXZUNZd1pqcVdWT1F3LXJTa25qUDZ1aGFVdjYtcGgwYnVaUmEycTJzLU92OWNoWkhGTzBnU2J4aDExc20wU2NUUklWcDRSWmVhVk9IZ3poOVhLeFFKZ1pMMGxrUlZ1eFBfX0dtMk9ZZUV0aUhROVFrSnk2cVdUeDJX?oc=5": {
-    "timestamp": "2026-12-02T16:02:42.366120+00:00",
+    "timestamp": "2026-12-05T21:47:39.441812+00:00",
     "status": "FALLBACK_PENDING",
     "url": "https://news.google.com/rss/articles/CBMiuAFBVV95cUxPdFRxaTROTkdRdkg1ZXl3WFdSMEtPQ2M3b0xZdTdtU0tUTUxFelBQTXNFTVp2dzVmLU1VSGZKWWxXZUNZd1pqcVdWT1F3LXJTa25qUDZ1aGFVdjYtcGgwYnVaUmEycTJzLU92OWNoWkhGTzBnU2J4aDExc20wU2NUUklWcDRSWmVhVk9IZ3poOVhLeFFKZ1pMMGxrUlZ1eFBfX0dtMk9ZZUV0aUhROVFrSnk2cVdUeDJX?oc=5",
     "canonical_url": "https://news.google.com/rss/articles/CBMiuAFBVV95cUxPdFRxaTROTkdRdkg1ZXl3WFdSMEtPQ2M3b0xZdTdtU0tUTUxFelBQTXNFTVp2dzVmLU1VSGZKWWxXZUNZd1pqcVdWT1F3LXJTa25qUDZ1aGFVdjYtcGgwYnVaUmEycTJzLU92OWNoWkhGTzBnU2J4aDExc20wU2NUUklWcDRSWmVhVk9IZ3poOVhLeFFKZ1pMMGxrUlZ1eFBfX0dtMk9ZZUV0aUhROVFrSnk2cVdUeDJX?oc=5",
     "headline": "Trump Pauses 50% Tariffs on Canada as Trade Talks Advance – Keystone XL Back in Spotlight - EnergyNow.com",
     "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMiuAFBVV95cUxPdFRxaTROTkdRdkg1ZXl3WFdSMEtPQ2M3b0xZdTdtU0tUTUxFelBQTXNFTVp2dzVmLU1VSGZKWWxXZUNZd1pqcVdWT1F3LXJTa25qUDZ1aGFVdjYtcGgwYnVaUmEycTJzLU92OWNoWkhGTzBnU2J4aDExc20wU2NUUklWcDRSWmVhVk9IZ3poOVhLeFFKZ1pMMGxrUlZ1eFBfX0dtMk9ZZUV0aUhROVFrSnk2cVdUeDJX?oc=5",
-    "error": "<urlopen error timed out>"
+    "error": "The read operation timed out"
   },
   "https://news.google.com/rss/articles/CBMi1wFBVV95cUxNYWhPT0ZhckdpWm5KaWk2OUNzbUZlT2QxbmM2TkxWRVVFSHFSWTBtNmJXRE9FUkkzOGNFVnJfWENQRjJhNGVGV3FPbUJvNExJcVpKSjFEUTR4RWdXOUJ4LVpZWkZXUzF6RnZNdGp1NXBId0pZNHdyczVIOGFpRmZfelJRdmIyb0J1dzl5TlNLbHoyUnJ3Y0NSR0hpOW9yT1ZtdEstNTZhXzN6Tng1THdyQzZVUzNield4dGgtbGJCdXVJaXhmaHZtRjBlNnZfSkFPM1BRY2xHWQ?oc=5": {
     "timestamp": "2026-10-11T04:46:39.147115+00:00",
@@ -12901,13 +12901,14 @@
     "error": "<urlopen error timed out>"
   },
   "https://news.google.com/rss/articles/CBMiogFBVV95cUxPRWpzaEpnek5fcFpta0gwTlVaUVVqVW9NQmdKMHhIYXp4dkc3NUt6NEw0bUxaUXhQSjBvWFhiMVR5QTRzWEREYzc5ek4xR2FMZEYzeUpDTlkxQkZJVVVlTTlDa0J3bWtxYktqZ2xjT05ZNEU4dU9mUmFHWFdEakZqcHV6R1dBUDhZdFluSUFVTEd6MGRpTkxjQnU0a3AzUFpXU0E?oc=5": {
-    "timestamp": "2026-11-18T12:48:24.980650+00:00",
+    "timestamp": "2026-12-05T21:47:43.339007+00:00",
     "status": "FALLBACK_PENDING",
+    "http_status": 429,
     "url": "https://news.google.com/rss/articles/CBMiogFBVV95cUxPRWpzaEpnek5fcFpta0gwTlVaUVVqVW9NQmdKMHhIYXp4dkc3NUt6NEw0bUxaUXhQSjBvWFhiMVR5QTRzWEREYzc5ek4xR2FMZEYzeUpDTlkxQkZJVVVlTTlDa0J3bWtxYktqZ2xjT05ZNEU4dU9mUmFHWFdEakZqcHV6R1dBUDhZdFluSUFVTEd6MGRpTkxjQnU0a3AzUFpXU0E?oc=5",
     "canonical_url": "https://news.google.com/rss/articles/CBMiogFBVV95cUxPRWpzaEpnek5fcFpta0gwTlVaUVVqVW9NQmdKMHhIYXp4dkc3NUt6NEw0bUxaUXhQSjBvWFhiMVR5QTRzWEREYzc5ek4xR2FMZEYzeUpDTlkxQkZJVVVlTTlDa0J3bWtxYktqZ2xjT05ZNEU4dU9mUmFHWFdEakZqcHV6R1dBUDhZdFluSUFVTEd6MGRpTkxjQnU0a3AzUFpXU0E?oc=5",
     "headline": "THE WORLD BRACES as Trump’s Canada Tariff Stand-Off Escalates: McGeever - EnergyNow.com",
     "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMiogFBVV95cUxPRWpzaEpnek5fcFpta0gwTlVaUVVqVW9NQmdKMHhIYXp4dkc3NUt6NEw0bUxaUXhQSjBvWFhiMVR5QTRzWEREYzc5ek4xR2FMZEYzeUpDTlkxQkZJVVVlTTlDa0J3bWtxYktqZ2xjT05ZNEU4dU9mUmFHWFdEakZqcHV6R1dBUDhZdFluSUFVTEd6MGRpTkxjQnU0a3AzUFpXU0E?oc=5",
-    "error": "<urlopen error _ssl.c:1018: The handshake operation timed out>"
+    "error": "HTTP Error 429: TOO MANY REQUESTS"
   },
   "https://news.google.com/rss/articles/CBMi0gFBVV95cUxQT2llbWE4UDhaRXNONk9sdWpFcjBXVWR0Z2p5YVh3bEtxSmdvZmxuTXNLR1pDODBfUDhWekZyc25PM3FtNGhUWHpNVGYxN2xINXVZQ3BTdjlkVXdvWVJmVDJvQ0JoYnZjWV9PN2JtTVExY1J5YVIxZkFkQ0ZnUi1CRmJscTNxYjRhZzc2VkM4UGgzaE1JX250SHJYS3VfY2FBUl80TlRYd3VRVEllbU5rdVdMaGZ2N0xrazdYQlYtUFlXNG1LSHQ1MzV0RW03b3NUZnc?oc=5": {
     "timestamp": "2026-10-16T22:40:57.235355+00:00",
@@ -28720,5 +28721,23 @@
     "headline": "Iran may reopen strait of Hormuz if US accepts its nuclear rights, says UN secretary general",
     "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMixAFBVV95cUxPQzBJWGhHenNITFF3cTRjbkRwRVNybm9KRFRwdWJXYVRfQWNtVlh3UlJMd21EOHZycjZqSHotVjdIV0xGcS1TSEd2Y01MdmJpQlQ5NXZtNzBrTFhJVVp2UGpLdGRqUTlNTllMOFlnUG1kSWlPYkllSVF4dkJ2dkF0cFFpeXZndmtLTXlzd0JfMXdjX3pxQnRNcXhEdF9GdTFWendpSy16cEZQTHhkVXRWdl9GV2FuUjZaNFBRVnNWQm9DMHl3?oc=5",
     "error": "<urlopen error timed out>"
+  },
+  "https://news.google.com/rss/articles/CBMi9AFBVV95cUxPTHkyWVZDQ1JHQzVpRjZYaTk3OHBJbUhNcGdwQUJHQ1FSZWtqRVBVWmtYS09GajJHYU5vSGNZTVBuN0J1d0NkUVlDTlE2RnhpUUtVTEtxTnpvWVAwSDh0enk0YWpkV1VhWTcwWEllSnlWVmx2ZWRkaVZuSWtYX0d2OWtuRklmTWR0djlPbkVZOXQ4Yk5lVjlxc1RoZVlUVFNMclFtTXVfcHVidjVrbVJ2NElMZkFfTDV5Y1YxZnRjcHJIT3pjR21ZRE5SdDhnNDBSNk1KMkEyY2ZLRnh6VEQwWjVzbXlrMGF4QU5ZUDAweENrTnA4?oc=5": {
+    "timestamp": "2026-12-05T21:47:20.422521+00:00",
+    "status": "FALLBACK_PENDING",
+    "url": "https://news.google.com/rss/articles/CBMi9AFBVV95cUxPTHkyWVZDQ1JHQzVpRjZYaTk3OHBJbUhNcGdwQUJHQ1FSZWtqRVBVWmtYS09GajJHYU5vSGNZTVBuN0J1d0NkUVlDTlE2RnhpUUtVTEtxTnpvWVAwSDh0enk0YWpkV1VhWTcwWEllSnlWVmx2ZWRkaVZuSWtYX0d2OWtuRklmTWR0djlPbkVZOXQ4Yk5lVjlxc1RoZVlUVFNMclFtTXVfcHVidjVrbVJ2NElMZkFfTDV5Y1YxZnRjcHJIT3pjR21ZRE5SdDhnNDBSNk1KMkEyY2ZLRnh6VEQwWjVzbXlrMGF4QU5ZUDAweENrTnA4?oc=5",
+    "canonical_url": "https://news.google.com/rss/articles/CBMi9AFBVV95cUxPTHkyWVZDQ1JHQzVpRjZYaTk3OHBJbUhNcGdwQUJHQ1FSZWtqRVBVWmtYS09GajJHYU5vSGNZTVBuN0J1d0NkUVlDTlE2RnhpUUtVTEtxTnpvWVAwSDh0enk0YWpkV1VhWTcwWEllSnlWVmx2ZWRkaVZuSWtYX0d2OWtuRklmTWR0djlPbkVZOXQ4Yk5lVjlxc1RoZVlUVFNMclFtTXVfcHVidjVrbVJ2NElMZkFfTDV5Y1YxZnRjcHJIT3pjR21ZRE5SdDhnNDBSNk1KMkEyY2ZLRnh6VEQwWjVzbXlrMGF4QU5ZUDAweENrTnA4?oc=5",
+    "headline": "Where to find the cheapest fuel in Blacktown - The Daily Telegraph",
+    "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMi9AFBVV95cUxPTHkyWVZDQ1JHQzVpRjZYaTk3OHBJbUhNcGdwQUJHQ1FSZWtqRVBVWmtYS09GajJHYU5vSGNZTVBuN0J1d0NkUVlDTlE2RnhpUUtVTEtxTnpvWVAwSDh0enk0YWpkV1VhWTcwWEllSnlWVmx2ZWRkaVZuSWtYX0d2OWtuRklmTWR0djlPbkVZOXQ4Yk5lVjlxc1RoZVlUVFNMclFtTXVfcHVidjVrbVJ2NElMZkFfTDV5Y1YxZnRjcHJIT3pjR21ZRE5SdDhnNDBSNk1KMkEyY2ZLRnh6VEQwWjVzbXlrMGF4QU5ZUDAweENrTnA4?oc=5",
+    "error": "The read operation timed out"
+  },
+  "https://news.google.com/rss/articles/CBMib0FVX3lxTE5FbS1EWU1kX1U5UWRDY29lM0lNTFBIbURwMy0wWm5NVE5TeGVMWE5ZcEppbEg3dXE1MTk1X3JpbGNwTWhBZ0NXT0lGTEIwc2MySG1XNGZuNzRfbHk0STQzNTl6bkZxcGZ3YkVqR1ZYRQ?oc=5": {
+    "timestamp": "2026-12-05T21:47:27.308896+00:00",
+    "status": "FALLBACK_PENDING",
+    "url": "https://news.google.com/rss/articles/CBMib0FVX3lxTE5FbS1EWU1kX1U5UWRDY29lM0lNTFBIbURwMy0wWm5NVE5TeGVMWE5ZcEppbEg3dXE1MTk1X3JpbGNwTWhBZ0NXT0lGTEIwc2MySG1XNGZuNzRfbHk0STQzNTl6bkZxcGZ3YkVqR1ZYRQ?oc=5",
+    "canonical_url": "https://news.google.com/rss/articles/CBMib0FVX3lxTE5FbS1EWU1kX1U5UWRDY29lM0lNTFBIbURwMy0wWm5NVE5TeGVMWE5ZcEppbEg3dXE1MTk1X3JpbGNwTWhBZ0NXT0lGTEIwc2MySG1XNGZuNzRfbHk0STQzNTl6bkZxcGZ3YkVqR1ZYRQ?oc=5",
+    "headline": "Man Calls Out Woman For Putting Diesel In Her Car At The Pump. Then She Pulls An Uno Reverse - BroBible",
+    "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMib0FVX3lxTE5FbS1EWU1kX1U5UWRDY29lM0lNTFBIbURwMy0wWm5NVE5TeGVMWE5ZcEppbEg3dXE1MTk1X3JpbGNwTWhBZ0NXT0lGTEIwc2MySG1XNGZuNzRfbHk0STQzNTl6bkZxcGZ3YkVqR1ZYRQ?oc=5",
+    "error": "The read operation timed out"
   }
 }
