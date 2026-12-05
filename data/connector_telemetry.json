@@ -1,7 +1,7 @@
 {
   "created_at": "2026-11-28 17:59:05",
-  "last_updated": "2026-12-04 20:34:12",
-  "total_events": 164,
+  "last_updated": "2026-12-05 03:30:12",
+  "total_events": 170,
   "events": [
     {
       "timestamp": "2026-11-28 17:59:05",
@@ -1639,6 +1639,66 @@
       "target": "CL",
       "status": "SKIPPED_NO_ACTIVE_CHALLENGE",
       "latency_ms": 554.21,
+      "data_age_hours": 0.0,
+      "is_stale": false,
+      "details": "No active challenge found for CL on Headline Arena."
+    },
+    {
+      "timestamp": "2026-12-05 03:26:50",
+      "connector_name": "Reachability_EXECUTIVE_SOCIAL",
+      "target": "Trump energy oil gasoline tariffs OPEC",
+      "status": "SUCCESS",
+      "latency_ms": 281.29,
+      "data_age_hours": 0.0,
+      "is_stale": false,
+      "details": "Resolved via rss_syndication (5 items)"
+    },
+    {
+      "timestamp": "2026-12-05 03:29:50",
+      "connector_name": "Cloudflare_Browser_Run",
+      "target": "https://gasprices.aaa.com/?state=GU",
+      "status": "SUCCESS",
+      "latency_ms": 0.0,
+      "data_age_hours": 0.0,
+      "is_stale": false,
+      "details": ""
+    },
+    {
+      "timestamp": "2026-12-05 03:29:52",
+      "connector_name": "Cloudflare_Browser_Run",
+      "target": "https://gasprices.aaa.com/?state=PR",
+      "status": "SUCCESS",
+      "latency_ms": 0.0,
+      "data_age_hours": 0.0,
+      "is_stale": false,
+      "details": ""
+    },
+    {
+      "timestamp": "2026-12-05 03:30:04",
+      "connector_name": "HindsightHosted",
+      "target": "Midgley",
+      "status": "SUCCESS",
+      "latency_ms": 932.17,
+      "data_age_hours": 0.0,
+      "is_stale": false,
+      "details": "Stats: 552 docs, 462 obs, 0 refs"
+    },
+    {
+      "timestamp": "2026-12-05 03:30:12",
+      "connector_name": "HeadlineArena",
+      "target": "RB",
+      "status": "SKIPPED_NO_ACTIVE_CHALLENGE",
+      "latency_ms": 2369.38,
+      "data_age_hours": 0.0,
+      "is_stale": false,
+      "details": "No active challenge found for RB on Headline Arena."
+    },
+    {
+      "timestamp": "2026-12-05 03:30:12",
+      "connector_name": "HeadlineArena",
+      "target": "CL",
+      "status": "SKIPPED_NO_ACTIVE_CHALLENGE",
+      "latency_ms": 781.44,
       "data_age_hours": 0.0,
       "is_stale": false,
       "details": "No active challenge found for CL on Headline Arena."
