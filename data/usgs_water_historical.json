@@ -1,10 +1,10 @@
 {
   "benchmark_key": "usgs_water",
-  "last_refreshed_utc": "2026-12-05 03:59:51",
+  "last_refreshed_utc": "2026-12-05 13:06:42",
   "records_count": 6,
   "data": {
     "source": "USGS National Water Information System (NWIS Instantaneous Values API)",
-    "timestamp": "2026-12-05 03:59:49",
+    "timestamp": "2026-12-05 13:06:40",
     "status": "SUCCESS",
     "stations_monitored": 13,
     "stations": {
@@ -36,7 +36,7 @@
         "discharge_cfs": 42500.0,
         "water_temp_c": 20.0,
         "specific_conductance_us_cm": 310.0,
-        "last_updated": "2025-12-06T04:45:00+00:00"
+        "last_updated": "2025-12-06T14:00:00+00:00"
       },
       "08072050": {
         "name": "San Jacinto River nr Sheldon, TX (Houston Ship Channel)",
