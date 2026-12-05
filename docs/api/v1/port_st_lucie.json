@@ -1,6 +1,6 @@
 {
   "status": "success",
-  "timestamp": "2026-12-05T13:06:54.414939",
+  "timestamp": "2026-12-05T21:33:19.237662",
   "locale": {
     "code": "port_st_lucie",
     "region_id": "Port_St_Lucie_FL",
@@ -18,7 +18,7 @@
       "served_granularity": "METRO",
       "is_fallback_granularity": false,
       "cache_status": "HIT_FRESH",
-      "timestamp": "2026-12-05T13:06:31Z"
+      "timestamp": "2026-12-05T21:30:51Z"
     },
     "cache_hit": false,
     "cache_age_seconds": 0.0,
@@ -29,27 +29,27 @@
     "forecast_horizon_days": 5,
     "target_date": "2026-12-11",
     "current_base_price": 3.467,
-    "predicted_price_per_gal": 3.473,
-    "expected_change_dollars": 0.006,
-    "expected_change_percent": 0.17,
+    "predicted_price_per_gal": 3.475,
+    "expected_change_dollars": 0.008,
+    "expected_change_percent": 0.23,
     "projected_direction": "UP",
-    "prediction_lower_95ci": 3.088,
-    "prediction_upper_95ci": 3.858,
+    "prediction_lower_95ci": 3.09,
+    "prediction_upper_95ci": 3.86,
     "calibration_method": "conformal",
     "calibration_sample_size": 70,
     "directional_hit_rate_historical": 0.4706,
     "historical_mae_dollars": 0.1472,
     "evaluation_sample_size": 34,
     "day_1_price": 3.476,
-    "day_2_price": 3.483,
+    "day_2_price": 3.484,
     "day_3_price": 3.484,
-    "day_4_price": 3.478,
-    "day_5_price": 3.473,
+    "day_4_price": 3.479,
+    "day_5_price": 3.475,
     "feature_attributions": {
       "regional_logistics": {
         "name": "Regional Logistics & Hub Delivery",
         "category": "regional_logistics",
-        "delta_dollars": 0.002,
+        "delta_dollars": 0.003,
         "share_pct": 35.0,
         "direction": "UP",
         "description": "Delivery hub rack margin expansion & pipeline/barge throughput constraints"
@@ -81,10 +81,10 @@
       "refining_crack_margin": {
         "name": "Refining Yield & Crack Spread",
         "category": "refining_crack_margin",
-        "delta_dollars": 0.0,
+        "delta_dollars": 0.001,
         "share_pct": 8.0,
-        "direction": "FLAT",
-        "description": "Steady refinery utilization"
+        "direction": "UP",
+        "description": "3-2-1 refining crack margin expansion & regional plant utilization tightness"
       },
       "unstructured_sentiment": {
         "name": "Unstructured Intelligence & Sentiment",
@@ -96,13 +96,13 @@
       }
     },
     "driver_breakdown": {
-      "summary_text": "Port St Lucie FL forecast +$0.006/gal (+0.17%): Driven primarily by Regional Logistics & Hub Delivery (+$0.002/gal), Futures & Commodity Benchmark (+$0.002/gal).",
+      "summary_text": "Port St Lucie FL forecast +$0.008/gal (+0.23%): Driven primarily by Regional Logistics & Hub Delivery (+$0.003/gal), Futures & Commodity Benchmark (+$0.002/gal).",
       "key_drivers": [
         {
           "category": "Regional Logistics & Hub Delivery",
           "description": "Delivery hub rack margin expansion & pipeline/barge throughput constraints",
-          "impact_dollars": 0.002,
-          "impact_pct": 0.06,
+          "impact_dollars": 0.003,
+          "impact_pct": 0.09,
           "share_pct": 35.0,
           "direction": "UP"
         },
@@ -132,11 +132,11 @@
         },
         {
           "category": "Refining Yield & Crack Spread",
-          "description": "Steady refinery utilization",
-          "impact_dollars": 0.0,
-          "impact_pct": 0.0,
+          "description": "3-2-1 refining crack margin expansion & regional plant utilization tightness",
+          "impact_dollars": 0.001,
+          "impact_pct": 0.03,
           "share_pct": 8.0,
-          "direction": "FLAT"
+          "direction": "UP"
         },
         {
           "category": "Unstructured Intelligence & Sentiment",
@@ -153,8 +153,8 @@
     {
       "category": "Regional Logistics & Hub Delivery",
       "description": "Delivery hub rack margin expansion & pipeline/barge throughput constraints",
-      "impact_dollars": 0.002,
-      "impact_pct": 0.06,
+      "impact_dollars": 0.003,
+      "impact_pct": 0.09,
       "share_pct": 35.0,
       "direction": "UP"
     },
@@ -184,11 +184,11 @@
     },
     {
       "category": "Refining Yield & Crack Spread",
-      "description": "Steady refinery utilization",
-      "impact_dollars": 0.0,
-      "impact_pct": 0.0,
+      "description": "3-2-1 refining crack margin expansion & regional plant utilization tightness",
+      "impact_dollars": 0.001,
+      "impact_pct": 0.03,
       "share_pct": 8.0,
-      "direction": "FLAT"
+      "direction": "UP"
     },
     {
       "category": "Unstructured Intelligence & Sentiment",
@@ -200,12 +200,12 @@
     }
   ],
   "driver_breakdown": {
-    "summary_text": "Port St Lucie FL forecast +$0.006/gal (+0.17%): Driven primarily by Regional Logistics & Hub Delivery (+$0.002/gal), Futures & Commodity Benchmark (+$0.002/gal).",
+    "summary_text": "Port St Lucie FL forecast +$0.008/gal (+0.23%): Driven primarily by Regional Logistics & Hub Delivery (+$0.003/gal), Futures & Commodity Benchmark (+$0.002/gal).",
     "components": {
       "regional_logistics": {
         "name": "Regional Logistics & Hub Delivery",
         "category": "regional_logistics",
-        "delta_dollars": 0.002,
+        "delta_dollars": 0.003,
         "share_pct": 35.0,
         "direction": "UP",
         "description": "Delivery hub rack margin expansion & pipeline/barge throughput constraints"
@@ -237,10 +237,10 @@
       "refining_crack_margin": {
         "name": "Refining Yield & Crack Spread",
         "category": "refining_crack_margin",
-        "delta_dollars": 0.0,
+        "delta_dollars": 0.001,
         "share_pct": 8.0,
-        "direction": "FLAT",
-        "description": "Steady refinery utilization"
+        "direction": "UP",
+        "description": "3-2-1 refining crack margin expansion & regional plant utilization tightness"
       },
       "unstructured_sentiment": {
         "name": "Unstructured Intelligence & Sentiment",

@@ -1,13 +1,12 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <!-- Cloudflare Web Analytics -->
-    <script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "1ae2ce4322b14229bad5f1c4bf222a01"}'></script>
+
     <!-- Open Graph / Discord Social Embed Metadata -->
     <meta property="og:site_name" content="Midgley Gas Price Prediction AI">
     <meta property="og:type" content="website">
-    <meta property="og:title" content="National Wholesale RBOB Forecast ($2.459 → $2.454 | -0.20%) - Midgley AI">
-    <meta property="og:description" content="5-day forecast for National Wholesale RBOB futures. Baseline $2.459/gal, projected target $2.454/gal. Calibrated with regularized Ridge Regression and Finlight LLM news stream.">
+    <meta property="og:title" content="National Wholesale RBOB Forecast ($2.464 → $2.460 | -0.16%) - Midgley AI">
+    <meta property="og:description" content="5-day forecast for National Wholesale RBOB futures. Baseline $2.464/gal, projected target $2.460/gal. Calibrated with regularized Ridge Regression and Finlight LLM news stream.">
     <meta property="og:url" content="https://koshiirra.github.io/midgley/national.html">
     <meta property="og:image" content="https://koshiirra.github.io/midgley/assets/embeds/national.png">
     <meta property="og:image:width" content="1200">
@@ -16,12 +15,12 @@
 
     <!-- Twitter Card Metadata -->
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="National Wholesale RBOB Forecast ($2.459 → $2.454 | -0.20%) - Midgley AI">
-    <meta name="twitter:description" content="5-day forecast for National Wholesale RBOB futures. Baseline $2.459/gal, projected target $2.454/gal. Calibrated with regularized Ridge Regression and Finlight LLM news stream.">
+    <meta name="twitter:title" content="National Wholesale RBOB Forecast ($2.464 → $2.460 | -0.16%) - Midgley AI">
+    <meta name="twitter:description" content="5-day forecast for National Wholesale RBOB futures. Baseline $2.464/gal, projected target $2.460/gal. Calibrated with regularized Ridge Regression and Finlight LLM news stream.">
     <meta name="twitter:image" content="https://koshiirra.github.io/midgley/assets/embeds/national.png">
 
     <!-- Discord Theme Accent Color -->
-    <meta name="theme-color" content="#10b981">
+    <meta name="theme-color" content="#0ea5e9">
 
     <!-- Content Security Policy (Issue #438) -->
     <meta http-equiv="Content-Security-Policy" content="default-src 'self' https: data: 'unsafe-inline' 'unsafe-eval';">
@@ -85,7 +84,7 @@
                 </a>
                 <div>
                     <h1 class="text-2xl font-bold tracking-tight text-white flex items-center gap-2 flex-wrap">
-                        midgley <span class="text-xs px-2.5 py-0.5 rounded-full bg-orange-500/20 text-orange-400 border border-orange-500/30 font-normal">Release v0.8.7</span> <span class="text-xs px-2.5 py-0.5 rounded-full bg-blue-500/20 text-blue-400 border border-blue-500/30 font-normal">Model v1.6 Ipatieff</span> <span class="text-xs px-2.5 py-0.5 rounded-full bg-purple-500/20 text-purple-300 border border-purple-500/30 font-normal" title="MiroFish Multi-Agent Simulation Cohort Active"><i class="fa-solid fa-users-gear text-[10px] mr-1"></i>Multi-Agent Cohort: ON</span>
+                        midgley <span class="text-xs px-2.5 py-0.5 rounded-full bg-orange-500/20 text-orange-400 border border-orange-500/30 font-normal">Release v0.8.7</span> <span class="text-xs px-2.5 py-0.5 rounded-full bg-blue-500/20 text-blue-400 border border-blue-500/30 font-normal">Model v1.6 Ipatieff</span> <span class="text-xs px-2.5 py-0.5 rounded-full bg-slate-500/20 text-slate-400 border border-slate-500/30 font-normal" title="Standard Linear Scenario Engine Active"><i class="fa-solid fa-users-slash text-[10px] mr-1"></i>Multi-Agent Cohort: OFF</span>
                     </h1>
                     <p class="text-xs text-slate-400">LLM-Augmented Unleaded Gasoline, NOAA Weather & Alternative Physical Data Engine</p>
                 </div>
@@ -189,13 +188,13 @@
         <div class="p-6 rounded-2xl bg-slate-900 border border-slate-800 grid grid-cols-1 md:grid-cols-4 gap-6">
             <div class="space-y-1">
                 <span class="text-xs text-slate-400">Current Wholesale Futures</span>
-                <p class="text-3xl font-extrabold text-white">$2.459<span class="text-xs text-slate-400 font-normal">/gal</span></p>
+                <p class="text-3xl font-extrabold text-white">$2.464<span class="text-xs text-slate-400 font-normal">/gal</span></p>
                 <p class="text-xs text-slate-500">Spot NYMEX RBOB Contract</p>
             </div>
             <div class="space-y-1">
                 <span class="text-xs text-slate-400">5-Day Projected Forecast</span>
-                <p class="text-3xl font-extrabold text-blue-400">$2.454<span class="text-xs text-slate-400 font-normal">/gal</span></p>
-                <p class="text-xs text-emerald-300 font-semibold">-0.2% Projected Trend</p>
+                <p class="text-3xl font-extrabold text-blue-400">$2.460<span class="text-xs text-slate-400 font-normal">/gal</span></p>
+                <p class="text-xs text-blue-300 font-semibold">-0.2% Projected Trend</p>
             </div>
             <div class="space-y-1">
                 <span class="text-xs text-slate-400">Out-of-Time Error (MAE)</span>
@@ -232,7 +231,7 @@
                     type: 'line',
                     data: {
                         labels: chartLabels,
-                        datasets: [{"label": "National Retail Actual ($/gal)", "data": [3.111, 3.144, 3.114, 2.9, 2.936, 2.711, 2.793, 2.768, 2.56, 2.631, 2.6, 2.486, 2.484, 2.444, 2.476, 2.481, 2.405, 2.383, 2.442, 2.443, 2.434, 2.476, 2.555, 2.512, 2.471, null, null, null, null, null], "borderColor": "#3b82f6", "backgroundColor": "rgba(59, 130, 246, 0.1)", "borderWidth": 2.5, "fill": true, "spanGaps": true, "tension": 0.2}, {"label": "5-Day Model Forecast ($/gal)", "data": [2.968, 3.017, 3.116, 3.007, 2.967, 3.002, 3.088, 3.269, 2.773, 2.775, 2.939, 2.639, 2.678, 2.799, 2.866, 2.613, 2.472, 2.615, 2.494, 2.52, 2.517, 2.428, 2.374, 2.448, 2.428, 2.419, 2.507, 2.562, 2.506, 2.454], "borderColor": "#3b82f6", "borderDash": [5, 5], "borderWidth": 2, "fill": false, "spanGaps": true, "tension": 0.2}]
+                        datasets: [{"label": "National Retail Actual ($/gal)", "data": [3.111, 3.144, 3.114, 2.9, 2.936, 2.711, 2.793, 2.768, 2.56, 2.631, 2.6, 2.486, 2.484, 2.444, 2.476, 2.481, 2.405, 2.383, 2.442, 2.443, 2.434, 2.476, 2.555, 2.512, 2.471, null, null, null, null, null], "borderColor": "#3b82f6", "backgroundColor": "rgba(59, 130, 246, 0.1)", "borderWidth": 2.5, "fill": true, "spanGaps": true, "tension": 0.2}, {"label": "5-Day Model Forecast ($/gal)", "data": [2.968, 3.017, 3.116, 3.007, 2.967, 3.002, 3.088, 3.269, 2.773, 2.775, 2.939, 2.639, 2.678, 2.799, 2.866, 2.613, 2.472, 2.615, 2.494, 2.52, 2.517, 2.428, 2.374, 2.448, 2.428, 2.419, 2.507, 2.562, 2.506, 2.46], "borderColor": "#3b82f6", "borderDash": [5, 5], "borderWidth": 2, "fill": false, "spanGaps": true, "tension": 0.2}]
                     },
                     options: {
                         responsive: true,
@@ -261,21 +260,21 @@
                 <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-2">
                     <span class="text-xs font-semibold text-rose-400">Strait of Hormuz Closure</span>
                     <h4 class="text-sm font-semibold text-white">Full Tanker Transit Blockade</h4>
-                    <p class="text-2xl font-bold text-rose-400">$2.959 <span class="text-xs font-normal text-rose-300">(+$0.500/gal)</span></p>
+                    <p class="text-2xl font-bold text-rose-400">$2.964 <span class="text-xs font-normal text-rose-300">(+$0.500/gal)</span></p>
                     <p class="text-xs text-slate-500">20.5M bpd petroleum flow halted</p>
                 </div>
 
                 <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-2">
                     <span class="text-xs font-semibold text-amber-400">Red Sea / Bab el-Mandeb</span>
                     <h4 class="text-sm font-semibold text-white">Houthi Drone/Missile Escalation</h4>
-                    <p class="text-2xl font-bold text-rose-400">$2.629 <span class="text-xs font-normal text-rose-300">(+$0.170/gal)</span></p>
+                    <p class="text-2xl font-bold text-rose-400">$2.634 <span class="text-xs font-normal text-rose-300">(+$0.170/gal)</span></p>
                     <p class="text-xs text-slate-500">+14 day Cape of Good Hope detour</p>
                 </div>
 
                 <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-2">
                     <span class="text-xs font-semibold text-emerald-400">Panama Canal Low Water</span>
                     <h4 class="text-sm font-semibold text-white">Gatun Lake Drought Transit Cuts</h4>
-                    <p class="text-2xl font-bold text-rose-400">$2.539 <span class="text-xs font-normal text-rose-300">(+$0.080/gal)</span></p>
+                    <p class="text-2xl font-bold text-rose-400">$2.544 <span class="text-xs font-normal text-rose-300">(+$0.080/gal)</span></p>
                     <p class="text-xs text-slate-500">US Gulf to West Coast arbitrage restricted</p>
                 </div>
             </div>
@@ -291,13 +290,13 @@
             <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-blue-500/10 text-blue-400 border border-blue-500/20">NYMEX Term Structure</span> <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-blue-500/10 text-blue-400 border border-blue-500/20">Backwardation (Prompt Premium)</span> <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-blue-500/10 text-blue-400 border border-blue-500/20">3-2-1 Crack Margin</span> 
         </div>
         <div>
-            <h4 class="text-lg sm:text-xl font-extrabold text-white tracking-tight">National Wholesale RBOB Futures: 5-Day Outlook -$0.005/gal (-0.2%)</h4>
-            <p class="text-sm text-slate-300 leading-relaxed mt-2">Front-month National Wholesale NYMEX RBOB Gasoline futures ($2.459/gal) trade in a balanced backwardation (prompt premium) regime. U.S. refinery utilization and finished gasoline commercial inventories remain in equilibrium against WTI crude oil ($75.00/bbl). Multi-scale quantitative modeling (ElasticNet + Shock Memory Fusion) projects stable wholesale prices over the 5-day horizon.</p>
+            <h4 class="text-lg sm:text-xl font-extrabold text-white tracking-tight">National Wholesale RBOB Futures: 5-Day Outlook -$0.004/gal (-0.2%)</h4>
+            <p class="text-sm text-slate-300 leading-relaxed mt-2">Front-month National Wholesale NYMEX RBOB Gasoline futures ($2.464/gal) trade in a balanced backwardation (prompt premium) regime. U.S. refinery utilization and finished gasoline commercial inventories remain in equilibrium against WTI crude oil ($75.00/bbl). Multi-scale quantitative modeling (ElasticNet + Shock Memory Fusion) projects stable wholesale prices over the 5-day horizon.</p>
         </div>
         
         <div class="mt-4 pt-3 border-t border-slate-800">
             <h5 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Key Attribution Drivers</h5>
-            <div class="space-y-1"><div class="flex items-center justify-between text-xs py-1.5 border-b border-slate-800/80">  <span class="text-slate-300"><i class="fa-solid fa-angle-right text-cyan-400 mr-2"></i>NYMEX RBOB M1-M2 Prompt Calendar Spread</span>  <span class="font-mono font-bold text-cyan-300">-$0.003/gal</span></div><div class="flex items-center justify-between text-xs py-1.5 border-b border-slate-800/80">  <span class="text-slate-300"><i class="fa-solid fa-angle-right text-cyan-400 mr-2"></i>Refinery 3-2-1 Crack Futures Margin</span>  <span class="font-mono font-bold text-cyan-300">-$0.002/gal</span></div><div class="flex items-center justify-between text-xs py-1.5 border-b border-slate-800/80">  <span class="text-slate-300"><i class="fa-solid fa-angle-right text-cyan-400 mr-2"></i>Cboe OVX Options Volatility Tail Adjustment</span>  <span class="font-mono font-bold text-cyan-300">$0.000/gal</span></div></div>
+            <div class="space-y-1"><div class="flex items-center justify-between text-xs py-1.5 border-b border-slate-800/80">  <span class="text-slate-300"><i class="fa-solid fa-angle-right text-cyan-400 mr-2"></i>NYMEX RBOB M1-M2 Prompt Calendar Spread</span>  <span class="font-mono font-bold text-cyan-300">-$0.002/gal</span></div><div class="flex items-center justify-between text-xs py-1.5 border-b border-slate-800/80">  <span class="text-slate-300"><i class="fa-solid fa-angle-right text-cyan-400 mr-2"></i>Refinery 3-2-1 Crack Futures Margin</span>  <span class="font-mono font-bold text-cyan-300">-$0.001/gal</span></div><div class="flex items-center justify-between text-xs py-1.5 border-b border-slate-800/80">  <span class="text-slate-300"><i class="fa-solid fa-angle-right text-cyan-400 mr-2"></i>Cboe OVX Options Volatility Tail Adjustment</span>  <span class="font-mono font-bold text-cyan-300">-$0.001/gal</span></div></div>
         </div>
         
     </div>
@@ -313,7 +312,7 @@
                 </span>
             </div>
             <p class="text-xs text-slate-300 bg-slate-950 p-3.5 rounded-xl border border-slate-800/90 leading-relaxed">
-                <strong class="text-blue-400 font-semibold">Executive Model Attribution Summary:</strong> National forecast $-0.005/gal (-0.20%): Driven primarily by Futures & Commodity Benchmark ($-0.002/gal), Refining Yield & Crack Spread ($-0.001/gal).
+                <strong class="text-blue-400 font-semibold">Executive Model Attribution Summary:</strong> National forecast $-0.004/gal (-0.16%): Driven primarily by Futures & Commodity Benchmark ($-0.002/gal), Refining Yield & Crack Spread ($-0.001/gal).
             </p>
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5 pt-1">
                 
@@ -350,17 +349,6 @@
                         <span class="font-mono text-slate-300">15.0%</span>
                     </div>
                 </div>
-                <div class="p-3.5 rounded-xl bg-slate-950 border border-rose-500/30 flex flex-col justify-between space-y-2">
-                    <div class="flex items-center justify-between gap-2">
-                        <span class="font-semibold text-slate-200 text-xs">Tax & Regulatory Overhead</span>
-                        <span class="px-2 py-0.5 rounded text-xs font-bold bg-rose-500/20 text-rose-300 border border-rose-500/30">-$0.001/gal</span>
-                    </div>
-                    <p class="text-slate-400 text-xs leading-snug">Tax relief or off-peak RVP specification</p>
-                    <div class="flex items-center justify-between pt-1 border-t border-slate-800/80 text-[11px] text-slate-500">
-                        <span>Model Share Weight</span>
-                        <span class="font-mono text-slate-300">2.5%</span>
-                    </div>
-                </div>
                 <div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800 flex flex-col justify-between space-y-2">
                     <div class="flex items-center justify-between gap-2">
                         <span class="font-semibold text-slate-200 text-xs">Weather & Environmental Signals</span>
@@ -381,6 +369,17 @@
                     <div class="flex items-center justify-between pt-1 border-t border-slate-800/80 text-[11px] text-slate-500">
                         <span>Model Share Weight</span>
                         <span class="font-mono text-slate-300">5.0%</span>
+                    </div>
+                </div>
+                <div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800 flex flex-col justify-between space-y-2">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="font-semibold text-slate-200 text-xs">Tax & Regulatory Overhead</span>
+                        <span class="px-2 py-0.5 rounded text-xs font-bold bg-slate-500/20 text-slate-400 border border-slate-500/30">$0.000/gal</span>
+                    </div>
+                    <p class="text-slate-400 text-xs leading-snug">Fixed statutory tax overhead</p>
+                    <div class="flex items-center justify-between pt-1 border-t border-slate-800/80 text-[11px] text-slate-500">
+                        <span>Model Share Weight</span>
+                        <span class="font-mono text-slate-300">2.5%</span>
                     </div>
                 </div>
             </div>

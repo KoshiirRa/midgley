@@ -1,6 +1,6 @@
 {
   "status": "success",
-  "timestamp": "2026-12-05T13:06:53.426904",
+  "timestamp": "2026-12-05T21:33:18.008548",
   "locale": {
     "code": "cincinnati",
     "region_id": "Cincinnati_OH",
@@ -18,7 +18,7 @@
       "served_granularity": "METRO",
       "is_fallback_granularity": false,
       "cache_status": "HIT_FRESH",
-      "timestamp": "2026-12-05T13:06:30Z"
+      "timestamp": "2026-12-05T21:30:51Z"
     },
     "cache_hit": false,
     "cache_age_seconds": 0.0,
@@ -29,12 +29,12 @@
     "forecast_horizon_days": 5,
     "target_date": "2026-12-11",
     "current_base_price": 2.858,
-    "predicted_price_per_gal": 3.024,
-    "expected_change_dollars": 0.166,
-    "expected_change_percent": 5.81,
+    "predicted_price_per_gal": 3.025,
+    "expected_change_dollars": 0.167,
+    "expected_change_percent": 5.84,
     "projected_direction": "UP",
-    "prediction_lower_95ci": 2.637,
-    "prediction_upper_95ci": 3.411,
+    "prediction_lower_95ci": 2.638,
+    "prediction_upper_95ci": 3.412,
     "calibration_method": "conformal",
     "calibration_sample_size": 70,
     "directional_hit_rate_historical": 0.5588,
@@ -42,9 +42,9 @@
     "evaluation_sample_size": 34,
     "day_1_price": 2.908,
     "day_2_price": 2.949,
-    "day_3_price": 2.981,
-    "day_4_price": 3.005,
-    "day_5_price": 3.024,
+    "day_3_price": 2.982,
+    "day_4_price": 3.006,
+    "day_5_price": 3.025,
     "feature_attributions": {
       "regional_logistics": {
         "name": "Regional Logistics & Hub Delivery",
@@ -89,14 +89,14 @@
       "unstructured_sentiment": {
         "name": "Unstructured Intelligence & Sentiment",
         "category": "unstructured_sentiment",
-        "delta_dollars": 0.008,
+        "delta_dollars": 0.009,
         "share_pct": 5.0,
         "direction": "UP",
         "description": "Geopolitical supply risk news & executive social media hawkish posts"
       }
     },
     "driver_breakdown": {
-      "summary_text": "Cincinnati OH forecast +$0.166/gal (+5.81%): Driven primarily by Regional Logistics & Hub Delivery (+$0.058/gal), Refining Yield & Crack Spread (+$0.042/gal).",
+      "summary_text": "Cincinnati OH forecast +$0.167/gal (+5.84%): Driven primarily by Regional Logistics & Hub Delivery (+$0.058/gal), Refining Yield & Crack Spread (+$0.042/gal).",
       "key_drivers": [
         {
           "category": "Regional Logistics & Hub Delivery",
@@ -131,16 +131,16 @@
           "direction": "UP"
         },
         {
-          "category": "Weather & Environmental Signals",
-          "description": "NOAA severe weather risks, convective alerts & freeze warnings",
-          "impact_dollars": 0.008,
-          "impact_pct": 0.28,
+          "category": "Unstructured Intelligence & Sentiment",
+          "description": "Geopolitical supply risk news & executive social media hawkish posts",
+          "impact_dollars": 0.009,
+          "impact_pct": 0.31,
           "share_pct": 5.0,
           "direction": "UP"
         },
         {
-          "category": "Unstructured Intelligence & Sentiment",
-          "description": "Geopolitical supply risk news & executive social media hawkish posts",
+          "category": "Weather & Environmental Signals",
+          "description": "NOAA severe weather risks, convective alerts & freeze warnings",
           "impact_dollars": 0.008,
           "impact_pct": 0.28,
           "share_pct": 5.0,
@@ -183,16 +183,16 @@
       "direction": "UP"
     },
     {
-      "category": "Weather & Environmental Signals",
-      "description": "NOAA severe weather risks, convective alerts & freeze warnings",
-      "impact_dollars": 0.008,
-      "impact_pct": 0.28,
+      "category": "Unstructured Intelligence & Sentiment",
+      "description": "Geopolitical supply risk news & executive social media hawkish posts",
+      "impact_dollars": 0.009,
+      "impact_pct": 0.31,
       "share_pct": 5.0,
       "direction": "UP"
     },
     {
-      "category": "Unstructured Intelligence & Sentiment",
-      "description": "Geopolitical supply risk news & executive social media hawkish posts",
+      "category": "Weather & Environmental Signals",
+      "description": "NOAA severe weather risks, convective alerts & freeze warnings",
       "impact_dollars": 0.008,
       "impact_pct": 0.28,
       "share_pct": 5.0,
@@ -200,7 +200,7 @@
     }
   ],
   "driver_breakdown": {
-    "summary_text": "Cincinnati OH forecast +$0.166/gal (+5.81%): Driven primarily by Regional Logistics & Hub Delivery (+$0.058/gal), Refining Yield & Crack Spread (+$0.042/gal).",
+    "summary_text": "Cincinnati OH forecast +$0.167/gal (+5.84%): Driven primarily by Regional Logistics & Hub Delivery (+$0.058/gal), Refining Yield & Crack Spread (+$0.042/gal).",
     "components": {
       "regional_logistics": {
         "name": "Regional Logistics & Hub Delivery",
@@ -245,7 +245,7 @@
       "unstructured_sentiment": {
         "name": "Unstructured Intelligence & Sentiment",
         "category": "unstructured_sentiment",
-        "delta_dollars": 0.008,
+        "delta_dollars": 0.009,
         "share_pct": 5.0,
         "direction": "UP",
         "description": "Geopolitical supply risk news & executive social media hawkish posts"

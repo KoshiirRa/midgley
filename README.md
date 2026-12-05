@@ -15,17 +15,17 @@
 An **LLM Multi-Agent Time-Series Forecasting Framework** that integrates qualitative real-world news feeds, **NOAA Weather Models**, **Global Maritime & Inland Waterway Chokepoints (Hormuz/Suez/Rivers/Waterborne Terminals)**, **Agent-Reach Multi-Protocol Reachability Adapters**, **AIHawk Self-Healing State Tax Portals**, **Alternative Physical Feeds (Cboe OVX & Baker Hughes Rigs)**, **Vectorize Hindsight Episodic Memory Synchronization**, and **Tulsa Regional Refining Dynamics** with quantitative commodity futures (`RB=F`, `CL=F`, `BZ=F`) to predict wholesale and retail unleaded gasoline prices.
 
 <!-- START_LIVE_FORECAST -->
-### 📢 Live 5-Day Price Forecasts (Updated: 2026-12-05 04:00 UTC)
+### 📢 Live 5-Day Price Forecasts (Updated: 2026-12-05 21:33 UTC)
 
 | Region / Market | Current Price | 5-Day Forecast | Projected Direction | Target Date | Model Version |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **National Wholesale (RBOB)** | `$2.459`/gal | **`$2.454`/gal** | **DOWN 📉** | `2026-12-11` | `v1.6-Ipatieff-National-Ridge` |
-| **Tulsa, OK Metro Retail** | `$2.868`/gal | **`$2.891`/gal** | **UP 📈** | `2026-12-11` | `v1.6-Ipatieff-Tulsa-Ridge` |
+| **National Wholesale (RBOB)** | `$2.464`/gal | **`$2.460`/gal** | **DOWN 📉** | `2026-12-11` | `v1.6-Ipatieff-National-Ridge` |
+| **Tulsa, OK Metro Retail** | `$2.868`/gal | **`$2.892`/gal** | **UP 📈** | `2026-12-11` | `v1.6-Ipatieff-Tulsa-Ridge` |
 | **Newark, DE Metro Retail** | `$3.441`/gal | **`$3.393`/gal** | **DOWN 📉** | `2026-12-11` | `v1.6-Ipatieff-Newark-Ridge` |
-| **Cincinnati, OH Retail** | `$2.859`/gal | **`$3.025`/gal** | **UP 📈** | `2026-12-11` | `v1.6-Ipatieff-CincinnatiOH-Ridge` |
-| **Northern Kentucky Retail** | `$3.109`/gal | **`$3.156`/gal** | **UP 📈** | `2026-12-11` | `v1.6-Ipatieff-CincinnatiKY-Ridge` |
-| **Charlotte, NC Metro Retail (Carolinas Hub)** | `$3.193`/gal | **`$3.219`/gal** | **UP 📈** | `2026-12-11` | `v1.6-Ipatieff-Charlotte-Ridge` |
-| **Port St. Lucie, FL Waterborne** | `$3.468`/gal | **`$3.474`/gal** | **UP 📈** | `2026-12-11` | `v1.6-Ipatieff-PortStLucie-Ridge` |
+| **Cincinnati, OH Retail** | `$2.859`/gal | **`$3.026`/gal** | **UP 📈** | `2026-12-11` | `v1.6-Ipatieff-CincinnatiOH-Ridge` |
+| **Northern Kentucky Retail** | `$3.109`/gal | **`$3.158`/gal** | **UP 📈** | `2026-12-11` | `v1.6-Ipatieff-CincinnatiKY-Ridge` |
+| **Charlotte, NC Metro Retail (Carolinas Hub)** | `$3.193`/gal | **`$3.221`/gal** | **UP 📈** | `2026-12-11` | `v1.6-Ipatieff-Charlotte-Ridge` |
+| **Port St. Lucie, FL Waterborne** | `$3.468`/gal | **`$3.476`/gal** | **UP 📈** | `2026-12-11` | `v1.6-Ipatieff-PortStLucie-Ridge` |
 | **Oakland, CA Metro Retail** | `$5.353`/gal | **`$5.278`/gal** | **DOWN 📉** | `2026-12-11` | `v1.6-Ipatieff-Oakland-Ridge` |
 | **SF Bay Area 9-County Avg** | `$5.481`/gal | **`$5.406`/gal** | **DOWN 📉** | `2026-12-11` | `v1.6-Ipatieff-BayArea-Ridge` |
 
