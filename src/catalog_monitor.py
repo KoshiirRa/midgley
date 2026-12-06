@@ -197,58 +197,152 @@ def extract_items_from_content(content: str, catalog_key: str) -> list:
     return items
 
 
-def evaluate_item_heuristic(item: dict) -> dict:
-    """
-    Deterministic domain-specific keyword scoring fallback to rank new catalog items.
-    Scored on a scale of 0.0 - 10.0.
-    """
-    text = (item["title"] + " " + item["description"] + " " + item["url"]).lower()
-    
-    # Explicitly bar Apify tools and edgar-geo-revenue due to platform/cost constraints or prior review rejection
-    if any(barred in text for barred in ["apify", "edgar-geo-revenue"]):
+_TERM_REGEX_CACHE: dict[str, re.Pattern] = {}
+
+DEFAULT_MAX_ISSUES_PER_RUN = 10
+
+BARRED_TERMS = (
+    "apify",
+    "edgar-geo-revenue",
+)
+
+# Explicit out-of-scope signals that repeatedly generate catalog noise
+OUT_OF_SCOPE_TERMS = (
+    # Crypto / Web3
+    "bitcoin", "ethereum", "crypto", "cryptocurrency", "blockchain", "mempool",
+    "on-chain", "altcoin", "defi", "nft", "wallet balances", "miners-revenue",
+    # Unrelated equities / consumer SaaS / HR / waitlists
+    "waitlist", "job listings", "salary averages", "brazilian b3",
+    "stock quotes", "dividends", "company results filings",
+    # Non-US subnational public finance / macro / agriculture / tourism / housing
+    "state budget", "capital plan", "general revenue fund", "budget de dépenses",
+    "personal property securities", "ocean economy", "economic multipliers",
+    "industry output multipliers", "outdoor recreation", "tourism indicators",
+    "housing gap", "housing affordability", "agri-food", "hog prices", "hog margins",
+    "eurostat", "harmonised index of consumer prices", "gridded gdp",
+    "ontario economic accounts",
+    # Unrelated foreign port micro-ops, OSINT, static climate/CO2/hydro archives
+    "anchorage-shift", "wharf locations", "counterterrorism", "coast guard",
+    "hadsst", "sea-surface temperature", "co2 emissions", "carbon monitor",
+    "cost of capital for energy technologies", "storage tanks in china",
+    "italian industrial", "reservoir-filling", "avalanche", "wildfire data",
+    "meteosource", "powered by met norway",
+)
+
+# Narrow overrides so genuine US/North American petroleum/weather-demand feeds are never excluded
+CORE_OVERRIDE_TERMS = (
+    "rbob", "ulsd", "eia-814", "u.s. eia", "us crude", "corpus christi",
+    "new york harbor", "heating degree", "wholesale gasoline",
+)
+
+# At least one core anchor is required for heuristic worthwhile=True
+CORE_DOMAIN_KEYWORDS = (
+    # Petroleum, refining, fuel pricing, and North American energy logistics
+    "gasoline", "diesel", "ulsd", "rbob", "petroleum", "crude oil", "crude",
+    "refinery", "refining", "refined products", "fuel price", "fuel prices",
+    "pump price", "pump prices", "wholesale gasoline", "crack spread",
+    "heating oil", "distillate", "bunker", "new york harbor",
+    "eia", "eia-814", "opec", "pipeline",
+    # Operational US weather / hazard intelligence
+    "noaa", "nws", "nhc", "hurricane", "heating degree", "cooling degree",
+    "severe weather", "weather alert", "weather alerts",
+    # Quantitative time-series & Midgley MLOps / LLM tooling
+    "time series", "time-series", "mlops", "feature store",
+    "llm api", "vector database", "rag",
+)
+
+# Supporting signals boost score once a core domain anchor is present
+SUPPORTING_KEYWORDS = (
+    "energy", "fuel", "oil", "weather", "commodity", "futures",
+    "forecast", "forecasts", "forecasting", "price", "prices",
+    "macro", "inflation", "treasury", "edgar", "vintage", "bitemporal",
+    "port", "ports", "maritime", "shipping", "tanker", "exports", "imports",
+    "api", "dataset", "open-source", "python", "duckdb", "postgres", "sqlite",
+    "cloudflare", "webhook", "mcp", "llm", "monitoring", "dashboard",
+    "analytics", "cache", "token",
+)
+
+
+def _strip_catalog_metadata(text: str) -> str:
+    """Remove synthetic catalog metadata tokens (e.g., `auth: none`) that cause false keyword hits."""
+    cleaned = re.sub(r"\bauth\s*:\s*[^|\]]+", " ", text, flags=re.IGNORECASE)
+    cleaned = re.sub(r"\|\s*`?apiKey`?\s*\|", " ", cleaned, flags=re.IGNORECASE)
+    return cleaned
+
+
+def _contains_term(text: str, term: str) -> bool:
+    """Whole-token boundary match (avoids substring bugs like rag->average, sec->sector, go->gov)."""
+    pat = _TERM_REGEX_CACHE.get(term)
+    if pat is None:
+        pat = re.compile(rf"(?<![a-z0-9]){re.escape(term)}(?![a-z0-9])", re.IGNORECASE)
+        _TERM_REGEX_CACHE[term] = pat
+    return pat.search(text) is not None
+
+
+def _check_exclusion(item: dict) -> dict | None:
+    """Returns a rejection dict if the item is explicitly barred or out-of-scope, else None."""
+    raw_text = f"{item.get('title', '')} {item.get('description', '')} {item.get('url', '')}"
+    text = _strip_catalog_metadata(raw_text).lower()
+
+    if any(barred in text for barred in BARRED_TERMS):
         return {
             "impact_score": 0.0,
             "category": "Barred Platform",
             "target_component": "N/A",
             "is_worthwhile": False,
-            "reasoning": "Tool is explicitly barred from ingestion due to platform cost constraints or prior architecture review rejection."
+            "reasoning": "Tool is explicitly barred from ingestion due to platform cost constraints or prior architecture review rejection.",
         }
+
+    matched_oos = [term for term in OUT_OF_SCOPE_TERMS if _contains_term(text, term)]
+    if matched_oos and not any(_contains_term(text, ov) for ov in CORE_OVERRIDE_TERMS):
+        return {
+            "impact_score": 0.0,
+            "category": "Out of Scope",
+            "target_component": "N/A",
+            "is_worthwhile": False,
+            "reasoning": f"Filtered out as out-of-scope for Midgley fuel forecasting (matched exclusion: {matched_oos[0]}).",
+        }
+    return None
+
+
+def evaluate_item_heuristic(item: dict) -> dict:
+    """
+    Deterministic domain-specific keyword scoring fallback to rank new catalog items.
+    Scored on a scale of 0.0 - 10.0 with whole-token matching, explicit out-of-scope
+    exclusions, and a required core domain anchor.
+    """
+    rejection = _check_exclusion(item)
+    if rejection is not None:
+        return rejection
+
+    raw_text = f"{item.get('title', '')} {item.get('description', '')} {item.get('url', '')}"
+    text = _strip_catalog_metadata(raw_text).lower()
 
     score = 2.0
     category = "General Infrastructure"
     target_component = "src/data_ingestion.py"
 
-    keywords_high = [
-        "refin", "fuel", "gasoline", "oil", "energy", "petroleum", "noaa", "weather",
-        "commodity", "futures", "price", "forecast", "time series", "time-series",
-        "rag", "llm", "scrape", "search", "mlops", "feature store", "market data",
-        "treasury", "sec", "edgar", "yield", "inflation", "macro"
-    ]
-    keywords_med = [
-        "api", "database", "postgres", "sql", "dashboard", "analytics", "monitoring",
-        "cron", "workflow", "tunnel", "security", "webhook", "bot", "auth", "cache",
-        "gpu", "tpu", "open-source", "python", "rust", "go"
-    ]
+    core_hits = sum(1 for k in CORE_DOMAIN_KEYWORDS if _contains_term(text, k))
+    support_hits = sum(1 for k in SUPPORTING_KEYWORDS if _contains_term(text, k))
 
-    high_hits = sum(1 for k in keywords_high if k in text)
-    med_hits = sum(1 for k in keywords_med if k in text)
-
-    score += high_hits * 2.2 + med_hits * 1.0
+    score += core_hits * 2.5 + support_hits * 1.0
+    if core_hits == 0:
+        score = min(score, 6.0)
     score = min(round(score, 1), 9.8)
 
-    if any(k in text for k in ["fuel", "gasoline", "oil", "energy", "refin", "petroleum"]):
+    if any(_contains_term(text, k) for k in ("gasoline", "diesel", "ulsd", "rbob", "petroleum", "crude", "refinery", "refining", "refined products", "fuel price", "fuel prices", "pump price", "pump prices", "eia", "bunker")):
         category = "Energy & Petroleum Data Feed"
         target_component = "src/data_ingestion.py"
-    elif any(k in text for k in ["noaa", "weather", "temp", "flood", "hurricane"]):
+    elif any(_contains_term(text, k) for k in ("noaa", "nws", "nhc", "weather", "hurricane", "heating degree", "cooling degree")):
         category = "NOAA & Weather Intelligence"
         target_component = "src/noaa_weather.py"
-    elif any(k in text for k in ["rag", "llm", "scrape", "search"]):
+    elif any(_contains_term(text, k) for k in ("rag", "llm", "llm api", "vector database")):
         category = "LLM & RAG Event Extraction"
         target_component = "src/event_analyzer.py"
-    elif any(k in text for k in ["time series", "time-series", "futures", "commodity"]):
+    elif any(_contains_term(text, k) for k in ("time series", "time-series", "futures", "commodity")):
         category = "Quantitative Time-Series Modeling"
         target_component = "src/models.py"
-    elif any(k in text for k in ["mlops", "feature store", "analytics", "dashboard", "monitoring"]):
+    elif any(_contains_term(text, k) for k in ("mlops", "feature store", "analytics", "dashboard", "monitoring")):
         category = "MLOps & Monitoring Infrastructure"
         target_component = "src/prediction_logger.py"
 
@@ -256,8 +350,8 @@ def evaluate_item_heuristic(item: dict) -> dict:
         "impact_score": score,
         "category": category,
         "target_component": target_component,
-        "is_worthwhile": score >= 7.0,
-        "reasoning": f"Item matched {high_hits} high-priority energy/modeling keywords and {med_hits} infrastructure keywords."
+        "is_worthwhile": core_hits >= 1 and score >= 7.0,
+        "reasoning": f"Item matched {core_hits} core domain anchor(s) and {support_hits} supporting keyword(s).",
     }
 
 
@@ -266,15 +360,9 @@ def evaluate_item_with_llm(item: dict) -> dict:
     Evaluates new catalog item using Google Gemini Flash via google-genai SDK if GEMINI_API_KEY is present,
     falling back seamlessly to evaluate_item_heuristic().
     """
-    text = (item["title"] + " " + item["description"] + " " + item["url"]).lower()
-    if any(barred in text for barred in ["apify", "edgar-geo-revenue"]):
-        return {
-            "impact_score": 0.0,
-            "category": "Barred Platform",
-            "target_component": "N/A",
-            "is_worthwhile": False,
-            "reasoning": "Tool is explicitly barred from ingestion due to platform cost constraints or prior architecture review rejection."
-        }
+    rejection = _check_exclusion(item)
+    if rejection is not None:
+        return rejection
 
     gemini_key = os.environ.get("GEMINI_API_KEY")
     if not gemini_key:
@@ -284,9 +372,14 @@ def evaluate_item_with_llm(item: dict) -> dict:
         from src.llm_gateway import create_gemini_client
 
         client = create_gemini_client(api_key=gemini_key)
-        prompt = f"""You are an expert MLOps & Energy Quantitative Analyst evaluating a new software tool/API for the Midgley Unleaded Gasoline Price Prediction Engine.
+        prompt = f"""You are an expert MLOps & Energy Quantitative Analyst evaluating a new software tool/API for the Midgley U.S. Unleaded Gasoline & Diesel Price Prediction Engine.
 
-CRITICAL RULE: Apify tools, scrapers, and actors MUST BE REJECTED AND IGNORED. If the candidate tool is hosted on Apify (apify.com) or references Apify in its title, URL, or description, set impact_score to 0.0 and is_worthwhile to false.
+CRITICAL EXCLUSION RULES (set impact_score <= 2.0 and is_worthwhile to false):
+- Apify tools, scrapers, and actors MUST BE REJECTED.
+- Crypto / Web3 / equities / SEC company earnings feeds MUST BE REJECTED.
+- Non-US subnational government budgets, tourism, agriculture/livestock, housing, or generic foreign macro series MUST BE REJECTED.
+- Non-petroleum foreign port schedules, static historical CO2/climate archives, generic SaaS/waitlist/job boards, and redundant paid weather wrappers MUST BE REJECTED.
+- Only mark is_worthwhile=true (impact_score >= 7.0) for tools directly valuable to U.S. gasoline/diesel/refining/crude/pipeline forecasting, NOAA/NWS operational weather hazards, or Midgley MLOps/LLM cost efficiency.
 
 Evaluate the following candidate tool:
 - Title: {item['title']}
@@ -333,35 +426,35 @@ def infer_issue_domain_labels(eval_res: dict, item: dict) -> list:
     cat = (eval_res.get("category", "") or "").lower()
     comp = (eval_res.get("target_component", "") or "").lower()
     title = (item.get("title", "") or "").lower()
-    desc = (item.get("description", "") or "").lower()
+    desc = _strip_catalog_metadata(item.get("description", "") or "").lower()
     text = f"{title} {desc} {cat} {comp}"
 
-    if any(k in text for k in ["feed", "ingest", "weather", "noaa", "news", "data source", "eia", "usgs", "census", "sec", "edgar", "stream", "dataset"]):
+    if any(_contains_term(text, k) for k in ("feed", "ingest", "weather", "noaa", "nws", "news", "data source", "eia", "usgs", "census", "sec", "edgar", "stream", "dataset", "petroleum", "gasoline", "diesel")):
         labels.append("data-ingestion")
-    
-    if any(k in text for k in ["cron", "database", "postgres", "sql", "runner", "workflow", "tunnel", "docker", "mlops", "metabase", "archivebox", "dagu", "trigger.dev", "serverless"]):
+
+    if any(_contains_term(text, k) for k in ("cron", "database", "postgres", "sql", "runner", "workflow", "tunnel", "docker", "mlops", "metabase", "archivebox", "dagu", "trigger.dev", "serverless")):
         labels.append("infrastructure")
 
-    if any(k in text for k in ["model", "time series", "time-series", "forecasting", "predict", "feature", "estimator", "neuralprophet", "xgboost", "ridge", "geopandas", "prophet"]):
+    if any(_contains_term(text, k) for k in ("model", "modeling", "time series", "time-series", "forecasting", "predict", "feature", "estimator", "neuralprophet", "xgboost", "ridge", "geopandas", "prophet")):
         labels.append("modeling")
 
-    if any(k in text for k in ["ui", "dashboard", "frontend", "card", "embed", "design system", "visual"]):
+    if any(_contains_term(text, k) for k in ("ui", "dashboard", "frontend", "card", "embed", "design system", "visual")):
         labels.append("dashboard")
 
-    if any(k in text for k in ["integration", "home assistant", "lubelogger", "android auto", "coupler", "sync"]):
+    if any(_contains_term(text, k) for k in ("integration", "home assistant", "lubelogger", "android auto", "coupler", "sync")):
         labels.append("integration")
 
-    if any(k in text for k in ["mcp", "endpoint", "webhook", "gateway", "rest api"]):
+    if any(_contains_term(text, k) for k in ("mcp", "endpoint", "webhook", "gateway", "rest api")):
         labels.append("api")
 
-    if any(k in text for k in ["security", "auth", "hmac", "access control"]):
+    if any(_contains_term(text, k) for k in ("security", "hmac", "access control", "oauth", "encryption", "vulnerability")):
         labels.append("security")
 
-    if any(k in text for k in ["token", "prompt", "token-efficiency", "quota", "cost savings", "lightweight", "pre-filter", "wxs.us", "zero-token"]):
+    if any(_contains_term(text, k) for k in ("token", "prompt", "token-efficiency", "quota", "cost savings", "lightweight", "pre-filter", "wxs.us", "zero-token", "llm api")):
         labels.append("token-efficiency")
 
     if len(labels) == 1:
-        if any(k in text for k in ["ingest", "data", "api"]):
+        if any(_contains_term(text, k) for k in ("ingest", "data", "api")):
             labels.append("data-ingestion")
         else:
             labels.append("infrastructure")
@@ -577,16 +670,28 @@ Automatically discovered new candidate tool **[{item['title']}]({item['url']})**
         return ""
 
 
-def run_catalog_monitors(dry_run: bool = False, init_baseline: bool = False) -> dict:
+def run_catalog_monitors(
+    dry_run: bool = False,
+    init_baseline: bool = False,
+    max_issues_per_run: int | None = None,
+) -> dict:
     """
-    Main runner for checking all 6 developer catalogs, detecting diffs against catalog_monitors_state.json,
-    evaluating new items, and opening GitHub issues for worthwhile additions.
+    Main runner for checking all developer catalogs, detecting diffs against catalog_monitors_state.json,
+    evaluating new items, and opening GitHub issues for worthwhile additions (bounded by max_issues_per_run).
     Returns a summary dict.
     """
+    if max_issues_per_run is None:
+        try:
+            max_issues_per_run = int(os.environ.get("CATALOG_MONITOR_MAX_ISSUES", str(DEFAULT_MAX_ISSUES_PER_RUN)))
+        except ValueError:
+            max_issues_per_run = DEFAULT_MAX_ISSUES_PER_RUN
+    max_issues_per_run = max(0, max_issues_per_run)
+
     state = load_catalog_state()
     known_urls = state.get("known_urls", {})
 
     discovered_new_items = []
+    worthwhile_candidates = []
     issues_created = []
 
     from concurrent.futures import ThreadPoolExecutor
@@ -636,15 +741,29 @@ def run_catalog_monitors(dry_run: bool = False, init_baseline: bool = False) -> 
             })
 
             if eval_res["is_worthwhile"]:
-                logger.info(f"Item '{new_item['title']}' scored {eval_res['impact_score']}/10. Opening GitHub issue...")
-                issue_url = open_github_issue_for_item(new_item, eval_res, dry_run=dry_run)
-                if issue_url:
-                    issues_created.append({
-                        "title": new_item["title"],
-                        "url": issue_url,
-                        "score": eval_res["impact_score"],
-                        "category": eval_res["category"]
-                    })
+                worthwhile_candidates.append((new_item, eval_res))
+
+    # Rank worthwhile candidates by impact score descending and enforce per-run cap
+    worthwhile_candidates.sort(key=lambda pair: pair[1].get("impact_score", 0.0), reverse=True)
+    deferred_by_cap = 0
+    for new_item, eval_res in worthwhile_candidates:
+        if len(issues_created) >= max_issues_per_run:
+            deferred_by_cap += 1
+            continue
+        logger.info(f"Item '{new_item['title']}' scored {eval_res['impact_score']}/10. Opening GitHub issue...")
+        issue_url = open_github_issue_for_item(new_item, eval_res, dry_run=dry_run)
+        if issue_url:
+            issues_created.append({
+                "title": new_item["title"],
+                "url": issue_url,
+                "score": eval_res["impact_score"],
+                "category": eval_res["category"]
+            })
+
+    if deferred_by_cap:
+        logger.warning(
+            f"Per-run issue cap ({max_issues_per_run}) reached; skipped creating {deferred_by_cap} lower-ranked candidate issue(s)."
+        )
 
     state["known_urls"] = known_urls
     if not dry_run or init_baseline:
@@ -654,6 +773,7 @@ def run_catalog_monitors(dry_run: bool = False, init_baseline: bool = False) -> 
         "catalogs_scanned": len(CATALOG_SOURCES),
         "new_items_discovered": len(discovered_new_items),
         "worthwhile_items": len(issues_created),
+        "deferred_by_cap": deferred_by_cap,
         "issues_created": issues_created,
         "details": discovered_new_items
     }
