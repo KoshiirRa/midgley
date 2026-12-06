@@ -1045,7 +1045,10 @@ def _detect_isolated_basis_padd_contamination_mask(
         else:
             try:
                 from src.lookup_cache import global_cache
-                cached = global_cache.get(f"eia_retail_series_{sid}")
+                try:
+                    cached = global_cache.get(f"eia_retail_series_{sid}", local_only=True)
+                except TypeError:
+                    cached = global_cache.get(f"eia_retail_series_{sid}")
                 if isinstance(cached, dict):
                     raw_hist = cached
             except Exception:
@@ -1107,42 +1110,70 @@ def _detect_isolated_basis_padd_contamination_mask(
         parsed_series_cache[sid] = result
         return result
 
-    def _lookup_window_price(parsed: Tuple[np.ndarray, np.ndarray], tgt_day: np.datetime64) -> Optional[float]:
+    def _vectorized_lookup_window_prices(
+        parsed: Tuple[np.ndarray, np.ndarray],
+        tgt_days_arr: np.ndarray,
+    ) -> Tuple[np.ndarray, np.ndarray]:
+        """Vectorized O(M log N) PIT 0..7 day lookback match returning (found_mask, prices_arr)."""
         d_arr, v_arr = parsed
-        if d_arr.size == 0 or np.isnat(tgt_day):
-            return None
-        pos = int(np.searchsorted(d_arr, tgt_day, side="right")) - 1
-        if pos < 0:
-            return None
-        diff_days = int((tgt_day - d_arr[pos]).astype("timedelta64[D]").astype(int))
-        if 0 <= diff_days <= 7:
-            return float(v_arr[pos])
-        return None
+        n_rows = len(tgt_days_arr)
+        found = np.zeros(n_rows, dtype=bool)
+        prices = np.full(n_rows, np.nan, dtype=float)
+        if d_arr.size == 0 or n_rows == 0:
+            return found, prices
+        valid_tgt = ~np.isnat(tgt_days_arr)
+        if not valid_tgt.any():
+            return found, prices
+        valid_days = tgt_days_arr[valid_tgt]
+        pos = np.searchsorted(d_arr, valid_days, side="right") - 1
+        has_prior = pos >= 0
+        if not has_prior.any():
+            return found, prices
+        prior_pos = pos[has_prior]
+        diff_days = (valid_days[has_prior] - d_arr[prior_pos]).astype("timedelta64[D]").astype(np.int64)
+        in_win = (diff_days >= 0) & (diff_days <= 7)
+        if not in_win.any():
+            return found, prices
+        valid_positions = np.flatnonzero(valid_tgt)[has_prior][in_win]
+        found[valid_positions] = True
+        prices[valid_positions] = v_arr[prior_pos[in_win]]
+        return found, prices
 
     remaining_indices = df.index[iso_mask & ~mask]
     if len(remaining_indices) > 0 and 'forecast_target_date' in df.columns:
-        tgt_parsed = pd.to_datetime(df.loc[remaining_indices, 'forecast_target_date'].astype(str).str.slice(0, 10), errors="coerce")
-        tgt_days = tgt_parsed.values.astype("datetime64[D]")
-        for pos_i, idx in enumerate(remaining_indices):
-            reg = str(df.at[idx, 'region'])
-            series_list = REGION_TO_EIA_SERIES.get(reg, [])
+        rem_regions = df.loc[remaining_indices, 'region'].astype(str)
+        tgt_parsed = pd.to_datetime(
+            df.loc[remaining_indices, 'forecast_target_date'].astype(str).str.slice(0, 10),
+            errors="coerce",
+        )
+        tgt_days_all = tgt_parsed.values.astype("datetime64[D]")
+        act_rem_all = act_num.loc[remaining_indices].to_numpy(dtype=float)
+
+        for reg, grp_positions in pd.Series(np.arange(len(remaining_indices)), index=rem_regions).groupby(level=0, sort=False):
+            series_list = REGION_TO_EIA_SERIES.get(str(reg), [])
             if len(series_list) < 2:
                 continue
+            pos_arr = grp_positions.to_numpy(dtype=np.intp)
+            grp_idx = remaining_indices[pos_arr]
+            grp_days = tgt_days_all[pos_arr]
+            grp_acts = act_rem_all[pos_arr]
+
             primary_sid = series_list[0][0]
             padd_sid = series_list[1][0]
             primary_parsed = _get_offline_parsed_series(primary_sid)
-            tgt_day = tgt_days[pos_i]
 
-            # Skip flagging if genuine primary local series has an observation for this target date
-            if _lookup_window_price(primary_parsed, tgt_day) is not None:
+            # Skip flagging rows where genuine primary local series has an observation for that target date
+            prim_found, _ = _vectorized_lookup_window_prices(primary_parsed, grp_days)
+            unmatched = ~prim_found
+            if not unmatched.any():
                 continue
 
             padd_parsed = _get_offline_parsed_series(padd_sid)
             if padd_parsed[0].size > 0:
-                padd_val = _lookup_window_price(padd_parsed, tgt_day)
-                row_act = float(act_num.at[idx])
-                if padd_val is not None and abs(row_act - padd_val) <= 1e-3:
-                    mask.at[idx] = True
+                padd_found, padd_vals = _vectorized_lookup_window_prices(padd_parsed, grp_days[unmatched])
+                matched_padd = padd_found & (np.abs(grp_acts[unmatched] - padd_vals) <= 1e-3)
+                if matched_padd.any():
+                    mask.loc[grp_idx[unmatched][matched_padd]] = True
             elif (
                 eia_feed is None
                 and primary_sid in NON_EIA_WEEKLY_SURVEY_SERIES
@@ -1152,7 +1183,7 @@ def _detect_isolated_basis_padd_contamination_mask(
                 # EIA weekly retail surveys do not publish AZ, AK, HI, GU, or PR series, so
                 # legacy eia_retail_feed:<region> rows with zero local history came from the
                 # pre-#774 PADD fallback (Issue #785).
-                mask.at[idx] = True
+                mask.loc[grp_idx[unmatched]] = True
 
     return mask
 
@@ -1825,7 +1856,8 @@ def filter_evaluated_history_by_window(
     region: str = None,
     horizon_days: Optional[int | str] = None,
     include_retroactive: bool = False,
-    as_of_date: Optional[Union[str, pd.Timestamp]] = None
+    as_of_date: Optional[Union[str, pd.Timestamp]] = None,
+    pre_sanitized: bool = False,
 ) -> pd.DataFrame:
     """
     Filters evaluated prediction history records by rolling window (in days), region, forecast horizon,
@@ -1843,7 +1875,7 @@ def filter_evaluated_history_by_window(
 
     if not include_retroactive:
         if 'is_retroactive_backtest' in eval_df.columns:
-            is_retro = eval_df['is_retroactive_backtest'].map(lambda x: str(x).strip().lower() in ['true', '1', '1.0', 't'])
+            is_retro = eval_df['is_retroactive_backtest'].astype(str).str.strip().str.lower().isin(['true', '1', '1.0', 't'])
             eval_df = eval_df[~is_retro]
         if 'run_type' in eval_df.columns:
             is_backtest_run = eval_df['run_type'].astype(str).str.upper().str.contains('BACKTEST', na=False)
@@ -1854,16 +1886,17 @@ def filter_evaluated_history_by_window(
 
     # Exclude PADD-fallback-contaminated isolated-basis actuals before any single-region slicing
     # so dashboards, APIs, scoreboards, and live guardrails never consume proxy actuals (Issue #785).
-    try:
-        from src.eia_retail_feed import ISOLATED_BASIS_REGIONS
-        reg_filter_lower = str(region).lower() if region and str(region).lower() not in ["all", "none", ""] else None
-        iso_lower = {r.lower() for r in ISOLATED_BASIS_REGIONS}
-        if reg_filter_lower is None or reg_filter_lower in iso_lower:
-            padd_mask = _detect_isolated_basis_padd_contamination_mask(eval_df)
-            if padd_mask.any():
-                eval_df = eval_df[~padd_mask]
-    except Exception:
-        pass
+    if not pre_sanitized:
+        try:
+            from src.eia_retail_feed import ISOLATED_BASIS_REGIONS
+            reg_filter_lower = str(region).lower() if region and str(region).lower() not in ["all", "none", ""] else None
+            iso_lower = {r.lower() for r in ISOLATED_BASIS_REGIONS}
+            if reg_filter_lower is None or reg_filter_lower in iso_lower:
+                padd_mask = _detect_isolated_basis_padd_contamination_mask(eval_df)
+                if padd_mask.any():
+                    eval_df = eval_df[~padd_mask]
+        except Exception:
+            pass
 
     if eval_df.empty:
         return eval_df
@@ -1912,7 +1945,17 @@ def filter_evaluated_history_by_window(
     if horizon_days is not None and str(horizon_days).lower() not in ["all", "none", ""]:
         try:
             h_int = int(horizon_days)
-            inferred = eval_df.apply(_infer_horizon_days, axis=1)
+            if 'forecast_horizon_days' in eval_df.columns:
+                h_num = pd.to_numeric(eval_df['forecast_horizon_days'], errors='coerce')
+                valid_h = h_num.notna() & (h_num >= 1) & (h_num <= 30)
+                inferred = pd.Series(5, index=eval_df.index, dtype=int)
+                if valid_h.any():
+                    inferred.loc[valid_h] = h_num.loc[valid_h].astype(int)
+                missing_h = ~valid_h
+                if missing_h.any():
+                    inferred.loc[missing_h] = eval_df.loc[missing_h].apply(_infer_horizon_days, axis=1)
+            else:
+                inferred = eval_df.apply(_infer_horizon_days, axis=1)
             eval_df = eval_df[inferred == h_int]
         except (ValueError, TypeError):
             pass
@@ -2115,6 +2158,7 @@ def compute_regional_scoreboard_breakdown(
     include_retroactive: bool = False,
     df: Optional[pd.DataFrame] = None,
     as_of_date: Optional[Union[str, pd.Timestamp]] = None,
+    pre_sanitized: bool = False,
 ) -> list[dict]:
     """Computes rolling performance metrics for each active region under optional horizon and PIT as_of_date filters."""
     if df is None:
@@ -2134,6 +2178,7 @@ def compute_regional_scoreboard_breakdown(
         horizon_days=horizon_days,
         include_retroactive=include_retroactive,
         as_of_date=as_of_date,
+        pre_sanitized=pre_sanitized,
     )
     if base_df.empty or 'region' not in base_df.columns:
         return []
@@ -2320,6 +2365,7 @@ def compute_mlops_observability_summary(
     include_retroactive: bool = False,
     df: Optional[pd.DataFrame] = None,
     as_of_date: Optional[Union[str, pd.Timestamp]] = None,
+    pre_sanitized: bool = False,
 ) -> dict:
     """
     Computes MLOps observability statistics over evaluated predictions:
@@ -2335,6 +2381,7 @@ def compute_mlops_observability_summary(
         window_days=window_days, 
         include_retroactive=include_retroactive,
         as_of_date=as_of_date,
+        pre_sanitized=pre_sanitized,
     )
 
     if filtered_df.empty:
@@ -2375,14 +2422,19 @@ def compute_mlops_observability_summary(
     avg_pressure = float(filtered_df['llm_price_pressure'].dropna().mean()) if 'llm_price_pressure' in filtered_df.columns and filtered_df['llm_price_pressure'].notna().any() else 0.0
     avg_disruption = float(filtered_df['llm_supply_disruption'].dropna().mean()) if 'llm_supply_disruption' in filtered_df.columns and filtered_df['llm_supply_disruption'].notna().any() else 0.0
 
-    # 4. Data Source Provenance Breakdown
+    # 4. Vectorized Data Source Provenance Breakdown (Issue #850)
     provenance_bdown = {}
-    if 'data_source_provenance' in filtered_df.columns:
-        for prov, group in filtered_df.groupby('data_source_provenance'):
-            if not group.empty and 'error_dollars' in group.columns:
+    if 'data_source_provenance' in filtered_df.columns and 'error_dollars' in filtered_df.columns:
+        prov_series = filtered_df['data_source_provenance']
+        valid_prov = prov_series.notna()
+        if valid_prov.any():
+            err_series = pd.to_numeric(filtered_df.loc[valid_prov, 'error_dollars'], errors='coerce')
+            prov_stats = err_series.groupby(prov_series.loc[valid_prov], sort=True).agg(['size', 'mean'])
+            for prov, row_stats in prov_stats.iterrows():
+                mean_val = row_stats['mean']
                 provenance_bdown[str(prov)] = {
-                    "count": len(group),
-                    "mae_dollars": round(float(group['error_dollars'].mean()), 4)
+                    "count": int(row_stats['size']),
+                    "mae_dollars": round(float(mean_val), 4) if pd.notna(mean_val) else float('nan'),
                 }
 
     return {

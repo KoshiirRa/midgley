@@ -282,9 +282,10 @@ class LookupCache:
             logger.warning(f"Cloudflare Edge cache write notice: {e}")
             self.stats["errors"] += 1
 
-    def get(self, key: str) -> Optional[Dict[str, Any]]:
+    def get(self, key: str, local_only: bool = False) -> Optional[Dict[str, Any]]:
         """
         Retrieves a cached value using 3-tier cascading evaluation.
+        When `local_only=True`, checks only in-memory and local SQLite without remote HTTP probes.
         Returns None if cache miss or expired.
         """
         now = time.time()
@@ -302,36 +303,37 @@ class LookupCache:
             else:
                 del self._memory_cache[key]
 
-        turso_url, turso_token, cf_url, cf_token = self._get_edge_credentials()
+        if not local_only:
+            turso_url, turso_token, cf_url, cf_token = self._get_edge_credentials()
 
-        # Tier 1: Turso Edge SQLite
-        if turso_url and turso_token:
-            res = self._turso_get(key, turso_url, turso_token)
-            if res:
-                val_str, created_at, expires_at = res
-                if now < expires_at:
-                    self.stats["hits_turso"] += 1
-                    val_dict = json.loads(val_str)
-                    val_dict["_cache_hit"] = True
-                    val_dict["_cache_tier"] = "turso-edge"
-                    val_dict["_cache_age_seconds"] = round(now - created_at, 1)
-                    # Cache back to in-memory
-                    self._memory_cache[key] = {"value": val_dict, "created_at": created_at, "expires_at": expires_at}
-                    return val_dict
+            # Tier 1: Turso Edge SQLite
+            if turso_url and turso_token:
+                res = self._turso_get(key, turso_url, turso_token)
+                if res:
+                    val_str, created_at, expires_at = res
+                    if now < expires_at:
+                        self.stats["hits_turso"] += 1
+                        val_dict = json.loads(val_str)
+                        val_dict["_cache_hit"] = True
+                        val_dict["_cache_tier"] = "turso-edge"
+                        val_dict["_cache_age_seconds"] = round(now - created_at, 1)
+                        # Cache back to in-memory
+                        self._memory_cache[key] = {"value": val_dict, "created_at": created_at, "expires_at": expires_at}
+                        return val_dict
 
-        # Tier 2: Cloudflare D1/R2 Worker
-        if cf_url:
-            res = self._cloudflare_get(key, cf_url, cf_token)
-            if res:
-                val_str, created_at, expires_at = res
-                if now < expires_at:
-                    self.stats["hits_cloudflare"] += 1
-                    val_dict = json.loads(val_str)
-                    val_dict["_cache_hit"] = True
-                    val_dict["_cache_tier"] = "cloudflare-edge"
-                    val_dict["_cache_age_seconds"] = round(now - created_at, 1)
-                    self._memory_cache[key] = {"value": val_dict, "created_at": created_at, "expires_at": expires_at}
-                    return val_dict
+            # Tier 2: Cloudflare D1/R2 Worker
+            if cf_url:
+                res = self._cloudflare_get(key, cf_url, cf_token)
+                if res:
+                    val_str, created_at, expires_at = res
+                    if now < expires_at:
+                        self.stats["hits_cloudflare"] += 1
+                        val_dict = json.loads(val_str)
+                        val_dict["_cache_hit"] = True
+                        val_dict["_cache_tier"] = "cloudflare-edge"
+                        val_dict["_cache_age_seconds"] = round(now - created_at, 1)
+                        self._memory_cache[key] = {"value": val_dict, "created_at": created_at, "expires_at": expires_at}
+                        return val_dict
 
         # Tier 3: Local SQLite
         if self._use_sqlite:

@@ -12,6 +12,7 @@ Architecture:
 import os
 import re
 import json
+import time
 import sqlite3
 import logging
 from datetime import datetime, timezone
@@ -590,19 +591,61 @@ class AgentMemoryManager:
         anomalies: List[Dict[str, Any]],
         api_key: Optional[str] = None,
         sync_pending: bool = True,
+        max_latency_seconds: Optional[float] = None,
     ) -> List[Dict[str, Any]]:
         """
         Synthesizes qualitative post-mortems for forecast anomalies using Hindsight, Gemini, or Offline Lexicon.
+        When `max_latency_seconds` is provided, bounds remote Hindsight and Gemini calls so reflection
+        always degrades gracefully to Tier 3 deterministic post-mortems within budget (Issue #850).
         """
         if not anomalies:
             return []
+
+        deadline = (
+            time.perf_counter() + max(0.2, float(max_latency_seconds))
+            if max_latency_seconds is not None
+            else None
+        )
+
+        def _remaining() -> Optional[float]:
+            if deadline is None:
+                return None
+            return max(0.0, deadline - time.perf_counter())
 
         # Reconcile pending memories before reflection only when explicitly enabled
         if sync_pending and self.hindsight_client.is_configured:
             self.sync_pending_memories(limit=50)
 
-        # 1. Try Hindsight Cloud Run API first
-        if self.is_cloud_engine_active:
+        # 1. Try Hindsight Cloud Run API first (within strict latency budget when bounded)
+        cloud_allowed = not (
+            os.environ.get("TESTING") == "1"
+            and os.environ.get("TEST_HINDSIGHT_FORCE") != "1"
+        )
+        if deadline is not None:
+            rem = _remaining()
+            if cloud_allowed and self.hindsight_client.is_configured and rem is not None and rem > 0.4:
+                ping_budget = min(1.2, max(0.2, rem * 0.35))
+                try:
+                    ping_ok = self.hindsight_client.ping(timeout=ping_budget)
+                except TypeError:
+                    ping_ok = self.hindsight_client.ping()
+                rem_after_ping = _remaining()
+                if ping_ok and rem_after_ping is not None and rem_after_ping > 0.35:
+                    reflect_budget = min(2.5, max(0.3, rem_after_ping * 0.75))
+                    try:
+                        cloud_ref = self.hindsight_client.reflect(
+                            anomalies,
+                            max_attempts=1,
+                            timeout=reflect_budget,
+                        )
+                    except TypeError:
+                        cloud_ref = self.hindsight_client.reflect(anomalies, max_attempts=1)
+                    if cloud_ref.get("reflections"):
+                        for r in cloud_ref["reflections"]:
+                            self.sqlite_store.save_reflection(r)
+                        log_agent_memory_op(operation="reflect", backend="hindsight_cloud", status="success")
+                        return cloud_ref["reflections"]
+        elif self.is_cloud_engine_active:
             max_attempts = 1 if getattr(self.hindsight_client, "timeout", 60.0) <= 10.0 else 2
             cloud_ref = self.hindsight_client.reflect(anomalies, max_attempts=max_attempts)
             if cloud_ref.get("reflections"):
@@ -611,20 +654,44 @@ class AgentMemoryManager:
                 log_agent_memory_op(operation="reflect", backend="hindsight_cloud", status="success")
                 return cloud_ref["reflections"]
 
-        # 2. Try Gemini 3.8 Flash reflection
-        if api_key is None:
+        # 2. Try Gemini 3.8 Flash reflection (bounded by remaining latency budget when set)
+        if api_key is None and os.environ.get("TESTING") != "1":
             api_key = os.environ.get("GEMINI_API_KEY")
 
         if api_key:
-            try:
-                reflections = self._reflect_with_gemini(anomalies, api_key)
-                if reflections:
-                    for r in reflections:
-                        self.sqlite_store.save_reflection(r)
-                    log_agent_memory_op(operation="reflect", backend="gemini_llm", status="success")
-                    return reflections
-            except Exception as e:
-                logger.warning(f"Gemini reflection notice ({e}). Falling back to deterministic rule engine.")
+            rem = _remaining()
+            if rem is None:
+                try:
+                    reflections = self._reflect_with_gemini(anomalies, api_key)
+                    if reflections:
+                        for r in reflections:
+                            self.sqlite_store.save_reflection(r)
+                        log_agent_memory_op(operation="reflect", backend="gemini_llm", status="success")
+                        return reflections
+                except Exception as e:
+                    logger.warning(f"Gemini reflection notice ({e}). Falling back to deterministic rule engine.")
+            elif rem > 0.4:
+                from concurrent.futures import ThreadPoolExecutor, TimeoutError as FuturesTimeoutError
+                pool = ThreadPoolExecutor(max_workers=1)
+                fut = pool.submit(self._reflect_with_gemini, anomalies, api_key)
+                try:
+                    reflections = fut.result(timeout=rem)
+                    pool.shutdown(wait=True)
+                    if reflections:
+                        for r in reflections:
+                            self.sqlite_store.save_reflection(r)
+                        log_agent_memory_op(operation="reflect", backend="gemini_llm", status="success")
+                        return reflections
+                except FuturesTimeoutError:
+                    fut.cancel()
+                    pool.shutdown(wait=False, cancel_futures=True)
+                    logger.warning(
+                        f"Gemini reflection exceeded remaining {rem:.2f}s latency budget; "
+                        "falling back to deterministic rule engine."
+                    )
+                except Exception as e:
+                    pool.shutdown(wait=False, cancel_futures=True)
+                    logger.warning(f"Gemini reflection notice ({e}). Falling back to deterministic rule engine.")
 
         # 3. Tier 3 Deterministic Rule-Based Reflection Fallback ($0 cost, 100% offline)
         reflections = self._reflect_deterministic(anomalies)
@@ -866,19 +933,17 @@ def extract_top_prediction_anomalies(
         if eval_df.empty:
             return []
 
-        # Exclude retroactive backtests and simulations from live episodic reflections
-        if "is_backtest" in eval_df.columns:
-            eval_df = eval_df[~eval_df["is_backtest"].apply(_is_truthy_flag)]
-        if "is_retroactive_backtest" in eval_df.columns:
-            eval_df = eval_df[~eval_df["is_retroactive_backtest"].apply(_is_truthy_flag)]
+        # Exclude retroactive backtests and simulations from live episodic reflections (vectorized)
+        keep_mask = pd.Series(True, index=eval_df.index)
+        truthy_set = {"1", "1.0", "true", "yes", "t"}
+        for flag_col in ("is_backtest", "is_retroactive_backtest", "is_simulation"):
+            if flag_col in eval_df.columns:
+                keep_mask &= ~eval_df[flag_col].fillna(False).astype(str).str.strip().str.lower().isin(truthy_set)
         if "run_type" in eval_df.columns:
-            eval_df = eval_df[~eval_df["run_type"].astype(str).str.upper().str.contains("BACKTEST", na=False)]
-        if "is_simulation" in eval_df.columns:
-            eval_df = eval_df[~eval_df["is_simulation"].apply(_is_truthy_flag)]
+            keep_mask &= ~eval_df["run_type"].astype(str).str.upper().str.contains("BACKTEST", na=False)
         if "source" in eval_df.columns:
-            eval_df = eval_df[
-                ~eval_df["source"].astype(str).str.strip().str.lower().isin(["backtest", "test", "synthetic"])
-            ]
+            keep_mask &= ~eval_df["source"].astype(str).str.strip().str.lower().isin(["backtest", "test", "synthetic"])
+        eval_df = eval_df[keep_mask]
         if eval_df.empty:
             return []
 
@@ -890,7 +955,7 @@ def extract_top_prediction_anomalies(
             if not window_df.empty:
                 eval_df = window_df
 
-        # Vectorized pre-filter to only anomaly candidate rows before dict construction
+        # Vectorized pre-filter, deduplication, and top-K selection before dict construction (Issue #850)
         err_s = pd.to_numeric(eval_df['error_dollars'], errors='coerce').fillna(0.0)
         pred_s = pd.to_numeric(eval_df['predicted_5d_price'], errors='coerce').fillna(0.0)
         if 'current_base_price' in eval_df.columns:
@@ -904,49 +969,50 @@ def extract_top_prediction_anomalies(
             if 'directional_hit' in eval_df.columns
             else pd.Series(1.0, index=eval_df.index)
         )
-        anom_mask = (err_s.abs() >= error_threshold) | ((dhit_s == 0.0) & ((pred_s - curr_s).abs() >= 0.05))
-        cand_df = eval_df[anom_mask]
-        if cand_df.empty:
+        abs_err_s = err_s.abs()
+        anom_mask = (abs_err_s >= error_threshold) | ((dhit_s == 0.0) & ((pred_s - curr_s).abs() >= 0.05))
+        if not anom_mask.any():
             return []
 
-        # Calculate anomaly classification, deduplicating by (region, forecast_target_date)
-        best_by_key: Dict[tuple, Dict[str, Any]] = {}
-        for idx, row in cand_df.iterrows():
-            err = float(err_s.at[idx])
-            pred = float(pred_s.at[idx])
-            curr = float(curr_s.at[idx])
-            act = float(row.get('actual_5d_price', pred))
-            reg = str(row.get('region', 'National'))
-            d_hit = float(dhit_s.at[idx])
-            target_date = str(row.get('forecast_target_date', ''))
+        work = pd.DataFrame({
+            "reg": eval_df.loc[anom_mask, 'region'].fillna('National').astype(str) if 'region' in eval_df.columns else 'National',
+            "tgt": eval_df.loc[anom_mask, 'forecast_target_date'].fillna('').astype(str) if 'forecast_target_date' in eval_df.columns else '',
+            "abs_err": abs_err_s.loc[anom_mask].to_numpy(dtype=float),
+            "err": err_s.loc[anom_mask].to_numpy(dtype=float),
+            "pred": pred_s.loc[anom_mask].to_numpy(dtype=float),
+            "curr": curr_s.loc[anom_mask].to_numpy(dtype=float),
+            "act": pd.to_numeric(eval_df.loc[anom_mask, 'actual_5d_price'], errors='coerce').fillna(pred_s.loc[anom_mask]).to_numpy(dtype=float),
+            "dhit": dhit_s.loc[anom_mask].to_numpy(dtype=float),
+            "press": pd.to_numeric(eval_df.loc[anom_mask, 'llm_price_pressure'], errors='coerce').fillna(0.0).to_numpy(dtype=float) if 'llm_price_pressure' in eval_df.columns else 0.0,
+            "disr": pd.to_numeric(eval_df.loc[anom_mask, 'llm_supply_disruption'], errors='coerce').fillna(0.0).to_numpy(dtype=float) if 'llm_supply_disruption' in eval_df.columns else 0.0,
+        })
+        # Keep the highest absolute error per (region, forecast_target_date), then select top max_anomalies
+        work = work.sort_values(by="abs_err", ascending=False, kind="mergesort")
+        top_work = work.drop_duplicates(subset=["reg", "tgt"], keep="first").head(max_anomalies)
 
+        anomalies: List[Dict[str, Any]] = []
+        for row_t in top_work.itertuples(index=False):
+            err = float(row_t.err)
+            pred = float(row_t.pred)
+            act = float(row_t.act)
             if abs(err) >= error_threshold:
                 anom_type = "LARGE_OVERESTIMATE" if pred > act else "LARGE_UNDERESTIMATE"
             else:
                 anom_type = "DIRECTIONAL_FLIP"
-
-            rec = {
-                "region": reg,
-                "forecast_target_date": target_date,
-                "current_price": curr,
+            anomalies.append({
+                "region": str(row_t.reg),
+                "forecast_target_date": str(row_t.tgt),
+                "current_price": float(row_t.curr),
                 "predicted_price": pred,
                 "actual_price": act,
                 "error_dollars": err,
-                "directional_hit": d_hit,
+                "directional_hit": float(row_t.dhit),
                 "anomaly_type": anom_type,
-                "llm_price_pressure": float(row.get('llm_price_pressure', 0.0)) if pd.notna(row.get('llm_price_pressure', 0.0)) else 0.0,
-                "llm_supply_disruption": float(row.get('llm_supply_disruption', 0.0)) if pd.notna(row.get('llm_supply_disruption', 0.0)) else 0.0,
-                "headline": f"Historical shock record on {target_date} ({reg})"
-            }
-            key = (reg, target_date)
-            prev = best_by_key.get(key)
-            if prev is None or abs(rec["error_dollars"]) > abs(prev["error_dollars"]):
-                best_by_key[key] = rec
-
-        anomalies = list(best_by_key.values())
-        # Sort by largest absolute error
-        anomalies.sort(key=lambda x: abs(x["error_dollars"]), reverse=True)
-        return anomalies[:max_anomalies]
+                "llm_price_pressure": float(row_t.press),
+                "llm_supply_disruption": float(row_t.disr),
+                "headline": f"Historical shock record on {row_t.tgt} ({row_t.reg})",
+            })
+        return anomalies
     except Exception as e:
         logger.warning(f"Error extracting prediction anomalies: {e}")
         return []
@@ -981,7 +1047,17 @@ def format_qualitative_anomaly_reflections_markdown(
 > [!NOTE]
 > **Zero Critical Anomalies:** All evaluated forecasts in the current rolling window remained within normal residual tolerance ($|\\text{error}| < \\$0.25/\\text{gal}$). Agent memory banks synchronized."""
 
-    reflections = manager.reflect_on_anomalies(anomalies, sync_pending=False)
+    try:
+        reflections = manager.reflect_on_anomalies(
+            anomalies,
+            sync_pending=False,
+            max_latency_seconds=cloud_timeout,
+        )
+    except TypeError:
+        try:
+            reflections = manager.reflect_on_anomalies(anomalies, sync_pending=False)
+        except TypeError:
+            reflections = manager.reflect_on_anomalies(anomalies)
 
     lines = [
         "## 🧠 Qualitative Anomaly Post-Mortems & Episodic Memory (Issue #230)",

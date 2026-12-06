@@ -81,17 +81,18 @@ class HindsightClient:
             headers["Authorization"] = f"Bearer {self.api_key}"
         return headers
 
-    def ping(self) -> bool:
+    def ping(self, timeout: Optional[float] = None) -> bool:
         """Checks if the Hindsight API service is reachable and responsive."""
         if not self.is_configured:
             return False
         if os.environ.get("TESTING") == "1" and os.environ.get("TEST_HINDSIGHT_FORCE") != "1":
             return False
+        req_timeout = max(0.2, float(timeout)) if timeout is not None else self.timeout
         start_time = time.time()
         try:
             url = f"{self.base_url}/health"
             req = urllib.request.Request(url, headers=self._get_headers(), method="GET")
-            with urllib.request.urlopen(req, timeout=self.timeout) as resp:
+            with urllib.request.urlopen(req, timeout=req_timeout) as resp:
                 ok = resp.status in (200, 204)
                 latency = (time.time() - start_time) * 1000.0
                 log_connector_event(
@@ -260,6 +261,7 @@ class HindsightClient:
         anomalies: List[Dict[str, Any]],
         context: Optional[str] = None,
         max_attempts: int = 2,
+        timeout: Optional[float] = None,
     ) -> Dict[str, Any]:
         """
         Triggers agentic reflection on historical anomalies to generate qualitative post-mortems.
@@ -280,7 +282,10 @@ class HindsightClient:
         data_bytes = json.dumps(payload).encode("utf-8")
 
         attempts = max(1, int(max_attempts))
-        req_timeout = self.timeout if self.timeout <= 10.0 else self.timeout * 2
+        if timeout is not None:
+            req_timeout = max(0.3, float(timeout))
+        else:
+            req_timeout = self.timeout if self.timeout <= 10.0 else self.timeout * 2
 
         for attempt in range(1, attempts + 1):
             try:
