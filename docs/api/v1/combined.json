@@ -1,10 +1,10 @@
 {
   "status": "success",
-  "timestamp": "2026-12-05T21:48:31.728282",
+  "timestamp": "2026-12-06T03:31:18.580755",
   "locales": {
     "national": {
       "status": "success",
-      "timestamp": "2026-12-05T21:48:29.359923",
+      "timestamp": "2026-12-06T03:31:15.351222",
       "locale": {
         "code": "national",
         "region_id": "National",
@@ -22,7 +22,7 @@
           "served_granularity": "METRO",
           "is_fallback_granularity": true,
           "cache_status": "HIT_FRESH",
-          "timestamp": "2026-12-05T21:48:28Z"
+          "timestamp": "2026-12-06T03:31:14Z"
         },
         "cache_hit": false,
         "cache_age_seconds": 0.0,
@@ -259,7 +259,7 @@
     },
     "tulsa": {
       "status": "success",
-      "timestamp": "2026-12-05T21:48:29.800081",
+      "timestamp": "2026-12-06T03:31:15.793296",
       "locale": {
         "code": "tulsa",
         "region_id": "Tulsa_OK",
@@ -277,7 +277,7 @@
           "served_granularity": "METRO",
           "is_fallback_granularity": false,
           "cache_status": "HIT_FRESH",
-          "timestamp": "2026-12-05T21:48:01Z"
+          "timestamp": "2026-12-06T03:31:01Z"
         },
         "cache_hit": false,
         "cache_age_seconds": 0.0,
@@ -514,7 +514,7 @@
     },
     "oakland": {
       "status": "success",
-      "timestamp": "2026-12-05T21:48:30.101969",
+      "timestamp": "2026-12-06T03:31:16.236462",
       "locale": {
         "code": "oakland",
         "region_id": "Oakland_CA",
@@ -532,7 +532,7 @@
           "served_granularity": "METRO",
           "is_fallback_granularity": false,
           "cache_status": "HIT_FRESH",
-          "timestamp": "2026-12-05T21:48:06Z"
+          "timestamp": "2026-12-06T03:31:02Z"
         },
         "cache_hit": false,
         "cache_age_seconds": 0.0,
@@ -769,7 +769,7 @@
     },
     "newark": {
       "status": "success",
-      "timestamp": "2026-12-05T21:48:30.403045",
+      "timestamp": "2026-12-06T03:31:16.675412",
       "locale": {
         "code": "newark",
         "region_id": "Newark_DE",
@@ -787,7 +787,7 @@
           "served_granularity": "METRO",
           "is_fallback_granularity": false,
           "cache_status": "HIT_FRESH",
-          "timestamp": "2026-12-05T21:48:01Z"
+          "timestamp": "2026-12-06T03:31:01Z"
         },
         "cache_hit": false,
         "cache_age_seconds": 0.0,
@@ -1024,7 +1024,7 @@
     },
     "cincinnati": {
       "status": "success",
-      "timestamp": "2026-12-05T21:48:30.704541",
+      "timestamp": "2026-12-06T03:31:17.119915",
       "locale": {
         "code": "cincinnati",
         "region_id": "Cincinnati_OH",
@@ -1042,7 +1042,7 @@
           "served_granularity": "METRO",
           "is_fallback_granularity": false,
           "cache_status": "HIT_FRESH",
-          "timestamp": "2026-12-05T21:48:02Z"
+          "timestamp": "2026-12-06T03:31:01Z"
         },
         "cache_hit": false,
         "cache_age_seconds": 0.0,
@@ -1066,7 +1066,7 @@
         "evaluation_sample_size": 34,
         "day_1_price": 2.908,
         "day_2_price": 2.949,
-        "day_3_price": 2.982,
+        "day_3_price": 2.981,
         "day_4_price": 3.006,
         "day_5_price": 3.025,
         "feature_attributions": {
@@ -1279,7 +1279,7 @@
     },
     "greenville": {
       "status": "success",
-      "timestamp": "2026-12-05T21:48:30.792783",
+      "timestamp": "2026-12-06T03:31:17.250439",
       "locale": {
         "code": "greenville",
         "region_id": "Greenville_NC",
@@ -1297,7 +1297,7 @@
           "served_granularity": "STATE",
           "is_fallback_granularity": true,
           "cache_status": "HIT_FRESH",
-          "timestamp": "2026-12-05T21:48:03Z"
+          "timestamp": "2026-12-06T03:31:01Z"
         },
         "cache_hit": false,
         "cache_age_seconds": 0.0,
@@ -1306,7 +1306,7 @@
       "forecast": {
         "model_version": "v1.6 Ipatieff",
         "forecast_horizon_days": 5,
-        "target_date": "2026-12-10",
+        "target_date": "2026-12-11",
         "current_base_price": 3.208,
         "predicted_price_per_gal": 3.208,
         "expected_change_dollars": 0.0,
@@ -1534,7 +1534,7 @@
     },
     "charlotte": {
       "status": "success",
-      "timestamp": "2026-12-05T21:48:31.092556",
+      "timestamp": "2026-12-06T03:31:17.698697",
       "locale": {
         "code": "charlotte",
         "region_id": "Charlotte_NC",
@@ -1552,7 +1552,7 @@
           "served_granularity": "METRO",
           "is_fallback_granularity": false,
           "cache_status": "HIT_FRESH",
-          "timestamp": "2026-12-05T21:48:03Z"
+          "timestamp": "2026-12-06T03:31:02Z"
         },
         "cache_hit": false,
         "cache_age_seconds": 0.0,
@@ -1563,12 +1563,12 @@
         "forecast_horizon_days": 5,
         "target_date": "2026-12-11",
         "current_base_price": 3.192,
-        "predicted_price_per_gal": 3.22,
-        "expected_change_dollars": 0.028,
-        "expected_change_percent": 0.88,
+        "predicted_price_per_gal": 3.219,
+        "expected_change_dollars": 0.027,
+        "expected_change_percent": 0.85,
         "projected_direction": "UP",
-        "prediction_lower_95ci": 2.701,
-        "prediction_upper_95ci": 3.739,
+        "prediction_lower_95ci": 2.7,
+        "prediction_upper_95ci": 3.738,
         "calibration_method": "conformal",
         "calibration_sample_size": 70,
         "directional_hit_rate_historical": 0.5,
@@ -1578,7 +1578,7 @@
         "day_2_price": 3.219,
         "day_3_price": 3.223,
         "day_4_price": 3.221,
-        "day_5_price": 3.22,
+        "day_5_price": 3.219,
         "feature_attributions": {
           "regional_logistics": {
             "name": "Regional Logistics & Hub Delivery",
@@ -1623,14 +1623,14 @@
           "tax_regulatory": {
             "name": "Tax & Regulatory Overhead",
             "category": "tax_regulatory",
-            "delta_dollars": 0.002,
+            "delta_dollars": 0.001,
             "share_pct": 5.0,
             "direction": "UP",
             "description": "Statutory motor fuel tax fees & CARB summer-blend compliance overhead"
           }
         },
         "driver_breakdown": {
-          "summary_text": "Charlotte NC forecast +$0.028/gal (+0.88%): Driven primarily by Regional Logistics & Hub Delivery (+$0.011/gal), Futures & Commodity Benchmark (+$0.007/gal).",
+          "summary_text": "Charlotte NC forecast +$0.027/gal (+0.85%): Driven primarily by Regional Logistics & Hub Delivery (+$0.011/gal), Futures & Commodity Benchmark (+$0.007/gal).",
           "key_drivers": [
             {
               "category": "Regional Logistics & Hub Delivery",
@@ -1665,16 +1665,16 @@
               "direction": "UP"
             },
             {
-              "category": "Tax & Regulatory Overhead",
-              "description": "Statutory motor fuel tax fees & CARB summer-blend compliance overhead",
-              "impact_dollars": 0.002,
-              "impact_pct": 0.06,
+              "category": "Unstructured Intelligence & Sentiment",
+              "description": "Geopolitical supply risk news & executive social media hawkish posts",
+              "impact_dollars": 0.001,
+              "impact_pct": 0.03,
               "share_pct": 5.0,
               "direction": "UP"
             },
             {
-              "category": "Unstructured Intelligence & Sentiment",
-              "description": "Geopolitical supply risk news & executive social media hawkish posts",
+              "category": "Tax & Regulatory Overhead",
+              "description": "Statutory motor fuel tax fees & CARB summer-blend compliance overhead",
               "impact_dollars": 0.001,
               "impact_pct": 0.03,
               "share_pct": 5.0,
@@ -1717,16 +1717,16 @@
           "direction": "UP"
         },
         {
-          "category": "Tax & Regulatory Overhead",
-          "description": "Statutory motor fuel tax fees & CARB summer-blend compliance overhead",
-          "impact_dollars": 0.002,
-          "impact_pct": 0.06,
+          "category": "Unstructured Intelligence & Sentiment",
+          "description": "Geopolitical supply risk news & executive social media hawkish posts",
+          "impact_dollars": 0.001,
+          "impact_pct": 0.03,
           "share_pct": 5.0,
           "direction": "UP"
         },
         {
-          "category": "Unstructured Intelligence & Sentiment",
-          "description": "Geopolitical supply risk news & executive social media hawkish posts",
+          "category": "Tax & Regulatory Overhead",
+          "description": "Statutory motor fuel tax fees & CARB summer-blend compliance overhead",
           "impact_dollars": 0.001,
           "impact_pct": 0.03,
           "share_pct": 5.0,
@@ -1734,7 +1734,7 @@
         }
       ],
       "driver_breakdown": {
-        "summary_text": "Charlotte NC forecast +$0.028/gal (+0.88%): Driven primarily by Regional Logistics & Hub Delivery (+$0.011/gal), Futures & Commodity Benchmark (+$0.007/gal).",
+        "summary_text": "Charlotte NC forecast +$0.027/gal (+0.85%): Driven primarily by Regional Logistics & Hub Delivery (+$0.011/gal), Futures & Commodity Benchmark (+$0.007/gal).",
         "components": {
           "regional_logistics": {
             "name": "Regional Logistics & Hub Delivery",
@@ -1779,7 +1779,7 @@
           "tax_regulatory": {
             "name": "Tax & Regulatory Overhead",
             "category": "tax_regulatory",
-            "delta_dollars": 0.002,
+            "delta_dollars": 0.001,
             "share_pct": 5.0,
             "direction": "UP",
             "description": "Statutory motor fuel tax fees & CARB summer-blend compliance overhead"
@@ -1789,7 +1789,7 @@
     },
     "port_st_lucie": {
       "status": "success",
-      "timestamp": "2026-12-05T21:48:31.411130",
+      "timestamp": "2026-12-06T03:31:18.139886",
       "locale": {
         "code": "port_st_lucie",
         "region_id": "Port_St_Lucie_FL",
@@ -1807,7 +1807,7 @@
           "served_granularity": "METRO",
           "is_fallback_granularity": false,
           "cache_status": "HIT_FRESH",
-          "timestamp": "2026-12-05T21:48:04Z"
+          "timestamp": "2026-12-06T03:31:02Z"
         },
         "cache_hit": false,
         "cache_age_seconds": 0.0,
@@ -2044,7 +2044,7 @@
     },
     "bayarea": {
       "status": "success",
-      "timestamp": "2026-12-05T21:48:31.726501",
+      "timestamp": "2026-12-06T03:31:18.578574",
       "locale": {
         "code": "bayarea",
         "region_id": "BayArea_CA",
@@ -2062,7 +2062,7 @@
           "served_granularity": "METRO",
           "is_fallback_granularity": false,
           "cache_status": "HIT_FRESH",
-          "timestamp": "2026-12-05T21:48:06Z"
+          "timestamp": "2026-12-06T03:31:02Z"
         },
         "cache_hit": false,
         "cache_age_seconds": 0.0,
