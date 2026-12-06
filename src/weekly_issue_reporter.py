@@ -1843,6 +1843,7 @@ def _sanitize_prediction_records(
                     (act_s[missing_err_mask] - pred_s[missing_err_mask]).abs().round(4)
                 )
 
+    cleaned.attrs["_midgley_sanitized_as_of"] = str(as_of_date)[:10] if as_of_date is not None else "__none__"
     return cleaned
 
 
@@ -2124,14 +2125,13 @@ def generate_weekly_markdown_report(
 
     try:
         df = load_prediction_records(HISTORY_CSV, as_of_date=report_as_of)
-        already_sanitized = True
     except TypeError:
         df = load_prediction_records(HISTORY_CSV)
-        already_sanitized = False
     if df.empty:
         return f"# [{branch}] 📊 Daily Forecast Batch Execution ({timestamp_utc}) | Weekly Model Review Report\n\nNo prediction history found."
 
-    if not already_sanitized:
+    expected_sanitized_key = str(report_as_of)[:10] if report_as_of is not None else "__none__"
+    if df.attrs.get("_midgley_sanitized_as_of") != expected_sanitized_key:
         df = _sanitize_prediction_records(df, as_of_date=report_as_of)
     df = df.dropna(subset=['region']).copy()
     active_df = df[~df['region'].astype(str).isin(CONSOLIDATED_RETIRED_REGIONS)].copy()

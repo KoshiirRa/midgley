@@ -1294,3 +1294,73 @@ def test_generate_weekly_markdown_report_keeps_wholesale_distinct_and_completes_
     # Wholesale RBOB ('National') must never be passed as a retail baseline price
     assert "National" not in captured_baselines
     assert captured_baselines.get("Tulsa_OK") == pytest.approx(2.89, abs=1e-6)
+
+def test_generate_weekly_markdown_report_sanitizes_mocked_df_and_avoids_double_sanitization():
+    """
+    Verify generate_weekly_markdown_report:
+    1. Still runs _sanitize_prediction_records when load_prediction_records is mocked with an
+       unsanitized DataFrame (filtering Test_Region and premature future actuals).
+    2. Skips redundant re-sanitization when the loaded DataFrame already carries the matching
+       _midgley_sanitized_as_of marker.
+    """
+    import pandas as pd
+    import src.weekly_issue_reporter as reporter
+
+    raw_df = pd.DataFrame([
+        {
+            "forecast_id": "nat_ok",
+            "region": "National",
+            "log_timestamp": "2026-11-20 04:00:00",
+            "forecast_target_date": "2026-11-25",
+            "forecast_horizon_days": 5,
+            "current_base_price": 2.40,
+            "predicted_5d_price": 2.45,
+            "actual_5d_price": 2.47,
+            "error_dollars": 0.02,
+            "directional_hit": 1.0,
+            "within_95ci_hit": 1.0,
+            "run_type": "LIVE_PROSPECTIVE",
+            "is_retroactive_backtest": False,
+        },
+        {
+            "forecast_id": "test_artifact",
+            "region": "Test_Region",
+            "log_timestamp": "2026-11-20 04:00:00",
+            "forecast_target_date": "2026-11-25",
+            "forecast_horizon_days": 5,
+            "current_base_price": 2.50,
+            "predicted_5d_price": 2.55,
+            "actual_5d_price": 2.51,
+            "error_dollars": 0.04,
+            "directional_hit": 1.0,
+            "within_95ci_hit": 1.0,
+            "run_type": "LIVE_PROSPECTIVE",
+            "is_retroactive_backtest": False,
+        },
+    ])
+
+    common_patches = (
+        patch("src.weekly_issue_reporter.fetch_open_github_issues", return_value=[]),
+        patch("src.catalog_monitor.run_catalog_monitors", return_value={"catalogs_scanned": 6, "new_items_discovered": 0, "issues_created": []}),
+        patch("src.benchmark_updater.refresh_all_historical_benchmarks", return_value={"benchmarks_refreshed": 10}),
+        patch("src.weekly_issue_reporter.format_arxiv_markdown_section", return_value="## 📚 arXiv\n"),
+        patch("src.weekly_issue_reporter.format_core_markdown_section", return_value="## 🔬 CORE\n"),
+        patch("src.weekly_issue_reporter.format_ai_radar_markdown_section", return_value="### 📡 AI Radar\n"),
+        patch("src.weekly_issue_reporter.format_praxist_research_markdown_section", return_value="### 🔬 PRAXIST\n"),
+        patch("src.weekly_issue_reporter.format_refinery_outage_attribution_markdown", return_value="### 🏭 Refinery\n"),
+        patch("src.weekly_issue_reporter.format_feature_leakage_audit_markdown_section", return_value="## 🔬 Feature Audit\n"),
+        patch("src.weekly_issue_reporter.format_scenario_plausibility_markdown_section", return_value="### ⚡ Scenarios\n"),
+    )
+
+    # Case 1: Mock returns raw unsanitized DataFrame -> must sanitize and exclude Test_Region
+    with patch("src.weekly_issue_reporter.load_prediction_records", return_value=raw_df),          patch("src.weekly_issue_reporter._sanitize_prediction_records", wraps=reporter._sanitize_prediction_records) as spy_sanitize,          common_patches[0], common_patches[1], common_patches[2], common_patches[3], common_patches[4],          common_patches[5], common_patches[6], common_patches[7], common_patches[8], common_patches[9]:
+        report = reporter.generate_weekly_markdown_report(as_of_date="2026-12-01")
+        assert spy_sanitize.call_count == 1
+        assert "Test_Region" not in report
+
+    # Case 2: Loader returns already-sanitized DataFrame for same as_of_date -> no redundant call
+    pre_cleaned = reporter._sanitize_prediction_records(raw_df, as_of_date="2026-12-01")
+    with patch("src.weekly_issue_reporter.load_prediction_records", return_value=pre_cleaned),          patch("src.weekly_issue_reporter._sanitize_prediction_records", wraps=reporter._sanitize_prediction_records) as spy_sanitize,          common_patches[0], common_patches[1], common_patches[2], common_patches[3], common_patches[4],          common_patches[5], common_patches[6], common_patches[7], common_patches[8], common_patches[9]:
+        report = reporter.generate_weekly_markdown_report(as_of_date="2026-12-01")
+        assert spy_sanitize.call_count == 0
+        assert "Test_Region" not in report
