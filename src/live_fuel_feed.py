@@ -13,6 +13,7 @@ import re
 import json
 import csv
 import io
+import threading
 import urllib.request
 import urllib.parse
 import pandas as pd
@@ -362,11 +363,17 @@ def fetch_gasbuddy_tulsa_prices(zip_code: str = "74103") -> dict:
     return {"average_price": fallback_price, "stations": [], "source": "Tulsa Fallback Anchor"}
 
 
+# Singleflight lock & bounded parsed-row cache for AAA daily CSV tables
+_AAA_CSV_FETCH_LOCK = threading.Lock()
+_AAA_CSV_PARSED_ROWS_CACHE: Dict[Tuple[str, str, int], List[Dict[str, str]]] = {}
+
+
 def fetch_aaa_csv_prices(region_or_state: str, is_state: bool = False) -> Optional[dict]:
     """
     Fetches daily AAA retail fuel prices from the lykmapipo/US-Gas-Prices repository.
     Serves as the primary zero-cost, high-reliability source for both metro and state pump prices.
-    Caches parsed daily tables with a 24-hour TTL in global_cache.
+    Caches parsed daily tables with a 24-hour TTL in global_cache and deduplicates concurrent
+    fetches via a singleflight lock.
     Supports all 4 fuel products: regular, midgrade, premium, and diesel.
     """
     cache_key = "aaa_csv_state_table" if (is_state or len(region_or_state) == 2) else "aaa_csv_metro_table"
@@ -378,40 +385,52 @@ def fetch_aaa_csv_prices(region_or_state: str, is_state: bool = False) -> Option
         csv_text = cached_data["csv_text"]
         as_of_date = cached_data.get("date")
     elif os.environ.get("TESTING") != "1":
-        # Fetch from GitHub with date auto-discovery across the last 7 days
-        url_template = LYKMAPIPO_STATE_CSV_URL if (is_state or len(region_or_state) == 2) else LYKMAPIPO_METRO_CSV_URL
-        headers = {
-            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
-        }
-        
-        now = datetime.now(timezone.utc)
-        for days_back in range(8):
-            cand_date = (now - timedelta(days=days_back)).strftime("%Y-%m-%d")
-            url = url_template.format(date=cand_date)
-            try:
-                req = urllib.request.Request(url, headers=headers)
-                with urllib.request.urlopen(req, timeout=5) as response:
-                    if response.status == 200:
-                        raw_bytes = response.read()
-                        csv_text = raw_bytes.decode('utf-8', errors='ignore')
-                        as_of_date = cand_date
-                        global_cache.set(
-                            cache_key,
-                            {"date": as_of_date, "csv_text": csv_text},
-                            ttl_seconds=CACHE_TTL_AAA_CSV
-                        )
-                        logger.info(f"Loaded AAA daily CSV from lykmapipo ({cache_key}, date: {as_of_date})")
-                        break
-            except Exception as e:
-                logger.debug(f"Candidate AAA CSV date {cand_date} notice: {e}")
-                continue
+        with _AAA_CSV_FETCH_LOCK:
+            cached_data = global_cache.get(cache_key)
+            if cached_data and isinstance(cached_data, dict) and cached_data.get("csv_text"):
+                csv_text = cached_data["csv_text"]
+                as_of_date = cached_data.get("date")
+            else:
+                # Fetch from GitHub with date auto-discovery across the last 7 days
+                url_template = LYKMAPIPO_STATE_CSV_URL if (is_state or len(region_or_state) == 2) else LYKMAPIPO_METRO_CSV_URL
+                headers = {
+                    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+                }
+
+                now = datetime.now(timezone.utc)
+                for days_back in range(8):
+                    cand_date = (now - timedelta(days=days_back)).strftime("%Y-%m-%d")
+                    url = url_template.format(date=cand_date)
+                    try:
+                        req = urllib.request.Request(url, headers=headers)
+                        with urllib.request.urlopen(req, timeout=5) as response:
+                            if response.status == 200:
+                                raw_bytes = response.read()
+                                csv_text = raw_bytes.decode('utf-8', errors='ignore')
+                                as_of_date = cand_date
+                                global_cache.set(
+                                    cache_key,
+                                    {"date": as_of_date, "csv_text": csv_text},
+                                    ttl_seconds=CACHE_TTL_AAA_CSV
+                                )
+                                logger.info(f"Loaded AAA daily CSV from lykmapipo ({cache_key}, date: {as_of_date})")
+                                break
+                    except Exception as e:
+                        logger.debug(f"Candidate AAA CSV date {cand_date} notice: {e}")
+                        continue
 
     if not csv_text:
         return None
 
     try:
-        reader = csv.DictReader(io.StringIO(csv_text))
-        rows = list(reader)
+        parse_key = (cache_key, str(as_of_date or ""), hash(csv_text))
+        rows = _AAA_CSV_PARSED_ROWS_CACHE.get(parse_key)
+        if rows is None:
+            reader = csv.DictReader(io.StringIO(csv_text))
+            rows = list(reader)
+            if len(_AAA_CSV_PARSED_ROWS_CACHE) >= 8:
+                _AAA_CSV_PARSED_ROWS_CACHE.clear()
+            _AAA_CSV_PARSED_ROWS_CACHE[parse_key] = rows
         if not rows:
             return None
 
