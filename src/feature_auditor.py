@@ -32,6 +32,30 @@ except ImportError:
     HAS_LACUNA = False
 
 
+def _safe_pearsonr(x: pd.Series, y: pd.Series) -> float:
+    """Computes Pearson correlation safely, returning 0.0 for constant or non-finite inputs."""
+    if len(x) < 2 or len(y) < 2:
+        return 0.0
+    x_arr = np.asarray(x, dtype=float)
+    y_arr = np.asarray(y, dtype=float)
+    if np.ptp(x_arr) == 0.0 or np.ptp(y_arr) == 0.0:
+        return 0.0
+    corr, _ = pearsonr(x_arr, y_arr)
+    return float(corr) if np.isfinite(corr) else 0.0
+
+
+def _safe_spearmanr(x: pd.Series, y: pd.Series) -> float:
+    """Computes Spearman rank correlation safely, returning 0.0 for constant or non-finite inputs."""
+    if len(x) < 2 or len(y) < 2:
+        return 0.0
+    x_arr = np.asarray(x, dtype=float)
+    y_arr = np.asarray(y, dtype=float)
+    if np.ptp(x_arr) == 0.0 or np.ptp(y_arr) == 0.0:
+        return 0.0
+    corr, _ = spearmanr(x_arr, y_arr)
+    return float(corr) if np.isfinite(corr) else 0.0
+
+
 class PointInTimeLeakageAuditor:
     """
     Audits individual features for temporal lookahead leakage and improper time-shift alignment.
@@ -72,25 +96,23 @@ class PointInTimeLeakageAuditor:
         lead_corrs = {}
 
         # Contemporaneous
-        contemp_corr, _ = pearsonr(f_clean, r_clean)
-        if np.isnan(contemp_corr):
-            contemp_corr = 0.0
+        contemp_corr = _safe_pearsonr(f_clean, r_clean)
 
         # Predictive horizons (feature_t predicts returns_{t+k})
         for k in range(1, max_lags + 1):
             f_lag = f_clean.iloc[:-k]
             r_fwd = r_clean.iloc[k:]
             if len(f_lag) >= 15:
-                corr, _ = pearsonr(f_lag, r_fwd)
-                lag_corrs[f"+{k}d"] = round(float(corr) if not np.isnan(corr) else 0.0, 4)
+                corr = _safe_pearsonr(f_lag, r_fwd)
+                lag_corrs[f"+{k}d"] = round(corr, 4)
 
         # Lookahead check: does feature_t correlate suspiciously with returns_{t-k} (past) in an unlagged raw series?
         for k in range(1, max_lags + 1):
             f_fwd = f_clean.iloc[k:]
             r_past = r_clean.iloc[:-k]
             if len(f_fwd) >= 15:
-                corr, _ = pearsonr(f_fwd, r_past)
-                lead_corrs[f"-{k}d"] = round(float(corr) if not np.isnan(corr) else 0.0, 4)
+                corr = _safe_pearsonr(f_fwd, r_past)
+                lead_corrs[f"-{k}d"] = round(corr, 4)
 
         # Detect leakage:
         # 1. Unphysical future lookahead: correlation with future returns exceeds realistic bounds (>0.50)
@@ -104,8 +126,14 @@ class PointInTimeLeakageAuditor:
 
         fname_lower = (feature_name or "").lower()
         is_trailing_return = any(
-            tok in fname_lower for tok in ("_return_", "_pct_change_", "_roc_", "_momentum")
-        ) or fname_lower.endswith(("_return", "_pct_change", "_roc"))
+            tok in fname_lower for tok in (
+                "_return_", "_pct_change_", "_roc_", "_momentum",
+                "_delta_", "_rsi_", "_macd_", "_bollinger_", "_atr_",
+            )
+        ) or fname_lower.endswith((
+            "_return", "_pct_change", "_roc", "_delta",
+            "_rsi", "_macd", "_pct_b", "_atr",
+        ))
 
         if max_lag > 0.50:
             status = "WARN"
@@ -113,7 +141,7 @@ class PointInTimeLeakageAuditor:
             leakage_detected = True
         elif max_lead > threshold_lead_corr and max_lead > (max_lag * 1.5):
             if is_trailing_return:
-                reason = "Clean point-in-time trailing return structure (expected backward window overlap)."
+                reason = "Clean point-in-time trailing rolling indicator structure (expected backward window overlap)."
             else:
                 status = "WARN"
                 reason = f"Suspiciously high backward lead correlation ({max_lead:.4f} vs fwd {max_lag:.4f}). Potential lookahead or inverted shift."
@@ -174,12 +202,10 @@ class FactorDecayAuditor:
                 continue
 
             # Pearson IC
-            p_ic, _ = pearsonr(f_clean, r_clean)
-            p_ic = float(p_ic) if not np.isnan(p_ic) else 0.0
+            p_ic = _safe_pearsonr(f_clean, r_clean)
 
             # Spearman Rank IC
-            s_ic, _ = spearmanr(f_clean, r_clean)
-            s_ic = float(s_ic) if not np.isnan(s_ic) else 0.0
+            s_ic = _safe_spearmanr(f_clean, r_clean)
 
             horizon_ics[f"{h}D"] = round(p_ic, 4)
             horizon_rank_ics[f"{h}D"] = round(s_ic, 4)
@@ -312,10 +338,10 @@ class BacktestOverfittingAuditor:
 
         pbo = float(pbo_count / len(combos)) if combos else 0.0
         status = "PASS"
-        if pbo > 0.50:
-            status = "WARN"
-        elif pbo > 0.75:
+        if pbo > 0.75:
             status = "FAIL"
+        elif pbo > 0.50:
+            status = "WARN"
 
         return {
             "status": status,
@@ -463,15 +489,37 @@ class FeatureAuditor:
         import datetime
         timestamp_utc = datetime.datetime.now(datetime.timezone.utc).isoformat()
 
+        effective_target_col = target_col if target_col in feature_df.columns else None
+        if effective_target_col is None:
+            for candidate in ("target_return_5d", "target_price_5d"):
+                if candidate in feature_df.columns:
+                    effective_target_col = candidate
+                    break
+        if effective_target_col is None:
+            for col in feature_df.columns:
+                if str(col).lower().startswith(("target_return_", "target_price_")):
+                    effective_target_col = col
+                    break
+
         if price_col not in feature_df.columns:
-            price_series = feature_df[target_col] if target_col in feature_df.columns else pd.Series(np.ones(len(feature_df)))
+            price_series = (
+                feature_df[effective_target_col]
+                if effective_target_col and effective_target_col in feature_df.columns
+                else pd.Series(np.ones(len(feature_df)))
+            )
         else:
             price_series = feature_df[price_col]
 
         price_returns = price_series.pct_change().fillna(0.0)
 
-        exclude_cols = {target_col, price_col, "date", "timestamp", "target", "region"}
-        feature_cols = [c for c in feature_df.columns if c not in exclude_cols and pd.api.types.is_numeric_dtype(feature_df[c])]
+        # Exclude forward-shifted target columns (target_*) and metadata columns from feature leakage checks
+        exclude_cols = {target_col, effective_target_col, price_col, "date", "timestamp", "target", "region"}
+        feature_cols = [
+            c for c in feature_df.columns
+            if c not in exclude_cols
+            and not str(c).lower().startswith("target_")
+            and pd.api.types.is_numeric_dtype(feature_df[c])
+        ]
 
         leakage_results = {}
         decay_results = {}
@@ -519,13 +567,21 @@ class FeatureAuditor:
                 decay_results[col] = decay_res
 
         # 3. CSCV Probability of Backtest Overfitting (PBO)
-        pbo_result = {"pbo": 0.0, "pbo_pct": 0.0, "status": "PASS"}
-        if target_col in feature_df.columns and len(feature_cols) > 0:
-            clean_df = feature_df[feature_cols + [target_col]].dropna()
+        pbo_result = {"pbo": 0.0, "pbo_pct": 0.0, "status": "UNKNOWN", "reason": "Target column unavailable for CSCV PBO"}
+        if effective_target_col and effective_target_col in feature_df.columns and len(feature_cols) > 0:
+            clean_df = feature_df[feature_cols + [effective_target_col]].dropna()
             if len(clean_df) >= 30:
                 X = clean_df[feature_cols].values
-                y = clean_df[target_col].values
+                y = clean_df[effective_target_col].values
                 pbo_result = self.overfitting_auditor.compute_cscv_pbo(X=X, y=y, n_splits=6)
+            else:
+                pbo_result = {
+                    "pbo": 0.0,
+                    "pbo_pct": 0.0,
+                    "status": "UNKNOWN",
+                    "reason": "Sample size too small for CSCV (<30 rows)",
+                    "combinations_tested": 0,
+                }
 
         audit_dict = {
             "timestamp_utc": timestamp_utc,

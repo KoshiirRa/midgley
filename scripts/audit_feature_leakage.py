@@ -74,10 +74,16 @@ def main():
     feature_df = build_audit_dataset(region=args.region)
     logger.info(f"Loaded feature matrix: {feature_df.shape[0]} rows x {feature_df.shape[1]} columns")
 
+    target_col = (
+        "target_return_5d"
+        if "target_return_5d" in feature_df.columns
+        else ("target_price_5d" if "target_price_5d" in feature_df.columns else "target_rbob_5d")
+    )
+
     auditor = FeatureAuditor(nominal_decay_half_life=args.nominal_half_life)
     report = auditor.audit_feature_matrix(
         feature_df=feature_df,
-        target_col="target_rbob_5d",
+        target_col=target_col,
         price_col="gasoline_rbob",
         horizons=horizons
     )

@@ -287,4 +287,188 @@ def test_upstream_shutin_post_decay_envelope_and_calibrator_issue_848(tmp_path):
     assert hl_dict["upstream_offshore_shutin"] < hl_dict["downstream_refinery_damage"]
 
 
+def test_ovx_no_backward_fill_and_truncation_invariance_issue_852():
+    """
+    Issue #852: Missing early OVX observations must NEVER be backward-filled from future
+    OVX values, preserving strict point-in-time truncation invariance.
+    """
+    dates = pd.date_range(start="2026-01-01", periods=40, freq="D")
+    rng = np.random.default_rng(17)
+    rbob = 2.45 + np.cumsum(rng.normal(0.0, 0.02, size=len(dates)))
+    market_df = pd.DataFrame({
+        "date": dates,
+        "gasoline_rbob": rbob,
+        "wti_crude": 74.0 + np.cumsum(rng.normal(0.0, 0.4, size=len(dates))),
+        "brent_crude": 78.0 + np.cumsum(rng.normal(0.0, 0.4, size=len(dates))),
+        "heating_oil": rbob + 0.14,
+    })
+
+    # OVX feed starts only on Day 15 (earlier rows must remain 0.0, not bfilled with 38.5)
+    ovx_full = pd.DataFrame({
+        "date": dates[15:],
+        "ovx_volatility_index": np.linspace(38.5, 44.0, len(dates) - 15),
+    })
+
+    with patch("src.feature_engineering.fetch_cboe_crude_volatility_ovx", return_value=ovx_full), \
+         patch("src.feature_engineering.fetch_baker_hughes_rig_counts", return_value=pd.DataFrame()):
+        lbl_full, _ = create_feature_matrix(market_df, region="National", return_unlabelled_frame=True)
+        full_df = lbl_full.attrs["full_feature_matrix"]
+
+        # Truncate before OVX starts (Day 12)
+        market_trunc = market_df.iloc[:13].copy()
+        lbl_trunc, _ = create_feature_matrix(market_trunc, region="National", return_unlabelled_frame=True)
+        trunc_df = lbl_trunc.attrs["full_feature_matrix"]
+
+    # Days 0..14 must be 0.0 (no future OVX leaked backward), and finite returns
+    assert (full_df["ovx_volatility_index"].iloc[:15] == 0.0).all()
+    assert np.isclose(full_df["ovx_volatility_index"].iloc[15], 38.5)
+    assert np.isfinite(full_df["ovx_return_1d"]).all()
+    np.testing.assert_allclose(
+        trunc_df["ovx_volatility_index"].values,
+        full_df["ovx_volatility_index"].iloc[:len(trunc_df)].values,
+        atol=1e-6,
+    )
+
+
+def test_context_routing_regime_flip_truncation_invariance_issue_852():
+    """
+    Issue #852: Future market autocorrelation shifts (TRY_FUSION -> SKIP_FUSION) after cutoff
+    must NEVER retroactively alter historical decayed event features prior to cutoff.
+    """
+    dates = pd.date_range(start="2026-01-01", periods=120, freq="D")
+    # Days 0..59: oscillatory (rho_5 < 0.95 -> TRY_FUSION)
+    seg1 = 2.50 + 0.10 * np.sin(np.linspace(0, 12 * np.pi, 60))
+    # Days 60..119: steep trend pushing full-series rho_5 > 0.95 (SKIP_FUSION)
+    seg2 = seg1[-1] + np.linspace(0.05, 3.00, 60)
+    rbob = np.concatenate([seg1, seg2])
+
+    market_df = pd.DataFrame({
+        "date": dates,
+        "gasoline_rbob": rbob,
+        "wti_crude": rbob * 30.0,
+        "brent_crude": rbob * 30.0 + 4.0,
+        "heating_oil": rbob + 0.15,
+    })
+    events_df = pd.DataFrame([{
+        "date": dates[10],
+        "headline": "Major geopolitical supply escalation",
+        "geopolitical_risk": 0.9,
+        "supply_disruption": 0.7,
+        "demand_sentiment": -0.2,
+        "opec_action": 0.5,
+        "overall_price_pressure": 0.6,
+    }])
+
+    cutoff_date = dates[55]
+    with patch("src.feature_engineering.fetch_cboe_crude_volatility_ovx", return_value=pd.DataFrame()), \
+         patch("src.feature_engineering.fetch_baker_hughes_rig_counts", return_value=pd.DataFrame()):
+        lbl_trunc, _ = create_feature_matrix(
+            market_df[market_df["date"] <= cutoff_date].copy(),
+            events_df[events_df["date"] <= cutoff_date].copy(),
+            region="National",
+            return_unlabelled_frame=True,
+        )
+        lbl_full, _ = create_feature_matrix(
+            market_df.copy(),
+            events_df.copy(),
+            region="National",
+            return_unlabelled_frame=True,
+        )
+
+    trunc_all = lbl_trunc.attrs["full_feature_matrix"]
+    full_all = lbl_full.attrs["full_feature_matrix"]
+    full_prefix = full_all[full_all["date"] <= cutoff_date].reset_index(drop=True)
+
+    for col in ("event_geopolitical_risk", "event_supply_disruption", "event_overall_price_pressure"):
+        np.testing.assert_allclose(
+            trunc_all[col].values,
+            full_prefix[col].values,
+            rtol=1e-6,
+            atol=1e-6,
+            err_msg=f"Context-routing regime flip leaked future prices into historical '{col}'!",
+        )
+
+
+def test_live_inference_does_not_overwrite_historical_spot_rin_nymex_issue_852():
+    """
+    Issue #852: Live spot, RIN, and NYMEX forward readings under is_live_inference=True
+    must update ONLY the final contemporary inference row and never overwrite historical training rows.
+    """
+    dates = pd.date_range(start="2026-01-01", periods=30, freq="B")
+    market_df = pd.DataFrame({
+        "date": dates,
+        "gasoline_rbob": np.linspace(2.40, 2.60, len(dates)),
+        "wti_crude": np.linspace(72.0, 76.0, len(dates)),
+        "brent_crude": np.linspace(76.0, 80.0, len(dates)),
+        "heating_oil": np.linspace(2.55, 2.75, len(dates)),
+    })
+
+    fake_spot = {
+        "spot_prices": {"group3_tulsa_spot_per_gal": 3.999, "gulf_coast_spot_per_gal": 3.888},
+        "spot_basis": {"group3_tulsa_basis": 0.420},
+        "physical_crack_321_bbl": {"gulf_coast_321_crack_bbl": 41.25},
+    }
+    fake_rin = {
+        "rin_prices": {"d6_ethanol_per_rin": 1.234, "d4_biodiesel_per_rin": 1.567, "d3_cellulosic_per_rin": 2.345},
+        "calculated_rvo_cost_per_gal": 0.222,
+    }
+    fake_nymex = {
+        "forward_features": {
+            "rbob_calendar_spread_m1_m2": 0.199,
+            "wti_calendar_spread_m1_m2": 1.88,
+            "crack_spread_321": 0.99,
+            "curve_backwardation_flag": 0.0,
+        }
+    }
+
+    with patch("src.feature_engineering.fetch_cboe_crude_volatility_ovx", return_value=pd.DataFrame()), \
+         patch("src.feature_engineering.fetch_baker_hughes_rig_counts", return_value=pd.DataFrame()), \
+         patch("src.data_ingestion.EIARegionalSpotConnector.fetch_daily_regional_spot_prices", return_value=fake_spot), \
+         patch("src.data_ingestion.EPARINDataConnector.fetch_rin_market_data", return_value=fake_rin), \
+         patch("src.data_ingestion.NYMEXForwardCurveConnector.fetch_forward_curve_spreads", return_value=fake_nymex):
+        lbl_hist, _ = create_feature_matrix(market_df, region="Tulsa_OK", is_live_inference=False, return_unlabelled_frame=True)
+        lbl_live, _ = create_feature_matrix(market_df, region="Tulsa_OK", is_live_inference=True, return_unlabelled_frame=True)
+
+    hist_all = lbl_hist.attrs["full_feature_matrix"]
+    live_all = lbl_live.attrs["full_feature_matrix"]
+
+    # Historical rows (all rows except the final live row) must remain completely uncontaminated
+    for col in ("eia_regional_spot_price", "epa_rin_d6_price", "rbob_calendar_spread_m1_m2"):
+        np.testing.assert_allclose(
+            live_all[col].iloc[:-1].values,
+            hist_all[col].iloc[:-1].values,
+            atol=1e-6,
+            err_msg=f"Live reading leaked into historical training rows for '{col}'!",
+        )
+
+    # Final contemporary inference row must carry the live readings
+    assert np.isclose(live_all["eia_regional_spot_price"].iloc[-1], 3.999)
+    assert np.isclose(live_all["epa_rin_d6_price"].iloc[-1], 1.234)
+    assert np.isclose(live_all["rbob_calendar_spread_m1_m2"].iloc[-1], 0.199)
+
+
+def test_vintage_loader_enforces_publication_date_availability_issue_852(tmp_path):
+    """
+    Issue #852: Bitemporal vintage records published after their observation date (release lag)
+    must only become available on their publication date (max(valid_date, as_of)), never earlier.
+    """
+    import json
+    from src.feature_engineering import _load_vintage_timeseries
+
+    vfile = tmp_path / "lagged_vintages.json"
+    vfile.write_text(
+        json.dumps([
+            {"valid_date": "2026-01-10", "as_of": "2026-01-15 10:30:00", "metric": 100.0},
+            {"valid_date": "2026-01-18", "as_of": "2026-01-18 14:00:00", "metric": 105.0},
+            {"valid_date": "2026-01-19", "as_of": "2026-01-25 10:30:00", "metric": 110.0},
+        ]),
+        encoding="utf-8",
+    )
+
+    df_cut = _load_vintage_timeseries(str(vfile), {"metric": "m_val"}, as_of_cutoff="2026-01-20")
+    assert list(df_cut["date"].dt.strftime("%Y-%m-%d")) == ["2026-01-15", "2026-01-18"]
+    assert df_cut["m_val"].tolist() == [100.0, 105.0]
+
+
+
 

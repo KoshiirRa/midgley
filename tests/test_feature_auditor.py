@@ -215,3 +215,84 @@ def test_trailing_return_feature_not_flagged_as_backward_leak():
     )
     assert res_leaked["status"] == "WARN"
     assert res_leaked["leakage_detected"] is True
+
+
+def test_trailing_technical_indicators_pass_but_leaked_ones_warn_issue_852():
+    """
+    Issue #852: Causal trailing technical oscillators & deltas (Bollinger %B, 3-2-1 crack delta)
+    pass backward-lead overlap checks, while genuine future lookahead on those names still warns.
+    """
+    rng = np.random.default_rng(42)
+    prices = pd.Series(2.50 + np.cumsum(rng.normal(0.0, 0.03, size=180)))
+    daily_returns = prices.pct_change().fillna(0.0)
+
+    ma20 = prices.rolling(20, min_periods=1).mean()
+    std20 = prices.rolling(20, min_periods=1).std().fillna(0.01)
+    pct_b = (prices - (ma20 - 2.0 * std20)) / (4.0 * std20 + 1e-8)
+    delta_5d = prices.pct_change(5).fillna(0.0)
+
+    auditor = PointInTimeLeakageAuditor()
+    for fname, series in (
+        ("rbob_bollinger_band_pct_b", pct_b),
+        ("crack_spread_321_delta_5d", delta_5d),
+    ):
+        res_clean = auditor.audit_feature_lead_lag(
+            feature_series=series,
+            price_returns=daily_returns,
+            max_lags=5,
+            feature_name=fname,
+        )
+        assert res_clean["status"] == "PASS", f"Causal {fname} falsely warned: {res_clean}"
+        assert res_clean["leakage_detected"] is False
+
+        res_leaked = auditor.audit_feature_lead_lag(
+            feature_series=daily_returns.shift(-1).fillna(0.0),
+            price_returns=daily_returns,
+            max_lags=5,
+            feature_name=fname,
+        )
+        assert res_leaked["status"] == "WARN", f"Leaked {fname} must still trigger WARN!"
+        assert res_leaked["leakage_detected"] is True
+
+
+def test_feature_auditor_excludes_target_columns_and_resolves_pbo_target_issue_852():
+    """
+    Issue #852: FeatureAuditor must exclude forward-shifted target_* columns from feature
+    leakage audits and resolve target_return_5d / target_price_5d for CSCV PBO.
+    """
+    from unittest.mock import patch
+    from src.feature_engineering import create_feature_matrix
+
+    rng = np.random.default_rng(42)
+    n = 120
+    dates = pd.date_range("2026-01-01", periods=n, freq="B")
+    rbob = 2.45 + np.cumsum(rng.normal(0.0, 0.03, n))
+    wti = 75.0 + np.cumsum(rng.normal(0.0, 0.8, n))
+    ho = rbob + 0.18 + rng.normal(0.0, 0.02, n)
+    market_df = pd.DataFrame({
+        "date": dates,
+        "gasoline_rbob": rbob,
+        "wti_crude": wti,
+        "brent_crude": wti + 4.0,
+        "heating_oil": ho,
+    })
+
+    with patch("src.feature_engineering.fetch_cboe_crude_volatility_ovx", return_value=pd.DataFrame()), \
+         patch("src.feature_engineering.fetch_baker_hughes_rig_counts", return_value=pd.DataFrame()):
+        feat_df = create_feature_matrix(market_df, forecast_horizon=5, region="Tulsa_OK")
+
+    auditor = FeatureAuditor()
+    # Pass default target_col="target_rbob_5d" (which does not exist in create_feature_matrix output)
+    report = auditor.audit_feature_matrix(feat_df, target_col="target_rbob_5d", price_col="gasoline_rbob")
+    audit = report.to_dict()
+
+    # No target_* columns may appear in audited features
+    assert not any(c.startswith("target_") for c in audit["leakage_audit"].keys())
+    # 100% clean PIT pass rate across all unified matrix features
+    assert audit["summary"]["warn_count"] == 0
+    assert audit["summary"]["fail_count"] == 0
+    assert audit["summary"]["pass_count"] == audit["summary"]["total_features"]
+    assert audit["summary"]["total_features"] >= 73
+    # PBO actually executed against resolved target column
+    assert audit["pbo_audit"]["combinations_tested"] > 0
+
