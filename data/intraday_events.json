@@ -11042,5 +11042,32 @@
       "overall_price_pressure": 0.9
     },
     "discord_notified": true
+  },
+  {
+    "timestamp": "2026-12-06T03:03:45.115442",
+    "headline": "Five oil tankers catch fire in Strait of Hormuz, Iran says",
+    "source": "Geopolitical_Strait_of_Hormuz",
+    "url": "https://news.google.com/rss/articles/CBMipgFBVV95cUxPYlhuNi11aHFFNTIyYlY2bzFzRUhoMzBKVDJnMnpUV0JIRFVrNmlITGRrTkFIaXJqWV9hVzdmQ2daZHM4YUJ1X2VlVTg4MGY1cm1EUXB4eTZYbm5RczR3MGVUX2wwZmwwZ2hiY0sxbDlXbmNTcGk5WHJtOGRCSktqY1ExNEhwaXNUMWVvSFBBamVWOG5CQ2hZQk5hOWRMWldTU2VXVGt30gGrAUFVX3lxTFBEYWV4RlRsSWRWUERLT01OSXRRVVgwbktOeUNEdHd0QjdrdEJELXNvYUJZdlhIVklvYXdJbGY4TUtaRVBvOWZHLUh3SV9YSWlPWl9IaURiU2Z0Y3I1N05XeFlxTzllTTQxT3Btd1NySkN0cVBvTU5WMnh3dGFMSGtJZEZpZ3RPbDRLcDFnNktMeXdBS1Q0dFpIYWwzS2VEYTBmVXRJUU1BQW45OA?oc=5",
+    "raw_url": "https://news.google.com/rss/articles/CBMipgFBVV95cUxPYlhuNi11aHFFNTIyYlY2bzFzRUhoMzBKVDJnMnpUV0JIRFVrNmlITGRrTkFIaXJqWV9hVzdmQ2daZHM4YUJ1X2VlVTg4MGY1cm1EUXB4eTZYbm5RczR3MGVUX2wwZmwwZ2hiY0sxbDlXbmNTcGk5WHJtOGRCSktqY1ExNEhwaXNUMWVvSFBBamVWOG5CQ2hZQk5hOWRMWldTU2VXVGt30gGrAUFVX3lxTFBEYWV4RlRsSWRWUERLT01OSXRRVVgwbktOeUNEdHd0QjdrdEJELXNvYUJZdlhIVklvYXdJbGY4TUtaRVBvOWZHLUh3SV9YSWlPWl9IaURiU2Z0Y3I1N05XeFlxTzllTTQxT3Btd1NySkN0cVBvTU5WMnh3dGFMSGtJZEZpZ3RPbDRLcDFnNktMeXdBS1Q0dFpIYWwzS2VEYTBmVXRJUU1BQW45OA?oc=5",
+    "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMipgFBVV95cUxPYlhuNi11aHFFNTIyYlY2bzFzRUhoMzBKVDJnMnpUV0JIRFVrNmlITGRrTkFIaXJqWV9hVzdmQ2daZHM4YUJ1X2VlVTg4MGY1cm1EUXB4eTZYbm5RczR3MGVUX2wwZmwwZ2hiY0sxbDlXbmNTcGk5WHJtOGRCSktqY1ExNEhwaXNUMWVvSFBBamVWOG5CQ2hZQk5hOWRMWldTU2VXVGt30gGrAUFVX3lxTFBEYWV4RlRsSWRWUERLT01OSXRRVVgwbktOeUNEdHd0QjdrdEJELXNvYUJZdlhIVklvYXdJbGY4TUtaRVBvOWZHLUh3SV9YSWlPWl9IaURiU2Z0Y3I1N05XeFlxTzllTTQxT3Btd1NySkN0cVBvTU5WMnh3dGFMSGtJZEZpZ3RPbDRLcDFnNktMeXdBS1Q0dFpIYWwzS2VEYTBmVXRJUU1BQW45OA?oc=5",
+    "is_anomaly": true,
+    "target_locales": [
+      "National"
+    ],
+    "discovered_sources": [],
+    "scores": {
+      "geopolitical_risk": 0.95,
+      "supply_disruption": 0.85,
+      "upstream_offshore_shutin": 0.1,
+      "downstream_refinery_damage": 0.05,
+      "demand_sentiment": -0.15,
+      "opec_action": 0.0,
+      "overall_price_pressure": 0.88
+    },
+    "pending_review": true,
+    "duplicate_candidate_of": "Explosions, fires reported aboard 5 oil tankers in Strait of Hormuz: Iran",
+    "matched_entity": "Strait Of Hormuz",
+    "similarity": 0.38,
+    "duplicate_review_notified": false
   }
 ]
