@@ -545,9 +545,10 @@ from sklearn.preprocessing import StandardScaler
 from sklearn.pipeline import make_pipeline
 
 # Extended L2 regularization grid so high-dimensional multi-feed feature matrices (~100+ features)
-# do not saturate at alpha=2500 during purged chronological CV (Issues #396, #732, #778).
+# do not saturate during purged chronological CV (Issues #396, #732, #778, #848).
 RIDGE_CV_ALPHAS: List[float] = [
-    0.1, 1.0, 10.0, 50.0, 100.0, 500.0, 1000.0, 2500.0, 5000.0, 10000.0, 25000.0, 50000.0
+    0.1, 1.0, 10.0, 50.0, 100.0, 500.0, 1000.0, 2500.0, 5000.0, 10000.0, 25000.0, 50000.0,
+    100000.0, 250000.0, 500000.0, 1000000.0
 ]
 
 
@@ -928,7 +929,11 @@ def train_and_compare_models(split_data: dict, model_type: str = "ridge", log_wa
         model_quant = RandomForestRegressor(n_estimators=100, max_depth=5, random_state=42)
         model_hybrid = RandomForestRegressor(n_estimators=100, max_depth=5, random_state=42)
     else:
-        # Standardized Ridge Pipeline with Z-Score Winsorization & Purged CV Tuning (Issues #396, #397, #778)
+        # Standardized Ridge Pipeline with Z-Score Winsorization, MAE-Aligned Purged CV Tuning,
+        # and Persistence-Centered Zero-Drift Return Shrinkage (Issues #396, #397, #778, #848).
+        # For return targets, fit_intercept=False centers the L2 prior at exact naive persistence
+        # (E[r_{t+h}] = 0) so large alpha prevents stale training-window drift from degrading OOS MAE.
+        ridge_fit_intercept = not is_return_target
         n_cv_splits = min(5, max(2, len(X_train_quant) // max(1, forecast_horizon * 3)))
         if n_cv_splits >= 2 and len(X_train_quant) >= (forecast_horizon * 6):
             purged_cv = PurgedGroupTimeSeriesSplit(
@@ -940,16 +945,34 @@ def train_and_compare_models(split_data: dict, model_type: str = "ridge", log_wa
             model_quant = make_pipeline(
                 StandardScaler(),
                 StandardizedFeatureClipper(clip_value=3.5),
-                RidgeCV(alphas=RIDGE_CV_ALPHAS, cv=purged_cv)
+                RidgeCV(
+                    alphas=RIDGE_CV_ALPHAS,
+                    cv=purged_cv,
+                    fit_intercept=ridge_fit_intercept,
+                    scoring="neg_mean_absolute_error"
+                )
             )
             model_hybrid = make_pipeline(
                 StandardScaler(),
                 StandardizedFeatureClipper(clip_value=3.5),
-                RidgeCV(alphas=RIDGE_CV_ALPHAS, cv=purged_cv)
+                RidgeCV(
+                    alphas=RIDGE_CV_ALPHAS,
+                    cv=purged_cv,
+                    fit_intercept=ridge_fit_intercept,
+                    scoring="neg_mean_absolute_error"
+                )
             )
         else:
-            model_quant = make_pipeline(StandardScaler(), StandardizedFeatureClipper(clip_value=3.5), Ridge(alpha=10.0))
-            model_hybrid = make_pipeline(StandardScaler(), StandardizedFeatureClipper(clip_value=3.5), Ridge(alpha=10.0))
+            model_quant = make_pipeline(
+                StandardScaler(),
+                StandardizedFeatureClipper(clip_value=3.5),
+                Ridge(alpha=1000.0, fit_intercept=ridge_fit_intercept)
+            )
+            model_hybrid = make_pipeline(
+                StandardScaler(),
+                StandardizedFeatureClipper(clip_value=3.5),
+                Ridge(alpha=1000.0, fit_intercept=ridge_fit_intercept)
+            )
         
     # 1. Fit Baseline Model (Quantitative Features Only)
     model_quant.fit(X_train_quant, y_train)

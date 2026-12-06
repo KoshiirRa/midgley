@@ -237,3 +237,54 @@ def test_bifurcated_supply_shock_decay_half_lives_issue_631():
     assert val_up_7d < val_down_7d
 
 
+def test_upstream_shutin_post_decay_envelope_and_calibrator_issue_848(tmp_path):
+    """
+    Issue #848: A pure upstream offshore shut-in must decay rapidly (t_1/2 = 3.5d) in BOTH
+    event_upstream_offshore_shutin and the aggregate event_supply_disruption envelope (no 14d leakage),
+    while EventEconometricCalibrator exposes bifurcated supply half-lives cleanly.
+    """
+    from src.event_calibration import EventEconometricCalibrator
+
+    dates = pd.date_range(start="2026-06-01", periods=30, freq="D")
+    rbob = 2.50 + 0.08 * np.sin(np.linspace(0, 8 * np.pi, len(dates)))
+    market_df = pd.DataFrame({
+        "date": dates,
+        "gasoline_rbob": rbob,
+        "wti_crude": 75.0 + np.cos(np.linspace(0, 6 * np.pi, len(dates))),
+        "brent_crude": 79.0 + np.cos(np.linspace(0, 6 * np.pi, len(dates))),
+        "heating_oil": rbob + 0.15,
+    })
+    upstream_only_events = pd.DataFrame([{
+        "date": dates[5],
+        "headline": "BSEE precautionary offshore platform evacuation and wellhead shut-in",
+        "geopolitical_risk": 0.0,
+        "supply_disruption": 0.8,
+        "upstream_offshore_shutin": 0.8,
+        "downstream_refinery_damage": 0.0,
+        "demand_sentiment": 0.0,
+        "opec_action": 0.0,
+        "overall_price_pressure": 0.2,
+    }])
+
+    with patch("src.feature_engineering.fetch_cboe_crude_volatility_ovx", return_value=pd.DataFrame()), \
+         patch("src.feature_engineering.fetch_baker_hughes_rig_counts", return_value=pd.DataFrame()):
+        lbl_df, _ = create_feature_matrix(market_df, upstream_only_events, region="National", return_unlabelled_frame=True)
+        full_df = lbl_df.attrs["full_feature_matrix"]
+
+    # After 7 days (2 half-lives at 3.5d), both upstream and aggregate supply_disruption must equal 0.8 * 0.25 = 0.20
+    assert np.isclose(full_df.loc[12, "event_upstream_offshore_shutin"], 0.20, atol=1e-5)
+    assert np.isclose(full_df.loc[12, "event_downstream_refinery_damage"], 0.0, atol=1e-6)
+    assert np.isclose(full_df.loc[12, "event_supply_disruption"], 0.20, atol=1e-5)
+
+    # Verify calibrator exposes bifurcated defaults compatible with CATEGORY_HALF_LIVES_DAYS
+    cal = EventEconometricCalibrator(
+        benchmark_file=str(tmp_path / "events.csv"),
+        calibrated_params_file=str(tmp_path / "params.json"),
+    )
+    hl_dict = cal.get_calibrated_half_lives_dict()
+    assert hl_dict["upstream_offshore_shutin"] == 3.5
+    assert hl_dict["downstream_refinery_damage"] == 14.0
+    assert hl_dict["upstream_offshore_shutin"] < hl_dict["downstream_refinery_damage"]
+
+
+
