@@ -377,7 +377,7 @@ def fetch_aaa_csv_prices(region_or_state: str, is_state: bool = False) -> Option
     if cached_data and isinstance(cached_data, dict) and cached_data.get("csv_text"):
         csv_text = cached_data["csv_text"]
         as_of_date = cached_data.get("date")
-    else:
+    elif os.environ.get("TESTING") != "1":
         # Fetch from GitHub with date auto-discovery across the last 7 days
         url_template = LYKMAPIPO_STATE_CSV_URL if (is_state or len(region_or_state) == 2) else LYKMAPIPO_METRO_CSV_URL
         headers = {
@@ -510,6 +510,125 @@ def fetch_aaa_csv_prices(region_or_state: str, is_state: bool = False) -> Option
 
     except Exception as parse_err:
         logger.debug(f"Error parsing AAA CSV: {parse_err}")
+
+    return None
+
+
+# Isolated-basis US-50 metros where EIA does not publish weekly retail surveys,
+# so daily AAA CSV archives (lykmapipo/US-Gas-Prices) serve as genuine local ground truth.
+# Territorial hubs (Guam_GU, San_Juan_PR) remain strictly on GEO / DACO territorial surveys.
+AAA_DAILY_GROUND_TRUTH_REGIONS = frozenset({
+    "Phoenix_AZ",
+    "Anchorage_AK",
+    "Honolulu_HI",
+})
+
+CACHE_TTL_AAA_HISTORICAL_CSV = 2592000  # 30 days (immutable daily historical snapshots)
+
+
+def _parse_aaa_regular_from_csv(csv_text: str, region: str, is_state: bool = False) -> Optional[float]:
+    """Parses Regular unleaded price for a metro region or 2-letter state from AAA CSV text."""
+    try:
+        rows = list(csv.DictReader(io.StringIO(csv_text)))
+        if not rows:
+            return None
+        meta = REGION_METADATA.get(region, {})
+        target_state = region.upper() if len(region) == 2 else meta.get("state", "US")
+
+        if is_state:
+            for r in rows:
+                if r.get("State-Abbreviation", "").strip().upper() == target_state:
+                    val = float(r["Regular"])
+                    if 1.00 <= val <= 15.00:
+                        return round(val, 3)
+            return None
+
+        keywords = meta.get("aaa_keywords", [region.split("_")[0]])
+        state_rows = (
+            [r for r in rows if r.get("State-Abbreviation", "").strip().upper() == target_state]
+            if target_state and target_state != "US"
+            else rows
+        )
+        for kw in keywords:
+            kw_clean = kw.lower().replace(" metro", "").replace(" retail", "").strip()
+            for r in state_rows:
+                metro_name = r.get("Metro-Name", "").lower()
+                if kw_clean in metro_name:
+                    val = float(r["Regular"])
+                    if 1.00 <= val <= 15.00:
+                        return round(val, 3)
+    except Exception as parse_err:
+        logger.debug(f"Error parsing historical AAA CSV for {region}: {parse_err}")
+    return None
+
+
+def fetch_aaa_csv_price_for_date(
+    region: str,
+    target_date: str,
+    max_lookback_days: int = 2,
+) -> Optional[Tuple[float, str]]:
+    """
+    Point-in-time-safe ground-truth lookup for a specific target_date (YYYY-MM-DD)
+    from lykmapipo/US-Gas-Prices daily AAA CSV archives.
+
+    Strictly searches `cand_date <= target_date` (up to `max_lookback_days` prior for
+    weekend/holiday publishing gaps) and never looks forward. Suppresses live network
+    requests when `TESTING=1`. Returns `(price, provenance_string)` or `None`.
+    """
+    if not target_date:
+        return None
+    try:
+        base_dt = datetime.strptime(str(target_date)[:10], "%Y-%m-%d")
+    except ValueError:
+        return None
+
+    is_testing = os.environ.get("TESTING") == "1"
+    meta = REGION_METADATA.get(region, {})
+    state_code = meta.get("state", "")
+    headers = {
+        "User-Agent": "MidgleyAgent/1.0 (+https://koshiirra.github.io/midgley/)"
+    }
+
+    for is_state_mode, url_template, prefix in (
+        (False, LYKMAPIPO_METRO_CSV_URL, "aaa_daily_csv"),
+        (True, LYKMAPIPO_STATE_CSV_URL, "aaa_state_csv"),
+    ):
+        if is_state_mode and not state_code:
+            continue
+        for days_back in range(max_lookback_days + 1):
+            cand_date = (base_dt - timedelta(days=days_back)).strftime("%Y-%m-%d")
+            cache_key = f"{prefix}_table_{cand_date}"
+            cached = global_cache.get(cache_key)
+            csv_text = None
+
+            if isinstance(cached, dict):
+                if cached.get("missing"):
+                    continue
+                csv_text = cached.get("csv_text")
+            elif not is_testing:
+                url = url_template.format(date=cand_date)
+                try:
+                    req = urllib.request.Request(url, headers=headers)
+                    with urllib.request.urlopen(req, timeout=5) as response:
+                        if response.status == 200:
+                            csv_text = response.read().decode("utf-8", errors="ignore")
+                            global_cache.set(
+                                cache_key,
+                                {"date": cand_date, "csv_text": csv_text},
+                                ttl_seconds=CACHE_TTL_AAA_HISTORICAL_CSV,
+                            )
+                except Exception as e:
+                    logger.debug(f"Historical AAA CSV miss ({cache_key}): {e}")
+                    global_cache.set(cache_key, {"missing": True}, ttl_seconds=CACHE_TTL_AAA_CSV)
+                    continue
+
+            if not csv_text:
+                continue
+
+            price = _parse_aaa_regular_from_csv(csv_text, region, is_state=is_state_mode)
+            if price is not None:
+                prov_label = f"{prefix}:{state_code if is_state_mode else region}:{cand_date}"
+                return (price, prov_label)
 
     return None
 
