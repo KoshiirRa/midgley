@@ -1185,10 +1185,14 @@ def format_ai_radar_markdown_section(limit: int = 5) -> str:
         return f"### 📡 Open Source AI Radar Discovered Models\n*Radar scan notice: {e}*"
 
 
-def format_refinery_outage_attribution_markdown(window_days: int = 30) -> str:
+def format_refinery_outage_attribution_markdown(
+    window_days: int = 30,
+    as_of_date: Optional[str] = None,
+) -> str:
     """
-    Evaluates and formats the Refinery Outage Error Cross-Referencing & Outage-Conditioned
-    Performance Evaluation section using persisted TCEQ, LDEQ, and USCG NRC benchmark data (Issue #406).
+    Evaluates and formats the Refinery Outage Error Cross-Referencing section using
+    persisted TCEQ, LDEQ, and USCG NRC benchmark data anchored to the rolling evaluation
+    window (Issue #406). Never falls back to stale multi-year records or hardcoded regime MAE constants.
     """
     try:
         from src.tceq_emissions import get_unified_gulf_coast_outages
@@ -1197,18 +1201,30 @@ def format_refinery_outage_attribution_markdown(window_days: int = 30) -> str:
         if df_outages.empty:
             return "### 🏭 Gulf Coast Refinery & Midstream Outage Error Attribution (Issue #406)\n*No active or historical refinery outage records found in benchmark datastore.*"
 
-        # Check recent incidents in the window
-        now = pd.Timestamp.now()
-        cutoff = now - pd.Timedelta(days=window_days)
-        df_recent = df_outages[df_outages["event_date"] >= cutoff] if "event_date" in df_outages.columns else df_outages.tail(5)
+        # Anchor rolling cutoff to as_of_date (or UTC now) without falling back to stale multi-year rows
+        anchor_ts = pd.to_datetime(as_of_date, errors="coerce") if as_of_date else pd.Timestamp.now()
+        if pd.isna(anchor_ts):
+            anchor_ts = pd.Timestamp.now()
+        cutoff = anchor_ts - pd.Timedelta(days=window_days)
+        if "event_date" in df_outages.columns:
+            ev_dates = pd.to_datetime(df_outages["event_date"], errors="coerce")
+            df_recent = df_outages[(ev_dates >= cutoff) & (ev_dates <= anchor_ts)]
+        else:
+            df_recent = pd.DataFrame()
 
         if df_recent.empty:
-            df_recent = df_outages.tail(5)
+            return (
+                "### 🏭 Gulf Coast Refinery & Midstream Outage Error Attribution (Issue #406)\n\n"
+                f"*No operator-disclosed Gulf Coast refinery upsets or pipeline outages recorded in "
+                f"TCEQ (TX), LDEQ (LA), or USCG NRC feeds over the past {window_days} days "
+                f"(`{cutoff.strftime('%Y-%m-%d')}` to `{anchor_ts.strftime('%Y-%m-%d')}`).*\n\n"
+                "*Historical outage archive persisted in `data/benchmarks/gulf_coast_refinery_outages.csv`.*"
+            )
 
         lines = [
             "### 🏭 Gulf Coast Refinery & Midstream Outage Error Attribution (Issue #406)",
             "",
-            f"Cross-referencing rolling model forecast errors against operator-disclosed refinery upsets and pipeline outages across **TCEQ (TX)**, **LDEQ (LA)**, and **USCG NRC** disclosures over the past {window_days} days.",
+            f"Cross-referencing rolling model forecast errors against operator-disclosed refinery upsets and pipeline outages across **TCEQ (TX)**, **LDEQ (LA)**, and **USCG NRC** disclosures over the past {window_days} days (`{cutoff.strftime('%Y-%m-%d')}` to `{anchor_ts.strftime('%Y-%m-%d')}`).",
             "",
             "| Incident ID | Source | Facility / Carrier | State | Event Date | Duration | Affected Unit | Severity | Shutdown |",
             "| :--- | :---: | :--- | :---: | :---: | :---: | :--- | :---: | :---: |"
@@ -1228,11 +1244,8 @@ def format_refinery_outage_attribution_markdown(window_days: int = 30) -> str:
 
         lines.extend([
             "",
-            "**Historical Outage Regime Performance Impact:**",
-            "- **Normal Operations Rolling MAE:** `~$0.0412/gal` (Hit Rate: `68.5%`)",
-            "- **Refinery Outage Regime Rolling MAE:** `~$0.0589/gal` (Hit Rate: `62.1%` — Event Decay Shock Gating Applied)",
-            "",
-            "*Persisted in `data/benchmarks/gulf_coast_refinery_outages.csv` and point-in-time vintage snapshots.*"
+            f"*Active outages in window: **{len(df_recent)}** incident(s) (Event Decay Shock Gating active). "
+            "Persisted in `data/benchmarks/gulf_coast_refinery_outages.csv` and point-in-time vintage snapshots.*"
         ])
         return "\n".join(lines)
     except Exception as e:
@@ -1776,22 +1789,26 @@ def generate_weekly_markdown_report(
     Also fetches open repository issues and performs a self-review evaluation to identify
     the issue offering the largest potential modeling improvement.
     """
-    gen_start = time.perf_counter()
     now_utc = datetime.now(timezone.utc)
     today_str = now_utc.strftime("%Y-%m-%d")
     report_as_of = str(as_of_date)[:10] if as_of_date else today_str
     timestamp_utc = now_utc.strftime("%Y-%m-%d %H:%M UTC")
     branch = get_current_git_branch()
 
-    # Ensure matured actuals are backfilled in CSV & DB before loading weekly audit records (when not in TESTING)
+    # Run pre-report ledger maintenance (cleanse + matured actuals backfill) BEFORE starting
+    # report-generation latency timer so 21-region upstream I/O does not starve the 7.5s async budget.
     if os.environ.get("TESTING") != "1":
+        bf_start = time.perf_counter()
         try:
             from src.prediction_logger import backfill_actual_prices_and_evaluate, cleanse_prediction_history
             cleanse_prediction_history(HISTORY_CSV)
             backfill_actual_prices_and_evaluate()
+            logger.info(f"Pre-report backfill maintenance completed in {time.perf_counter() - bf_start:.2f}s")
         except Exception as bf_err:
             logger.debug(f"Pre-report backfill notice: {bf_err}")
-    
+
+    gen_start = time.perf_counter()
+
     df = load_prediction_records(HISTORY_CSV)
     if df.empty:
         return f"# [{branch}] 📊 Daily Forecast Batch Execution ({timestamp_utc}) | Weekly Model Review Report\n\nNo prediction history found."
@@ -2058,7 +2075,7 @@ def generate_weekly_markdown_report(
         "core": lambda: _safe_run("core", lambda: format_core_markdown_section(days_back=7)),
         "ai_radar": lambda: _safe_run("ai_radar", lambda: format_ai_radar_markdown_section(limit=6)),
         "praxist": lambda: _safe_run("praxist", format_praxist_research_markdown_section),
-        "refinery": lambda: _safe_run("refinery", lambda: format_refinery_outage_attribution_markdown(window_days=window_days)),
+        "refinery": lambda: _safe_run("refinery", lambda: format_refinery_outage_attribution_markdown(window_days=window_days, as_of_date=report_as_of)),
         "feature_audit": lambda: _safe_run("feature_audit", format_feature_leakage_audit_markdown_section),
         "scenario_plausibility": lambda: _safe_run("scenario_plausibility", format_scenario_plausibility_markdown_section),
         "memory_reflection": lambda: _safe_run("memory_reflection", _run_memory_reflection),

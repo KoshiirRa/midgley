@@ -1375,6 +1375,7 @@ def backfill_actual_prices_and_evaluate(
 
     updated = False
     evaluated_rows_indices = []
+    aaa_gt_cache: dict = {}
     for idx in target_indices:
         row = history_df.loc[idx]
         target_date_str = str(row['forecast_target_date'])
@@ -1401,6 +1402,24 @@ def backfill_actual_prices_and_evaluate(
                 if candidate_price is not None and validate_price_plausibility(candidate_price, reg, is_retail=True):
                     actual_price = candidate_price
                     source_prov = f"eia_retail_feed:{reg}"
+            # Isolated-basis US-50 metros (Phoenix_AZ, Anchorage_AK, Honolulu_HI) lack EIA weekly
+            # state/metro surveys; use daily AAA CSV archives with explicit provenance (v0.8.7).
+            # Territorial hubs (Guam_GU, San_Juan_PR) remain strictly on GEO/DACO surveys.
+            if actual_price is None:
+                try:
+                    from src.live_fuel_feed import AAA_DAILY_GROUND_TRUTH_REGIONS, fetch_aaa_csv_price_for_date
+                    if reg in AAA_DAILY_GROUND_TRUTH_REGIONS:
+                        aaa_key = (reg, target_date_str)
+                        if aaa_key not in aaa_gt_cache:
+                            aaa_gt_cache[aaa_key] = fetch_aaa_csv_price_for_date(reg, target_date_str)
+                        aaa_res = aaa_gt_cache[aaa_key]
+                        if aaa_res is not None:
+                            cand_price, cand_prov = aaa_res
+                            if validate_price_plausibility(cand_price, reg, is_retail=True):
+                                actual_price = cand_price
+                                source_prov = cand_prov
+                except Exception as aaa_err:
+                    logger.debug(f"AAA daily ground-truth lookup notice for {reg} on {target_date_str}: {aaa_err}")
 
         if actual_price is not None:
             actual_dir = classify_price_direction(actual_price, base_price)

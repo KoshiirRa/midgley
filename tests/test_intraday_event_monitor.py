@@ -286,6 +286,21 @@ class TestIntradayEventMonitor(unittest.TestCase):
         is_anomaly_recap, _ = self.monitor.evaluate_headline_anomaly(h_recap)
         self.assertFalse(is_anomaly_recap)
 
+    def test_evaluate_headline_explainer_question_filtering_issue_791(self):
+        """Verifies Issue #791 rhetorical explainer questions ('Why are ... and what's next?') are filtered."""
+        h_791 = "Why are attacks intensifying in the Strait of Hormuz and what’s next?"
+        is_anomaly, scores = self.monitor.evaluate_headline_anomaly(h_791)
+        self.assertFalse(is_anomaly, f"Explainer question should be filtered: {h_791}")
+        self.assertEqual(scores["overall_price_pressure"], 0.0)
+
+        h_how = "How could a refinery outage in Texas affect pump prices this winter?"
+        is_anomaly_how, _ = self.monitor.evaluate_headline_anomaly(h_how)
+        self.assertFalse(is_anomaly_how)
+
+        h_next = "Strait of Hormuz tanker tensions: what's next?"
+        is_anomaly_next, _ = self.monitor.evaluate_headline_anomaly(h_next)
+        self.assertFalse(is_anomaly_next)
+
     def test_evaluate_headline_energy_tariff_inclusion(self):
         # Energy-specific tariff headlines must still trigger Stage 1 evaluation
         h1 = "Trump threatens 25% tariff on Canadian crude oil imports"

@@ -104,8 +104,8 @@ class PointInTimeLeakageAuditor:
 
         fname_lower = (feature_name or "").lower()
         is_trailing_return = any(
-            tok in fname_lower for tok in ("_return_", "_pct_change_", "_roc_", "_momentum_")
-        )
+            tok in fname_lower for tok in ("_return_", "_pct_change_", "_roc_", "_momentum")
+        ) or fname_lower.endswith(("_return", "_pct_change", "_roc"))
 
         if max_lag > 0.50:
             status = "WARN"
