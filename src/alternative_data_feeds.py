@@ -112,7 +112,8 @@ def fetch_cboe_crude_volatility_ovx(start_date: str = "2022-01-01", end_date: st
             
         df = pd.DataFrame({'date': close_series.index, 'ovx_volatility_index': close_series.values})
         df['date'] = pd.to_datetime(df['date']).dt.tz_localize(None)
-        res_df = df.sort_values('date').ffill().bfill().reset_index(drop=True)
+        # Forward-fill only to prevent backward lookahead leakage across missing early dates
+        res_df = df.sort_values('date').ffill().reset_index(drop=True)
         
         # Save to lookup cache (24 hours TTL)
         records = res_df.assign(date=res_df['date'].dt.strftime("%Y-%m-%d")).to_dict(orient="records")
