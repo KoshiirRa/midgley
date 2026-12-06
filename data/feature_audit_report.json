@@ -1,13 +1,13 @@
 {
-  "timestamp_utc": "2026-09-07T03:59:34.991661+00:00",
+  "timestamp_utc": "2026-12-06T09:16:38.218926+00:00",
   "engine": "LacunaFeatureAuditor",
   "has_lacuna_native_pkg": false,
   "summary": {
-    "total_features": 73,
-    "pass_count": 71,
-    "warn_count": 2,
+    "total_features": 155,
+    "pass_count": 155,
+    "warn_count": 0,
     "fail_count": 0,
-    "qualitative_factor_count": 18
+    "qualitative_factor_count": 25
   },
   "pbo_audit": {
     "pbo": 0.0,
@@ -18,595 +18,749 @@
     "wti_crude": {
       "status": "PASS",
       "reason": "Clean point-in-time temporal structure.",
-      "contemporaneous_corr": 0.1002,
+      "contemporaneous_corr": 0.0094,
       "lead_correlations": {
-        "-1d": 0.0694,
-        "-2d": 0.065,
-        "-3d": 0.0615,
-        "-4d": 0.1094,
-        "-5d": 0.1378
+        "-1d": 0.0084,
+        "-2d": 0.0481,
+        "-3d": 0.0304,
+        "-4d": 0.0166,
+        "-5d": 0.0241
       },
       "lag_correlations": {
-        "+1d": -0.1959,
-        "+2d": -0.1824,
-        "+3d": -0.1529,
-        "+4d": -0.1066,
-        "+5d": -0.1116
+        "+1d": -0.171,
+        "+2d": -0.1372,
+        "+3d": -0.1304,
+        "+4d": -0.0975,
+        "+5d": -0.1575
       },
-      "max_lead_corr": 0.1378,
-      "max_lag_corr": 0.1959,
+      "max_lead_corr": 0.0481,
+      "max_lag_corr": 0.171,
       "leakage_detected": false
     },
     "brent_crude": {
       "status": "PASS",
       "reason": "Clean point-in-time temporal structure.",
-      "contemporaneous_corr": 0.1302,
+      "contemporaneous_corr": 0.0099,
       "lead_correlations": {
-        "-1d": 0.1205,
-        "-2d": 0.1136,
-        "-3d": 0.1064,
-        "-4d": 0.1251,
-        "-5d": 0.1822
+        "-1d": -0.004,
+        "-2d": 0.026,
+        "-3d": -0.0047,
+        "-4d": 0.0042,
+        "-5d": 0.0087
       },
       "lag_correlations": {
-        "+1d": -0.1709,
-        "+2d": -0.1237,
-        "+3d": -0.1226,
-        "+4d": -0.0831,
-        "+5d": -0.1282
+        "+1d": -0.1801,
+        "+2d": -0.1553,
+        "+3d": -0.1554,
+        "+4d": -0.1213,
+        "+5d": -0.1763
       },
-      "max_lead_corr": 0.1822,
-      "max_lag_corr": 0.1709,
+      "max_lead_corr": 0.026,
+      "max_lag_corr": 0.1801,
       "leakage_detected": false
     },
     "heating_oil": {
       "status": "PASS",
       "reason": "Clean point-in-time temporal structure.",
-      "contemporaneous_corr": 0.21,
+      "contemporaneous_corr": 0.0544,
       "lead_correlations": {
-        "-1d": 0.1506,
-        "-2d": 0.1534,
-        "-3d": 0.133,
-        "-4d": 0.1575,
-        "-5d": 0.1755
+        "-1d": 0.0199,
+        "-2d": 0.0476,
+        "-3d": 0.0561,
+        "-4d": 0.0672,
+        "-5d": 0.0489
       },
       "lag_correlations": {
-        "+1d": -0.1544,
-        "+2d": -0.1103,
-        "+3d": -0.109,
-        "+4d": -0.0521,
-        "+5d": -0.0273
+        "+1d": -0.0862,
+        "+2d": -0.0792,
+        "+3d": -0.0926,
+        "+4d": -0.0915,
+        "+5d": -0.1228
       },
-      "max_lead_corr": 0.1755,
-      "max_lag_corr": 0.1544,
+      "max_lead_corr": 0.0672,
+      "max_lag_corr": 0.1228,
       "leakage_detected": false
     },
     "rbob_rsi_14": {
       "status": "PASS",
       "reason": "Clean point-in-time temporal structure.",
-      "contemporaneous_corr": 0.2753,
+      "contemporaneous_corr": 0.2346,
       "lead_correlations": {
-        "-1d": 0.2389,
-        "-2d": 0.2161,
-        "-3d": 0.2043,
-        "-4d": 0.2225,
-        "-5d": 0.271
+        "-1d": 0.2502,
+        "-2d": 0.2237,
+        "-3d": 0.1874,
+        "-4d": 0.1783,
+        "-5d": 0.2463
       },
       "lag_correlations": {
-        "+1d": -0.0792,
-        "+2d": -0.0566,
-        "+3d": -0.0197,
-        "+4d": -0.0528,
-        "+5d": -0.0019
+        "+1d": -0.1201,
+        "+2d": -0.1179,
+        "+3d": -0.1172,
+        "+4d": 0.0291,
+        "+5d": 0.0454
       },
-      "max_lead_corr": 0.271,
-      "max_lag_corr": 0.0792,
+      "max_lead_corr": 0.2502,
+      "max_lag_corr": 0.1201,
       "leakage_detected": false
     },
     "rbob_macd_line": {
       "status": "PASS",
       "reason": "Clean point-in-time temporal structure.",
-      "contemporaneous_corr": -0.0058,
+      "contemporaneous_corr": 0.0772,
       "lead_correlations": {
-        "-1d": 0.0664,
-        "-2d": 0.117,
-        "-3d": 0.1518,
-        "-4d": 0.1817,
-        "-5d": 0.2155
+        "-1d": 0.1404,
+        "-2d": 0.1886,
+        "-3d": 0.2254,
+        "-4d": 0.2206,
+        "-5d": 0.2453
       },
       "lag_correlations": {
-        "+1d": -0.1057,
-        "+2d": -0.0979,
-        "+3d": -0.1005,
-        "+4d": -0.1053,
-        "+5d": -0.1109
+        "+1d": -0.0105,
+        "+2d": -0.0031,
+        "+3d": 0.0012,
+        "+4d": 0.0136,
+        "+5d": 0.0066
       },
-      "max_lead_corr": 0.2155,
-      "max_lag_corr": 0.1109,
+      "max_lead_corr": 0.2453,
+      "max_lag_corr": 0.0136,
       "leakage_detected": false
     },
     "rbob_macd_signal": {
       "status": "PASS",
       "reason": "Clean point-in-time temporal structure.",
-      "contemporaneous_corr": -0.0923,
+      "contemporaneous_corr": 0.0273,
       "lead_correlations": {
-        "-1d": -0.0583,
-        "-2d": -0.0216,
-        "-3d": 0.0162,
-        "-4d": 0.0532,
-        "-5d": 0.0914
+        "-1d": 0.0568,
+        "-2d": 0.0883,
+        "-3d": 0.1391,
+        "-4d": 0.1402,
+        "-5d": 0.1738
       },
       "lag_correlations": {
-        "+1d": -0.1139,
-        "+2d": -0.1092,
-        "+3d": -0.1071,
-        "+4d": -0.107,
-        "+5d": -0.1014
+        "+1d": 0.0113,
+        "+2d": 0.0179,
+        "+3d": 0.0242,
+        "+4d": 0.0311,
+        "+5d": 0.0356
       },
-      "max_lead_corr": 0.0914,
-      "max_lag_corr": 0.1139,
+      "max_lead_corr": 0.1738,
+      "max_lag_corr": 0.0356,
       "leakage_detected": false
     },
     "rbob_bollinger_band_pct_b": {
       "status": "PASS",
       "reason": "Clean point-in-time temporal structure.",
-      "contemporaneous_corr": 0.454,
+      "contemporaneous_corr": 0.4883,
       "lead_correlations": {
-        "-1d": 0.3376,
-        "-2d": 0.3114,
-        "-3d": 0.2464,
-        "-4d": 0.2346,
-        "-5d": 0.2788
+        "-1d": 0.346,
+        "-2d": 0.3163,
+        "-3d": 0.2065,
+        "-4d": 0.206,
+        "-5d": 0.239
       },
       "lag_correlations": {
-        "+1d": -0.0742,
-        "+2d": -0.0147,
-        "+3d": -0.0238,
-        "+4d": -0.0191,
-        "+5d": -0.0591
+        "+1d": -0.0883,
+        "+2d": 0.0074,
+        "+3d": -0.0677,
+        "+4d": 0.0534,
+        "+5d": 0.0511
       },
-      "max_lead_corr": 0.3376,
-      "max_lag_corr": 0.0742,
+      "max_lead_corr": 0.346,
+      "max_lag_corr": 0.0883,
       "leakage_detected": false
     },
     "rbob_atr_14": {
       "status": "PASS",
       "reason": "Clean point-in-time temporal structure.",
-      "contemporaneous_corr": -0.0438,
+      "contemporaneous_corr": -0.0498,
       "lead_correlations": {
-        "-1d": -0.0627,
-        "-2d": -0.0555,
-        "-3d": -0.0065,
-        "-4d": 0.0121,
-        "-5d": 0.0006
+        "-1d": -0.0341,
+        "-2d": -0.0357,
+        "-3d": 0.002,
+        "-4d": -0.0047,
+        "-5d": -0.0549
       },
       "lag_correlations": {
-        "+1d": -0.0537,
-        "+2d": -0.0172,
-        "+3d": 0.0035,
-        "+4d": -0.0569,
-        "+5d": -0.0068
+        "+1d": 0.0375,
+        "+2d": 0.1096,
+        "+3d": 0.1352,
+        "+4d": 0.0836,
+        "+5d": 0.0378
       },
-      "max_lead_corr": 0.0627,
-      "max_lag_corr": 0.0569,
+      "max_lead_corr": 0.0549,
+      "max_lag_corr": 0.1352,
       "leakage_detected": false
     },
     "crude_per_gal": {
       "status": "PASS",
       "reason": "Clean point-in-time temporal structure.",
-      "contemporaneous_corr": 0.1002,
+      "contemporaneous_corr": 0.0094,
       "lead_correlations": {
-        "-1d": 0.0694,
-        "-2d": 0.065,
-        "-3d": 0.0615,
-        "-4d": 0.1094,
-        "-5d": 0.1378
+        "-1d": 0.0084,
+        "-2d": 0.0481,
+        "-3d": 0.0304,
+        "-4d": 0.0166,
+        "-5d": 0.0241
       },
       "lag_correlations": {
-        "+1d": -0.1959,
-        "+2d": -0.1824,
-        "+3d": -0.1529,
-        "+4d": -0.1066,
-        "+5d": -0.1116
+        "+1d": -0.171,
+        "+2d": -0.1372,
+        "+3d": -0.1304,
+        "+4d": -0.0975,
+        "+5d": -0.1575
       },
-      "max_lead_corr": 0.1378,
-      "max_lag_corr": 0.1959,
+      "max_lead_corr": 0.0481,
+      "max_lag_corr": 0.171,
       "leakage_detected": false
     },
     "crack_spread": {
       "status": "PASS",
       "reason": "Clean point-in-time temporal structure.",
-      "contemporaneous_corr": 0.0864,
+      "contemporaneous_corr": 0.2353,
       "lead_correlations": {
-        "-1d": 0.0888,
-        "-2d": 0.0911,
-        "-3d": 0.0733,
-        "-4d": 0.0352,
-        "-5d": 0.0491
+        "-1d": 0.2186,
+        "-2d": 0.1973,
+        "-3d": 0.1765,
+        "-4d": 0.171,
+        "-5d": 0.2018
       },
       "lag_correlations": {
-        "+1d": -0.0398,
-        "+2d": 0.0148,
-        "+3d": -0.01,
-        "+4d": -0.056,
-        "+5d": -0.0555
+        "+1d": 0.0641,
+        "+2d": 0.0595,
+        "+3d": 0.0385,
+        "+4d": 0.0675,
+        "+5d": 0.1074
       },
-      "max_lead_corr": 0.0911,
-      "max_lag_corr": 0.056,
+      "max_lead_corr": 0.2186,
+      "max_lag_corr": 0.1074,
       "leakage_detected": false
     },
     "crude_return_1d": {
       "status": "PASS",
       "reason": "Clean point-in-time temporal structure.",
-      "contemporaneous_corr": 0.7914,
+      "contemporaneous_corr": 0.6281,
       "lead_correlations": {
-        "-1d": -0.0808,
-        "-2d": -0.0056,
-        "-3d": -0.0046,
-        "-4d": 0.1051,
-        "-5d": 0.0795
+        "-1d": 0.0047,
+        "-2d": 0.1372,
+        "-3d": -0.0689,
+        "-4d": -0.0333,
+        "-5d": 0.0276
       },
       "lag_correlations": {
-        "+1d": -0.0009,
-        "+2d": -0.0541,
-        "+3d": -0.1376,
-        "+4d": 0.0445,
-        "+5d": 0.1118
+        "+1d": -0.1174,
+        "+2d": -0.0311,
+        "+3d": -0.1171,
+        "+4d": 0.21,
+        "+5d": 0.1722
       },
-      "max_lead_corr": 0.1051,
-      "max_lag_corr": 0.1376,
+      "max_lead_corr": 0.1372,
+      "max_lag_corr": 0.21,
       "leakage_detected": false
     },
     "crude_return_5d": {
-      "status": "WARN",
-      "reason": "Suspiciously high backward lead correlation (0.4089 vs fwd 0.1287). Potential lookahead or inverted shift.",
-      "contemporaneous_corr": 0.2878,
+      "status": "PASS",
+      "reason": "Clean point-in-time temporal structure.",
+      "contemporaneous_corr": 0.2292,
       "lead_correlations": {
-        "-1d": 0.2446,
-        "-2d": 0.3083,
-        "-3d": 0.3291,
-        "-4d": 0.4089,
-        "-5d": 0.04
+        "-1d": 0.1524,
+        "-2d": 0.2608,
+        "-3d": 0.2632,
+        "-4d": 0.2832,
+        "-5d": 0.0384
       },
       "lag_correlations": {
-        "+1d": -0.025,
-        "+2d": -0.059,
-        "+3d": -0.024,
-        "+4d": -0.0175,
-        "+5d": -0.1287
+        "+1d": 0.0397,
+        "+2d": 0.162,
+        "+3d": 0.1521,
+        "+4d": 0.1712,
+        "+5d": 0.0308
       },
-      "max_lead_corr": 0.4089,
-      "max_lag_corr": 0.1287,
-      "leakage_detected": true
+      "max_lead_corr": 0.2832,
+      "max_lag_corr": 0.1712,
+      "leakage_detected": false
     },
     "crack_spread_321": {
       "status": "PASS",
       "reason": "Clean point-in-time temporal structure.",
-      "contemporaneous_corr": 0.1407,
+      "contemporaneous_corr": 0.2378,
       "lead_correlations": {
-        "-1d": 0.1202,
-        "-2d": 0.1256,
-        "-3d": 0.1033,
-        "-4d": 0.0735,
-        "-5d": 0.0821
+        "-1d": 0.1971,
+        "-2d": 0.1904,
+        "-3d": 0.1865,
+        "-4d": 0.1964,
+        "-5d": 0.2062
       },
       "lag_correlations": {
-        "+1d": -0.0384,
-        "+2d": 0.0198,
-        "+3d": -0.0084,
-        "+4d": -0.0254,
-        "+5d": -0.008
+        "+1d": 0.0375,
+        "+2d": 0.0284,
+        "+3d": -0.0036,
+        "+4d": 0.0101,
+        "+5d": 0.0365
       },
-      "max_lead_corr": 0.1256,
-      "max_lag_corr": 0.0384,
+      "max_lead_corr": 0.2062,
+      "max_lag_corr": 0.0375,
       "leakage_detected": false
     },
     "crack_spread_321_gal": {
       "status": "PASS",
       "reason": "Clean point-in-time temporal structure.",
-      "contemporaneous_corr": 0.1407,
+      "contemporaneous_corr": 0.2378,
       "lead_correlations": {
-        "-1d": 0.1202,
-        "-2d": 0.1256,
-        "-3d": 0.1033,
-        "-4d": 0.0735,
-        "-5d": 0.0821
+        "-1d": 0.1971,
+        "-2d": 0.1904,
+        "-3d": 0.1865,
+        "-4d": 0.1964,
+        "-5d": 0.2062
       },
       "lag_correlations": {
-        "+1d": -0.0384,
-        "+2d": 0.0198,
-        "+3d": -0.0084,
-        "+4d": -0.0254,
-        "+5d": -0.008
+        "+1d": 0.0375,
+        "+2d": 0.0284,
+        "+3d": -0.0036,
+        "+4d": 0.0101,
+        "+5d": 0.0365
       },
-      "max_lead_corr": 0.1256,
-      "max_lag_corr": 0.0384,
+      "max_lead_corr": 0.2062,
+      "max_lag_corr": 0.0375,
       "leakage_detected": false
     },
     "crack_spread_321_delta_5d": {
       "status": "PASS",
       "reason": "Clean point-in-time temporal structure.",
-      "contemporaneous_corr": 0.3116,
+      "contemporaneous_corr": 0.3402,
       "lead_correlations": {
-        "-1d": 0.2559,
-        "-2d": 0.2623,
-        "-3d": 0.1808,
-        "-4d": 0.1919,
-        "-5d": -0.0522
+        "-1d": 0.3159,
+        "-2d": 0.3378,
+        "-3d": 0.2524,
+        "-4d": 0.2815,
+        "-5d": -0.0489
       },
       "lag_correlations": {
-        "+1d": 0.0893,
-        "+2d": 0.1699,
-        "+3d": 0.1263,
-        "+4d": 0.111,
-        "+5d": 0.1429
+        "+1d": -0.0003,
+        "+2d": 0.0343,
+        "+3d": -0.0554,
+        "+4d": -0.0309,
+        "+5d": 0.0209
       },
-      "max_lead_corr": 0.2623,
-      "max_lag_corr": 0.1699,
+      "max_lead_corr": 0.3378,
+      "max_lag_corr": 0.0554,
       "leakage_detected": false
     },
     "gas_return_1d": {
       "status": "PASS",
       "reason": "Clean point-in-time temporal structure.",
-      "contemporaneous_corr": 0.9838,
+      "contemporaneous_corr": 1.0,
       "lead_correlations": {
-        "-1d": -0.0926,
-        "-2d": 0.0119,
-        "-3d": -0.0433,
-        "-4d": 0.0453,
-        "-5d": 0.0914
+        "-1d": -0.0634,
+        "-2d": 0.0492,
+        "-3d": -0.163,
+        "-4d": 0.0235,
+        "-5d": 0.1161
       },
       "lag_correlations": {
-        "+1d": -0.0594,
-        "+2d": 0.0246,
-        "+3d": -0.0507,
-        "+4d": 0.0656,
-        "+5d": 0.0849
+        "+1d": -0.0634,
+        "+2d": 0.0492,
+        "+3d": -0.163,
+        "+4d": 0.0235,
+        "+5d": 0.1161
       },
-      "max_lead_corr": 0.0926,
-      "max_lag_corr": 0.0849,
+      "max_lead_corr": 0.163,
+      "max_lag_corr": 0.163,
       "leakage_detected": false
     },
     "gas_return_5d": {
-      "status": "WARN",
-      "reason": "Suspiciously high backward lead correlation (0.4523 vs fwd 0.0507). Potential lookahead or inverted shift.",
-      "contemporaneous_corr": 0.4446,
+      "status": "PASS",
+      "reason": "Clean point-in-time trailing return structure (expected backward window overlap).",
+      "contemporaneous_corr": 0.4108,
       "lead_correlations": {
-        "-1d": 0.3867,
-        "-2d": 0.4126,
-        "-3d": 0.3776,
-        "-4d": 0.4523,
-        "-5d": 0.0033
+        "-1d": 0.3688,
+        "-2d": 0.468,
+        "-3d": 0.3816,
+        "-4d": 0.4146,
+        "-5d": -0.0123
       },
       "lag_correlations": {
-        "+1d": 0.0361,
-        "+2d": 0.0507,
-        "+3d": 0.0327,
-        "+4d": 0.028,
-        "+5d": -0.0505
+        "+1d": -0.0151,
+        "+2d": 0.0853,
+        "+3d": 0.0017,
+        "+4d": 0.0473,
+        "+5d": -0.0032
       },
-      "max_lead_corr": 0.4523,
-      "max_lag_corr": 0.0507,
-      "leakage_detected": true
+      "max_lead_corr": 0.468,
+      "max_lag_corr": 0.0853,
+      "leakage_detected": false
     },
     "gas_return_10d": {
       "status": "PASS",
       "reason": "Clean point-in-time temporal structure.",
-      "contemporaneous_corr": 0.2681,
+      "contemporaneous_corr": 0.2815,
       "lead_correlations": {
-        "-1d": 0.2829,
-        "-2d": 0.3066,
-        "-3d": 0.2787,
-        "-4d": 0.3175,
-        "-5d": 0.3078
+        "-1d": 0.2786,
+        "-2d": 0.3111,
+        "-3d": 0.3088,
+        "-4d": 0.2726,
+        "-5d": 0.2784
       },
       "lag_correlations": {
-        "+1d": -0.047,
-        "+2d": -0.0549,
-        "+3d": -0.0224,
-        "+4d": 0.0083,
-        "+5d": -0.0688
+        "+1d": -0.0307,
+        "+2d": -0.0227,
+        "+3d": -0.0304,
+        "+4d": -0.0004,
+        "+5d": -0.0152
       },
-      "max_lead_corr": 0.3175,
-      "max_lag_corr": 0.0688,
+      "max_lead_corr": 0.3111,
+      "max_lag_corr": 0.0307,
       "leakage_detected": false
     },
     "gas_ma_7": {
       "status": "PASS",
       "reason": "Clean point-in-time temporal structure.",
-      "contemporaneous_corr": -0.1624,
+      "contemporaneous_corr": 0.0449,
       "lead_correlations": {
-        "-1d": -0.0989,
-        "-2d": -0.0496,
-        "-3d": -0.0032,
-        "-4d": 0.0483,
-        "-5d": 0.1125
+        "-1d": 0.0371,
+        "-2d": 0.0095,
+        "-3d": 0.0078,
+        "-4d": 0.0153,
+        "-5d": 0.1258
       },
       "lag_correlations": {
-        "+1d": -0.2279,
-        "+2d": -0.2098,
-        "+3d": -0.203,
-        "+4d": -0.1997,
-        "+5d": -0.1859
+        "+1d": 0.0138,
+        "+2d": 0.0144,
+        "+3d": 0.0145,
+        "+4d": 0.0081,
+        "+5d": -0.0021
       },
-      "max_lead_corr": 0.1125,
-      "max_lag_corr": 0.2279,
+      "max_lead_corr": 0.1258,
+      "max_lag_corr": 0.0145,
       "leakage_detected": false
     },
     "gas_ma_14": {
       "status": "PASS",
       "reason": "Clean point-in-time temporal structure.",
-      "contemporaneous_corr": -0.1862,
+      "contemporaneous_corr": -0.0064,
       "lead_correlations": {
-        "-1d": -0.1579,
-        "-2d": -0.138,
-        "-3d": -0.1176,
-        "-4d": -0.0927,
-        "-5d": -0.0575
+        "-1d": -0.0213,
+        "-2d": 0.0319,
+        "-3d": 0.0166,
+        "-4d": 0.0094,
+        "-5d": 0.0156
       },
       "lag_correlations": {
-        "+1d": -0.2126,
-        "+2d": -0.1967,
-        "+3d": -0.1842,
-        "+4d": -0.1794,
-        "+5d": -0.1688
+        "+1d": -0.0425,
+        "+2d": -0.0036,
+        "+3d": 0.0154,
+        "+4d": 0.0113,
+        "+5d": -0.0435
       },
-      "max_lead_corr": 0.1579,
-      "max_lag_corr": 0.2126,
+      "max_lead_corr": 0.0319,
+      "max_lag_corr": 0.0435,
       "leakage_detected": false
     },
     "gas_ma_30": {
       "status": "PASS",
       "reason": "Clean point-in-time temporal structure.",
-      "contemporaneous_corr": -0.1785,
+      "contemporaneous_corr": -0.116,
       "lead_correlations": {
-        "-1d": -0.1682,
-        "-2d": -0.1622,
-        "-3d": -0.1528,
-        "-4d": -0.1442,
-        "-5d": -0.1313
+        "-1d": -0.1115,
+        "-2d": -0.1105,
+        "-3d": -0.0886,
+        "-4d": -0.0889,
+        "-5d": -0.0714
       },
       "lag_correlations": {
-        "+1d": -0.186,
-        "+2d": -0.1712,
-        "+3d": -0.1595,
-        "+4d": -0.1526,
-        "+5d": -0.138
+        "+1d": -0.1199,
+        "+2d": -0.1212,
+        "+3d": -0.104,
+        "+4d": -0.0999,
+        "+5d": -0.1204
       },
-      "max_lead_corr": 0.1682,
-      "max_lag_corr": 0.186,
+      "max_lead_corr": 0.1115,
+      "max_lag_corr": 0.1212,
       "leakage_detected": false
     },
     "gas_volatility_14": {
       "status": "PASS",
       "reason": "Clean point-in-time temporal structure.",
-      "contemporaneous_corr": 0.0507,
+      "contemporaneous_corr": -0.0959,
       "lead_correlations": {
-        "-1d": 0.0392,
-        "-2d": 0.0515,
-        "-3d": 0.0759,
-        "-4d": 0.073,
-        "-5d": 0.0419
+        "-1d": -0.0492,
+        "-2d": -0.061,
+        "-3d": -0.0049,
+        "-4d": -0.037,
+        "-5d": -0.0748
       },
       "lag_correlations": {
-        "+1d": 0.1098,
-        "+2d": 0.0917,
-        "+3d": 0.0671,
-        "+4d": 0.0783,
-        "+5d": 0.0865
+        "+1d": 0.0197,
+        "+2d": 0.0665,
+        "+3d": 0.094,
+        "+4d": 0.0224,
+        "+5d": 0.0013
       },
-      "max_lead_corr": 0.0759,
-      "max_lag_corr": 0.1098,
+      "max_lead_corr": 0.0748,
+      "max_lag_corr": 0.094,
       "leakage_detected": false
     },
     "day_of_year": {
       "status": "PASS",
       "reason": "Clean point-in-time temporal structure.",
-      "contemporaneous_corr": -0.0399,
+      "contemporaneous_corr": -0.1364,
       "lead_correlations": {
-        "-1d": -0.0305,
-        "-2d": -0.0445,
-        "-3d": -0.0558,
-        "-4d": -0.0654,
-        "-5d": -0.0621
+        "-1d": -0.1383,
+        "-2d": -0.1357,
+        "-3d": -0.1488,
+        "-4d": -0.134,
+        "-5d": -0.1412
       },
       "lag_correlations": {
-        "+1d": -0.0409,
-        "+2d": -0.0126,
-        "+3d": 0.0007,
-        "+4d": -0.008,
-        "+5d": 0.0101
+        "+1d": -0.1349,
+        "+2d": -0.1191,
+        "+3d": -0.1234,
+        "+4d": -0.1353,
+        "+5d": -0.1562
       },
-      "max_lead_corr": 0.0654,
-      "max_lag_corr": 0.0409,
+      "max_lead_corr": 0.1488,
+      "max_lag_corr": 0.1562,
       "leakage_detected": false
     },
     "sin_day": {
       "status": "PASS",
       "reason": "Clean point-in-time temporal structure.",
-      "contemporaneous_corr": 0.0092,
+      "contemporaneous_corr": 0.0579,
       "lead_correlations": {
-        "-1d": 0.0024,
-        "-2d": 0.0185,
-        "-3d": 0.0295,
-        "-4d": 0.0418,
-        "-5d": 0.0387
+        "-1d": 0.0546,
+        "-2d": 0.0514,
+        "-3d": 0.0442,
+        "-4d": 0.0444,
+        "-5d": 0.0371
       },
       "lag_correlations": {
-        "+1d": 0.0089,
-        "+2d": -0.011,
-        "+3d": -0.0177,
-        "+4d": -0.0146,
-        "+5d": -0.027
+        "+1d": 0.0663,
+        "+2d": 0.0454,
+        "+3d": 0.0544,
+        "+4d": 0.0708,
+        "+5d": 0.0995
       },
-      "max_lead_corr": 0.0418,
-      "max_lag_corr": 0.027,
+      "max_lead_corr": 0.0546,
+      "max_lag_corr": 0.0995,
       "leakage_detected": false
     },
     "cos_day": {
       "status": "PASS",
       "reason": "Clean point-in-time temporal structure.",
-      "contemporaneous_corr": 0.1121,
+      "contemporaneous_corr": -0.154,
       "lead_correlations": {
-        "-1d": 0.1135,
-        "-2d": 0.1143,
-        "-3d": 0.1211,
-        "-4d": 0.1191,
-        "-5d": 0.12
+        "-1d": -0.1553,
+        "-2d": -0.1522,
+        "-3d": -0.1652,
+        "-4d": -0.1487,
+        "-5d": -0.1555
       },
       "lag_correlations": {
-        "+1d": 0.1136,
-        "+2d": 0.0765,
-        "+3d": 0.0542,
-        "+4d": 0.0662,
-        "+5d": 0.0397
+        "+1d": -0.1513,
+        "+2d": -0.1432,
+        "+3d": -0.1473,
+        "+4d": -0.1542,
+        "+5d": -0.1675
       },
-      "max_lead_corr": 0.1211,
-      "max_lag_corr": 0.1136,
+      "max_lead_corr": 0.1652,
+      "max_lag_corr": 0.1675,
+      "leakage_detected": false
+    },
+    "days_to_major_holiday": {
+      "status": "PASS",
+      "reason": "Clean point-in-time temporal structure.",
+      "contemporaneous_corr": 0.0873,
+      "lead_correlations": {
+        "-1d": 0.0952,
+        "-2d": 0.0982,
+        "-3d": 0.0498,
+        "-4d": 0.0247,
+        "-5d": 0.0126
+      },
+      "lag_correlations": {
+        "+1d": 0.0309,
+        "+2d": 0.0413,
+        "+3d": -0.0718,
+        "+4d": -0.0237,
+        "+5d": -0.0042
+      },
+      "max_lead_corr": 0.0982,
+      "max_lag_corr": 0.0718,
+      "leakage_detected": false
+    },
+    "is_thanksgiving_travel_window": {
+      "status": "PASS",
+      "reason": "Clean point-in-time temporal structure.",
+      "contemporaneous_corr": -0.0286,
+      "lead_correlations": {
+        "-1d": -0.0245,
+        "-2d": -0.0079,
+        "-3d": -0.0749,
+        "-4d": -0.0148,
+        "-5d": -0.0727
+      },
+      "lag_correlations": {
+        "+1d": 0.0383,
+        "+2d": -0.0022,
+        "+3d": 0.0075,
+        "+4d": 0.0,
+        "+5d": 0.0
+      },
+      "max_lead_corr": 0.0749,
+      "max_lag_corr": 0.0383,
+      "leakage_detected": false
+    },
+    "is_christmas_newyear_window": {
+      "status": "PASS",
+      "reason": "Clean point-in-time temporal structure.",
+      "contemporaneous_corr": 0.0,
+      "lead_correlations": {
+        "-1d": 0.0,
+        "-2d": 0.0,
+        "-3d": 0.0,
+        "-4d": 0.0,
+        "-5d": 0.0
+      },
+      "lag_correlations": {
+        "+1d": 0.0,
+        "+2d": 0.0,
+        "+3d": 0.0,
+        "+4d": 0.0,
+        "+5d": 0.0
+      },
+      "max_lead_corr": 0.0,
+      "max_lag_corr": 0.0,
+      "leakage_detected": false
+    },
+    "is_summer_holiday_window": {
+      "status": "PASS",
+      "reason": "Clean point-in-time temporal structure.",
+      "contemporaneous_corr": 0.0169,
+      "lead_correlations": {
+        "-1d": 0.0044,
+        "-2d": 0.0418,
+        "-3d": -0.1316,
+        "-4d": -0.118,
+        "-5d": 0.0758
+      },
+      "lag_correlations": {
+        "+1d": 0.0402,
+        "+2d": 0.1053,
+        "+3d": 0.1196,
+        "+4d": 0.0222,
+        "+5d": 0.0231
+      },
+      "max_lead_corr": 0.1316,
+      "max_lag_corr": 0.1196,
+      "leakage_detected": false
+    },
+    "is_thin_liquidity_session": {
+      "status": "PASS",
+      "reason": "Clean point-in-time temporal structure.",
+      "contemporaneous_corr": 0.0506,
+      "lead_correlations": {
+        "-1d": 0.0517,
+        "-2d": -0.0589,
+        "-3d": -0.0542,
+        "-4d": -0.1695,
+        "-5d": 0.0348
+      },
+      "lag_correlations": {
+        "+1d": 0.0331,
+        "+2d": 0.0685,
+        "+3d": 0.0077,
+        "+4d": 0.0708,
+        "+5d": 0.014
+      },
+      "max_lead_corr": 0.1695,
+      "max_lag_corr": 0.0708,
+      "leakage_detected": false
+    },
+    "calendar_days_since_prev_trading_day": {
+      "status": "PASS",
+      "reason": "Clean point-in-time temporal structure.",
+      "contemporaneous_corr": -0.1424,
+      "lead_correlations": {
+        "-1d": 0.0528,
+        "-2d": 0.147,
+        "-3d": 0.0246,
+        "-4d": -0.0998,
+        "-5d": -0.173
+      },
+      "lag_correlations": {
+        "+1d": -0.1111,
+        "+2d": 0.1258,
+        "+3d": 0.1159,
+        "+4d": 0.0636,
+        "+5d": -0.099
+      },
+      "max_lead_corr": 0.173,
+      "max_lag_corr": 0.1258,
       "leakage_detected": false
     },
     "ovx_volatility_index": {
       "status": "PASS",
       "reason": "Clean point-in-time temporal structure.",
-      "contemporaneous_corr": 0.118,
+      "contemporaneous_corr": 0.0322,
       "lead_correlations": {
-        "-1d": 0.1065,
-        "-2d": 0.0686,
-        "-3d": 0.0704,
-        "-4d": 0.1054,
-        "-5d": 0.1328
+        "-1d": 0.014,
+        "-2d": 0.0006,
+        "-3d": 0.0074,
+        "-4d": 0.0201,
+        "-5d": 0.061
       },
       "lag_correlations": {
-        "+1d": 0.0212,
-        "+2d": -0.045,
-        "+3d": -0.0519,
-        "+4d": 0.004,
-        "+5d": -0.0297
+        "+1d": -0.138,
+        "+2d": -0.1625,
+        "+3d": -0.1626,
+        "+4d": -0.1006,
+        "+5d": -0.1454
       },
-      "max_lead_corr": 0.1328,
-      "max_lag_corr": 0.0519,
+      "max_lead_corr": 0.061,
+      "max_lag_corr": 0.1626,
       "leakage_detected": false
     },
     "ovx_return_1d": {
       "status": "PASS",
       "reason": "Clean point-in-time temporal structure.",
-      "contemporaneous_corr": 0.3982,
+      "contemporaneous_corr": 0.2926,
       "lead_correlations": {
-        "-1d": -0.0385,
-        "-2d": -0.1746,
-        "-3d": -0.0044,
-        "-4d": 0.0675,
-        "-5d": 0.1254
+        "-1d": -0.0378,
+        "-2d": -0.0292,
+        "-3d": 0.018,
+        "-4d": 0.0251,
+        "-5d": 0.0838
       },
       "lag_correlations": {
-        "+1d": 0.109,
-        "+2d": -0.0576,
-        "+3d": -0.1648,
-        "+4d": 0.0271,
-        "+5d": 0.0515
+        "+1d": 0.0425,
+        "+2d": 0.0049,
+        "+3d": -0.0993,
+        "+4d": 0.1069,
+        "+5d": 0.0055
       },
-      "max_lead_corr": 0.1746,
-      "max_lag_corr": 0.1648,
+      "max_lead_corr": 0.0838,
+      "max_lag_corr": 0.1069,
+      "leakage_detected": false
+    },
+    "cboe_ovx": {
+      "status": "PASS",
+      "reason": "Clean point-in-time temporal structure.",
+      "contemporaneous_corr": 0.0322,
+      "lead_correlations": {
+        "-1d": 0.014,
+        "-2d": 0.0006,
+        "-3d": 0.0074,
+        "-4d": 0.0201,
+        "-5d": 0.061
+      },
+      "lag_correlations": {
+        "+1d": -0.138,
+        "+2d": -0.1625,
+        "+3d": -0.1626,
+        "+4d": -0.1006,
+        "+5d": -0.1454
+      },
+      "max_lead_corr": 0.061,
+      "max_lag_corr": 0.1626,
       "leakage_detected": false
     },
     "baker_hughes_us_rig_count": {
@@ -697,183 +851,1041 @@
       "max_lag_corr": 0.0,
       "leakage_detected": false
     },
+    "baker_hughes_rigs": {
+      "status": "PASS",
+      "reason": "Clean point-in-time temporal structure.",
+      "contemporaneous_corr": 0.0,
+      "lead_correlations": {
+        "-1d": 0.0,
+        "-2d": 0.0,
+        "-3d": 0.0,
+        "-4d": 0.0,
+        "-5d": 0.0
+      },
+      "lag_correlations": {
+        "+1d": 0.0,
+        "+2d": 0.0,
+        "+3d": 0.0,
+        "+4d": 0.0,
+        "+5d": 0.0
+      },
+      "max_lead_corr": 0.0,
+      "max_lag_corr": 0.0,
+      "leakage_detected": false
+    },
     "treasury_yield_10y": {
       "status": "PASS",
       "reason": "Clean point-in-time temporal structure.",
-      "contemporaneous_corr": -0.0494,
+      "contemporaneous_corr": 0.0,
       "lead_correlations": {
-        "-1d": -0.1323,
-        "-2d": -0.0982,
-        "-3d": -0.1391,
-        "-4d": -0.1533,
-        "-5d": -0.1
+        "-1d": 0.0,
+        "-2d": 0.0,
+        "-3d": 0.0,
+        "-4d": 0.0,
+        "-5d": 0.0
       },
       "lag_correlations": {
-        "+1d": -0.1918,
-        "+2d": -0.039,
-        "+3d": -0.0744,
-        "+4d": -0.0208,
-        "+5d": 0.0259
+        "+1d": 0.0,
+        "+2d": 0.0,
+        "+3d": 0.0,
+        "+4d": 0.0,
+        "+5d": 0.0
       },
-      "max_lead_corr": 0.1533,
-      "max_lag_corr": 0.1918,
+      "max_lead_corr": 0.0,
+      "max_lag_corr": 0.0,
       "leakage_detected": false
     },
     "treasury_yield_2y": {
       "status": "PASS",
       "reason": "Clean point-in-time temporal structure.",
-      "contemporaneous_corr": -0.0413,
+      "contemporaneous_corr": 0.0,
       "lead_correlations": {
-        "-1d": -0.1559,
-        "-2d": -0.0918,
-        "-3d": -0.1708,
-        "-4d": -0.1303,
-        "-5d": -0.0803
+        "-1d": 0.0,
+        "-2d": 0.0,
+        "-3d": 0.0,
+        "-4d": 0.0,
+        "-5d": 0.0
       },
       "lag_correlations": {
-        "+1d": -0.1772,
-        "+2d": -0.041,
-        "+3d": -0.0586,
-        "+4d": -0.0487,
-        "+5d": 0.0382
+        "+1d": 0.0,
+        "+2d": 0.0,
+        "+3d": 0.0,
+        "+4d": 0.0,
+        "+5d": 0.0
       },
-      "max_lead_corr": 0.1708,
-      "max_lag_corr": 0.1772,
-      "leakage_detected": false
-    },
-    "tips_10y_real_yield": {
-      "status": "PASS",
-      "reason": "Clean point-in-time temporal structure.",
-      "contemporaneous_corr": -0.0494,
-      "lead_correlations": {
-        "-1d": -0.1323,
-        "-2d": -0.0982,
-        "-3d": -0.1391,
-        "-4d": -0.1533,
-        "-5d": -0.1
-      },
-      "lag_correlations": {
-        "+1d": -0.1918,
-        "+2d": -0.039,
-        "+3d": -0.0744,
-        "+4d": -0.0208,
-        "+5d": 0.0259
-      },
-      "max_lead_corr": 0.1533,
-      "max_lag_corr": 0.1918,
+      "max_lead_corr": 0.0,
+      "max_lag_corr": 0.0,
       "leakage_detected": false
     },
     "treasury_yield_10y_2y_spread": {
       "status": "PASS",
       "reason": "Clean point-in-time temporal structure.",
-      "contemporaneous_corr": -0.0634,
+      "contemporaneous_corr": 0.0,
       "lead_correlations": {
-        "-1d": -0.0735,
-        "-2d": -0.1024,
-        "-3d": -0.0653,
-        "-4d": -0.1793,
-        "-5d": -0.1185
+        "-1d": 0.0,
+        "-2d": 0.0,
+        "-3d": 0.0,
+        "-4d": 0.0,
+        "-5d": 0.0
       },
       "lag_correlations": {
-        "+1d": -0.2086,
-        "+2d": -0.0315,
-        "+3d": -0.1028,
-        "+4d": 0.0418,
-        "+5d": -0.0029
+        "+1d": 0.0,
+        "+2d": 0.0,
+        "+3d": 0.0,
+        "+4d": 0.0,
+        "+5d": 0.0
       },
-      "max_lead_corr": 0.1793,
-      "max_lag_corr": 0.2086,
+      "max_lead_corr": 0.0,
+      "max_lag_corr": 0.0,
+      "leakage_detected": false
+    },
+    "tips_10y_real_yield": {
+      "status": "PASS",
+      "reason": "Clean point-in-time temporal structure.",
+      "contemporaneous_corr": 0.0,
+      "lead_correlations": {
+        "-1d": 0.0,
+        "-2d": 0.0,
+        "-3d": 0.0,
+        "-4d": 0.0,
+        "-5d": 0.0
+      },
+      "lag_correlations": {
+        "+1d": 0.0,
+        "+2d": 0.0,
+        "+3d": 0.0,
+        "+4d": 0.0,
+        "+5d": 0.0
+      },
+      "max_lead_corr": 0.0,
+      "max_lag_corr": 0.0,
       "leakage_detected": false
     },
     "treasury_spread_delta_5d": {
       "status": "PASS",
       "reason": "Clean point-in-time temporal structure.",
-      "contemporaneous_corr": 0.1162,
+      "contemporaneous_corr": 0.0,
       "lead_correlations": {
-        "-1d": -0.0708,
-        "-2d": 0.168,
-        "-3d": -0.0843,
-        "-4d": -0.1079,
-        "-5d": -0.072
+        "-1d": 0.0,
+        "-2d": 0.0,
+        "-3d": 0.0,
+        "-4d": 0.0,
+        "-5d": 0.0
       },
       "lag_correlations": {
-        "+1d": 0.0193,
-        "+2d": 0.1557,
-        "+3d": 0.0108,
-        "+4d": 0.136,
-        "+5d": 0.0088
+        "+1d": 0.0,
+        "+2d": 0.0,
+        "+3d": 0.0,
+        "+4d": 0.0,
+        "+5d": 0.0
       },
-      "max_lead_corr": 0.168,
-      "max_lag_corr": 0.1557,
+      "max_lead_corr": 0.0,
+      "max_lag_corr": 0.0,
+      "leakage_detected": false
+    },
+    "bts_tsi_freight": {
+      "status": "PASS",
+      "reason": "Clean point-in-time temporal structure.",
+      "contemporaneous_corr": 0.0,
+      "lead_correlations": {
+        "-1d": 0.0,
+        "-2d": 0.0,
+        "-3d": 0.0,
+        "-4d": 0.0,
+        "-5d": 0.0
+      },
+      "lag_correlations": {
+        "+1d": 0.0,
+        "+2d": 0.0,
+        "+3d": 0.0,
+        "+4d": 0.0,
+        "+5d": 0.0
+      },
+      "max_lead_corr": 0.0,
+      "max_lag_corr": 0.0,
+      "leakage_detected": false
+    },
+    "bts_truck_tonnage": {
+      "status": "PASS",
+      "reason": "Clean point-in-time temporal structure.",
+      "contemporaneous_corr": 0.0,
+      "lead_correlations": {
+        "-1d": 0.0,
+        "-2d": 0.0,
+        "-3d": 0.0,
+        "-4d": 0.0,
+        "-5d": 0.0
+      },
+      "lag_correlations": {
+        "+1d": 0.0,
+        "+2d": 0.0,
+        "+3d": 0.0,
+        "+4d": 0.0,
+        "+5d": 0.0
+      },
+      "max_lead_corr": 0.0,
+      "max_lag_corr": 0.0,
+      "leakage_detected": false
+    },
+    "bts_petroleum_transport": {
+      "status": "PASS",
+      "reason": "Clean point-in-time temporal structure.",
+      "contemporaneous_corr": 0.0,
+      "lead_correlations": {
+        "-1d": 0.0,
+        "-2d": 0.0,
+        "-3d": 0.0,
+        "-4d": 0.0,
+        "-5d": 0.0
+      },
+      "lag_correlations": {
+        "+1d": 0.0,
+        "+2d": 0.0,
+        "+3d": 0.0,
+        "+4d": 0.0,
+        "+5d": 0.0
+      },
+      "max_lead_corr": 0.0,
+      "max_lag_corr": 0.0,
+      "leakage_detected": false
+    },
+    "bts_tsi_freight_mom_pct": {
+      "status": "PASS",
+      "reason": "Clean point-in-time temporal structure.",
+      "contemporaneous_corr": 0.0,
+      "lead_correlations": {
+        "-1d": 0.0,
+        "-2d": 0.0,
+        "-3d": 0.0,
+        "-4d": 0.0,
+        "-5d": 0.0
+      },
+      "lag_correlations": {
+        "+1d": 0.0,
+        "+2d": 0.0,
+        "+3d": 0.0,
+        "+4d": 0.0,
+        "+5d": 0.0
+      },
+      "max_lead_corr": 0.0,
+      "max_lag_corr": 0.0,
+      "leakage_detected": false
+    },
+    "bts_truck_tonnage_mom_pct": {
+      "status": "PASS",
+      "reason": "Clean point-in-time temporal structure.",
+      "contemporaneous_corr": 0.0,
+      "lead_correlations": {
+        "-1d": 0.0,
+        "-2d": 0.0,
+        "-3d": 0.0,
+        "-4d": 0.0,
+        "-5d": 0.0
+      },
+      "lag_correlations": {
+        "+1d": 0.0,
+        "+2d": 0.0,
+        "+3d": 0.0,
+        "+4d": 0.0,
+        "+5d": 0.0
+      },
+      "max_lead_corr": 0.0,
+      "max_lag_corr": 0.0,
+      "leakage_detected": false
+    },
+    "bts_petroleum_transport_mom_pct": {
+      "status": "PASS",
+      "reason": "Clean point-in-time temporal structure.",
+      "contemporaneous_corr": 0.0,
+      "lead_correlations": {
+        "-1d": 0.0,
+        "-2d": 0.0,
+        "-3d": 0.0,
+        "-4d": 0.0,
+        "-5d": 0.0
+      },
+      "lag_correlations": {
+        "+1d": 0.0,
+        "+2d": 0.0,
+        "+3d": 0.0,
+        "+4d": 0.0,
+        "+5d": 0.0
+      },
+      "max_lead_corr": 0.0,
+      "max_lag_corr": 0.0,
+      "leakage_detected": false
+    },
+    "bts_tsi_total": {
+      "status": "PASS",
+      "reason": "Clean point-in-time temporal structure.",
+      "contemporaneous_corr": 0.0,
+      "lead_correlations": {
+        "-1d": 0.0,
+        "-2d": 0.0,
+        "-3d": 0.0,
+        "-4d": 0.0,
+        "-5d": 0.0
+      },
+      "lag_correlations": {
+        "+1d": 0.0,
+        "+2d": 0.0,
+        "+3d": 0.0,
+        "+4d": 0.0,
+        "+5d": 0.0
+      },
+      "max_lead_corr": 0.0,
+      "max_lag_corr": 0.0,
+      "leakage_detected": false
+    },
+    "bts_rail_carloads": {
+      "status": "PASS",
+      "reason": "Clean point-in-time temporal structure.",
+      "contemporaneous_corr": 0.0,
+      "lead_correlations": {
+        "-1d": 0.0,
+        "-2d": 0.0,
+        "-3d": 0.0,
+        "-4d": 0.0,
+        "-5d": 0.0
+      },
+      "lag_correlations": {
+        "+1d": 0.0,
+        "+2d": 0.0,
+        "+3d": 0.0,
+        "+4d": 0.0,
+        "+5d": 0.0
+      },
+      "max_lead_corr": 0.0,
+      "max_lag_corr": 0.0,
+      "leakage_detected": false
+    },
+    "fhwa_vmt_national_billions": {
+      "status": "PASS",
+      "reason": "Clean point-in-time temporal structure.",
+      "contemporaneous_corr": 0.0,
+      "lead_correlations": {
+        "-1d": 0.0,
+        "-2d": 0.0,
+        "-3d": 0.0,
+        "-4d": 0.0,
+        "-5d": 0.0
+      },
+      "lag_correlations": {
+        "+1d": 0.0,
+        "+2d": 0.0,
+        "+3d": 0.0,
+        "+4d": 0.0,
+        "+5d": 0.0
+      },
+      "max_lead_corr": 0.0,
+      "max_lag_corr": 0.0,
+      "leakage_detected": false
+    },
+    "fhwa_vmt_mom_pct": {
+      "status": "PASS",
+      "reason": "Clean point-in-time temporal structure.",
+      "contemporaneous_corr": 0.0,
+      "lead_correlations": {
+        "-1d": 0.0,
+        "-2d": 0.0,
+        "-3d": 0.0,
+        "-4d": 0.0,
+        "-5d": 0.0
+      },
+      "lag_correlations": {
+        "+1d": 0.0,
+        "+2d": 0.0,
+        "+3d": 0.0,
+        "+4d": 0.0,
+        "+5d": 0.0
+      },
+      "max_lead_corr": 0.0,
+      "max_lag_corr": 0.0,
+      "leakage_detected": false
+    },
+    "fhwa_vmt_yoy_growth_pct": {
+      "status": "PASS",
+      "reason": "Clean point-in-time temporal structure.",
+      "contemporaneous_corr": 0.0,
+      "lead_correlations": {
+        "-1d": 0.0,
+        "-2d": 0.0,
+        "-3d": 0.0,
+        "-4d": 0.0,
+        "-5d": 0.0
+      },
+      "lag_correlations": {
+        "+1d": 0.0,
+        "+2d": 0.0,
+        "+3d": 0.0,
+        "+4d": 0.0,
+        "+5d": 0.0
+      },
+      "max_lead_corr": 0.0,
+      "max_lag_corr": 0.0,
+      "leakage_detected": false
+    },
+    "fhwa_vmt_12m_moving_total": {
+      "status": "PASS",
+      "reason": "Clean point-in-time temporal structure.",
+      "contemporaneous_corr": 0.0,
+      "lead_correlations": {
+        "-1d": 0.0,
+        "-2d": 0.0,
+        "-3d": 0.0,
+        "-4d": 0.0,
+        "-5d": 0.0
+      },
+      "lag_correlations": {
+        "+1d": 0.0,
+        "+2d": 0.0,
+        "+3d": 0.0,
+        "+4d": 0.0,
+        "+5d": 0.0
+      },
+      "max_lead_corr": 0.0,
+      "max_lag_corr": 0.0,
+      "leakage_detected": false
+    },
+    "fhwa_gasoline_demand_proxy": {
+      "status": "PASS",
+      "reason": "Clean point-in-time temporal structure.",
+      "contemporaneous_corr": 0.0,
+      "lead_correlations": {
+        "-1d": 0.0,
+        "-2d": 0.0,
+        "-3d": 0.0,
+        "-4d": 0.0,
+        "-5d": 0.0
+      },
+      "lag_correlations": {
+        "+1d": 0.0,
+        "+2d": 0.0,
+        "+3d": 0.0,
+        "+4d": 0.0,
+        "+5d": 0.0
+      },
+      "max_lead_corr": 0.0,
+      "max_lag_corr": 0.0,
+      "leakage_detected": false
+    },
+    "fhwa_vmt_northeast_index": {
+      "status": "PASS",
+      "reason": "Clean point-in-time temporal structure.",
+      "contemporaneous_corr": 0.0,
+      "lead_correlations": {
+        "-1d": 0.0,
+        "-2d": 0.0,
+        "-3d": 0.0,
+        "-4d": 0.0,
+        "-5d": 0.0
+      },
+      "lag_correlations": {
+        "+1d": 0.0,
+        "+2d": 0.0,
+        "+3d": 0.0,
+        "+4d": 0.0,
+        "+5d": 0.0
+      },
+      "max_lead_corr": 0.0,
+      "max_lag_corr": 0.0,
+      "leakage_detected": false
+    },
+    "fhwa_vmt_south_atlantic_index": {
+      "status": "PASS",
+      "reason": "Clean point-in-time temporal structure.",
+      "contemporaneous_corr": 0.0,
+      "lead_correlations": {
+        "-1d": 0.0,
+        "-2d": 0.0,
+        "-3d": 0.0,
+        "-4d": 0.0,
+        "-5d": 0.0
+      },
+      "lag_correlations": {
+        "+1d": 0.0,
+        "+2d": 0.0,
+        "+3d": 0.0,
+        "+4d": 0.0,
+        "+5d": 0.0
+      },
+      "max_lead_corr": 0.0,
+      "max_lag_corr": 0.0,
+      "leakage_detected": false
+    },
+    "fhwa_vmt_north_central_index": {
+      "status": "PASS",
+      "reason": "Clean point-in-time temporal structure.",
+      "contemporaneous_corr": 0.0,
+      "lead_correlations": {
+        "-1d": 0.0,
+        "-2d": 0.0,
+        "-3d": 0.0,
+        "-4d": 0.0,
+        "-5d": 0.0
+      },
+      "lag_correlations": {
+        "+1d": 0.0,
+        "+2d": 0.0,
+        "+3d": 0.0,
+        "+4d": 0.0,
+        "+5d": 0.0
+      },
+      "max_lead_corr": 0.0,
+      "max_lag_corr": 0.0,
+      "leakage_detected": false
+    },
+    "fhwa_vmt_south_central_index": {
+      "status": "PASS",
+      "reason": "Clean point-in-time temporal structure.",
+      "contemporaneous_corr": 0.0,
+      "lead_correlations": {
+        "-1d": 0.0,
+        "-2d": 0.0,
+        "-3d": 0.0,
+        "-4d": 0.0,
+        "-5d": 0.0
+      },
+      "lag_correlations": {
+        "+1d": 0.0,
+        "+2d": 0.0,
+        "+3d": 0.0,
+        "+4d": 0.0,
+        "+5d": 0.0
+      },
+      "max_lead_corr": 0.0,
+      "max_lag_corr": 0.0,
+      "leakage_detected": false
+    },
+    "fhwa_vmt_west_index": {
+      "status": "PASS",
+      "reason": "Clean point-in-time temporal structure.",
+      "contemporaneous_corr": 0.0,
+      "lead_correlations": {
+        "-1d": 0.0,
+        "-2d": 0.0,
+        "-3d": 0.0,
+        "-4d": 0.0,
+        "-5d": 0.0
+      },
+      "lag_correlations": {
+        "+1d": 0.0,
+        "+2d": 0.0,
+        "+3d": 0.0,
+        "+4d": 0.0,
+        "+5d": 0.0
+      },
+      "max_lead_corr": 0.0,
+      "max_lag_corr": 0.0,
+      "leakage_detected": false
+    },
+    "eia_regional_spot_price": {
+      "status": "PASS",
+      "reason": "Clean point-in-time temporal structure.",
+      "contemporaneous_corr": 0.0,
+      "lead_correlations": {
+        "-1d": 0.0,
+        "-2d": 0.0,
+        "-3d": 0.0,
+        "-4d": 0.0,
+        "-5d": 0.0
+      },
+      "lag_correlations": {
+        "+1d": 0.0,
+        "+2d": 0.0,
+        "+3d": 0.0,
+        "+4d": 0.0,
+        "+5d": 0.0
+      },
+      "max_lead_corr": 0.0,
+      "max_lag_corr": 0.0,
+      "leakage_detected": false
+    },
+    "eia_regional_spot_basis": {
+      "status": "PASS",
+      "reason": "Clean point-in-time temporal structure.",
+      "contemporaneous_corr": 0.0,
+      "lead_correlations": {
+        "-1d": 0.0,
+        "-2d": 0.0,
+        "-3d": 0.0,
+        "-4d": 0.0,
+        "-5d": 0.0
+      },
+      "lag_correlations": {
+        "+1d": 0.0,
+        "+2d": 0.0,
+        "+3d": 0.0,
+        "+4d": 0.0,
+        "+5d": 0.0
+      },
+      "max_lead_corr": 0.0,
+      "max_lag_corr": 0.0,
+      "leakage_detected": false
+    },
+    "eia_spot_gulf_coast": {
+      "status": "PASS",
+      "reason": "Clean point-in-time temporal structure.",
+      "contemporaneous_corr": 0.0,
+      "lead_correlations": {
+        "-1d": 0.0,
+        "-2d": 0.0,
+        "-3d": 0.0,
+        "-4d": 0.0,
+        "-5d": 0.0
+      },
+      "lag_correlations": {
+        "+1d": 0.0,
+        "+2d": 0.0,
+        "+3d": 0.0,
+        "+4d": 0.0,
+        "+5d": 0.0
+      },
+      "max_lead_corr": 0.0,
+      "max_lag_corr": 0.0,
+      "leakage_detected": false
+    },
+    "eia_spot_ny_harbor": {
+      "status": "PASS",
+      "reason": "Clean point-in-time temporal structure.",
+      "contemporaneous_corr": 0.0,
+      "lead_correlations": {
+        "-1d": 0.0,
+        "-2d": 0.0,
+        "-3d": 0.0,
+        "-4d": 0.0,
+        "-5d": 0.0
+      },
+      "lag_correlations": {
+        "+1d": 0.0,
+        "+2d": 0.0,
+        "+3d": 0.0,
+        "+4d": 0.0,
+        "+5d": 0.0
+      },
+      "max_lead_corr": 0.0,
+      "max_lag_corr": 0.0,
+      "leakage_detected": false
+    },
+    "eia_spot_los_angeles": {
+      "status": "PASS",
+      "reason": "Clean point-in-time temporal structure.",
+      "contemporaneous_corr": 0.0,
+      "lead_correlations": {
+        "-1d": 0.0,
+        "-2d": 0.0,
+        "-3d": 0.0,
+        "-4d": 0.0,
+        "-5d": 0.0
+      },
+      "lag_correlations": {
+        "+1d": 0.0,
+        "+2d": 0.0,
+        "+3d": 0.0,
+        "+4d": 0.0,
+        "+5d": 0.0
+      },
+      "max_lead_corr": 0.0,
+      "max_lag_corr": 0.0,
+      "leakage_detected": false
+    },
+    "eia_spot_group3_tulsa": {
+      "status": "PASS",
+      "reason": "Clean point-in-time temporal structure.",
+      "contemporaneous_corr": 0.0,
+      "lead_correlations": {
+        "-1d": 0.0,
+        "-2d": 0.0,
+        "-3d": 0.0,
+        "-4d": 0.0,
+        "-5d": 0.0
+      },
+      "lag_correlations": {
+        "+1d": 0.0,
+        "+2d": 0.0,
+        "+3d": 0.0,
+        "+4d": 0.0,
+        "+5d": 0.0
+      },
+      "max_lead_corr": 0.0,
+      "max_lag_corr": 0.0,
+      "leakage_detected": false
+    },
+    "eia_spot_chicago": {
+      "status": "PASS",
+      "reason": "Clean point-in-time temporal structure.",
+      "contemporaneous_corr": 0.0,
+      "lead_correlations": {
+        "-1d": 0.0,
+        "-2d": 0.0,
+        "-3d": 0.0,
+        "-4d": 0.0,
+        "-5d": 0.0
+      },
+      "lag_correlations": {
+        "+1d": 0.0,
+        "+2d": 0.0,
+        "+3d": 0.0,
+        "+4d": 0.0,
+        "+5d": 0.0
+      },
+      "max_lead_corr": 0.0,
+      "max_lag_corr": 0.0,
+      "leakage_detected": false
+    },
+    "eia_physical_crack_321_bbl": {
+      "status": "PASS",
+      "reason": "Clean point-in-time temporal structure.",
+      "contemporaneous_corr": 0.0,
+      "lead_correlations": {
+        "-1d": 0.0,
+        "-2d": 0.0,
+        "-3d": 0.0,
+        "-4d": 0.0,
+        "-5d": 0.0
+      },
+      "lag_correlations": {
+        "+1d": 0.0,
+        "+2d": 0.0,
+        "+3d": 0.0,
+        "+4d": 0.0,
+        "+5d": 0.0
+      },
+      "max_lead_corr": 0.0,
+      "max_lag_corr": 0.0,
+      "leakage_detected": false
+    },
+    "epa_rin_d6_price": {
+      "status": "PASS",
+      "reason": "Clean point-in-time temporal structure.",
+      "contemporaneous_corr": 0.0,
+      "lead_correlations": {
+        "-1d": 0.0,
+        "-2d": 0.0,
+        "-3d": 0.0,
+        "-4d": 0.0,
+        "-5d": 0.0
+      },
+      "lag_correlations": {
+        "+1d": 0.0,
+        "+2d": 0.0,
+        "+3d": 0.0,
+        "+4d": 0.0,
+        "+5d": 0.0
+      },
+      "max_lead_corr": 0.0,
+      "max_lag_corr": 0.0,
+      "leakage_detected": false
+    },
+    "epa_rin_d4_price": {
+      "status": "PASS",
+      "reason": "Clean point-in-time temporal structure.",
+      "contemporaneous_corr": 0.0,
+      "lead_correlations": {
+        "-1d": 0.0,
+        "-2d": 0.0,
+        "-3d": 0.0,
+        "-4d": 0.0,
+        "-5d": 0.0
+      },
+      "lag_correlations": {
+        "+1d": 0.0,
+        "+2d": 0.0,
+        "+3d": 0.0,
+        "+4d": 0.0,
+        "+5d": 0.0
+      },
+      "max_lead_corr": 0.0,
+      "max_lag_corr": 0.0,
+      "leakage_detected": false
+    },
+    "epa_rin_d3_price": {
+      "status": "PASS",
+      "reason": "Clean point-in-time temporal structure.",
+      "contemporaneous_corr": 0.0,
+      "lead_correlations": {
+        "-1d": 0.0,
+        "-2d": 0.0,
+        "-3d": 0.0,
+        "-4d": 0.0,
+        "-5d": 0.0
+      },
+      "lag_correlations": {
+        "+1d": 0.0,
+        "+2d": 0.0,
+        "+3d": 0.0,
+        "+4d": 0.0,
+        "+5d": 0.0
+      },
+      "max_lead_corr": 0.0,
+      "max_lag_corr": 0.0,
+      "leakage_detected": false
+    },
+    "epa_rvo_compliance_cost": {
+      "status": "PASS",
+      "reason": "Clean point-in-time temporal structure.",
+      "contemporaneous_corr": 0.0,
+      "lead_correlations": {
+        "-1d": 0.0,
+        "-2d": 0.0,
+        "-3d": 0.0,
+        "-4d": 0.0,
+        "-5d": 0.0
+      },
+      "lag_correlations": {
+        "+1d": 0.0,
+        "+2d": 0.0,
+        "+3d": 0.0,
+        "+4d": 0.0,
+        "+5d": 0.0
+      },
+      "max_lead_corr": 0.0,
+      "max_lag_corr": 0.0,
+      "leakage_detected": false
+    },
+    "rbob_calendar_spread_m1_m2": {
+      "status": "PASS",
+      "reason": "Clean point-in-time temporal structure.",
+      "contemporaneous_corr": 0.0,
+      "lead_correlations": {
+        "-1d": 0.0,
+        "-2d": 0.0,
+        "-3d": 0.0,
+        "-4d": 0.0,
+        "-5d": 0.0
+      },
+      "lag_correlations": {
+        "+1d": 0.0,
+        "+2d": 0.0,
+        "+3d": 0.0,
+        "+4d": 0.0,
+        "+5d": 0.0
+      },
+      "max_lead_corr": 0.0,
+      "max_lag_corr": 0.0,
+      "leakage_detected": false
+    },
+    "wti_calendar_spread_m1_m2": {
+      "status": "PASS",
+      "reason": "Clean point-in-time temporal structure.",
+      "contemporaneous_corr": 0.0,
+      "lead_correlations": {
+        "-1d": 0.0,
+        "-2d": 0.0,
+        "-3d": 0.0,
+        "-4d": 0.0,
+        "-5d": 0.0
+      },
+      "lag_correlations": {
+        "+1d": 0.0,
+        "+2d": 0.0,
+        "+3d": 0.0,
+        "+4d": 0.0,
+        "+5d": 0.0
+      },
+      "max_lead_corr": 0.0,
+      "max_lag_corr": 0.0,
+      "leakage_detected": false
+    },
+    "crack_spread_forward_321": {
+      "status": "PASS",
+      "reason": "Clean point-in-time temporal structure.",
+      "contemporaneous_corr": 0.0,
+      "lead_correlations": {
+        "-1d": 0.0,
+        "-2d": 0.0,
+        "-3d": 0.0,
+        "-4d": 0.0,
+        "-5d": 0.0
+      },
+      "lag_correlations": {
+        "+1d": 0.0,
+        "+2d": 0.0,
+        "+3d": 0.0,
+        "+4d": 0.0,
+        "+5d": 0.0
+      },
+      "max_lead_corr": 0.0,
+      "max_lag_corr": 0.0,
+      "leakage_detected": false
+    },
+    "nymex_backwardation_regime": {
+      "status": "PASS",
+      "reason": "Clean point-in-time temporal structure.",
+      "contemporaneous_corr": 0.0,
+      "lead_correlations": {
+        "-1d": 0.0,
+        "-2d": 0.0,
+        "-3d": 0.0,
+        "-4d": 0.0,
+        "-5d": 0.0
+      },
+      "lag_correlations": {
+        "+1d": 0.0,
+        "+2d": 0.0,
+        "+3d": 0.0,
+        "+4d": 0.0,
+        "+5d": 0.0
+      },
+      "max_lead_corr": 0.0,
+      "max_lag_corr": 0.0,
       "leakage_detected": false
     },
     "hdd_daily": {
       "status": "PASS",
       "reason": "Clean point-in-time temporal structure.",
-      "contemporaneous_corr": 0.0,
+      "contemporaneous_corr": -0.0692,
       "lead_correlations": {
-        "-1d": 0.0,
-        "-2d": 0.0,
-        "-3d": 0.0,
-        "-4d": 0.0,
-        "-5d": 0.0
+        "-1d": -0.1101,
+        "-2d": -0.1208,
+        "-3d": -0.112,
+        "-4d": -0.0768,
+        "-5d": -0.1784
       },
       "lag_correlations": {
-        "+1d": 0.0,
-        "+2d": 0.0,
-        "+3d": 0.0,
-        "+4d": 0.0,
-        "+5d": 0.0
+        "+1d": -0.0691,
+        "+2d": -0.0947,
+        "+3d": -0.1493,
+        "+4d": -0.1068,
+        "+5d": -0.1349
       },
-      "max_lead_corr": 0.0,
-      "max_lag_corr": 0.0,
+      "max_lead_corr": 0.1784,
+      "max_lag_corr": 0.1493,
       "leakage_detected": false
     },
     "cdd_daily": {
       "status": "PASS",
       "reason": "Clean point-in-time temporal structure.",
-      "contemporaneous_corr": 0.0,
+      "contemporaneous_corr": 0.1514,
       "lead_correlations": {
-        "-1d": 0.0,
-        "-2d": 0.0,
-        "-3d": 0.0,
-        "-4d": 0.0,
-        "-5d": 0.0
+        "-1d": 0.1695,
+        "-2d": 0.142,
+        "-3d": 0.1242,
+        "-4d": 0.1089,
+        "-5d": 0.1519
       },
       "lag_correlations": {
-        "+1d": 0.0,
-        "+2d": 0.0,
-        "+3d": 0.0,
-        "+4d": 0.0,
-        "+5d": 0.0
+        "+1d": 0.146,
+        "+2d": 0.1214,
+        "+3d": 0.1389,
+        "+4d": 0.1541,
+        "+5d": 0.1769
       },
-      "max_lead_corr": 0.0,
-      "max_lag_corr": 0.0,
+      "max_lead_corr": 0.1695,
+      "max_lag_corr": 0.1769,
       "leakage_detected": false
     },
     "freeze_warning_flag": {
       "status": "PASS",
       "reason": "Clean point-in-time temporal structure.",
-      "contemporaneous_corr": 0.0,
+      "contemporaneous_corr": -0.0114,
       "lead_correlations": {
-        "-1d": 0.0,
-        "-2d": 0.0,
-        "-3d": 0.0,
-        "-4d": 0.0,
-        "-5d": 0.0
+        "-1d": -0.0198,
+        "-2d": -0.1732,
+        "-3d": 0.0387,
+        "-4d": 0.019,
+        "-5d": -0.0194
       },
       "lag_correlations": {
-        "+1d": 0.0,
-        "+2d": 0.0,
-        "+3d": 0.0,
-        "+4d": 0.0,
-        "+5d": 0.0
+        "+1d": 0.0068,
+        "+2d": -0.158,
+        "+3d": 0.0014,
+        "+4d": -0.1195,
+        "+5d": 0.0587
       },
-      "max_lead_corr": 0.0,
-      "max_lag_corr": 0.0,
+      "max_lead_corr": 0.1732,
+      "max_lag_corr": 0.158,
       "leakage_detected": false
     },
     "hdd_5d_rolling": {
+      "status": "PASS",
+      "reason": "Clean point-in-time temporal structure.",
+      "contemporaneous_corr": -0.1068,
+      "lead_correlations": {
+        "-1d": -0.1125,
+        "-2d": -0.1068,
+        "-3d": -0.1285,
+        "-4d": -0.1009,
+        "-5d": -0.1293
+      },
+      "lag_correlations": {
+        "+1d": -0.1209,
+        "+2d": -0.1137,
+        "+3d": -0.1257,
+        "+4d": -0.1269,
+        "+5d": -0.1389
+      },
+      "max_lead_corr": 0.1293,
+      "max_lag_corr": 0.1389,
+      "leakage_detected": false
+    },
+    "cdd_5d_rolling": {
+      "status": "PASS",
+      "reason": "Clean point-in-time temporal structure.",
+      "contemporaneous_corr": 0.1471,
+      "lead_correlations": {
+        "-1d": 0.1522,
+        "-2d": 0.1514,
+        "-3d": 0.16,
+        "-4d": 0.1377,
+        "-5d": 0.1407
+      },
+      "lag_correlations": {
+        "+1d": 0.1509,
+        "+2d": 0.1486,
+        "+3d": 0.1537,
+        "+4d": 0.1585,
+        "+5d": 0.1662
+      },
+      "max_lead_corr": 0.16,
+      "max_lag_corr": 0.1662,
+      "leakage_detected": false
+    },
+    "hdd_anomaly": {
+      "status": "PASS",
+      "reason": "Clean point-in-time temporal structure.",
+      "contemporaneous_corr": 0.0085,
+      "lead_correlations": {
+        "-1d": -0.0523,
+        "-2d": -0.0692,
+        "-3d": -0.0292,
+        "-4d": 0.0046,
+        "-5d": -0.1369
+      },
+      "lag_correlations": {
+        "+1d": -0.0034,
+        "+2d": -0.0458,
+        "+3d": -0.1271,
+        "+4d": -0.062,
+        "+5d": -0.0986
+      },
+      "max_lead_corr": 0.1369,
+      "max_lag_corr": 0.1271,
+      "leakage_detected": false
+    },
+    "hdd_anomaly_5d_rolling": {
+      "status": "PASS",
+      "reason": "Clean point-in-time temporal structure.",
+      "contemporaneous_corr": -0.0574,
+      "lead_correlations": {
+        "-1d": -0.0568,
+        "-2d": -0.0416,
+        "-3d": -0.0479,
+        "-4d": -0.0271,
+        "-5d": -0.0629
+      },
+      "lag_correlations": {
+        "+1d": -0.0836,
+        "+2d": -0.0779,
+        "+3d": -0.1004,
+        "+4d": -0.1039,
+        "+5d": -0.1214
+      },
+      "max_lead_corr": 0.0629,
+      "max_lag_corr": 0.1214,
+      "leakage_detected": false
+    },
+    "hard_freeze_warning_flag": {
       "status": "PASS",
       "reason": "Clean point-in-time temporal structure.",
       "contemporaneous_corr": 0.0,
@@ -895,7 +1907,7 @@
       "max_lag_corr": 0.0,
       "leakage_detected": false
     },
-    "cdd_5d_rolling": {
+    "hard_freeze_consecutive_days": {
       "status": "PASS",
       "reason": "Clean point-in-time temporal structure.",
       "contemporaneous_corr": 0.0,
@@ -920,444 +1932,884 @@
     "cot_rbob_net_speculative": {
       "status": "PASS",
       "reason": "Clean point-in-time temporal structure.",
-      "contemporaneous_corr": 0.0,
+      "contemporaneous_corr": 0.1332,
       "lead_correlations": {
-        "-1d": 0.0,
-        "-2d": 0.0,
-        "-3d": 0.0,
-        "-4d": 0.0,
-        "-5d": 0.0
+        "-1d": 0.1478,
+        "-2d": 0.1271,
+        "-3d": 0.1167,
+        "-4d": 0.1024,
+        "-5d": 0.138
       },
       "lag_correlations": {
-        "+1d": 0.0,
-        "+2d": 0.0,
-        "+3d": 0.0,
-        "+4d": 0.0,
-        "+5d": 0.0
+        "+1d": 0.124,
+        "+2d": 0.1028,
+        "+3d": 0.1201,
+        "+4d": 0.1342,
+        "+5d": 0.1671
       },
-      "max_lead_corr": 0.0,
-      "max_lag_corr": 0.0,
+      "max_lead_corr": 0.1478,
+      "max_lag_corr": 0.1671,
       "leakage_detected": false
     },
     "cot_rbob_zscore_3y": {
       "status": "PASS",
       "reason": "Clean point-in-time temporal structure.",
-      "contemporaneous_corr": 0.0,
+      "contemporaneous_corr": 0.1323,
       "lead_correlations": {
-        "-1d": 0.0,
-        "-2d": 0.0,
-        "-3d": 0.0,
-        "-4d": 0.0,
-        "-5d": 0.0
+        "-1d": 0.148,
+        "-2d": 0.1261,
+        "-3d": 0.1145,
+        "-4d": 0.1002,
+        "-5d": 0.1378
       },
       "lag_correlations": {
-        "+1d": 0.0,
-        "+2d": 0.0,
-        "+3d": 0.0,
-        "+4d": 0.0,
-        "+5d": 0.0
+        "+1d": 0.1223,
+        "+2d": 0.1008,
+        "+3d": 0.119,
+        "+4d": 0.1335,
+        "+5d": 0.1672
       },
-      "max_lead_corr": 0.0,
-      "max_lag_corr": 0.0,
+      "max_lead_corr": 0.148,
+      "max_lag_corr": 0.1672,
       "leakage_detected": false
     },
     "cot_commercial_hedger_ratio": {
       "status": "PASS",
       "reason": "Clean point-in-time temporal structure.",
-      "contemporaneous_corr": 0.0,
+      "contemporaneous_corr": -0.1033,
       "lead_correlations": {
-        "-1d": 0.0,
-        "-2d": 0.0,
-        "-3d": 0.0,
-        "-4d": 0.0,
-        "-5d": 0.0
+        "-1d": -0.0707,
+        "-2d": -0.1135,
+        "-3d": -0.1784,
+        "-4d": -0.1616,
+        "-5d": -0.0996
       },
       "lag_correlations": {
-        "+1d": 0.0,
-        "+2d": 0.0,
-        "+3d": 0.0,
-        "+4d": 0.0,
-        "+5d": 0.0
+        "+1d": -0.1255,
+        "+2d": -0.1542,
+        "+3d": -0.1073,
+        "+4d": -0.0792,
+        "+5d": -0.0281
       },
-      "max_lead_corr": 0.0,
-      "max_lag_corr": 0.0,
+      "max_lead_corr": 0.1784,
+      "max_lag_corr": 0.1542,
       "leakage_detected": false
     },
     "cot_net_position_delta_1w": {
       "status": "PASS",
       "reason": "Clean point-in-time temporal structure.",
-      "contemporaneous_corr": 0.0,
+      "contemporaneous_corr": -0.0642,
       "lead_correlations": {
-        "-1d": 0.0,
-        "-2d": 0.0,
-        "-3d": 0.0,
-        "-4d": 0.0,
-        "-5d": 0.0
+        "-1d": -0.0145,
+        "-2d": -0.0761,
+        "-3d": -0.1271,
+        "-4d": -0.1234,
+        "-5d": -0.0304
       },
       "lag_correlations": {
-        "+1d": 0.0,
-        "+2d": 0.0,
-        "+3d": 0.0,
-        "+4d": 0.0,
-        "+5d": 0.0
+        "+1d": -0.105,
+        "+2d": -0.1321,
+        "+3d": -0.0731,
+        "+4d": -0.048,
+        "+5d": -0.0022
       },
-      "max_lead_corr": 0.0,
-      "max_lag_corr": 0.0,
+      "max_lead_corr": 0.1271,
+      "max_lag_corr": 0.1321,
       "leakage_detected": false
     },
     "ferc_colonial_line1_tariff_per_bbl": {
       "status": "PASS",
       "reason": "Clean point-in-time temporal structure.",
-      "contemporaneous_corr": 0.0,
+      "contemporaneous_corr": 0.0324,
       "lead_correlations": {
-        "-1d": 0.0,
-        "-2d": 0.0,
-        "-3d": 0.0,
-        "-4d": 0.0,
-        "-5d": 0.0
+        "-1d": 0.124,
+        "-2d": 0.026,
+        "-3d": 0.0515,
+        "-4d": 0.145,
+        "-5d": -0.0839
       },
       "lag_correlations": {
-        "+1d": 0.0,
-        "+2d": 0.0,
-        "+3d": 0.0,
-        "+4d": 0.0,
-        "+5d": 0.0
+        "+1d": -0.017,
+        "+2d": 0.0326,
+        "+3d": 0.0357,
+        "+4d": 0.0038,
+        "+5d": -0.0404
       },
-      "max_lead_corr": 0.0,
-      "max_lag_corr": 0.0,
+      "max_lead_corr": 0.145,
+      "max_lag_corr": 0.0404,
       "leakage_detected": false
     },
     "ferc_plantation_tariff_per_bbl": {
       "status": "PASS",
       "reason": "Clean point-in-time temporal structure.",
-      "contemporaneous_corr": 0.0,
+      "contemporaneous_corr": 0.0324,
       "lead_correlations": {
-        "-1d": 0.0,
-        "-2d": 0.0,
-        "-3d": 0.0,
-        "-4d": 0.0,
-        "-5d": 0.0
+        "-1d": 0.124,
+        "-2d": 0.026,
+        "-3d": 0.0515,
+        "-4d": 0.145,
+        "-5d": -0.0839
       },
       "lag_correlations": {
-        "+1d": 0.0,
-        "+2d": 0.0,
-        "+3d": 0.0,
-        "+4d": 0.0,
-        "+5d": 0.0
+        "+1d": -0.017,
+        "+2d": 0.0326,
+        "+3d": 0.0357,
+        "+4d": 0.0038,
+        "+5d": -0.0403
       },
-      "max_lead_corr": 0.0,
-      "max_lag_corr": 0.0,
+      "max_lead_corr": 0.145,
+      "max_lag_corr": 0.0403,
       "leakage_detected": false
     },
     "ferc_explorer_tariff_per_bbl": {
       "status": "PASS",
       "reason": "Clean point-in-time temporal structure.",
-      "contemporaneous_corr": 0.0,
+      "contemporaneous_corr": 0.0324,
       "lead_correlations": {
-        "-1d": 0.0,
-        "-2d": 0.0,
-        "-3d": 0.0,
-        "-4d": 0.0,
-        "-5d": 0.0
+        "-1d": 0.124,
+        "-2d": 0.026,
+        "-3d": 0.0515,
+        "-4d": 0.145,
+        "-5d": -0.0839
       },
       "lag_correlations": {
-        "+1d": 0.0,
-        "+2d": 0.0,
-        "+3d": 0.0,
-        "+4d": 0.0,
-        "+5d": 0.0
+        "+1d": -0.017,
+        "+2d": 0.0326,
+        "+3d": 0.0357,
+        "+4d": 0.0038,
+        "+5d": -0.0403
       },
-      "max_lead_corr": 0.0,
-      "max_lag_corr": 0.0,
+      "max_lead_corr": 0.145,
+      "max_lag_corr": 0.0403,
       "leakage_detected": false
     },
     "ferc_pipeline_tariff_index_5d": {
       "status": "PASS",
       "reason": "Clean point-in-time temporal structure.",
-      "contemporaneous_corr": 0.0,
+      "contemporaneous_corr": 0.0324,
       "lead_correlations": {
-        "-1d": 0.0,
-        "-2d": 0.0,
-        "-3d": 0.0,
-        "-4d": 0.0,
-        "-5d": 0.0
+        "-1d": 0.124,
+        "-2d": 0.026,
+        "-3d": 0.0515,
+        "-4d": 0.145,
+        "-5d": -0.0839
       },
       "lag_correlations": {
-        "+1d": 0.0,
-        "+2d": 0.0,
-        "+3d": 0.0,
-        "+4d": 0.0,
-        "+5d": 0.0
+        "+1d": -0.017,
+        "+2d": 0.0326,
+        "+3d": 0.0357,
+        "+4d": 0.0038,
+        "+5d": -0.0404
       },
-      "max_lead_corr": 0.0,
-      "max_lag_corr": 0.0,
+      "max_lead_corr": 0.145,
+      "max_lag_corr": 0.0404,
       "leakage_detected": false
     },
     "usgs_hydrological_barge_bottleneck_index": {
       "status": "PASS",
       "reason": "Clean point-in-time temporal structure.",
-      "contemporaneous_corr": 0.0,
+      "contemporaneous_corr": 0.1086,
       "lead_correlations": {
-        "-1d": 0.0,
-        "-2d": 0.0,
-        "-3d": 0.0,
-        "-4d": 0.0,
-        "-5d": 0.0
+        "-1d": 0.0468,
+        "-2d": 0.0526,
+        "-3d": 0.1447,
+        "-4d": 0.085,
+        "-5d": 0.0439
       },
       "lag_correlations": {
-        "+1d": 0.0,
-        "+2d": 0.0,
-        "+3d": 0.0,
-        "+4d": 0.0,
-        "+5d": 0.0
+        "+1d": 0.1175,
+        "+2d": 0.1453,
+        "+3d": 0.1487,
+        "+4d": 0.1085,
+        "+5d": 0.0975
       },
-      "max_lead_corr": 0.0,
-      "max_lag_corr": 0.0,
+      "max_lead_corr": 0.1447,
+      "max_lag_corr": 0.1487,
       "leakage_detected": false
     },
     "usgs_gulf_marine_departure_risk_index": {
       "status": "PASS",
       "reason": "Clean point-in-time temporal structure.",
-      "contemporaneous_corr": 0.0,
+      "contemporaneous_corr": 0.076,
       "lead_correlations": {
-        "-1d": 0.0,
-        "-2d": 0.0,
-        "-3d": 0.0,
-        "-4d": 0.0,
-        "-5d": 0.0
+        "-1d": -0.0068,
+        "-2d": 0.0124,
+        "-3d": 0.1476,
+        "-4d": 0.073,
+        "-5d": -0.0029
       },
       "lag_correlations": {
-        "+1d": 0.0,
-        "+2d": 0.0,
-        "+3d": 0.0,
-        "+4d": 0.0,
-        "+5d": 0.0
+        "+1d": 0.0865,
+        "+2d": 0.1218,
+        "+3d": 0.1272,
+        "+4d": 0.07,
+        "+5d": 0.0535
       },
-      "max_lead_corr": 0.0,
-      "max_lag_corr": 0.0,
+      "max_lead_corr": 0.1476,
+      "max_lag_corr": 0.1272,
       "leakage_detected": false
     },
     "usgs_carquinez_berthing_risk_index": {
       "status": "PASS",
       "reason": "Clean point-in-time temporal structure.",
-      "contemporaneous_corr": 0.0,
+      "contemporaneous_corr": 0.0418,
       "lead_correlations": {
-        "-1d": 0.0,
-        "-2d": 0.0,
-        "-3d": 0.0,
-        "-4d": 0.0,
-        "-5d": 0.0
+        "-1d": -0.1949,
+        "-2d": 0.0335,
+        "-3d": -0.2004,
+        "-4d": -0.1091,
+        "-5d": -0.0193
       },
       "lag_correlations": {
-        "+1d": 0.0,
-        "+2d": 0.0,
-        "+3d": 0.0,
-        "+4d": 0.0,
-        "+5d": 0.0
+        "+1d": -0.1103,
+        "+2d": -0.135,
+        "+3d": -0.0681,
+        "+4d": -0.1961,
+        "+5d": -0.1521
       },
-      "max_lead_corr": 0.0,
-      "max_lag_corr": 0.0,
+      "max_lead_corr": 0.2004,
+      "max_lag_corr": 0.1961,
       "leakage_detected": false
     },
     "usgs_delaware_refinery_thermal_index": {
       "status": "PASS",
       "reason": "Clean point-in-time temporal structure.",
-      "contemporaneous_corr": 0.0,
+      "contemporaneous_corr": 0.1144,
       "lead_correlations": {
-        "-1d": 0.0,
-        "-2d": 0.0,
-        "-3d": 0.0,
-        "-4d": 0.0,
-        "-5d": 0.0
+        "-1d": 0.1118,
+        "-2d": 0.1154,
+        "-3d": 0.1165,
+        "-4d": 0.0926,
+        "-5d": 0.1006
       },
       "lag_correlations": {
-        "+1d": 0.0,
-        "+2d": 0.0,
-        "+3d": 0.0,
-        "+4d": 0.0,
-        "+5d": 0.0
+        "+1d": 0.1084,
+        "+2d": 0.1063,
+        "+3d": 0.1158,
+        "+4d": 0.1136,
+        "+5d": 0.1065
       },
-      "max_lead_corr": 0.0,
-      "max_lag_corr": 0.0,
+      "max_lead_corr": 0.1165,
+      "max_lag_corr": 0.1158,
       "leakage_detected": false
     },
     "usgs_bay_area_seismic_risk_index": {
       "status": "PASS",
       "reason": "Clean point-in-time temporal structure.",
-      "contemporaneous_corr": 0.0,
+      "contemporaneous_corr": 0.1596,
       "lead_correlations": {
-        "-1d": 0.0,
-        "-2d": 0.0,
-        "-3d": 0.0,
-        "-4d": 0.0,
-        "-5d": 0.0
+        "-1d": 0.1016,
+        "-2d": 0.099,
+        "-3d": 0.1466,
+        "-4d": 0.1,
+        "-5d": 0.1153
       },
       "lag_correlations": {
-        "+1d": 0.0,
-        "+2d": 0.0,
-        "+3d": 0.0,
-        "+4d": 0.0,
-        "+5d": 0.0
+        "+1d": 0.173,
+        "+2d": 0.1666,
+        "+3d": 0.1721,
+        "+4d": 0.1539,
+        "+5d": 0.1562
       },
-      "max_lead_corr": 0.0,
-      "max_lag_corr": 0.0,
+      "max_lead_corr": 0.1466,
+      "max_lag_corr": 0.173,
       "leakage_detected": false
     },
     "usgs_cushing_seismic_risk_index": {
       "status": "PASS",
       "reason": "Clean point-in-time temporal structure.",
-      "contemporaneous_corr": 0.0,
+      "contemporaneous_corr": 0.1596,
       "lead_correlations": {
-        "-1d": 0.0,
-        "-2d": 0.0,
-        "-3d": 0.0,
-        "-4d": 0.0,
-        "-5d": 0.0
+        "-1d": 0.1016,
+        "-2d": 0.099,
+        "-3d": 0.1466,
+        "-4d": 0.1,
+        "-5d": 0.1153
       },
       "lag_correlations": {
-        "+1d": 0.0,
-        "+2d": 0.0,
-        "+3d": 0.0,
-        "+4d": 0.0,
-        "+5d": 0.0
+        "+1d": 0.173,
+        "+2d": 0.1666,
+        "+3d": 0.1721,
+        "+4d": 0.1539,
+        "+5d": 0.1562
       },
-      "max_lead_corr": 0.0,
-      "max_lag_corr": 0.0,
+      "max_lead_corr": 0.1466,
+      "max_lag_corr": 0.173,
       "leakage_detected": false
     },
     "usgs_composite_seismic_risk_index": {
       "status": "PASS",
       "reason": "Clean point-in-time temporal structure.",
-      "contemporaneous_corr": 0.0,
+      "contemporaneous_corr": 0.1596,
       "lead_correlations": {
-        "-1d": 0.0,
-        "-2d": 0.0,
-        "-3d": 0.0,
-        "-4d": 0.0,
-        "-5d": 0.0
+        "-1d": 0.1016,
+        "-2d": 0.099,
+        "-3d": 0.1466,
+        "-4d": 0.1,
+        "-5d": 0.1153
       },
       "lag_correlations": {
-        "+1d": 0.0,
-        "+2d": 0.0,
-        "+3d": 0.0,
-        "+4d": 0.0,
-        "+5d": 0.0
+        "+1d": 0.173,
+        "+2d": 0.1666,
+        "+3d": 0.1721,
+        "+4d": 0.1539,
+        "+5d": 0.1562
       },
-      "max_lead_corr": 0.0,
-      "max_lag_corr": 0.0,
+      "max_lead_corr": 0.1466,
+      "max_lag_corr": 0.173,
       "leakage_detected": false
     },
     "aqi_bay_area_outage_risk_index": {
       "status": "PASS",
       "reason": "Clean point-in-time temporal structure.",
-      "contemporaneous_corr": 0.0,
+      "contemporaneous_corr": 0.1296,
       "lead_correlations": {
-        "-1d": 0.0,
-        "-2d": 0.0,
-        "-3d": 0.0,
-        "-4d": 0.0,
-        "-5d": 0.0
+        "-1d": 0.1424,
+        "-2d": 0.1511,
+        "-3d": 0.2,
+        "-4d": 0.1672,
+        "-5d": 0.1507
       },
       "lag_correlations": {
-        "+1d": 0.0,
-        "+2d": 0.0,
-        "+3d": 0.0,
-        "+4d": 0.0,
-        "+5d": 0.0
+        "+1d": 0.1793,
+        "+2d": 0.1733,
+        "+3d": 0.1518,
+        "+4d": 0.1353,
+        "+5d": 0.1313
       },
-      "max_lead_corr": 0.0,
-      "max_lag_corr": 0.0,
+      "max_lead_corr": 0.2,
+      "max_lag_corr": 0.1793,
       "leakage_detected": false
     },
     "aqi_tulsa_outage_risk_index": {
       "status": "PASS",
       "reason": "Clean point-in-time temporal structure.",
-      "contemporaneous_corr": 0.0,
+      "contemporaneous_corr": 0.1296,
       "lead_correlations": {
-        "-1d": 0.0,
-        "-2d": 0.0,
-        "-3d": 0.0,
-        "-4d": 0.0,
-        "-5d": 0.0
+        "-1d": 0.1424,
+        "-2d": 0.1511,
+        "-3d": 0.2,
+        "-4d": 0.1672,
+        "-5d": 0.1507
       },
       "lag_correlations": {
-        "+1d": 0.0,
-        "+2d": 0.0,
-        "+3d": 0.0,
-        "+4d": 0.0,
-        "+5d": 0.0
+        "+1d": 0.1793,
+        "+2d": 0.1733,
+        "+3d": 0.1518,
+        "+4d": 0.1353,
+        "+5d": 0.1313
       },
-      "max_lead_corr": 0.0,
-      "max_lag_corr": 0.0,
+      "max_lead_corr": 0.2,
+      "max_lag_corr": 0.1793,
       "leakage_detected": false
     },
     "aqi_delaware_outage_risk_index": {
       "status": "PASS",
       "reason": "Clean point-in-time temporal structure.",
-      "contemporaneous_corr": 0.0,
+      "contemporaneous_corr": 0.1269,
       "lead_correlations": {
-        "-1d": 0.0,
-        "-2d": 0.0,
-        "-3d": 0.0,
-        "-4d": 0.0,
-        "-5d": 0.0
+        "-1d": 0.1409,
+        "-2d": 0.1496,
+        "-3d": 0.2017,
+        "-4d": 0.1678,
+        "-5d": 0.1503
       },
       "lag_correlations": {
-        "+1d": 0.0,
-        "+2d": 0.0,
-        "+3d": 0.0,
-        "+4d": 0.0,
-        "+5d": 0.0
+        "+1d": 0.1789,
+        "+2d": 0.1731,
+        "+3d": 0.152,
+        "+4d": 0.1346,
+        "+5d": 0.1304
       },
-      "max_lead_corr": 0.0,
-      "max_lag_corr": 0.0,
+      "max_lead_corr": 0.2017,
+      "max_lag_corr": 0.1789,
       "leakage_detected": false
     },
     "aqi_catlettsburg_outage_risk_index": {
       "status": "PASS",
       "reason": "Clean point-in-time temporal structure.",
-      "contemporaneous_corr": 0.0,
+      "contemporaneous_corr": 0.1262,
       "lead_correlations": {
-        "-1d": 0.0,
-        "-2d": 0.0,
-        "-3d": 0.0,
-        "-4d": 0.0,
-        "-5d": 0.0
+        "-1d": 0.1405,
+        "-2d": 0.1492,
+        "-3d": 0.2022,
+        "-4d": 0.1679,
+        "-5d": 0.1502
       },
       "lag_correlations": {
-        "+1d": 0.0,
-        "+2d": 0.0,
-        "+3d": 0.0,
-        "+4d": 0.0,
-        "+5d": 0.0
+        "+1d": 0.1788,
+        "+2d": 0.173,
+        "+3d": 0.152,
+        "+4d": 0.1344,
+        "+5d": 0.1301
       },
-      "max_lead_corr": 0.0,
-      "max_lag_corr": 0.0,
+      "max_lead_corr": 0.2022,
+      "max_lag_corr": 0.1788,
       "leakage_detected": false
     },
     "aqi_composite_outage_risk_index": {
       "status": "PASS",
       "reason": "Clean point-in-time temporal structure.",
-      "contemporaneous_corr": 0.0,
+      "contemporaneous_corr": 0.1287,
       "lead_correlations": {
-        "-1d": 0.0,
-        "-2d": 0.0,
-        "-3d": 0.0,
-        "-4d": 0.0,
-        "-5d": 0.0
+        "-1d": 0.1419,
+        "-2d": 0.1506,
+        "-3d": 0.2006,
+        "-4d": 0.1674,
+        "-5d": 0.1506
       },
       "lag_correlations": {
-        "+1d": 0.0,
-        "+2d": 0.0,
-        "+3d": 0.0,
-        "+4d": 0.0,
-        "+5d": 0.0
+        "+1d": 0.1792,
+        "+2d": 0.1732,
+        "+3d": 0.1519,
+        "+4d": 0.135,
+        "+5d": 0.131
       },
-      "max_lead_corr": 0.0,
-      "max_lag_corr": 0.0,
+      "max_lead_corr": 0.2006,
+      "max_lag_corr": 0.1792,
       "leakage_detected": false
     },
     "aqi_ozone_action_day_count": {
+      "status": "PASS",
+      "reason": "Clean point-in-time temporal structure.",
+      "contemporaneous_corr": 0.164,
+      "lead_correlations": {
+        "-1d": 0.1613,
+        "-2d": 0.1696,
+        "-3d": 0.1741,
+        "-4d": 0.1572,
+        "-5d": 0.155
+      },
+      "lag_correlations": {
+        "+1d": 0.183,
+        "+2d": 0.1749,
+        "+3d": 0.1476,
+        "+4d": 0.143,
+        "+5d": 0.142
+      },
+      "max_lead_corr": 0.1741,
+      "max_lag_corr": 0.183,
+      "leakage_detected": false
+    },
+    "aqi_max_rvp_surcharge_per_gal": {
+      "status": "PASS",
+      "reason": "Clean point-in-time temporal structure.",
+      "contemporaneous_corr": 0.1657,
+      "lead_correlations": {
+        "-1d": 0.1782,
+        "-2d": 0.182,
+        "-3d": 0.169,
+        "-4d": 0.1526,
+        "-5d": 0.187
+      },
+      "lag_correlations": {
+        "+1d": 0.1668,
+        "+2d": 0.1686,
+        "+3d": 0.1482,
+        "+4d": 0.1532,
+        "+5d": 0.1468
+      },
+      "max_lead_corr": 0.187,
+      "max_lag_corr": 0.1686,
+      "leakage_detected": false
+    },
+    "cec_carbob_stocks_thousand_barrels": {
+      "status": "PASS",
+      "reason": "Clean point-in-time temporal structure.",
+      "contemporaneous_corr": -0.1363,
+      "lead_correlations": {
+        "-1d": -0.1467,
+        "-2d": -0.1575,
+        "-3d": -0.177,
+        "-4d": -0.1444,
+        "-5d": -0.1339
+      },
+      "lag_correlations": {
+        "+1d": -0.158,
+        "+2d": -0.1904,
+        "+3d": -0.1985,
+        "+4d": -0.1369,
+        "+5d": -0.1286
+      },
+      "max_lead_corr": 0.177,
+      "max_lag_corr": 0.1985,
+      "leakage_detected": false
+    },
+    "norcal_refinery_utilization_pct": {
+      "status": "PASS",
+      "reason": "Clean point-in-time temporal structure.",
+      "contemporaneous_corr": 0.1513,
+      "lead_correlations": {
+        "-1d": 0.1536,
+        "-2d": 0.1513,
+        "-3d": 0.1639,
+        "-4d": 0.1466,
+        "-5d": 0.1507
+      },
+      "lag_correlations": {
+        "+1d": 0.1511,
+        "+2d": 0.1457,
+        "+3d": 0.1509,
+        "+4d": 0.1528,
+        "+5d": 0.1655
+      },
+      "max_lead_corr": 0.1639,
+      "max_lag_corr": 0.1655,
+      "leakage_detected": false
+    },
+    "socal_refinery_utilization_pct": {
+      "status": "PASS",
+      "reason": "Clean point-in-time temporal structure.",
+      "contemporaneous_corr": 0.1513,
+      "lead_correlations": {
+        "-1d": 0.1536,
+        "-2d": 0.1513,
+        "-3d": 0.1639,
+        "-4d": 0.1466,
+        "-5d": 0.1507
+      },
+      "lag_correlations": {
+        "+1d": 0.1511,
+        "+2d": 0.1457,
+        "+3d": 0.1509,
+        "+4d": 0.1528,
+        "+5d": 0.1655
+      },
+      "max_lead_corr": 0.1639,
+      "max_lag_corr": 0.1655,
+      "leakage_detected": false
+    },
+    "statewide_refinery_utilization_pct": {
+      "status": "PASS",
+      "reason": "Clean point-in-time temporal structure.",
+      "contemporaneous_corr": 0.1513,
+      "lead_correlations": {
+        "-1d": 0.1536,
+        "-2d": 0.1513,
+        "-3d": 0.1639,
+        "-4d": 0.1466,
+        "-5d": 0.1507
+      },
+      "lag_correlations": {
+        "+1d": 0.1511,
+        "+2d": 0.1457,
+        "+3d": 0.1509,
+        "+4d": 0.1528,
+        "+5d": 0.1655
+      },
+      "max_lead_corr": 0.1639,
+      "max_lag_corr": 0.1655,
+      "leakage_detected": false
+    },
+    "eia_gasoline_stocks_us_total": {
+      "status": "PASS",
+      "reason": "Clean point-in-time temporal structure.",
+      "contemporaneous_corr": -0.1593,
+      "lead_correlations": {
+        "-1d": -0.1636,
+        "-2d": -0.1618,
+        "-3d": -0.1833,
+        "-4d": -0.162,
+        "-5d": -0.1748
+      },
+      "lag_correlations": {
+        "+1d": -0.1512,
+        "+2d": -0.1566,
+        "+3d": -0.1568,
+        "+4d": -0.1548,
+        "+5d": -0.1512
+      },
+      "max_lead_corr": 0.1833,
+      "max_lag_corr": 0.1568,
+      "leakage_detected": false
+    },
+    "eia_refinery_utilization_us_total": {
+      "status": "PASS",
+      "reason": "Clean point-in-time temporal structure.",
+      "contemporaneous_corr": 0.1533,
+      "lead_correlations": {
+        "-1d": 0.1547,
+        "-2d": 0.1515,
+        "-3d": 0.1644,
+        "-4d": 0.1481,
+        "-5d": 0.1547
+      },
+      "lag_correlations": {
+        "+1d": 0.1508,
+        "+2d": 0.1424,
+        "+3d": 0.1466,
+        "+4d": 0.1536,
+        "+5d": 0.1672
+      },
+      "max_lead_corr": 0.1644,
+      "max_lag_corr": 0.1672,
+      "leakage_detected": false
+    },
+    "eia_refinery_net_production_padd1": {
+      "status": "PASS",
+      "reason": "Clean point-in-time temporal structure.",
+      "contemporaneous_corr": 0.1533,
+      "lead_correlations": {
+        "-1d": 0.1547,
+        "-2d": 0.1515,
+        "-3d": 0.1644,
+        "-4d": 0.1481,
+        "-5d": 0.1547
+      },
+      "lag_correlations": {
+        "+1d": 0.1508,
+        "+2d": 0.1424,
+        "+3d": 0.1466,
+        "+4d": 0.1536,
+        "+5d": 0.1672
+      },
+      "max_lead_corr": 0.1644,
+      "max_lag_corr": 0.1672,
+      "leakage_detected": false
+    },
+    "eia_refinery_net_production_padd3": {
+      "status": "PASS",
+      "reason": "Clean point-in-time temporal structure.",
+      "contemporaneous_corr": 0.1533,
+      "lead_correlations": {
+        "-1d": 0.1547,
+        "-2d": 0.1515,
+        "-3d": 0.1644,
+        "-4d": 0.1481,
+        "-5d": 0.1547
+      },
+      "lag_correlations": {
+        "+1d": 0.1508,
+        "+2d": 0.1424,
+        "+3d": 0.1466,
+        "+4d": 0.1536,
+        "+5d": 0.1672
+      },
+      "max_lead_corr": 0.1644,
+      "max_lag_corr": 0.1672,
+      "leakage_detected": false
+    },
+    "eia_pipeline_movements_padd3_to_padd1": {
+      "status": "PASS",
+      "reason": "Clean point-in-time temporal structure.",
+      "contemporaneous_corr": 0.1533,
+      "lead_correlations": {
+        "-1d": 0.1547,
+        "-2d": 0.1515,
+        "-3d": 0.1644,
+        "-4d": 0.1481,
+        "-5d": 0.1547
+      },
+      "lag_correlations": {
+        "+1d": 0.1508,
+        "+2d": 0.1424,
+        "+3d": 0.1466,
+        "+4d": 0.1536,
+        "+5d": 0.1672
+      },
+      "max_lead_corr": 0.1644,
+      "max_lag_corr": 0.1672,
+      "leakage_detected": false
+    },
+    "usda_ethanol_rack_price": {
+      "status": "PASS",
+      "reason": "Clean point-in-time temporal structure.",
+      "contemporaneous_corr": 0.1154,
+      "lead_correlations": {
+        "-1d": 0.0949,
+        "-2d": 0.1373,
+        "-3d": 0.1562,
+        "-4d": 0.066,
+        "-5d": 0.1696
+      },
+      "lag_correlations": {
+        "+1d": 0.1446,
+        "+2d": 0.152,
+        "+3d": 0.1653,
+        "+4d": 0.1245,
+        "+5d": 0.1514
+      },
+      "max_lead_corr": 0.1696,
+      "max_lag_corr": 0.1653,
+      "leakage_detected": false
+    },
+    "usda_rin_d6_credit_value": {
+      "status": "PASS",
+      "reason": "Clean point-in-time temporal structure.",
+      "contemporaneous_corr": 0.0505,
+      "lead_correlations": {
+        "-1d": 0.0695,
+        "-2d": 0.1064,
+        "-3d": 0.161,
+        "-4d": 0.0266,
+        "-5d": 0.113
+      },
+      "lag_correlations": {
+        "+1d": 0.0892,
+        "+2d": 0.1607,
+        "+3d": 0.189,
+        "+4d": 0.0451,
+        "+5d": 0.0561
+      },
+      "max_lead_corr": 0.161,
+      "max_lag_corr": 0.189,
+      "leakage_detected": false
+    },
+    "usda_e10_blendstock_offset": {
+      "status": "PASS",
+      "reason": "Clean point-in-time temporal structure.",
+      "contemporaneous_corr": -0.1431,
+      "lead_correlations": {
+        "-1d": -0.1558,
+        "-2d": -0.2038,
+        "-3d": -0.2084,
+        "-4d": -0.0625,
+        "-5d": -0.1543
+      },
+      "lag_correlations": {
+        "+1d": 0.0985,
+        "+2d": -0.0007,
+        "+3d": -0.019,
+        "+4d": 0.1038,
+        "+5d": 0.0799
+      },
+      "max_lead_corr": 0.2084,
+      "max_lag_corr": 0.1038,
+      "leakage_detected": false
+    },
+    "rvp_max_allowable_psi": {
+      "status": "PASS",
+      "reason": "Clean point-in-time temporal structure.",
+      "contemporaneous_corr": -0.1535,
+      "lead_correlations": {
+        "-1d": -0.1272,
+        "-2d": -0.1238,
+        "-3d": -0.1463,
+        "-4d": -0.0996,
+        "-5d": -0.1086
+      },
+      "lag_correlations": {
+        "+1d": -0.1583,
+        "+2d": -0.1568,
+        "+3d": -0.1625,
+        "+4d": -0.1585,
+        "+5d": -0.1726
+      },
+      "max_lead_corr": 0.1463,
+      "max_lag_corr": 0.1726,
+      "leakage_detected": false
+    },
+    "rvp_is_summer_active": {
+      "status": "PASS",
+      "reason": "Clean point-in-time temporal structure.",
+      "contemporaneous_corr": 0.1535,
+      "lead_correlations": {
+        "-1d": 0.1272,
+        "-2d": 0.1238,
+        "-3d": 0.1463,
+        "-4d": 0.0996,
+        "-5d": 0.1086
+      },
+      "lag_correlations": {
+        "+1d": 0.1583,
+        "+2d": 0.1568,
+        "+3d": 0.1625,
+        "+4d": 0.1585,
+        "+5d": 0.1726
+      },
+      "max_lead_corr": 0.1463,
+      "max_lag_corr": 0.1726,
+      "leakage_detected": false
+    },
+    "rvp_summer_transition_days_remaining": {
+      "status": "PASS",
+      "reason": "Clean point-in-time temporal structure.",
+      "contemporaneous_corr": -0.1434,
+      "lead_correlations": {
+        "-1d": -0.1119,
+        "-2d": -0.1083,
+        "-3d": -0.13,
+        "-4d": -0.081,
+        "-5d": -0.0887
+      },
+      "lag_correlations": {
+        "+1d": -0.1506,
+        "+2d": -0.1503,
+        "+3d": -0.1569,
+        "+4d": -0.1514,
+        "+5d": -0.1663
+      },
+      "max_lead_corr": 0.13,
+      "max_lag_corr": 0.1663,
+      "leakage_detected": false
+    },
+    "rvp_terminal_deadline_days_remaining": {
+      "status": "PASS",
+      "reason": "Clean point-in-time temporal structure.",
+      "contemporaneous_corr": -0.1416,
+      "lead_correlations": {
+        "-1d": -0.1093,
+        "-2d": -0.1056,
+        "-3d": -0.1272,
+        "-4d": -0.0779,
+        "-5d": -0.0854
+      },
+      "lag_correlations": {
+        "+1d": -0.1492,
+        "+2d": -0.149,
+        "+3d": -0.1558,
+        "+4d": -0.1501,
+        "+5d": -0.1652
+      },
+      "max_lead_corr": 0.1272,
+      "max_lag_corr": 0.1652,
+      "leakage_detected": false
+    },
+    "rvp_spring_ramp_factor": {
+      "status": "PASS",
+      "reason": "Clean point-in-time temporal structure.",
+      "contemporaneous_corr": 0.1535,
+      "lead_correlations": {
+        "-1d": 0.1272,
+        "-2d": 0.1238,
+        "-3d": 0.1463,
+        "-4d": 0.0996,
+        "-5d": 0.1086
+      },
+      "lag_correlations": {
+        "+1d": 0.1583,
+        "+2d": 0.1568,
+        "+3d": 0.1625,
+        "+4d": 0.1585,
+        "+5d": 0.1726
+      },
+      "max_lead_corr": 0.1463,
+      "max_lag_corr": 0.1726,
+      "leakage_detected": false
+    },
+    "rvp_seasonal_compliance_premium": {
+      "status": "PASS",
+      "reason": "Clean point-in-time temporal structure.",
+      "contemporaneous_corr": 0.1535,
+      "lead_correlations": {
+        "-1d": 0.1272,
+        "-2d": 0.1238,
+        "-3d": 0.1463,
+        "-4d": 0.0996,
+        "-5d": 0.1086
+      },
+      "lag_correlations": {
+        "+1d": 0.1583,
+        "+2d": 0.1568,
+        "+3d": 0.1625,
+        "+4d": 0.1585,
+        "+5d": 0.1726
+      },
+      "max_lead_corr": 0.1463,
+      "max_lag_corr": 0.1726,
+      "leakage_detected": false
+    },
+    "rvp_emergency_waiver_active": {
       "status": "PASS",
       "reason": "Clean point-in-time temporal structure.",
       "contemporaneous_corr": 0.0,
@@ -1379,7 +2831,183 @@
       "max_lag_corr": 0.0,
       "leakage_detected": false
     },
-    "aqi_max_rvp_surcharge_per_gal": {
+    "marine_terminal_surge_risk": {
+      "status": "PASS",
+      "reason": "Clean point-in-time temporal structure.",
+      "contemporaneous_corr": 0.0,
+      "lead_correlations": {
+        "-1d": 0.0,
+        "-2d": 0.0,
+        "-3d": 0.0,
+        "-4d": 0.0,
+        "-5d": 0.0
+      },
+      "lag_correlations": {
+        "+1d": 0.0,
+        "+2d": 0.0,
+        "+3d": 0.0,
+        "+4d": 0.0,
+        "+5d": 0.0
+      },
+      "max_lead_corr": 0.0,
+      "max_lag_corr": 0.0,
+      "leakage_detected": false
+    },
+    "marine_terminal_shallow_draft_risk": {
+      "status": "PASS",
+      "reason": "Clean point-in-time temporal structure.",
+      "contemporaneous_corr": 0.0,
+      "lead_correlations": {
+        "-1d": 0.0,
+        "-2d": 0.0,
+        "-3d": 0.0,
+        "-4d": 0.0,
+        "-5d": 0.0
+      },
+      "lag_correlations": {
+        "+1d": 0.0,
+        "+2d": 0.0,
+        "+3d": 0.0,
+        "+4d": 0.0,
+        "+5d": 0.0
+      },
+      "max_lead_corr": 0.0,
+      "max_lag_corr": 0.0,
+      "leakage_detected": false
+    },
+    "usace_ohio_river_lock_delay_hours": {
+      "status": "PASS",
+      "reason": "Clean point-in-time temporal structure.",
+      "contemporaneous_corr": 0.0973,
+      "lead_correlations": {
+        "-1d": 0.021,
+        "-2d": -0.0489,
+        "-3d": 0.0239,
+        "-4d": 0.025,
+        "-5d": 0.0229
+      },
+      "lag_correlations": {
+        "+1d": -0.0159,
+        "+2d": -0.1518,
+        "+3d": -0.0484,
+        "+4d": -0.0535,
+        "+5d": 0.1644
+      },
+      "max_lead_corr": 0.0489,
+      "max_lag_corr": 0.1644,
+      "leakage_detected": false
+    },
+    "usace_lock_queue_vessels": {
+      "status": "PASS",
+      "reason": "Clean point-in-time temporal structure.",
+      "contemporaneous_corr": 0.0,
+      "lead_correlations": {
+        "-1d": 0.0,
+        "-2d": 0.0,
+        "-3d": 0.0,
+        "-4d": 0.0,
+        "-5d": 0.0
+      },
+      "lag_correlations": {
+        "+1d": 0.0,
+        "+2d": 0.0,
+        "+3d": 0.0,
+        "+4d": 0.0,
+        "+5d": 0.0
+      },
+      "max_lead_corr": 0.0,
+      "max_lag_corr": 0.0,
+      "leakage_detected": false
+    },
+    "phmsa_pipeline_disruption_index": {
+      "status": "PASS",
+      "reason": "Clean point-in-time temporal structure.",
+      "contemporaneous_corr": 0.0,
+      "lead_correlations": {
+        "-1d": 0.0,
+        "-2d": 0.0,
+        "-3d": 0.0,
+        "-4d": 0.0,
+        "-5d": 0.0
+      },
+      "lag_correlations": {
+        "+1d": 0.0,
+        "+2d": 0.0,
+        "+3d": 0.0,
+        "+4d": 0.0,
+        "+5d": 0.0
+      },
+      "max_lead_corr": 0.0,
+      "max_lag_corr": 0.0,
+      "leakage_detected": false
+    },
+    "phmsa_historical_outage_severity": {
+      "status": "PASS",
+      "reason": "Clean point-in-time temporal structure.",
+      "contemporaneous_corr": 0.0,
+      "lead_correlations": {
+        "-1d": 0.0,
+        "-2d": 0.0,
+        "-3d": 0.0,
+        "-4d": 0.0,
+        "-5d": 0.0
+      },
+      "lag_correlations": {
+        "+1d": 0.0,
+        "+2d": 0.0,
+        "+3d": 0.0,
+        "+4d": 0.0,
+        "+5d": 0.0
+      },
+      "max_lead_corr": 0.0,
+      "max_lag_corr": 0.0,
+      "leakage_detected": false
+    },
+    "bsee_gulf_oil_shutin_pct": {
+      "status": "PASS",
+      "reason": "Clean point-in-time temporal structure.",
+      "contemporaneous_corr": 0.0,
+      "lead_correlations": {
+        "-1d": 0.0,
+        "-2d": 0.0,
+        "-3d": 0.0,
+        "-4d": 0.0,
+        "-5d": 0.0
+      },
+      "lag_correlations": {
+        "+1d": 0.0,
+        "+2d": 0.0,
+        "+3d": 0.0,
+        "+4d": 0.0,
+        "+5d": 0.0
+      },
+      "max_lead_corr": 0.0,
+      "max_lag_corr": 0.0,
+      "leakage_detected": false
+    },
+    "bsee_gulf_evacuated_platforms": {
+      "status": "PASS",
+      "reason": "Clean point-in-time temporal structure.",
+      "contemporaneous_corr": 0.0,
+      "lead_correlations": {
+        "-1d": 0.0,
+        "-2d": 0.0,
+        "-3d": 0.0,
+        "-4d": 0.0,
+        "-5d": 0.0
+      },
+      "lag_correlations": {
+        "+1d": 0.0,
+        "+2d": 0.0,
+        "+3d": 0.0,
+        "+4d": 0.0,
+        "+5d": 0.0
+      },
+      "max_lead_corr": 0.0,
+      "max_lag_corr": 0.0,
+      "leakage_detected": false
+    },
+    "firms_flaring_anomaly_z_score": {
       "status": "PASS",
       "reason": "Clean point-in-time temporal structure.",
       "contemporaneous_corr": 0.0,
@@ -1424,6 +3052,50 @@
       "leakage_detected": false
     },
     "event_supply_disruption": {
+      "status": "PASS",
+      "reason": "Clean point-in-time temporal structure.",
+      "contemporaneous_corr": 0.0,
+      "lead_correlations": {
+        "-1d": 0.0,
+        "-2d": 0.0,
+        "-3d": 0.0,
+        "-4d": 0.0,
+        "-5d": 0.0
+      },
+      "lag_correlations": {
+        "+1d": 0.0,
+        "+2d": 0.0,
+        "+3d": 0.0,
+        "+4d": 0.0,
+        "+5d": 0.0
+      },
+      "max_lead_corr": 0.0,
+      "max_lag_corr": 0.0,
+      "leakage_detected": false
+    },
+    "event_upstream_offshore_shutin": {
+      "status": "PASS",
+      "reason": "Clean point-in-time temporal structure.",
+      "contemporaneous_corr": 0.0,
+      "lead_correlations": {
+        "-1d": 0.0,
+        "-2d": 0.0,
+        "-3d": 0.0,
+        "-4d": 0.0,
+        "-5d": 0.0
+      },
+      "lag_correlations": {
+        "+1d": 0.0,
+        "+2d": 0.0,
+        "+3d": 0.0,
+        "+4d": 0.0,
+        "+5d": 0.0
+      },
+      "max_lead_corr": 0.0,
+      "max_lag_corr": 0.0,
+      "leakage_detected": false
+    },
+    "event_downstream_refinery_damage": {
       "status": "PASS",
       "reason": "Clean point-in-time temporal structure.",
       "contemporaneous_corr": 0.0,
@@ -1536,335 +3208,565 @@
     "qlib_wti_rbob_rolling_correlation_break": {
       "status": "PASS",
       "reason": "Clean point-in-time temporal structure.",
-      "contemporaneous_corr": -0.1551,
+      "contemporaneous_corr": -0.0301,
       "lead_correlations": {
-        "-1d": -0.111,
-        "-2d": -0.1187,
-        "-3d": -0.1217,
-        "-4d": -0.1191,
-        "-5d": -0.0877
+        "-1d": -0.0267,
+        "-2d": -0.0295,
+        "-3d": -0.0038,
+        "-4d": 0.0054,
+        "-5d": 0.0012
       },
       "lag_correlations": {
-        "+1d": -0.2503,
-        "+2d": -0.201,
-        "+3d": -0.1339,
-        "+4d": -0.1961,
-        "+5d": -0.1196
+        "+1d": -0.0241,
+        "+2d": 0.0058,
+        "+3d": -0.0027,
+        "+4d": 0.0191,
+        "+5d": 0.0551
       },
-      "max_lead_corr": 0.1217,
-      "max_lag_corr": 0.2503,
+      "max_lead_corr": 0.0295,
+      "max_lag_corr": 0.0551,
       "leakage_detected": false
     },
     "qlib_ovx_crude_volatility_spread": {
       "status": "PASS",
       "reason": "Clean point-in-time temporal structure.",
-      "contemporaneous_corr": 0.0,
+      "contemporaneous_corr": 0.0985,
       "lead_correlations": {
-        "-1d": 0.0,
-        "-2d": 0.0,
-        "-3d": 0.0,
-        "-4d": 0.0,
-        "-5d": 0.0
+        "-1d": 0.0544,
+        "-2d": 0.0561,
+        "-3d": 0.0851,
+        "-4d": 0.0832,
+        "-5d": 0.1025
       },
       "lag_correlations": {
-        "+1d": 0.0,
-        "+2d": 0.0,
-        "+3d": 0.0,
-        "+4d": 0.0,
-        "+5d": 0.0
+        "+1d": -0.041,
+        "+2d": -0.0584,
+        "+3d": -0.0835,
+        "+4d": -0.0566,
+        "+5d": -0.1278
       },
-      "max_lead_corr": 0.0,
-      "max_lag_corr": 0.0,
+      "max_lead_corr": 0.1025,
+      "max_lag_corr": 0.1278,
+      "leakage_detected": false
+    },
+    "cospot_dft_dominant_period": {
+      "status": "PASS",
+      "reason": "Clean point-in-time temporal structure.",
+      "contemporaneous_corr": -0.0461,
+      "lead_correlations": {
+        "-1d": -0.0438,
+        "-2d": -0.0319,
+        "-3d": -0.0888,
+        "-4d": -0.153,
+        "-5d": -0.0296
+      },
+      "lag_correlations": {
+        "+1d": 0.0246,
+        "+2d": -0.0583,
+        "+3d": -0.0367,
+        "+4d": -0.0673,
+        "+5d": -0.0433
+      },
+      "max_lead_corr": 0.153,
+      "max_lag_corr": 0.0673,
+      "leakage_detected": false
+    },
+    "cospot_dft_low_freq_energy_ratio": {
+      "status": "PASS",
+      "reason": "Clean point-in-time temporal structure.",
+      "contemporaneous_corr": 0.1011,
+      "lead_correlations": {
+        "-1d": 0.0135,
+        "-2d": 0.0295,
+        "-3d": 0.0711,
+        "-4d": 0.003,
+        "-5d": -0.0362
+      },
+      "lag_correlations": {
+        "+1d": 0.0642,
+        "+2d": 0.1199,
+        "+3d": 0.0274,
+        "+4d": 0.0972,
+        "+5d": 0.0544
+      },
+      "max_lead_corr": 0.0711,
+      "max_lag_corr": 0.1199,
+      "leakage_detected": false
+    },
+    "cospot_dft_spectral_entropy": {
+      "status": "PASS",
+      "reason": "Clean point-in-time temporal structure.",
+      "contemporaneous_corr": 0.0091,
+      "lead_correlations": {
+        "-1d": 0.0022,
+        "-2d": 0.0225,
+        "-3d": 0.0135,
+        "-4d": 0.0766,
+        "-5d": 0.0843
+      },
+      "lag_correlations": {
+        "+1d": -0.0575,
+        "+2d": -0.0239,
+        "+3d": -0.0706,
+        "+4d": -0.0606,
+        "+5d": -0.0608
+      },
+      "max_lead_corr": 0.0843,
+      "max_lag_corr": 0.0706,
+      "leakage_detected": false
+    },
+    "cospot_dwt_detail_energy_ratio": {
+      "status": "PASS",
+      "reason": "Clean point-in-time temporal structure.",
+      "contemporaneous_corr": -0.0995,
+      "lead_correlations": {
+        "-1d": -0.1143,
+        "-2d": -0.0863,
+        "-3d": 0.0799,
+        "-4d": -0.1399,
+        "-5d": -0.1166
+      },
+      "lag_correlations": {
+        "+1d": 0.0192,
+        "+2d": 0.1087,
+        "+3d": 0.0205,
+        "+4d": 0.0603,
+        "+5d": 0.0647
+      },
+      "max_lead_corr": 0.1399,
+      "max_lag_corr": 0.1087,
+      "leakage_detected": false
+    },
+    "cospot_dwt_detail_shock_mag": {
+      "status": "PASS",
+      "reason": "Clean point-in-time temporal structure.",
+      "contemporaneous_corr": -0.275,
+      "lead_correlations": {
+        "-1d": -0.2181,
+        "-2d": -0.1375,
+        "-3d": 0.0602,
+        "-4d": 0.0079,
+        "-5d": -0.0507
+      },
+      "lag_correlations": {
+        "+1d": -0.1174,
+        "+2d": 0.0631,
+        "+3d": 0.1495,
+        "+4d": 0.118,
+        "+5d": 0.0867
+      },
+      "max_lead_corr": 0.2181,
+      "max_lag_corr": 0.1495,
+      "leakage_detected": false
+    },
+    "cospot_dwt_approx_momentum": {
+      "status": "PASS",
+      "reason": "Clean point-in-time trailing return structure (expected backward window overlap).",
+      "contemporaneous_corr": 0.1309,
+      "lead_correlations": {
+        "-1d": 0.2556,
+        "-2d": 0.4026,
+        "-3d": 0.5715,
+        "-4d": 0.4213,
+        "-5d": 0.2731
+      },
+      "lag_correlations": {
+        "+1d": 0.0289,
+        "+2d": 0.0554,
+        "+3d": 0.0232,
+        "+4d": -0.0341,
+        "+5d": -0.0601
+      },
+      "max_lead_corr": 0.5715,
+      "max_lag_corr": 0.0601,
       "leakage_detected": false
     },
     "target_price_5d": {
       "status": "PASS",
       "reason": "Clean point-in-time temporal structure.",
-      "contemporaneous_corr": 0.1912,
+      "contemporaneous_corr": 0.2101,
       "lead_correlations": {
-        "-1d": 0.1926,
-        "-2d": 0.1786,
-        "-3d": 0.1319,
-        "-4d": 0.1257,
-        "-5d": 0.084
+        "-1d": 0.247,
+        "-2d": 0.2094,
+        "-3d": 0.2099,
+        "-4d": 0.1684,
+        "-5d": 0.1778
       },
       "lag_correlations": {
-        "+1d": 0.1444,
-        "+2d": 0.1392,
-        "+3d": 0.1777,
-        "+4d": 0.1839,
-        "+5d": 0.2249
+        "+1d": 0.1856,
+        "+2d": 0.1836,
+        "+3d": 0.2324,
+        "+4d": 0.2204,
+        "+5d": 0.2425
       },
-      "max_lead_corr": 0.1926,
-      "max_lag_corr": 0.2249,
+      "max_lead_corr": 0.247,
+      "max_lag_corr": 0.2425,
       "leakage_detected": false
     },
     "target_return_5d": {
       "status": "PASS",
       "reason": "Clean point-in-time temporal structure.",
-      "contemporaneous_corr": -0.0116,
+      "contemporaneous_corr": -0.0184,
       "lead_correlations": {
-        "-1d": 0.0326,
-        "-2d": 0.0193,
-        "-3d": -0.0098,
-        "-4d": -0.0285,
-        "-5d": -0.1207
+        "-1d": 0.0631,
+        "-2d": -0.0163,
+        "-3d": 0.0367,
+        "-4d": 0.0022,
+        "-5d": -0.0371
       },
       "lag_correlations": {
-        "+1d": 0.4334,
-        "+2d": 0.3521,
-        "+3d": 0.392,
-        "+4d": 0.3837,
-        "+5d": 0.4335
+        "+1d": 0.416,
+        "+2d": 0.3752,
+        "+3d": 0.4679,
+        "+4d": 0.3702,
+        "+5d": 0.4165
       },
-      "max_lead_corr": 0.1207,
-      "max_lag_corr": 0.4335,
+      "max_lead_corr": 0.0631,
+      "max_lag_corr": 0.4679,
       "leakage_detected": false
     }
   },
   "decay_audit": {
     "ovx_volatility_index": {
       "factor_name": "ovx_volatility_index",
-      "status": "WARN",
-      "reason": "Substantial decay divergence: empirical t1/2=30.0d vs prior 4.5d (R2=0.70).",
+      "status": "PASS",
+      "reason": "Empirical half-life t1/2=30.0d aligns with nominal prior (4.5d).",
       "horizon_pearson_ic": {
-        "1D": 0.0212,
-        "3D": -0.0536,
-        "5D": -0.05,
-        "10D": -0.1237,
-        "14D": -0.0719
+        "1D": -0.138,
+        "3D": -0.2723,
+        "5D": -0.3359,
+        "10D": -0.5405,
+        "14D": -0.5117,
+        "20D": -0.2143
       },
       "horizon_rank_ic": {
-        "1D": 0.0482,
-        "3D": -0.0825,
-        "5D": -0.1294,
-        "10D": -0.2034,
-        "14D": -0.1573
+        "1D": -0.0789,
+        "3D": -0.215,
+        "5D": -0.2565,
+        "10D": -0.507,
+        "14D": -0.534,
+        "20D": -0.263
       },
       "nominal_half_life_days": 4.5,
       "empirical_half_life_days": 30.0,
       "half_life_delta_days": 25.5,
       "decay_rate_lambda": 0.0,
-      "decay_fit_r2": 0.7
+      "decay_fit_r2": 0.359
     },
     "ovx_return_1d": {
       "factor_name": "ovx_return_1d",
       "status": "WARN",
-      "reason": "Substantial decay divergence: empirical t1/2=30.0d vs prior 4.5d (R2=0.53).",
+      "reason": "Substantial decay divergence: empirical t1/2=30.0d vs prior 4.5d (R2=0.65).",
       "horizon_pearson_ic": {
-        "1D": 0.109,
-        "3D": -0.0666,
-        "5D": -0.0108,
-        "10D": -0.1022,
-        "14D": -0.0893
+        "1D": 0.0425,
+        "3D": -0.0309,
+        "5D": 0.0413,
+        "10D": -0.0111,
+        "14D": -0.0539,
+        "20D": -0.1352
       },
       "horizon_rank_ic": {
-        "1D": 0.1116,
-        "3D": -0.1157,
-        "5D": -0.0864,
-        "10D": -0.233,
-        "14D": -0.1744
+        "1D": 0.0665,
+        "3D": -0.0521,
+        "5D": -0.0231,
+        "10D": -0.1352,
+        "14D": -0.1791,
+        "20D": -0.2335
       },
       "nominal_half_life_days": 4.5,
       "empirical_half_life_days": 30.0,
       "half_life_delta_days": 25.5,
       "decay_rate_lambda": 0.0,
-      "decay_fit_r2": 0.525
+      "decay_fit_r2": 0.651
+    },
+    "cboe_ovx": {
+      "factor_name": "cboe_ovx",
+      "status": "PASS",
+      "reason": "Empirical half-life t1/2=30.0d aligns with nominal prior (4.5d).",
+      "horizon_pearson_ic": {
+        "1D": -0.138,
+        "3D": -0.2723,
+        "5D": -0.3359,
+        "10D": -0.5405,
+        "14D": -0.5117,
+        "20D": -0.2143
+      },
+      "horizon_rank_ic": {
+        "1D": -0.0789,
+        "3D": -0.215,
+        "5D": -0.2565,
+        "10D": -0.507,
+        "14D": -0.534,
+        "20D": -0.263
+      },
+      "nominal_half_life_days": 4.5,
+      "empirical_half_life_days": 30.0,
+      "half_life_delta_days": 25.5,
+      "decay_rate_lambda": 0.0,
+      "decay_fit_r2": 0.359
     },
     "usgs_gulf_marine_departure_risk_index": {
       "factor_name": "usgs_gulf_marine_departure_risk_index",
       "status": "PASS",
-      "reason": "Empirical half-life t1/2=4.5d aligns with nominal prior (4.5d).",
+      "reason": "Empirical half-life t1/2=30.0d aligns with nominal prior (4.5d).",
       "horizon_pearson_ic": {
-        "1D": 0.0,
-        "3D": 0.0,
-        "5D": 0.0,
-        "10D": 0.0,
-        "14D": 0.0
+        "1D": 0.0865,
+        "3D": 0.1994,
+        "5D": 0.2227,
+        "10D": 0.1943,
+        "14D": 0.1987,
+        "20D": 0.0843
       },
       "horizon_rank_ic": {
-        "1D": 0.0,
-        "3D": 0.0,
-        "5D": 0.0,
-        "10D": 0.0,
-        "14D": 0.0
+        "1D": 0.142,
+        "3D": 0.3008,
+        "5D": 0.2891,
+        "10D": 0.2839,
+        "14D": 0.3181,
+        "20D": 0.2062
       },
       "nominal_half_life_days": 4.5,
-      "empirical_half_life_days": 4.5,
-      "half_life_delta_days": 0.0,
+      "empirical_half_life_days": 30.0,
+      "half_life_delta_days": 25.5,
       "decay_rate_lambda": 0.0,
-      "decay_fit_r2": 0.0
+      "decay_fit_r2": 0.032
     },
     "usgs_carquinez_berthing_risk_index": {
       "factor_name": "usgs_carquinez_berthing_risk_index",
       "status": "PASS",
-      "reason": "Empirical half-life t1/2=4.5d aligns with nominal prior (4.5d).",
+      "reason": "Empirical half-life t1/2=30.0d aligns with nominal prior (4.5d).",
       "horizon_pearson_ic": {
-        "1D": 0.0,
-        "3D": 0.0,
-        "5D": 0.0,
-        "10D": 0.0,
-        "14D": 0.0
+        "1D": -0.1103,
+        "3D": -0.1969,
+        "5D": -0.3329,
+        "10D": -0.4441,
+        "14D": -0.4621,
+        "20D": -0.5668
       },
       "horizon_rank_ic": {
-        "1D": 0.0,
-        "3D": 0.0,
-        "5D": 0.0,
-        "10D": 0.0,
-        "14D": 0.0
+        "1D": -0.0602,
+        "3D": -0.1392,
+        "5D": -0.1879,
+        "10D": -0.2242,
+        "14D": -0.181,
+        "20D": -0.1733
       },
       "nominal_half_life_days": 4.5,
-      "empirical_half_life_days": 4.5,
-      "half_life_delta_days": 0.0,
+      "empirical_half_life_days": 30.0,
+      "half_life_delta_days": 25.5,
       "decay_rate_lambda": 0.0,
-      "decay_fit_r2": 0.0
+      "decay_fit_r2": 0.328
     },
     "usgs_bay_area_seismic_risk_index": {
       "factor_name": "usgs_bay_area_seismic_risk_index",
-      "status": "PASS",
-      "reason": "Empirical half-life t1/2=4.5d aligns with nominal prior (4.5d).",
+      "status": "WARN",
+      "reason": "Substantial decay divergence: empirical t1/2=30.0d vs prior 4.5d (R2=0.65).",
       "horizon_pearson_ic": {
-        "1D": 0.0,
-        "3D": 0.0,
-        "5D": 0.0,
-        "10D": 0.0,
-        "14D": 0.0
+        "1D": 0.173,
+        "3D": 0.3114,
+        "5D": 0.4126,
+        "10D": 0.5453,
+        "14D": 0.659,
+        "20D": 0.7123
       },
       "horizon_rank_ic": {
-        "1D": 0.0,
-        "3D": 0.0,
-        "5D": 0.0,
-        "10D": 0.0,
-        "14D": 0.0
+        "1D": 0.1541,
+        "3D": 0.3985,
+        "5D": 0.4472,
+        "10D": 0.5768,
+        "14D": 0.6804,
+        "20D": 0.6983
       },
       "nominal_half_life_days": 4.5,
-      "empirical_half_life_days": 4.5,
-      "half_life_delta_days": 0.0,
+      "empirical_half_life_days": 30.0,
+      "half_life_delta_days": 25.5,
       "decay_rate_lambda": 0.0,
-      "decay_fit_r2": 0.0
+      "decay_fit_r2": 0.649
     },
     "usgs_cushing_seismic_risk_index": {
       "factor_name": "usgs_cushing_seismic_risk_index",
-      "status": "PASS",
-      "reason": "Empirical half-life t1/2=4.5d aligns with nominal prior (4.5d).",
+      "status": "WARN",
+      "reason": "Substantial decay divergence: empirical t1/2=30.0d vs prior 4.5d (R2=0.65).",
       "horizon_pearson_ic": {
-        "1D": 0.0,
-        "3D": 0.0,
-        "5D": 0.0,
-        "10D": 0.0,
-        "14D": 0.0
+        "1D": 0.173,
+        "3D": 0.3114,
+        "5D": 0.4126,
+        "10D": 0.5453,
+        "14D": 0.659,
+        "20D": 0.7123
       },
       "horizon_rank_ic": {
-        "1D": 0.0,
-        "3D": 0.0,
-        "5D": 0.0,
-        "10D": 0.0,
-        "14D": 0.0
+        "1D": 0.1541,
+        "3D": 0.3985,
+        "5D": 0.4472,
+        "10D": 0.5768,
+        "14D": 0.6804,
+        "20D": 0.6983
       },
       "nominal_half_life_days": 4.5,
-      "empirical_half_life_days": 4.5,
-      "half_life_delta_days": 0.0,
+      "empirical_half_life_days": 30.0,
+      "half_life_delta_days": 25.5,
       "decay_rate_lambda": 0.0,
-      "decay_fit_r2": 0.0
+      "decay_fit_r2": 0.649
     },
     "usgs_composite_seismic_risk_index": {
       "factor_name": "usgs_composite_seismic_risk_index",
-      "status": "PASS",
-      "reason": "Empirical half-life t1/2=4.5d aligns with nominal prior (4.5d).",
+      "status": "WARN",
+      "reason": "Substantial decay divergence: empirical t1/2=30.0d vs prior 4.5d (R2=0.65).",
       "horizon_pearson_ic": {
-        "1D": 0.0,
-        "3D": 0.0,
-        "5D": 0.0,
-        "10D": 0.0,
-        "14D": 0.0
+        "1D": 0.173,
+        "3D": 0.3114,
+        "5D": 0.4126,
+        "10D": 0.5453,
+        "14D": 0.659,
+        "20D": 0.7123
       },
       "horizon_rank_ic": {
-        "1D": 0.0,
-        "3D": 0.0,
-        "5D": 0.0,
-        "10D": 0.0,
-        "14D": 0.0
+        "1D": 0.1541,
+        "3D": 0.3985,
+        "5D": 0.4472,
+        "10D": 0.5768,
+        "14D": 0.6804,
+        "20D": 0.6983
       },
       "nominal_half_life_days": 4.5,
-      "empirical_half_life_days": 4.5,
-      "half_life_delta_days": 0.0,
+      "empirical_half_life_days": 30.0,
+      "half_life_delta_days": 25.5,
       "decay_rate_lambda": 0.0,
-      "decay_fit_r2": 0.0
+      "decay_fit_r2": 0.649
     },
     "aqi_bay_area_outage_risk_index": {
       "factor_name": "aqi_bay_area_outage_risk_index",
-      "status": "PASS",
-      "reason": "Empirical half-life t1/2=4.5d aligns with nominal prior (4.5d).",
+      "status": "WARN",
+      "reason": "Substantial decay divergence: empirical t1/2=30.0d vs prior 4.5d (R2=0.74).",
       "horizon_pearson_ic": {
-        "1D": 0.0,
-        "3D": 0.0,
-        "5D": 0.0,
-        "10D": 0.0,
-        "14D": 0.0
+        "1D": 0.1793,
+        "3D": 0.3066,
+        "5D": 0.3887,
+        "10D": 0.5241,
+        "14D": 0.6263,
+        "20D": 0.7487
       },
       "horizon_rank_ic": {
-        "1D": 0.0,
-        "3D": 0.0,
-        "5D": 0.0,
-        "10D": 0.0,
-        "14D": 0.0
+        "1D": 0.1781,
+        "3D": 0.3831,
+        "5D": 0.4161,
+        "10D": 0.5409,
+        "14D": 0.6412,
+        "20D": 0.7059
       },
       "nominal_half_life_days": 4.5,
-      "empirical_half_life_days": 4.5,
-      "half_life_delta_days": 0.0,
+      "empirical_half_life_days": 30.0,
+      "half_life_delta_days": 25.5,
       "decay_rate_lambda": 0.0,
-      "decay_fit_r2": 0.0
+      "decay_fit_r2": 0.739
     },
     "aqi_tulsa_outage_risk_index": {
       "factor_name": "aqi_tulsa_outage_risk_index",
-      "status": "PASS",
-      "reason": "Empirical half-life t1/2=4.5d aligns with nominal prior (4.5d).",
+      "status": "WARN",
+      "reason": "Substantial decay divergence: empirical t1/2=30.0d vs prior 4.5d (R2=0.74).",
       "horizon_pearson_ic": {
-        "1D": 0.0,
-        "3D": 0.0,
-        "5D": 0.0,
-        "10D": 0.0,
-        "14D": 0.0
+        "1D": 0.1793,
+        "3D": 0.3066,
+        "5D": 0.3887,
+        "10D": 0.5241,
+        "14D": 0.6263,
+        "20D": 0.7487
       },
       "horizon_rank_ic": {
-        "1D": 0.0,
-        "3D": 0.0,
-        "5D": 0.0,
-        "10D": 0.0,
-        "14D": 0.0
+        "1D": 0.1781,
+        "3D": 0.3831,
+        "5D": 0.4161,
+        "10D": 0.5409,
+        "14D": 0.6412,
+        "20D": 0.7059
       },
       "nominal_half_life_days": 4.5,
-      "empirical_half_life_days": 4.5,
-      "half_life_delta_days": 0.0,
+      "empirical_half_life_days": 30.0,
+      "half_life_delta_days": 25.5,
       "decay_rate_lambda": 0.0,
-      "decay_fit_r2": 0.0
+      "decay_fit_r2": 0.739
     },
     "aqi_delaware_outage_risk_index": {
       "factor_name": "aqi_delaware_outage_risk_index",
-      "status": "PASS",
-      "reason": "Empirical half-life t1/2=4.5d aligns with nominal prior (4.5d).",
+      "status": "WARN",
+      "reason": "Substantial decay divergence: empirical t1/2=30.0d vs prior 4.5d (R2=0.74).",
       "horizon_pearson_ic": {
-        "1D": 0.0,
-        "3D": 0.0,
-        "5D": 0.0,
-        "10D": 0.0,
-        "14D": 0.0
+        "1D": 0.1789,
+        "3D": 0.3063,
+        "5D": 0.3878,
+        "10D": 0.5231,
+        "14D": 0.6258,
+        "20D": 0.7486
       },
       "horizon_rank_ic": {
-        "1D": 0.0,
-        "3D": 0.0,
-        "5D": 0.0,
-        "10D": 0.0,
-        "14D": 0.0
+        "1D": 0.1781,
+        "3D": 0.3831,
+        "5D": 0.4161,
+        "10D": 0.5409,
+        "14D": 0.6412,
+        "20D": 0.7059
       },
       "nominal_half_life_days": 4.5,
-      "empirical_half_life_days": 4.5,
-      "half_life_delta_days": 0.0,
+      "empirical_half_life_days": 30.0,
+      "half_life_delta_days": 25.5,
       "decay_rate_lambda": 0.0,
-      "decay_fit_r2": 0.0
+      "decay_fit_r2": 0.739
     },
     "aqi_catlettsburg_outage_risk_index": {
       "factor_name": "aqi_catlettsburg_outage_risk_index",
+      "status": "WARN",
+      "reason": "Substantial decay divergence: empirical t1/2=30.0d vs prior 4.5d (R2=0.74).",
+      "horizon_pearson_ic": {
+        "1D": 0.1788,
+        "3D": 0.3062,
+        "5D": 0.3875,
+        "10D": 0.5228,
+        "14D": 0.6256,
+        "20D": 0.7485
+      },
+      "horizon_rank_ic": {
+        "1D": 0.1781,
+        "3D": 0.3831,
+        "5D": 0.4161,
+        "10D": 0.5409,
+        "14D": 0.6412,
+        "20D": 0.7059
+      },
+      "nominal_half_life_days": 4.5,
+      "empirical_half_life_days": 30.0,
+      "half_life_delta_days": 25.5,
+      "decay_rate_lambda": 0.0,
+      "decay_fit_r2": 0.739
+    },
+    "aqi_composite_outage_risk_index": {
+      "factor_name": "aqi_composite_outage_risk_index",
+      "status": "WARN",
+      "reason": "Substantial decay divergence: empirical t1/2=30.0d vs prior 4.5d (R2=0.74).",
+      "horizon_pearson_ic": {
+        "1D": 0.1792,
+        "3D": 0.3065,
+        "5D": 0.3884,
+        "10D": 0.5238,
+        "14D": 0.6262,
+        "20D": 0.7487
+      },
+      "horizon_rank_ic": {
+        "1D": 0.1781,
+        "3D": 0.3831,
+        "5D": 0.4161,
+        "10D": 0.5409,
+        "14D": 0.6412,
+        "20D": 0.7059
+      },
+      "nominal_half_life_days": 4.5,
+      "empirical_half_life_days": 30.0,
+      "half_life_delta_days": 25.5,
+      "decay_rate_lambda": 0.0,
+      "decay_fit_r2": 0.739
+    },
+    "marine_terminal_surge_risk": {
+      "factor_name": "marine_terminal_surge_risk",
       "status": "PASS",
       "reason": "Empirical half-life t1/2=4.5d aligns with nominal prior (4.5d).",
       "horizon_pearson_ic": {
@@ -1872,14 +3774,16 @@
         "3D": 0.0,
         "5D": 0.0,
         "10D": 0.0,
-        "14D": 0.0
+        "14D": 0.0,
+        "20D": 0.0
       },
       "horizon_rank_ic": {
         "1D": 0.0,
         "3D": 0.0,
         "5D": 0.0,
         "10D": 0.0,
-        "14D": 0.0
+        "14D": 0.0,
+        "20D": 0.0
       },
       "nominal_half_life_days": 4.5,
       "empirical_half_life_days": 4.5,
@@ -1887,8 +3791,8 @@
       "decay_rate_lambda": 0.0,
       "decay_fit_r2": 0.0
     },
-    "aqi_composite_outage_risk_index": {
-      "factor_name": "aqi_composite_outage_risk_index",
+    "marine_terminal_shallow_draft_risk": {
+      "factor_name": "marine_terminal_shallow_draft_risk",
       "status": "PASS",
       "reason": "Empirical half-life t1/2=4.5d aligns with nominal prior (4.5d).",
       "horizon_pearson_ic": {
@@ -1896,14 +3800,42 @@
         "3D": 0.0,
         "5D": 0.0,
         "10D": 0.0,
-        "14D": 0.0
+        "14D": 0.0,
+        "20D": 0.0
       },
       "horizon_rank_ic": {
         "1D": 0.0,
         "3D": 0.0,
         "5D": 0.0,
         "10D": 0.0,
-        "14D": 0.0
+        "14D": 0.0,
+        "20D": 0.0
+      },
+      "nominal_half_life_days": 4.5,
+      "empirical_half_life_days": 4.5,
+      "half_life_delta_days": 0.0,
+      "decay_rate_lambda": 0.0,
+      "decay_fit_r2": 0.0
+    },
+    "phmsa_pipeline_disruption_index": {
+      "factor_name": "phmsa_pipeline_disruption_index",
+      "status": "PASS",
+      "reason": "Empirical half-life t1/2=4.5d aligns with nominal prior (4.5d).",
+      "horizon_pearson_ic": {
+        "1D": 0.0,
+        "3D": 0.0,
+        "5D": 0.0,
+        "10D": 0.0,
+        "14D": 0.0,
+        "20D": 0.0
+      },
+      "horizon_rank_ic": {
+        "1D": 0.0,
+        "3D": 0.0,
+        "5D": 0.0,
+        "10D": 0.0,
+        "14D": 0.0,
+        "20D": 0.0
       },
       "nominal_half_life_days": 4.5,
       "empirical_half_life_days": 4.5,
@@ -1920,14 +3852,16 @@
         "3D": 0.0,
         "5D": 0.0,
         "10D": 0.0,
-        "14D": 0.0
+        "14D": 0.0,
+        "20D": 0.0
       },
       "horizon_rank_ic": {
         "1D": 0.0,
         "3D": 0.0,
         "5D": 0.0,
         "10D": 0.0,
-        "14D": 0.0
+        "14D": 0.0,
+        "20D": 0.0
       },
       "nominal_half_life_days": 4.5,
       "empirical_half_life_days": 4.5,
@@ -1944,14 +3878,68 @@
         "3D": 0.0,
         "5D": 0.0,
         "10D": 0.0,
-        "14D": 0.0
+        "14D": 0.0,
+        "20D": 0.0
       },
       "horizon_rank_ic": {
         "1D": 0.0,
         "3D": 0.0,
         "5D": 0.0,
         "10D": 0.0,
-        "14D": 0.0
+        "14D": 0.0,
+        "20D": 0.0
+      },
+      "nominal_half_life_days": 4.5,
+      "empirical_half_life_days": 4.5,
+      "half_life_delta_days": 0.0,
+      "decay_rate_lambda": 0.0,
+      "decay_fit_r2": 0.0
+    },
+    "event_upstream_offshore_shutin": {
+      "factor_name": "event_upstream_offshore_shutin",
+      "status": "PASS",
+      "reason": "Empirical half-life t1/2=4.5d aligns with nominal prior (4.5d).",
+      "horizon_pearson_ic": {
+        "1D": 0.0,
+        "3D": 0.0,
+        "5D": 0.0,
+        "10D": 0.0,
+        "14D": 0.0,
+        "20D": 0.0
+      },
+      "horizon_rank_ic": {
+        "1D": 0.0,
+        "3D": 0.0,
+        "5D": 0.0,
+        "10D": 0.0,
+        "14D": 0.0,
+        "20D": 0.0
+      },
+      "nominal_half_life_days": 4.5,
+      "empirical_half_life_days": 4.5,
+      "half_life_delta_days": 0.0,
+      "decay_rate_lambda": 0.0,
+      "decay_fit_r2": 0.0
+    },
+    "event_downstream_refinery_damage": {
+      "factor_name": "event_downstream_refinery_damage",
+      "status": "PASS",
+      "reason": "Empirical half-life t1/2=4.5d aligns with nominal prior (4.5d).",
+      "horizon_pearson_ic": {
+        "1D": 0.0,
+        "3D": 0.0,
+        "5D": 0.0,
+        "10D": 0.0,
+        "14D": 0.0,
+        "20D": 0.0
+      },
+      "horizon_rank_ic": {
+        "1D": 0.0,
+        "3D": 0.0,
+        "5D": 0.0,
+        "10D": 0.0,
+        "14D": 0.0,
+        "20D": 0.0
       },
       "nominal_half_life_days": 4.5,
       "empirical_half_life_days": 4.5,
@@ -1968,14 +3956,16 @@
         "3D": 0.0,
         "5D": 0.0,
         "10D": 0.0,
-        "14D": 0.0
+        "14D": 0.0,
+        "20D": 0.0
       },
       "horizon_rank_ic": {
         "1D": 0.0,
         "3D": 0.0,
         "5D": 0.0,
         "10D": 0.0,
-        "14D": 0.0
+        "14D": 0.0,
+        "20D": 0.0
       },
       "nominal_half_life_days": 4.5,
       "empirical_half_life_days": 4.5,
@@ -1992,14 +3982,16 @@
         "3D": 0.0,
         "5D": 0.0,
         "10D": 0.0,
-        "14D": 0.0
+        "14D": 0.0,
+        "20D": 0.0
       },
       "horizon_rank_ic": {
         "1D": 0.0,
         "3D": 0.0,
         "5D": 0.0,
         "10D": 0.0,
-        "14D": 0.0
+        "14D": 0.0,
+        "20D": 0.0
       },
       "nominal_half_life_days": 4.5,
       "empirical_half_life_days": 4.5,
@@ -2016,14 +4008,16 @@
         "3D": 0.0,
         "5D": 0.0,
         "10D": 0.0,
-        "14D": 0.0
+        "14D": 0.0,
+        "20D": 0.0
       },
       "horizon_rank_ic": {
         "1D": 0.0,
         "3D": 0.0,
         "5D": 0.0,
         "10D": 0.0,
-        "14D": 0.0
+        "14D": 0.0,
+        "20D": 0.0
       },
       "nominal_half_life_days": 4.5,
       "empirical_half_life_days": 4.5,
@@ -2033,27 +4027,55 @@
     },
     "qlib_ovx_crude_volatility_spread": {
       "factor_name": "qlib_ovx_crude_volatility_spread",
-      "status": "PASS",
-      "reason": "Empirical half-life t1/2=4.5d aligns with nominal prior (4.5d).",
+      "status": "WARN",
+      "reason": "Substantial decay divergence: empirical t1/2=30.0d vs prior 4.5d (R2=0.77).",
       "horizon_pearson_ic": {
-        "1D": 0.0,
-        "3D": 0.0,
-        "5D": 0.0,
-        "10D": 0.0,
-        "14D": 0.0
+        "1D": -0.041,
+        "3D": -0.1098,
+        "5D": -0.1734,
+        "10D": -0.4804,
+        "14D": -0.5794,
+        "20D": -0.4232
       },
       "horizon_rank_ic": {
-        "1D": 0.0,
-        "3D": 0.0,
-        "5D": 0.0,
-        "10D": 0.0,
-        "14D": 0.0
+        "1D": 0.0319,
+        "3D": -0.0691,
+        "5D": -0.1221,
+        "10D": -0.4632,
+        "14D": -0.5783,
+        "20D": -0.4595
       },
       "nominal_half_life_days": 4.5,
-      "empirical_half_life_days": 4.5,
-      "half_life_delta_days": 0.0,
+      "empirical_half_life_days": 30.0,
+      "half_life_delta_days": 25.5,
       "decay_rate_lambda": 0.0,
-      "decay_fit_r2": 0.0
+      "decay_fit_r2": 0.773
+    },
+    "cospot_dwt_detail_shock_mag": {
+      "factor_name": "cospot_dwt_detail_shock_mag",
+      "status": "PASS",
+      "reason": "Empirical half-life t1/2=30.0d aligns with nominal prior (4.5d).",
+      "horizon_pearson_ic": {
+        "1D": -0.1174,
+        "3D": 0.0565,
+        "5D": 0.1492,
+        "10D": 0.1973,
+        "14D": 0.1499,
+        "20D": 0.2153
+      },
+      "horizon_rank_ic": {
+        "1D": -0.0453,
+        "3D": 0.0941,
+        "5D": 0.1531,
+        "10D": 0.1859,
+        "14D": 0.1281,
+        "20D": 0.1144
+      },
+      "nominal_half_life_days": 4.5,
+      "empirical_half_life_days": 30.0,
+      "half_life_delta_days": 25.5,
+      "decay_rate_lambda": 0.0,
+      "decay_fit_r2": 0.221
     }
   }
 }
