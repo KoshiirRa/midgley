@@ -374,10 +374,15 @@ def _fetch_single_telemetry_key(key: Tuple[str, str]) -> Any:
     return None
 
 
-def _prefetch_live_telemetry(scenario_items: List[Tuple[str, Dict[str, Any]]]) -> Dict[Tuple[str, str], Any]:
+def _prefetch_live_telemetry(
+    scenario_items: List[Tuple[str, Dict[str, Any]]],
+    timeout_seconds: Optional[float] = None,
+) -> Dict[Tuple[str, str], Any]:
     """
     Deduplicates and concurrently prefetches all distinct live telemetry sensors required
     across a batch of scenarios, avoiding redundant sequential HTTP/cache lookups.
+    When `timeout_seconds` is provided, bounds total wait time so a stalled upstream
+    sensor degrades gracefully instead of blocking scenario audits.
     """
     keys: List[Tuple[str, str]] = []
     seen = set()
@@ -390,17 +395,30 @@ def _prefetch_live_telemetry(scenario_items: List[Tuple[str, Dict[str, Any]]]) -
     if not keys:
         return {}
 
-    from concurrent.futures import ThreadPoolExecutor
+    from concurrent.futures import ThreadPoolExecutor, wait
 
     results: Dict[Tuple[str, str], Any] = {}
-    with ThreadPoolExecutor(max_workers=min(len(keys), 6)) as pool:
-        future_map = {k: pool.submit(_fetch_single_telemetry_key, k) for k in keys}
-        for k, fut in future_map.items():
+    pool = ThreadPoolExecutor(max_workers=min(len(keys), 6))
+    future_map = {k: pool.submit(_fetch_single_telemetry_key, k) for k, in ((key,) for key in keys)}
+    done, not_done = wait(future_map.values(), timeout=timeout_seconds)
+
+    for k, fut in future_map.items():
+        if fut in done:
             try:
                 results[k] = fut.result()
             except Exception as e:
                 logger.debug(f"Telemetry prefetch worker notice for {k}: {e}")
                 results[k] = None
+        else:
+            logger.debug(f"Telemetry prefetch timed out for {k} after {timeout_seconds}s")
+            results[k] = None
+            fut.cancel()
+
+    if not_done:
+        pool.shutdown(wait=False, cancel_futures=True)
+    else:
+        pool.shutdown(wait=True)
+
     return results
 
 
@@ -723,7 +741,8 @@ def get_all_scenarios_with_plausibility(
     active_only: bool = False,
     locale: Optional[str] = None,
     include_prospective: bool = True,
-    live_telemetry: bool = True
+    live_telemetry: bool = True,
+    telemetry_timeout: Optional[float] = None,
 ) -> Dict[str, Any]:
     """
     Returns full catalog augmented with plausibility ratings, seasonal metadata,
@@ -741,7 +760,11 @@ def get_all_scenarios_with_plausibility(
                 continue
         candidate_items.append((scen_id, spec))
 
-    prefetched = _prefetch_live_telemetry(candidate_items) if live_telemetry else None
+    prefetched = (
+        _prefetch_live_telemetry(candidate_items, timeout_seconds=telemetry_timeout)
+        if live_telemetry
+        else None
+    )
 
     for scen_id, spec in candidate_items:
         plaus = evaluate_scenario_plausibility(

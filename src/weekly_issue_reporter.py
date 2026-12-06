@@ -6,6 +6,7 @@ in the KoshiirRa/midgley repository detailing rolling accuracy, backtest errors,
 
 from __future__ import annotations
 
+import asyncio
 import os
 import time
 import json
@@ -244,6 +245,7 @@ def evaluate_model_degradation_alerts(
     df: Optional[pd.DataFrame] = None,
     as_of_date: Optional[str] = None,
     dispatch_alerts: bool = True,
+    pre_sanitized: bool = False,
 ) -> dict:
     """
     Evaluates rolling MAE uplift across all active regions using the standardized evaluation window.
@@ -262,7 +264,13 @@ def evaluate_model_degradation_alerts(
         }
         if as_of_date is not None:
             breakdown_kwargs["as_of_date"] = as_of_date
-        regional_breakdown = compute_regional_scoreboard_breakdown(**breakdown_kwargs)
+        if pre_sanitized:
+            breakdown_kwargs["pre_sanitized"] = True
+        try:
+            regional_breakdown = compute_regional_scoreboard_breakdown(**breakdown_kwargs)
+        except TypeError:
+            breakdown_kwargs.pop("pre_sanitized", None)
+            regional_breakdown = compute_regional_scoreboard_breakdown(**breakdown_kwargs)
     except Exception as e:
         logger.warning(f"Could not fetch regional scoreboard breakdown for degradation check: {e}")
         regional_breakdown = []
@@ -1023,18 +1031,26 @@ def format_mlops_observability_markdown_section(
     df: Optional[pd.DataFrame] = None,
     window_days: int | str = STANDARD_EVALUATION_WINDOW_DAYS,
     as_of_date: Optional[str] = None,
+    pre_sanitized: bool = False,
 ) -> str:
     """Generates MLOps observability & feature attribution markdown for the weekly review report."""
     try:
         from src.prediction_logger import compute_mlops_observability_summary
         if df is None:
             df = load_prediction_records(as_of_date=as_of_date)
-        obs = compute_mlops_observability_summary(
-            window_days=window_days,
-            include_retroactive=False,
-            df=df,
-            as_of_date=as_of_date,
-        )
+        obs_kwargs: Dict[str, Any] = {
+            "window_days": window_days,
+            "include_retroactive": False,
+            "df": df,
+            "as_of_date": as_of_date,
+        }
+        if pre_sanitized:
+            obs_kwargs["pre_sanitized"] = True
+        try:
+            obs = compute_mlops_observability_summary(**obs_kwargs)
+        except TypeError:
+            obs_kwargs.pop("pre_sanitized", None)
+            obs = compute_mlops_observability_summary(**obs_kwargs)
         
         n_eval = obs.get("total_evaluations", 0)
         if n_eval == 0:
@@ -1282,11 +1298,116 @@ def format_praxist_research_markdown_section() -> str:
         return f"### 🔬 Sapient PRAXIST Autonomous Hypothesis Audit\n*PRAXIST evaluation notice: {e}*"
 
 
+# Static locale slug/alias map mirroring src/locations/specs.py so scenario
+# normalization avoids importing src.locations/__init__.py -> runner -> models (~2.6s cold import).
+_SCENARIO_LOCALE_TO_REGION_KEY: Dict[str, str] = {
+    "national": "National",
+    "us": "National",
+    "usa": "National",
+    "rbob": "National",
+    "us_national": "National",
+    "tulsa": "Tulsa_OK",
+    "tulsa_ok": "Tulsa_OK",
+    "newark": "Newark_DE",
+    "newark_de": "Newark_DE",
+    "cincinnati": "Cincinnati_OH",
+    "cincinnati_oh": "Cincinnati_OH",
+    "cincinnati_ky": "Cincinnati_KY",
+    "charlotte": "Charlotte_NC",
+    "charlotte_nc": "Charlotte_NC",
+    "greenville": "Charlotte_NC",
+    "greenville_nc": "Charlotte_NC",
+    "greenville_sc": "Charlotte_NC",
+    "oakland": "BayArea_CA",
+    "oakland_ca": "BayArea_CA",
+    "bay_area": "BayArea_CA",
+    "bayarea": "BayArea_CA",
+    "bayarea_ca": "BayArea_CA",
+    "sf_bay_area": "BayArea_CA",
+    "port_st_lucie": "Port_St_Lucie_FL",
+    "port_st_lucie_fl": "Port_St_Lucie_FL",
+    "chicago": "Chicago_IL",
+    "chicago_il": "Chicago_IL",
+    "greater_chicago": "Chicago_IL",
+    "houston": "Houston_TX",
+    "houston_tx": "Houston_TX",
+    "houston_metro": "Houston_TX",
+    "los_angeles": "Los_Angeles_CA",
+    "los_angeles_ca": "Los_Angeles_CA",
+    "la": "Los_Angeles_CA",
+    "la_basin": "Los_Angeles_CA",
+    "socal": "Los_Angeles_CA",
+    "denver": "Denver_CO",
+    "denver_co": "Denver_CO",
+    "rocky_mountain": "Denver_CO",
+    "padd4": "Denver_CO",
+    "padd_4": "Denver_CO",
+    "front_range": "Denver_CO",
+    "new_york": "New_York_NY",
+    "new_york_ny": "New_York_NY",
+    "nyc": "New_York_NY",
+    "ny_harbor": "New_York_NY",
+    "ny_state": "New_York_NY",
+    "newyork": "New_York_NY",
+    "new_york_metro": "New_York_NY",
+    "seattle": "Seattle_WA",
+    "seattle_wa": "Seattle_WA",
+    "puget_sound": "Seattle_WA",
+    "pnw": "Seattle_WA",
+    "olympic": "Seattle_WA",
+    "phoenix": "Phoenix_AZ",
+    "phoenix_az": "Phoenix_AZ",
+    "desert_southwest": "Phoenix_AZ",
+    "phx": "Phoenix_AZ",
+    "maricopa": "Phoenix_AZ",
+    "anchorage": "Anchorage_AK",
+    "anchorage_ak": "Anchorage_AK",
+    "alaska": "Anchorage_AK",
+    "kenai": "Anchorage_AK",
+    "cook_inlet": "Anchorage_AK",
+    "honolulu": "Honolulu_HI",
+    "honolulu_hi": "Honolulu_HI",
+    "hawaii": "Honolulu_HI",
+    "oahu": "Honolulu_HI",
+    "kapolei": "Honolulu_HI",
+    "guam": "Guam_GU",
+    "guam_gu": "Guam_GU",
+    "padd7": "Guam_GU",
+    "padd_7": "Guam_GU",
+    "hagatna": "Guam_GU",
+    "apra_harbor": "Guam_GU",
+    "marianas": "Guam_GU",
+    "san_juan": "San_Juan_PR",
+    "san_juan_pr": "San_Juan_PR",
+    "puerto_rico": "San_Juan_PR",
+    "pr": "San_Juan_PR",
+    "padd6": "San_Juan_PR",
+    "padd_6": "San_Juan_PR",
+    "sju": "San_Juan_PR",
+    "caribbean": "San_Juan_PR",
+    "daco": "San_Juan_PR",
+    "boston": "Boston_MA",
+    "boston_ma": "Boston_MA",
+    "bos": "Boston_MA",
+    "new_england": "Boston_MA",
+    "padd1a": "Boston_MA",
+    "padd_1a": "Boston_MA",
+    "massachusetts": "Boston_MA",
+    "mass": "Boston_MA",
+}
+
+
 def _normalize_scenario_locale(locale_str: str) -> str:
-    """Lightweight locale slug normalizer avoiding heavy FastAPI api_server imports."""
+    """Zero-import locale slug normalizer avoiding heavy src.locations/models cold imports (Issue #850)."""
     raw = str(locale_str or "national").strip()
-    if not raw or raw.lower() in ("national", "us", "usa", "rbob", "us_national"):
+    if not raw:
         return "National"
+    key = raw.lower().replace("-", "_")
+    mapped = _SCENARIO_LOCALE_TO_REGION_KEY.get(key)
+    if mapped is not None:
+        return mapped
+    if raw in REGION_METADATA:
+        return raw
     try:
         from src.locations.specs import get_region_spec
         spec = get_region_spec(raw)
@@ -1297,21 +1418,203 @@ def _normalize_scenario_locale(locale_str: str) -> str:
     return raw
 
 
-def format_scenario_plausibility_markdown_section() -> str:
+def _run_coroutine_safely(coro):
+    """Runs an async coroutine cleanly whether or not the calling thread already has an event loop."""
+    try:
+        asyncio.get_running_loop()
+    except RuntimeError:
+        return asyncio.run(coro)
+    from concurrent.futures import ThreadPoolExecutor
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        return pool.submit(asyncio.run, coro).result()
+
+
+async def _execute_scenario_audit_async(
+    today_str: str,
+    baseline_prices: Optional[Dict[str, float]] = None,
+    task_timeout: float = 4.0,
+) -> tuple[Dict[str, Any], Dict[str, float], bool]:
+    """
+    Concurrently executes live-telemetry scenario plausibility evaluation and missing
+    retail baseline price lookups using asyncio under strict per-stage timeouts (Issue #850).
+    Returns (scen_data, resolved_prices, telemetry_timed_out).
+    """
+    from src.scenario_engine import SCENARIO_CLIMATOLOGY_REGISTRY, get_all_scenarios_with_plausibility
+    from src.live_fuel_feed import REGION_METADATA as FEED_REGION_METADATA, fetch_live_metro_retail_price
+
+    resolved_prices: Dict[str, float] = {}
+    if isinstance(baseline_prices, dict):
+        for k, v in baseline_prices.items():
+            try:
+                f_val = float(v)
+                if np.isfinite(f_val) and f_val > 0:
+                    resolved_prices[str(k)] = f_val
+                    resolved_prices[_normalize_scenario_locale(str(k))] = f_val
+            except (TypeError, ValueError):
+                continue
+
+    # Pre-identify candidate target hubs from the static registry so price fetches overlap
+    # concurrently with telemetry evaluation instead of waiting sequentially.
+    candidate_region_codes: List[str] = []
+    seen_codes = set()
+    for spec in SCENARIO_CLIMATOLOGY_REGISTRY.values():
+        locs = spec.get("locales", ["national"])
+        target_loc = locs[0] if locs else "national"
+        reg_code = _normalize_scenario_locale(target_loc)
+        if reg_code not in seen_codes:
+            seen_codes.add(reg_code)
+            candidate_region_codes.append(reg_code)
+
+    missing_region_codes = [rc for rc in candidate_region_codes if rc not in resolved_prices]
+    stage_timeout = max(0.5, float(task_timeout))
+
+    def _fallback_anchor(reg_code: str) -> float:
+        meta = FEED_REGION_METADATA.get(reg_code) or FEED_REGION_METADATA.get("National") or {}
+        try:
+            return float(meta.get("static_anchor", 3.184))
+        except (TypeError, ValueError):
+            return 3.184
+
+    from concurrent.futures import ThreadPoolExecutor
+
+    loop = asyncio.get_running_loop()
+    exec_pool = ThreadPoolExecutor(max_workers=min(max(2, len(missing_region_codes) + 2), 8))
+    any_timed_out = False
+
+    async def _load_scenarios() -> tuple[Dict[str, Any], bool]:
+        nonlocal any_timed_out
+
+        def _call_plausibility():
+            try:
+                return get_all_scenarios_with_plausibility(
+                    target_date=today_str,
+                    include_prospective=True,
+                    live_telemetry=True,
+                    telemetry_timeout=stage_timeout,
+                )
+            except TypeError:
+                return get_all_scenarios_with_plausibility(
+                    target_date=today_str,
+                    include_prospective=True,
+                    live_telemetry=True,
+                )
+
+        try:
+            data = await asyncio.wait_for(
+                loop.run_in_executor(exec_pool, _call_plausibility),
+                timeout=stage_timeout,
+            )
+            return data, False
+        except asyncio.TimeoutError:
+            any_timed_out = True
+            logger.warning(
+                f"Scenario live telemetry exceeded {stage_timeout:.1f}s async budget; "
+                "falling back to climatological plausibility evaluation."
+            )
+            fallback_data = get_all_scenarios_with_plausibility(
+                target_date=today_str,
+                include_prospective=True,
+                live_telemetry=False,
+            )
+            return fallback_data, True
+
+    async def _fetch_single_price(reg_code: str) -> tuple[str, float]:
+        nonlocal any_timed_out
+
+        def _call_fetch() -> float:
+            res = fetch_live_metro_retail_price(reg_code)
+            return float(res.get("price", _fallback_anchor(reg_code)))
+
+        try:
+            price = await asyncio.wait_for(
+                loop.run_in_executor(exec_pool, _call_fetch),
+                timeout=stage_timeout,
+            )
+            if np.isfinite(price) and price > 0:
+                return reg_code, price
+        except asyncio.TimeoutError:
+            any_timed_out = True
+            logger.debug(f"Live retail baseline fetch timed out for {reg_code} after {stage_timeout:.1f}s")
+        except Exception as e:
+            logger.debug(f"Live retail baseline fetch notice for {reg_code}: {e}")
+        return reg_code, _fallback_anchor(reg_code)
+
+    async def _load_missing_prices() -> Dict[str, float]:
+        if not missing_region_codes:
+            return {}
+        fetched = await asyncio.gather(*(_fetch_single_price(rc) for rc in missing_region_codes))
+        return dict(fetched)
+
+    try:
+        (scen_data, telemetry_timed_out), fetched_prices = await asyncio.gather(
+            _load_scenarios(),
+            _load_missing_prices(),
+        )
+        resolved_prices.update(fetched_prices)
+
+        # Ensure any prospective scenario locale not in the static registry also has a price
+        extra_missing = []
+        for s in scen_data.get("scenarios", []):
+            locs = s.get("locales", ["national"])
+            rc = _normalize_scenario_locale(locs[0] if locs else "national")
+            if rc not in resolved_prices and rc not in extra_missing:
+                extra_missing.append(rc)
+        if extra_missing:
+            extra_budget = max(0.4, min(1.5, stage_timeout * 0.4))
+            extra_res = await asyncio.gather(
+                *(
+                    asyncio.wait_for(
+                        loop.run_in_executor(exec_pool, fetch_live_metro_retail_price, rc),
+                        timeout=extra_budget,
+                    )
+                    for rc in extra_missing
+                ),
+                return_exceptions=True,
+            )
+            for rc, val in zip(extra_missing, extra_res):
+                if isinstance(val, asyncio.TimeoutError):
+                    any_timed_out = True
+                elif isinstance(val, dict) and val.get("price") is not None:
+                    try:
+                        resolved_prices[rc] = float(val["price"])
+                        continue
+                    except (TypeError, ValueError):
+                        pass
+                resolved_prices[rc] = _fallback_anchor(rc)
+    finally:
+        # Never block asyncio.run() teardown waiting on timed-out background sockets
+        exec_pool.shutdown(wait=not any_timed_out, cancel_futures=any_timed_out)
+
+    return scen_data, resolved_prices, telemetry_timed_out
+
+
+def format_scenario_plausibility_markdown_section(
+    baseline_prices: Optional[Dict[str, float]] = None,
+    task_timeout: Optional[float] = None,
+) -> str:
     """
     Renders the Forward Plausibility Horizon Matrix & Weekly Plausible Shock Stress-Test Audit (Issue #300).
-    Uses lightweight scenario_engine catalog and deduplicated parallel live retail price fetches
-    to avoid FastAPI cold-import latency and redundant live telemetry requests.
+    Uses zero-import locale normalization and async concurrent execution for telemetry evaluation
+    and deduplicated retail baseline price resolution under bounded timeouts (Issue #850).
     """
     try:
-        from concurrent.futures import ThreadPoolExecutor
-        from src.scenario_engine import SCENARIOS_CATALOG, get_all_scenarios_with_plausibility
-        from src.live_fuel_feed import fetch_live_metro_retail_price
+        from src.scenario_engine import SCENARIOS_CATALOG
 
         now_utc = datetime.now(timezone.utc)
         today_str = now_utc.strftime("%Y-%m-%d")
+        effective_timeout = (
+            max(0.5, float(task_timeout))
+            if task_timeout is not None
+            else min(4.5, max(1.5, REPORT_ASYNC_TIMEOUT_SECONDS * 0.6))
+        )
 
-        scen_data = get_all_scenarios_with_plausibility(target_date=today_str, include_prospective=True, live_telemetry=True)
+        scen_data, live_prices, telemetry_timed_out = _run_coroutine_safely(
+            _execute_scenario_audit_async(
+                today_str=today_str,
+                baseline_prices=baseline_prices,
+                task_timeout=effective_timeout,
+            )
+        )
         scenarios = scen_data.get("scenarios", [])
 
         active_threats = []
@@ -1333,10 +1636,15 @@ def format_scenario_plausibility_markdown_section() -> str:
             else:
                 evergreen.append(s)
 
+        telemetry_status_str = (
+            "Climatological Fallback (Live Sensor Budget Capped)"
+            if telemetry_timed_out
+            else "Connected (NOAA SPC/NHC, USGS Water & Seismic)"
+        )
         lines = [
             "## 🌪️ Forward Plausibility Horizon Matrix & Climatological Shock Audit (Issue #300)",
             "",
-            f"**Audit Evaluation Date:** `{today_str}` | **Active Precursor Telemetry:** Connected (NOAA SPC/NHC, USGS Water & Seismic)",
+            f"**Audit Evaluation Date:** `{today_str}` | **Active Precursor Telemetry:** {telemetry_status_str}",
             "",
             "### 🧭 Scenario Seasonality & Climatological Horizon Matrix",
             "",
@@ -1376,31 +1684,6 @@ def format_scenario_plausibility_markdown_section() -> str:
         stress_count = 0
 
         if plausible_scenarios:
-            # Deduplicate normalized target locales and fetch live retail baseline prices concurrently once
-            unique_region_codes = []
-            seen_codes = set()
-            for ps in plausible_scenarios:
-                locs = ps.get("locales", ["national"])
-                target_loc = locs[0] if locs else "national"
-                reg_code = _normalize_scenario_locale(target_loc)
-                if reg_code not in seen_codes:
-                    seen_codes.add(reg_code)
-                    unique_region_codes.append(reg_code)
-
-            def _fetch_price_safe(reg_code: str) -> float:
-                try:
-                    res = fetch_live_metro_retail_price(reg_code)
-                    return float(res.get("price", 3.184))
-                except Exception as e:
-                    logger.debug(f"Live retail baseline fetch notice for {reg_code}: {e}")
-                    return 3.184
-
-            live_prices: Dict[str, float] = {}
-            with ThreadPoolExecutor(max_workers=min(len(unique_region_codes), 6)) as pool:
-                future_prices = {rc: pool.submit(_fetch_price_safe, rc) for rc in unique_region_codes}
-                for rc, fut in future_prices.items():
-                    live_prices[rc] = fut.result()
-
             for ps in plausible_scenarios:
                 sid = ps.get("scenario_id")
                 if not sid:
@@ -1461,6 +1744,48 @@ def _is_test_region_name(region: Any) -> bool:
     return lower.startswith("test_") or "test" in lower
 
 
+def _is_test_region_mask(region_series: pd.Series) -> pd.Series:
+    """Vectorized equivalent of _is_test_region_name for pandas Series."""
+    s = region_series.fillna("").astype(str).str.strip().str.lower()
+    return (s == "") | s.str.startswith("test_") | s.str.contains("test", regex=False)
+
+
+def _extract_pit_feature_columns(pit_series: pd.Series) -> tuple[List[float], List[float], List[Any]]:
+    """Single-pass JSON parser extracting base price, quant baseline, and provenance columns."""
+    base_prices: List[float] = []
+    quant_prices: List[float] = []
+    provenances: List[Any] = []
+    for val in pit_series.tolist():
+        parsed = None
+        if isinstance(val, dict):
+            parsed = val
+        elif isinstance(val, str) and val:
+            try:
+                obj = json.loads(val)
+                if isinstance(obj, dict):
+                    parsed = obj
+            except Exception:
+                parsed = None
+        if parsed is not None:
+            bp = parsed.get("current_base_price", parsed.get("base_price"))
+            qp = parsed.get("quant_baseline_5d_price")
+            pv = parsed.get("data_source_provenance")
+            try:
+                base_prices.append(float(bp) if bp is not None else np.nan)
+            except (TypeError, ValueError):
+                base_prices.append(np.nan)
+            try:
+                quant_prices.append(float(qp) if qp is not None else np.nan)
+            except (TypeError, ValueError):
+                quant_prices.append(np.nan)
+            provenances.append(pv if pv else np.nan)
+        else:
+            base_prices.append(np.nan)
+            quant_prices.append(np.nan)
+            provenances.append(np.nan)
+    return base_prices, quant_prices, provenances
+
+
 def _sanitize_prediction_records(
     df: pd.DataFrame,
     as_of_date: Optional[str] = None,
@@ -1479,7 +1804,7 @@ def _sanitize_prediction_records(
 
     cleaned = df.copy()
     if 'region' in cleaned.columns:
-        cleaned = cleaned[~cleaned['region'].apply(_is_test_region_name)].copy()
+        cleaned = cleaned[~_is_test_region_mask(cleaned['region'])].copy()
 
     if not cleaned.empty and 'region' in cleaned.columns and 'actual_5d_price' in cleaned.columns:
         from src.prediction_logger import (
@@ -1518,6 +1843,7 @@ def _sanitize_prediction_records(
                     (act_s[missing_err_mask] - pred_s[missing_err_mask]).abs().round(4)
                 )
 
+    cleaned.attrs["_midgley_sanitized_as_of"] = str(as_of_date)[:10] if as_of_date is not None else "__none__"
     return cleaned
 
 
@@ -1555,7 +1881,7 @@ def _select_active_latest_forecasts(df: pd.DataFrame, today_str: str) -> pd.Data
 
     cand = df.dropna(subset=['region']).copy()
     cand = cand[
-        ~cand['region'].apply(_is_test_region_name)
+        ~_is_test_region_mask(cand['region'])
         & ~cand['region'].astype(str).isin(CONSOLIDATED_RETIRED_REGIONS)
     ].copy()
     if cand.empty:
@@ -1566,8 +1892,13 @@ def _select_active_latest_forecasts(df: pd.DataFrame, today_str: str) -> pd.Data
     if 'run_type' in cand.columns:
         prospective_mask &= ~cand['run_type'].astype(str).str.upper().str.contains('BACKTEST', na=False)
     if 'is_retroactive_backtest' in cand.columns:
-        retro_flags = cand['is_retroactive_backtest'].apply(
-            lambda v: str(v).strip().lower() in {"true", "1", "1.0", "t"} if pd.notna(v) else False
+        retro_flags = (
+            cand['is_retroactive_backtest']
+            .fillna(False)
+            .astype(str)
+            .str.strip()
+            .str.lower()
+            .isin({"true", "1", "1.0", "t"})
         )
         prospective_mask &= ~retro_flags
     cand = cand[prospective_mask].copy()
@@ -1673,34 +2004,17 @@ def load_prediction_records(
                 db_df['forecast_horizon_days'] = pd.to_numeric(db_df['forecast_horizon_days'], errors='coerce').fillna(5).astype(int)
 
             if 'point_in_time_features' in db_df.columns:
-                def _parse_pit_dict(val):
-                    if not val or pd.isna(val):
-                        return None
-                    try:
-                        parsed = json.loads(val) if isinstance(val, str) else val
-                        return parsed if isinstance(parsed, dict) else None
-                    except Exception:
-                        return None
-
-                pit_dicts = db_df['point_in_time_features'].apply(_parse_pit_dict)
-                if 'current_base_price' not in db_df.columns:
-                    db_df['current_base_price'] = pit_dicts.apply(
-                        lambda d: float(d.get('current_base_price', d.get('base_price')))
-                        if isinstance(d, dict) and d.get('current_base_price', d.get('base_price')) is not None
-                        else np.nan
-                    )
-                if 'quant_baseline_5d_price' not in db_df.columns:
-                    db_df['quant_baseline_5d_price'] = pit_dicts.apply(
-                        lambda d: float(d.get('quant_baseline_5d_price'))
-                        if isinstance(d, dict) and d.get('quant_baseline_5d_price') is not None
-                        else np.nan
-                    )
-                if 'data_source_provenance' not in db_df.columns:
-                    db_df['data_source_provenance'] = pit_dicts.apply(
-                        lambda d: d.get('data_source_provenance')
-                        if isinstance(d, dict) and d.get('data_source_provenance')
-                        else np.nan
-                    )
+                need_base = 'current_base_price' not in db_df.columns
+                need_quant = 'quant_baseline_5d_price' not in db_df.columns
+                need_prov = 'data_source_provenance' not in db_df.columns
+                if need_base or need_quant or need_prov:
+                    base_vals, quant_vals, prov_vals = _extract_pit_feature_columns(db_df['point_in_time_features'])
+                    if need_base:
+                        db_df['current_base_price'] = base_vals
+                    if need_quant:
+                        db_df['quant_baseline_5d_price'] = quant_vals
+                    if need_prov:
+                        db_df['data_source_provenance'] = prov_vals
     except Exception as e:
         logger.debug(f"Notice: Database query failed ({e}), falling back to CSV datastore.")
 
@@ -1809,11 +2123,16 @@ def generate_weekly_markdown_report(
 
     gen_start = time.perf_counter()
 
-    df = load_prediction_records(HISTORY_CSV)
+    try:
+        df = load_prediction_records(HISTORY_CSV, as_of_date=report_as_of)
+    except TypeError:
+        df = load_prediction_records(HISTORY_CSV)
     if df.empty:
         return f"# [{branch}] 📊 Daily Forecast Batch Execution ({timestamp_utc}) | Weekly Model Review Report\n\nNo prediction history found."
 
-    df = _sanitize_prediction_records(df, as_of_date=report_as_of)
+    expected_sanitized_key = str(report_as_of)[:10] if report_as_of is not None else "__none__"
+    if df.attrs.get("_midgley_sanitized_as_of") != expected_sanitized_key:
+        df = _sanitize_prediction_records(df, as_of_date=report_as_of)
     df = df.dropna(subset=['region']).copy()
     active_df = df[~df['region'].astype(str).isin(CONSOLIDATED_RETIRED_REGIONS)].copy()
 
@@ -1843,6 +2162,7 @@ def generate_weekly_markdown_report(
         df=eval_df,
         as_of_date=report_as_of,
         dispatch_alerts=False,
+        pre_sanitized=True,
     )
     degradation_section_md = format_degradation_markdown_section(degradation_res)
     degraded_map = {
@@ -1939,6 +2259,7 @@ def generate_weekly_markdown_report(
 
     # Latest forecast predictions per active region (prospective 5-day horizon, non-stale)
     latest_df = _select_active_latest_forecasts(active_df, today_str=report_as_of)
+    latest_baseline_prices: Dict[str, float] = {}
     latest_rows = ""
     if latest_df.empty:
         latest_rows = "| *No active out-of-time forecasts available* | N/A | N/A | N/A | N/A |\n"
@@ -1949,6 +2270,13 @@ def generate_weekly_markdown_report(
             raw_fore = row.get('predicted_5d_price', np.nan)
             curr_p = pd.to_numeric(raw_curr, errors='coerce')
             fore_p = pd.to_numeric(raw_fore, errors='coerce')
+            if (
+                str(region) != "National"
+                and pd.notna(curr_p)
+                and np.isfinite(float(curr_p))
+                and float(curr_p) > 0
+            ):
+                latest_baseline_prices[str(region)] = float(curr_p)
             target_d = str(row.get('forecast_target_date', 'N/A'))[:10]
             curr_str = f"`${float(curr_p):.3f}/gal`" if pd.notna(curr_p) else "N/A"
             fore_str = f"**`${float(fore_p):.3f}/gal`**" if pd.notna(fore_p) else "N/A"
@@ -2045,11 +2373,29 @@ def generate_weekly_markdown_report(
         except TypeError:
             return refresh_all_historical_benchmarks()
 
-    def _run_memory_reflection():
+    def _run_scenario_plausibility():
+        scen_budget = max(0.8, min(4.5, remaining_budget * 0.72))
         try:
-            return format_qualitative_anomaly_reflections_markdown(max_anomalies=3, df=eval_df)
+            return format_scenario_plausibility_markdown_section(
+                baseline_prices=latest_baseline_prices or None,
+                task_timeout=scen_budget,
+            )
         except TypeError:
-            return format_qualitative_anomaly_reflections_markdown(max_anomalies=3)
+            return format_scenario_plausibility_markdown_section()
+
+    def _run_memory_reflection():
+        mem_budget = max(0.8, min(3.5, remaining_budget * 0.65))
+        try:
+            return format_qualitative_anomaly_reflections_markdown(
+                max_anomalies=3,
+                df=eval_df,
+                cloud_timeout=mem_budget,
+            )
+        except TypeError:
+            try:
+                return format_qualitative_anomaly_reflections_markdown(max_anomalies=3, df=eval_df)
+            except TypeError:
+                return format_qualitative_anomaly_reflections_markdown(max_anomalies=3)
 
     def _run_wandb_audit():
         if is_wandb_enabled():
@@ -2077,7 +2423,7 @@ def generate_weekly_markdown_report(
         "praxist": lambda: _safe_run("praxist", format_praxist_research_markdown_section),
         "refinery": lambda: _safe_run("refinery", lambda: format_refinery_outage_attribution_markdown(window_days=window_days, as_of_date=report_as_of)),
         "feature_audit": lambda: _safe_run("feature_audit", format_feature_leakage_audit_markdown_section),
-        "scenario_plausibility": lambda: _safe_run("scenario_plausibility", format_scenario_plausibility_markdown_section),
+        "scenario_plausibility": lambda: _safe_run("scenario_plausibility", _run_scenario_plausibility),
         "memory_reflection": lambda: _safe_run("memory_reflection", _run_memory_reflection),
     }
 
@@ -2205,6 +2551,7 @@ def generate_weekly_markdown_report(
         df=eval_df,
         window_days=window_days,
         as_of_date=report_as_of,
+        pre_sanitized=True,
     )
 
     from src.version import get_model_version
