@@ -88,8 +88,12 @@ def _load_vintage_timeseries(
             parsed_as_of = pd.to_datetime(as_of_ts) if as_of_ts else parsed_obs
             parsed_as_of = parsed_as_of.tz_localize(None) if getattr(parsed_as_of, 'tz', None) is not None else parsed_as_of
 
+            # Enforce point-in-time publication availability: an observation cannot appear
+            # on a feature row earlier than its publication calendar date (prevents release-lag lookahead).
+            effective_obs_date = max(parsed_obs.normalize(), parsed_as_of.normalize())
+
             rec = {
-                "date": parsed_obs,
+                "date": effective_obs_date,
                 "_as_of": parsed_as_of
             }
             has_val = False
@@ -117,14 +121,15 @@ def _load_vintage_timeseries(
             target_dts = [dt.tz_localize(None) if getattr(dt, 'tz', None) is not None else dt for dt in target_dts]
             pit_rows = []
             for t_origin in target_dts:
-                # Filter records published at or before t_origin
-                valid_published = raw_v_df[raw_v_df["_as_of"] <= t_origin]
+                t_origin_day = t_origin.normalize()
+                # Filter records published at or before t_origin calendar date
+                valid_published = raw_v_df[raw_v_df["_as_of"].dt.normalize() <= t_origin_day]
                 if valid_published.empty:
                     continue
-                # For this origin, take the latest revision for each observation date
+                # For this origin, take the latest revision for each effective availability date
                 latest_rev = valid_published.sort_values(by=["date", "_as_of"]).drop_duplicates(subset=["date"], keep="last")
                 # Filter to observations for this specific origin date if matching by date
-                matching = latest_rev[latest_rev["date"] == t_origin]
+                matching = latest_rev[latest_rev["date"] == t_origin_day]
                 if not matching.empty:
                     pit_rows.append(matching.iloc[-1].to_dict())
             if not pit_rows:
@@ -297,6 +302,12 @@ def create_feature_matrix(
         except Exception as e:
             logger.warning(f"Could not filter market_df by as_of_cutoff '{as_of_cutoff}': {e}")
 
+    # Always bound downstream bitemporal vintage lookups to the maximum observation date in df
+    # so truncated historical slices never read revisions published after the slice cutoff.
+    effective_as_of_cutoff = as_of_cutoff
+    if not effective_as_of_cutoff and 'date' in df.columns and len(df) > 0 and pd.notna(df['date'].max()):
+        effective_as_of_cutoff = df['date'].max().strftime("%Y-%m-%d")
+
     if use_feast:
         try:
             feast_df = get_feast_point_in_time_features(df, events_df, region)
@@ -357,9 +368,20 @@ def create_feature_matrix(
     try:
         ovx_df = fetch_cboe_crude_volatility_ovx(start_date=df['date'].min().strftime("%Y-%m-%d"))
         if not ovx_df.empty:
+            ovx_df = ovx_df.copy()
+            ovx_df['date'] = pd.to_datetime(ovx_df['date'])
+            if len(df) > 0 and pd.notna(df['date'].max()):
+                ovx_df = ovx_df[ovx_df['date'] <= df['date'].max()]
             df = pd.merge(df, ovx_df, on='date', how='left')
-            df['ovx_volatility_index'] = df['ovx_volatility_index'].ffill().bfill()
-            df['ovx_return_1d'] = df['ovx_volatility_index'].pct_change(1)
+            # Strictly causal forward-fill only (never bfill future OVX into earlier dates)
+            df['ovx_volatility_index'] = df['ovx_volatility_index'].ffill()
+            df['ovx_return_1d'] = (
+                df['ovx_volatility_index']
+                .pct_change(1)
+                .replace([np.inf, -np.inf], np.nan)
+                .fillna(0.0)
+            )
+            df['ovx_volatility_index'] = df['ovx_volatility_index'].fillna(0.0)
     except Exception as e:
         logger.warning(f"Could not merge OVX volatility feed: {e}")
         
@@ -371,6 +393,10 @@ def create_feature_matrix(
     try:
         rig_df = fetch_baker_hughes_rig_counts(start_date=df['date'].min().strftime("%Y-%m-%d"))
         if not rig_df.empty:
+            rig_df = rig_df.copy()
+            rig_df['date'] = pd.to_datetime(rig_df['date'])
+            if len(df) > 0 and pd.notna(df['date'].max()):
+                rig_df = rig_df[rig_df['date'] <= df['date'].max()]
             df = pd.merge(df, rig_df, on='date', how='left')
             for col in [c for c in rig_df.columns if c != 'date']:
                 if col in df.columns:
@@ -473,7 +499,7 @@ def create_feature_matrix(
         df['eia_spot_chicago'] = 2.345
         df['eia_physical_crack_321_bbl'] = 25.29
 
-        if is_live_inference:
+        if is_live_inference and len(df) > 0:
             from src.data_ingestion import EIARegionalSpotConnector
             spot_conn = EIARegionalSpotConnector()
             spot_res = spot_conn.fetch_daily_regional_spot_prices()
@@ -502,14 +528,16 @@ def create_feature_matrix(
                 reg_basis = spot_basis.get("ny_harbor_basis", reg_basis)
                 reg_crack = phys_cracks.get("ny_harbor_321_crack_bbl", 25.29)
 
-            df['eia_regional_spot_price'] = reg_spot
-            df['eia_regional_spot_basis'] = reg_basis
-            df['eia_spot_gulf_coast'] = spot_prices.get("gulf_coast_spot_per_gal", df['eia_spot_gulf_coast'])
-            df['eia_spot_ny_harbor'] = spot_prices.get("ny_harbor_spot_per_gal", df['eia_spot_ny_harbor'])
-            df['eia_spot_los_angeles'] = spot_prices.get("los_angeles_spot_per_gal", df['eia_spot_los_angeles'])
-            df['eia_spot_group3_tulsa'] = spot_prices.get("group3_tulsa_spot_per_gal", df['eia_spot_group3_tulsa'])
-            df['eia_spot_chicago'] = spot_prices.get("chicago_spot_per_gal", df['eia_spot_chicago'])
-            df['eia_physical_crack_321_bbl'] = reg_crack
+            # Update only the contemporary inference row to avoid leaking live spot readings into historical rows
+            last_idx = df.index[-1]
+            df.loc[last_idx, 'eia_regional_spot_price'] = reg_spot
+            df.loc[last_idx, 'eia_regional_spot_basis'] = reg_basis
+            df.loc[last_idx, 'eia_spot_gulf_coast'] = spot_prices.get("gulf_coast_spot_per_gal", df['eia_spot_gulf_coast'].iloc[-1])
+            df.loc[last_idx, 'eia_spot_ny_harbor'] = spot_prices.get("ny_harbor_spot_per_gal", df['eia_spot_ny_harbor'].iloc[-1])
+            df.loc[last_idx, 'eia_spot_los_angeles'] = spot_prices.get("los_angeles_spot_per_gal", df['eia_spot_los_angeles'].iloc[-1])
+            df.loc[last_idx, 'eia_spot_group3_tulsa'] = spot_prices.get("group3_tulsa_spot_per_gal", df['eia_spot_group3_tulsa'].iloc[-1])
+            df.loc[last_idx, 'eia_spot_chicago'] = spot_prices.get("chicago_spot_per_gal", df['eia_spot_chicago'].iloc[-1])
+            df.loc[last_idx, 'eia_physical_crack_321_bbl'] = reg_crack
     except Exception as e:
         logger.warning(f"Could not merge EIA daily regional spot feed: {e}")
 
@@ -528,15 +556,16 @@ def create_feature_matrix(
         df['epa_rin_d3_price'] = 1.420
         df['epa_rvo_compliance_cost'] = 0.091
 
-        if is_live_inference:
+        if is_live_inference and len(df) > 0:
             from src.data_ingestion import EPARINDataConnector
             rin_conn = EPARINDataConnector()
             rin_res = rin_conn.fetch_rin_market_data()
             rin_prices = rin_res.get("rin_prices", {})
-            df['epa_rin_d6_price'] = rin_prices.get("d6_ethanol_per_rin", 0.520)
-            df['epa_rin_d4_price'] = rin_prices.get("d4_biodiesel_per_rin", 0.785)
-            df['epa_rin_d3_price'] = rin_prices.get("d3_cellulosic_per_rin", 1.420)
-            df['epa_rvo_compliance_cost'] = rin_res.get("calculated_rvo_cost_per_gal", 0.091)
+            last_idx = df.index[-1]
+            df.loc[last_idx, 'epa_rin_d6_price'] = rin_prices.get("d6_ethanol_per_rin", 0.520)
+            df.loc[last_idx, 'epa_rin_d4_price'] = rin_prices.get("d4_biodiesel_per_rin", 0.785)
+            df.loc[last_idx, 'epa_rin_d3_price'] = rin_prices.get("d3_cellulosic_per_rin", 1.420)
+            df.loc[last_idx, 'epa_rvo_compliance_cost'] = rin_res.get("calculated_rvo_cost_per_gal", 0.091)
     except Exception as e:
         logger.warning(f"Could not merge EPA RIN feed: {e}")
 
@@ -551,15 +580,16 @@ def create_feature_matrix(
         df['crack_spread_forward_321'] = 0.58
         df['nymex_backwardation_regime'] = 1.0
 
-        if is_live_inference:
+        if is_live_inference and len(df) > 0:
             from src.data_ingestion import NYMEXForwardCurveConnector
             nymex_conn = NYMEXForwardCurveConnector()
             nymex_res = nymex_conn.fetch_forward_curve_spreads()
             fwd_feats = nymex_res.get("forward_features", {})
-            df['rbob_calendar_spread_m1_m2'] = fwd_feats.get("rbob_calendar_spread_m1_m2", 0.025)
-            df['wti_calendar_spread_m1_m2'] = fwd_feats.get("wti_calendar_spread_m1_m2", 0.40)
-            df['crack_spread_forward_321'] = fwd_feats.get("crack_spread_321", 0.58)
-            df['nymex_backwardation_regime'] = fwd_feats.get("curve_backwardation_flag", 1.0)
+            last_idx = df.index[-1]
+            df.loc[last_idx, 'rbob_calendar_spread_m1_m2'] = fwd_feats.get("rbob_calendar_spread_m1_m2", 0.025)
+            df.loc[last_idx, 'wti_calendar_spread_m1_m2'] = fwd_feats.get("wti_calendar_spread_m1_m2", 0.40)
+            df.loc[last_idx, 'crack_spread_forward_321'] = fwd_feats.get("crack_spread_321", 0.58)
+            df.loc[last_idx, 'nymex_backwardation_regime'] = fwd_feats.get("curve_backwardation_flag", 1.0)
     except Exception as e:
         logger.warning(f"Could not merge NYMEX forward curve feed: {e}")
 
@@ -590,7 +620,7 @@ def create_feature_matrix(
         deg_v_df = _load_vintage_timeseries(
             "data/degree_days_vintages.json",
             {"heating_degree_days_hdd": "hdd_daily_v", "cooling_degree_days_cdd": "cdd_daily_v", "freeze_warning": "freeze_warning_flag_v"},
-            as_of_cutoff=as_of_cutoff
+            as_of_cutoff=effective_as_of_cutoff
         )
         if not deg_v_df.empty:
             df = pd.merge(df, deg_v_df, on='date', how='left')
@@ -603,7 +633,7 @@ def create_feature_matrix(
         pw_v_df = _load_vintage_timeseries(
             "data/pirateweather_vintages.json",
             {"temperature": "pw_temp_v"},
-            as_of_cutoff=as_of_cutoff,
+            as_of_cutoff=effective_as_of_cutoff,
             nested_key="data"
         )
         if not pw_v_df.empty:
@@ -686,7 +716,7 @@ def create_feature_matrix(
                 "cot_commercial_hedger_ratio": "cot_commercial_hedger_ratio_v",
                 "cot_net_position_delta_1w": "cot_net_position_delta_1w_v"
             },
-            as_of_cutoff=as_of_cutoff,
+            as_of_cutoff=effective_as_of_cutoff,
             nested_key="data"
         )
         if not cftc_v_df.empty:
@@ -731,7 +761,7 @@ def create_feature_matrix(
                 "ferc_explorer_tariff_per_bbl": "ferc_explorer_tariff_per_bbl_v",
                 "ferc_pipeline_tariff_index_5d": "ferc_pipeline_tariff_index_5d_v"
             },
-            as_of_cutoff=as_of_cutoff
+            as_of_cutoff=effective_as_of_cutoff
         )
         if not ferc_v_df.empty:
             df = pd.merge(df, ferc_v_df, on='date', how='left')
@@ -775,7 +805,7 @@ def create_feature_matrix(
                 "carquinez_berthing_risk_index": "usgs_carquinez_berthing_risk_index_v",
                 "delaware_refinery_thermal_index": "usgs_delaware_refinery_thermal_index_v"
             },
-            as_of_cutoff=as_of_cutoff,
+            as_of_cutoff=effective_as_of_cutoff,
             nested_key="indices"
         )
         if not usgs_water_v_df.empty:
@@ -818,7 +848,7 @@ def create_feature_matrix(
                 "cushing_storage_seismic_risk_index": "usgs_cushing_seismic_risk_index_v",
                 "composite_seismic_risk_index": "usgs_composite_seismic_risk_index_v"
             },
-            as_of_cutoff=as_of_cutoff,
+            as_of_cutoff=effective_as_of_cutoff,
             nested_key="indices"
         )
         if not usgs_seismic_v_df.empty:
@@ -867,7 +897,7 @@ def create_feature_matrix(
                 "ozone_action_day_count": "aqi_ozone_action_day_count_v",
                 "max_rvp_compliance_surcharge_per_gal": "aqi_max_rvp_surcharge_per_gal_v"
             },
-            as_of_cutoff=as_of_cutoff,
+            as_of_cutoff=effective_as_of_cutoff,
             nested_key="indices"
         )
         if not aqi_v_df.empty:
@@ -918,7 +948,7 @@ def create_feature_matrix(
                 "socal_refinery_utilization_pct": "socal_refinery_utilization_pct_v",
                 "statewide_refinery_utilization_pct": "statewide_refinery_utilization_pct_v"
             },
-            as_of_cutoff=as_of_cutoff,
+            as_of_cutoff=effective_as_of_cutoff,
             nested_key="metrics"
         )
         if not cec_v_df.empty:
@@ -964,7 +994,7 @@ def create_feature_matrix(
                 "eia_refinery_net_production_padd3": "eia_refinery_net_production_padd3_v",
                 "eia_pipeline_movements_padd3_to_padd1": "eia_pipeline_movements_padd3_to_padd1_v"
             },
-            as_of_cutoff=as_of_cutoff
+            as_of_cutoff=effective_as_of_cutoff
         )
         if not eia_v_df.empty:
             df = pd.merge(df, eia_v_df, on='date', how='left')
@@ -1012,7 +1042,7 @@ def create_feature_matrix(
                 "rin_d6_credit_value_per_gal": "usda_rin_d6_credit_value_v",
                 "calculated_e10_blendstock_offset_per_gal": "usda_e10_blendstock_offset_v"
             },
-            as_of_cutoff=as_of_cutoff
+            as_of_cutoff=effective_as_of_cutoff
         )
         if not usda_v_df.empty:
             df = pd.merge(df, usda_v_df, on='date', how='left')
@@ -1082,7 +1112,7 @@ def create_feature_matrix(
                 "usace_ohio_river_lock_delay_hours": "usace_ohio_river_lock_delay_hours_v",
                 "usace_lock_queue_vessels": "usace_lock_queue_vessels_v"
             },
-            as_of_cutoff=as_of_cutoff
+            as_of_cutoff=effective_as_of_cutoff
         )
         if not usace_v_df.empty:
             df = pd.merge(df, usace_v_df, on='date', how='left')
@@ -1116,7 +1146,7 @@ def create_feature_matrix(
                 "phmsa_pipeline_disruption_index": "phmsa_pipeline_disruption_index_v",
                 "phmsa_historical_outage_severity": "phmsa_historical_outage_severity_v"
             },
-            as_of_cutoff=as_of_cutoff
+            as_of_cutoff=effective_as_of_cutoff
         )
         if not phmsa_v_df.empty:
             df = pd.merge(df, phmsa_v_df, on='date', how='left')
@@ -1142,7 +1172,7 @@ def create_feature_matrix(
                 "bsee_gulf_oil_shutin_pct": "bsee_gulf_oil_shutin_pct_v",
                 "bsee_evacuated_platforms_count": "bsee_gulf_evacuated_platforms_v"
             },
-            as_of_cutoff=as_of_cutoff,
+            as_of_cutoff=effective_as_of_cutoff,
             nested_key="data"
         )
         if not bsee_v_df.empty:
@@ -1167,7 +1197,7 @@ def create_feature_matrix(
             {
                 "flaring_anomaly_z_score": "firms_flaring_anomaly_z_score_v"
             },
-            as_of_cutoff=as_of_cutoff,
+            as_of_cutoff=effective_as_of_cutoff,
             nested_key="data"
         )
         if not firms_v_df.empty:
@@ -1278,9 +1308,18 @@ def create_feature_matrix(
                 merged[col] = 0.0
 
         
-        # Modulate decay half-lives dynamically per event category & context routing diagnostic (Issue #168, #355)
-        fusion_weight = 1.0 if diagnostic['recommendation'] == 'TRY_FUSION' else 0.10
-        
+        # Modulate decay half-lives causally per observation date using strictly expanding
+        # point-in-time autocorrelation rho_h(t) = Corr(X_{0..t-h}, X_{h..t}) so future
+        # market regimes after date t never retroactively alter historical event features
+        # (Issues #168, #355, #852).
+        skip_fusion_mask = _compute_causal_skip_fusion_mask(
+            merged['gasoline_rbob'].values if 'gasoline_rbob' in merged.columns else np.zeros(len(merged)),
+            horizon=forecast_horizon,
+            threshold=0.95,
+        )
+        fusion_weights = np.where(skip_fusion_mask, 0.10, 1.0)
+        hl_multipliers = np.where(skip_fusion_mask, 0.20, 1.0)
+
         # Calculate calendar elapsed days (dt) between consecutive market trading dates for continuous time decay (Issue #355)
         date_series = pd.to_datetime(merged['date'])
         if len(merged) > 1:
@@ -1288,21 +1327,21 @@ def create_feature_matrix(
             delta_days = np.maximum(1.0, diffs.fillna(1.0).values)
         else:
             delta_days = np.ones(len(merged), dtype=float)
-        
+
         for col in llm_feature_cols:
             if col == 'supply_disruption':
                 continue
             base_half_life = CATEGORY_HALF_LIVES_DAYS.get(col, decay_half_life_days)
-            effective_half_life = base_half_life if diagnostic['recommendation'] == 'TRY_FUSION' else base_half_life * 0.20
-            lambda_decay = np.log(2) / max(effective_half_life, 1e-6)
-            
+
             decayed_values = np.zeros(len(merged))
             current_val = 0.0
             col_shocks = merged[col].values
             for i in range(len(merged)):
                 dt = delta_days[i]
-                decay_factor_i = np.exp(-lambda_decay * dt) if i > 0 else 1.0
-                new_shock = col_shocks[i] * fusion_weight
+                effective_half_life_i = max(base_half_life * hl_multipliers[i], 1e-6)
+                lambda_decay_i = np.log(2) / effective_half_life_i
+                decay_factor_i = np.exp(-lambda_decay_i * dt) if i > 0 else 1.0
+                new_shock = col_shocks[i] * fusion_weights[i]
                 current_val = current_val * decay_factor_i + new_shock
                 if col in ['overall_price_pressure', 'demand_sentiment']:
                     current_val = float(np.clip(current_val, -1.0, 1.0))
@@ -1320,14 +1359,14 @@ def create_feature_matrix(
             - np.minimum(1.0, merged['upstream_offshore_shutin'].values + merged['downstream_refinery_damage'].values)
         )
         base_sup_hl = CATEGORY_HALF_LIVES_DAYS.get('supply_disruption', decay_half_life_days)
-        eff_sup_hl = base_sup_hl if diagnostic['recommendation'] == 'TRY_FUSION' else base_sup_hl * 0.20
-        lambda_sup = np.log(2) / max(eff_sup_hl, 1e-6)
         unclassified_decayed = np.zeros(len(merged))
         cur_sup = 0.0
         for i in range(len(merged)):
             dt = delta_days[i]
-            decay_factor_i = np.exp(-lambda_sup * dt) if i > 0 else 1.0
-            cur_sup = float(np.clip(cur_sup * decay_factor_i + unclassified_supply[i] * fusion_weight, 0.0, 1.0))
+            eff_sup_hl_i = max(base_sup_hl * hl_multipliers[i], 1e-6)
+            lambda_sup_i = np.log(2) / eff_sup_hl_i
+            decay_factor_i = np.exp(-lambda_sup_i * dt) if i > 0 else 1.0
+            cur_sup = float(np.clip(cur_sup * decay_factor_i + unclassified_supply[i] * fusion_weights[i], 0.0, 1.0))
             unclassified_decayed[i] = cur_sup
 
         merged['event_supply_disruption'] = np.clip(
@@ -1407,6 +1446,56 @@ def create_feature_matrix(
     if return_unlabelled_frame:
         return labelled_df, unlabelled_inference_frame
     return labelled_df
+
+
+def _compute_causal_skip_fusion_mask(
+    prices: np.ndarray,
+    horizon: int = 5,
+    threshold: float = 0.95,
+    min_observations: Optional[int] = None,
+) -> np.ndarray:
+    """
+    Computes a strictly causal per-row boolean mask indicating whether expanding
+    lag-h autocorrelation rho_h(t) = Corr(X_{0..t-h}, X_{h..t}) exceeds `threshold`.
+    Uses O(N) prefix sums anchored at X_0 (observed at t=0) so each row depends
+    exclusively on prices[:t+1] with zero future lookahead (Issue #852).
+    """
+    arr = np.asarray(prices, dtype=float)
+    n = len(arr)
+    skip_mask = np.zeros(n, dtype=bool)
+    h = max(1, int(horizon))
+    min_obs = min_observations if min_observations is not None else max(20, h + 10)
+    if n < min_obs or n <= h + 1:
+        return skip_mask
+
+    # Anchor at first finite price observed at/before index 0 for numerical stability
+    finite_idx = np.where(np.isfinite(arr))[0]
+    if len(finite_idx) == 0:
+        return skip_mask
+    anchor = float(arr[finite_idx[0]])
+
+    sx = sy = sxx = syy = sxy = 0.0
+    m = 0
+    for i in range(h, n):
+        xi = arr[i - h]
+        yi = arr[i]
+        if np.isfinite(xi) and np.isfinite(yi):
+            dx = float(xi) - anchor
+            dy = float(yi) - anchor
+            sx += dx
+            sy += dy
+            sxx += dx * dx
+            syy += dy * dy
+            sxy += dx * dy
+            m += 1
+        if (i + 1) >= min_obs and m >= 2:
+            vx = m * sxx - sx * sx
+            vy = m * syy - sy * sy
+            if vx > 1e-12 and vy > 1e-12:
+                rho = (m * sxy - sx * sy) / np.sqrt(vx * vy)
+                if np.isfinite(rho) and rho > threshold:
+                    skip_mask[i] = True
+    return skip_mask
 
 
 def compute_context_routing_diagnostic(
