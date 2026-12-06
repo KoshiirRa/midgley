@@ -601,3 +601,79 @@ def test_asymmetric_conformal_and_interval_calibration_gate():
     empty_res = evaluate_interval_calibration([], [], [], nominal_confidence=0.95)
     assert empty_res["calibration_gate_passed"] is False
     assert empty_res["calibration_status"] == "INSUFFICIENT_DATA"
+
+
+def test_return_target_ridge_cv_zero_drift_prevents_regime_reversal_degradation():
+    """
+    Issue #848: Return-target RidgeCV must use persistence-centered zero-intercept shrinkage
+    (fit_intercept=False), MAE-aligned purged CV scoring, and extended alpha ceiling (>=1e6)
+    so stale training-window drift cannot degrade out-of-time MAE during regime reversals,
+    while preserving positive uplift when genuine predictive signal exists and keeping
+    fit_intercept=True for level-target forecasts.
+    """
+    assert max(RIDGE_CV_ALPHAS) >= 1_000_000.0
+
+    rng = np.random.default_rng(848)
+    n_train, n_test, n_feats = 180, 60, 60
+    cols = [f"f{i}" for i in range(n_feats)]
+
+    # 1. Regime reversal with strong training drift (+1.5%/5d) -> negative test drift (-1.5%/5d)
+    X_tr = pd.DataFrame(rng.normal(0.0, 1.0, (n_train, n_feats)), columns=cols)
+    X_te = pd.DataFrame(rng.normal(0.0, 1.0, (n_test, n_feats)), columns=cols)
+    y_tr = pd.Series(rng.normal(0.015, 0.015, n_train))
+    y_te = pd.Series(rng.normal(-0.015, 0.015, n_test))
+    te_prices = np.full(n_test, 2.50)
+    dates = pd.bdate_range("2026-01-01", periods=n_test)
+
+    drift_splits = {
+        "X_train_quant": X_tr,
+        "X_train_hybrid": X_tr,
+        "y_train": y_tr,
+        "X_test_quant": X_te,
+        "X_test_hybrid": X_te,
+        "y_test": y_te,
+        "y_test_price": pd.Series(te_prices * (1.0 + y_te.values)),
+        "y_test_return": y_te,
+        "test_df": pd.DataFrame({"date": dates, "gasoline_rbob": te_prices}),
+        "quant_feature_names": cols,
+        "hybrid_feature_names": cols,
+        "forecast_horizon": 5,
+        "predict_returns": True,
+        "X_live_quant": X_te.iloc[-1:],
+        "X_live_hybrid": X_te.iloc[-1:],
+        "live_current_price": 2.50,
+    }
+    drift_res = train_and_compare_models(drift_splits, model_type="ridge")
+    ridge_step = drift_res["model_hybrid"].named_steps["ridgecv"]
+    prosp_step = drift_res["prospective_model_hybrid"].named_steps["ridgecv"]
+
+    assert ridge_step.fit_intercept is False
+    assert ridge_step.scoring == "neg_mean_absolute_error"
+    assert prosp_step.fit_intercept is False
+    assert prosp_step.scoring == "neg_mean_absolute_error"
+    # Zero-drift shrinkage avoids severe negative uplift against naive persistence
+    assert drift_res["model_uplift_over_persistence_pct"] >= -2.5
+
+    # 2. Genuine predictive signal must still achieve clear positive uplift over persistence
+    y_sig_tr = pd.Series(0.018 * X_tr["f0"] - 0.015 * X_tr["f1"] + rng.normal(0.0, 0.010, n_train))
+    y_sig_te = pd.Series(0.018 * X_te["f0"] - 0.015 * X_te["f1"] + rng.normal(0.0, 0.010, n_test))
+    sig_splits = {
+        **drift_splits,
+        "y_train": y_sig_tr,
+        "y_test": y_sig_te,
+        "y_test_price": pd.Series(te_prices * (1.0 + y_sig_te.values)),
+        "y_test_return": y_sig_te,
+    }
+    sig_res = train_and_compare_models(sig_splits, model_type="ridge")
+    assert sig_res["model_uplift_over_persistence_pct"] > 10.0
+
+    # 3. Level-target formulation (predict_returns=False) must retain fit_intercept=True
+    level_splits = {
+        **drift_splits,
+        "y_train": pd.Series(2.50 + y_tr.values),
+        "y_test": pd.Series(2.50 + y_te.values),
+        "predict_returns": False,
+    }
+    level_res = train_and_compare_models(level_splits, model_type="ridge")
+    assert level_res["model_hybrid"].named_steps["ridgecv"].fit_intercept is True
+

@@ -70,7 +70,11 @@ def test_get_unified_gulf_coast_outages():
 
 
 def test_weekly_review_outage_attribution_markdown():
-    section_md = format_refinery_outage_attribution_markdown(window_days=365)
+    section_md = format_refinery_outage_attribution_markdown(window_days=365, as_of_date="2024-06-01")
     assert "### 🏭 Gulf Coast Refinery & Midstream Outage Error Attribution" in section_md
     assert "TCEQ" in section_md or "LDEQ" in section_md
-    assert "Normal Operations Rolling MAE" in section_md
+    assert "Active outages in window:" in section_md
+    assert "Event Decay Shock Gating active" in section_md
+
+    empty_md = format_refinery_outage_attribution_markdown(window_days=30, as_of_date="2026-12-06")
+    assert "No operator-disclosed Gulf Coast refinery upsets" in empty_md

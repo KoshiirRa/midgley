@@ -1290,6 +1290,8 @@ def create_feature_matrix(
             delta_days = np.ones(len(merged), dtype=float)
         
         for col in llm_feature_cols:
+            if col == 'supply_disruption':
+                continue
             base_half_life = CATEGORY_HALF_LIVES_DAYS.get(col, decay_half_life_days)
             effective_half_life = base_half_life if diagnostic['recommendation'] == 'TRY_FUSION' else base_half_life * 0.20
             lambda_decay = np.log(2) / max(effective_half_life, 1e-6)
@@ -1308,6 +1310,37 @@ def create_feature_matrix(
                     current_val = float(np.clip(current_val, 0.0, 1.0))
                 decayed_values[i] = current_val
             merged[f'event_{col}'] = decayed_values
+
+        # Reconstruct aggregate event_supply_disruption from post-decay bifurcated components
+        # so fast-resolving upstream offshore shut-ins (t_1/2 = 3.5d) do not leak 14.0d slow decay
+        # through the aggregate supply_disruption feature (Issues #631, #848).
+        unclassified_supply = np.maximum(
+            0.0,
+            merged['supply_disruption'].values
+            - np.minimum(1.0, merged['upstream_offshore_shutin'].values + merged['downstream_refinery_damage'].values)
+        )
+        base_sup_hl = CATEGORY_HALF_LIVES_DAYS.get('supply_disruption', decay_half_life_days)
+        eff_sup_hl = base_sup_hl if diagnostic['recommendation'] == 'TRY_FUSION' else base_sup_hl * 0.20
+        lambda_sup = np.log(2) / max(eff_sup_hl, 1e-6)
+        unclassified_decayed = np.zeros(len(merged))
+        cur_sup = 0.0
+        for i in range(len(merged)):
+            dt = delta_days[i]
+            decay_factor_i = np.exp(-lambda_sup * dt) if i > 0 else 1.0
+            cur_sup = float(np.clip(cur_sup * decay_factor_i + unclassified_supply[i] * fusion_weight, 0.0, 1.0))
+            unclassified_decayed[i] = cur_sup
+
+        merged['event_supply_disruption'] = np.clip(
+            np.maximum(
+                unclassified_decayed,
+                np.maximum(
+                    merged['event_upstream_offshore_shutin'].values,
+                    merged['event_downstream_refinery_damage'].values
+                )
+            ),
+            0.0,
+            1.0
+        )
         df = merged
     else:
         for col in llm_feature_cols:

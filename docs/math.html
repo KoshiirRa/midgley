@@ -503,7 +503,7 @@
                     <strong>Econometric Category Half-Life Profiles (\(t_{1/2, c}\)) (Issues #168, #631):</strong><br>
                     &bull; <strong>Downstream Structural Refinery &amp; Pipeline Damage (\(t_{1/2} = 14.0\text{ days}\)):</strong> Catastrophic physical flood/wind damage, refinery FCC/coker fires, and pipeline ruptures requiring multi-week engineering repair.<br>
                     &bull; <strong>Upstream Offshore Platform Shut-Ins (\(t_{1/2} = 3.5\text{ days}\)) (Issue #631):</strong> Precautionary BSEE offshore platform evacuations and wellhead shut-ins without downstream plant damage, which rapidly re-staff and restore flow once tropical cyclones pass.<br>
-                    &bull; <strong>Aggregate Supply Disruption (\(t_{1/2} = 14.0\text{ days}\)):</strong> Combined physical outage envelope preserved for backward compatibility.<br>
+                    &bull; <strong>Aggregate Supply Disruption (Post-Decay Envelope, Issues #631, #848):</strong> Reconstructed after component decay as \(\max(M_{\text{upstream},t}, M_{\text{downstream},t}, M_{\text{unclassified},t})\) so fast-resolving upstream shut-ins (\(t_{1/2} = 3.5\text{ days}\)) do not leak slow \(14.0\)-day persistence into the aggregate feature.<br>
                     &bull; <strong>Geopolitical Risk (\(t_{1/2} = 7.0\text{ days}\)):</strong> International sanctions, maritime blockades, Middle East conflict escalation.<br>
                     &bull; <strong>OPEC+ Policy Action (\(t_{1/2} = 5.0\text{ days}\)):</strong> Official production quota announcements, ministerial meetings, voluntary export cuts.<br>
                     &bull; <strong>Demand Sentiment (\(t_{1/2} = 4.0\text{ days}\)):</strong> Macroeconomic interest rate shifts, GDP revisions, recession fears.<br>
@@ -523,16 +523,16 @@
             </div>
 
             <p class="text-slate-300 leading-relaxed text-sm">
-                Rather than predicting non-stationary raw price levels, our model fits a regularized <strong>Ridge Regression (\(\alpha = 10.0\))</strong> model to predict 5-day percentage price returns (\(\Delta\%\)), applied directly to today's live pump price (\(P_{\text{Live Base}}\)):
+                Rather than predicting non-stationary raw price levels, our model fits a standardized, z-score-clipped (\(|z| \le 3.5\)) <strong>zero-intercept RidgeCV return regressor</strong> across an extended regularization grid (\(\alpha \in [0.1, 10^6]\)) selected via MAE-aligned purged chronological cross-validation to predict \(h\)-day percentage price returns (\(\Delta\%\)), applied directly to today's live pump price (\(P_{\text{Live Base}}\)):
             </p>
 
             <div class="math-box p-6 rounded-r-2xl space-y-4">
-                <h4 class="text-sm uppercase tracking-wider text-blue-400 font-bold">Equation 10.1: Regularized Ridge Objective Function &amp; Calibration</h4>
+                <h4 class="text-sm uppercase tracking-wider text-blue-400 font-bold">Equation 10.1: Persistence-Centered Regularized Ridge Objective &amp; Calibration (Issues #397, #778, #848)</h4>
                 <div class="text-center text-lg sm:text-xl font-mono py-4 bg-slate-950 rounded-xl border border-slate-800 text-blue-200">
-                    $$\min_{\boldsymbol{\beta}} \sum_{i=1}^{N} \left( y_i - \mathbf{x}_i^T \boldsymbol{\beta} \right)^2 + \alpha \|\boldsymbol{\beta}\|_2^2, \quad \hat{P}_{\text{Metro Retail}, t+5} = P_{\text{Live Base}} \times (1 + \hat{y}_{t+5})$$
+                    $$\min_{\boldsymbol{\beta}} \sum_{i=1}^{N} \left( y_i - \tilde{\mathbf{x}}_i^T \boldsymbol{\beta} \right)^2 + \alpha^* \|\boldsymbol{\beta}\|_2^2, \quad \tilde{\mathbf{x}}_i = \operatorname{clip}\!\left(\frac{\mathbf{x}_i - \boldsymbol{\mu}}{\boldsymbol{\sigma}}, -3.5, 3.5\right), \quad \hat{P}_{t+h} = P_{\text{Live Base}} \times (1 + \hat{y}_{t+h})$$
                 </div>
                 <p class="text-xs text-slate-400">
-                    where \(\alpha = 10.0\) prevents overfitting across high-dimensional hybrid features, evaluated out-of-sample across rolling forward forecast horizons and walking origins.
+                    where \(\alpha^* \in [0.1, 10^6]\) is selected by MAE-scored <code>PurgedGroupTimeSeriesSplit</code> CV and omitting the unpenalized intercept on return targets centers L2 shrinkage at exact naive persistence (\(\mathbb{E}[r_{t+h}] = 0\)) so stale historical drift cannot degrade out-of-time accuracy during regime reversals.
                 </p>
             </div>
 

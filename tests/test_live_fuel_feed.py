@@ -182,6 +182,7 @@ class TestLiveFuelFeed(unittest.TestCase):
         self.assertEqual(res6["price"], 3.820)
         self.assertIn("Static Anchor", res6["source"])
 
+    @patch.dict(os.environ, {"TESTING": "0"})
     @patch("src.live_fuel_feed.urllib.request.urlopen")
     def test_fetch_aaa_csv_prices_metro_and_state(self, mock_urlopen):
         """Verify fetch_aaa_csv_prices parses lykmapipo metro and state CSVs with multi-grade prices."""
