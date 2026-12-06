@@ -22,6 +22,8 @@ from src.catalog_monitor import (
     infer_issue_domain_labels,
     open_github_issue_for_item,
     evaluate_item_heuristic,
+    evaluate_item_with_llm,
+    run_catalog_monitors,
 )
 
 
@@ -178,3 +180,189 @@ def test_extract_items_from_signal_lab_json():
 def test_extract_items_from_signal_lab_invalid_json():
     items = extract_items_from_content("{not valid json", "signal-lab")
     assert items == []
+
+
+@pytest.mark.parametrize(
+    "item",
+    [
+        {
+            "title": "Blockchain.com Charts and Stats API: Bitcoin network and market time series",
+            "url": "https://www.blockchain.com/explorer/api/charts_api",
+            "description": "[Financial | Crypto | Free | auth: none] Bitcoin hash-rate, mempool-size, market-price.",
+            "catalog_key": "signal-lab",
+        },
+        {
+            "title": "Port of Taichung anchorage-shift forecast (TIPC, XML)",
+            "url": "https://port.taichung.gov.tw/xml",
+            "description": "[Transport & Shipping | Free | auth: none] Forecast moves of vessels between anchorages and berths.",
+            "catalog_key": "signal-lab",
+        },
+        {
+            "title": "Ontario average weekly hog prices and hog margins from 1999",
+            "url": "https://data.ontario.ca/hog",
+            "description": "[Agriculture & Food | Free | auth: none] Weekly Ontario hog prices and market-hog margins.",
+            "catalog_key": "signal-lab",
+        },
+        {
+            "title": "Ontario agri-food value chain by commodity, 2012 to 2025",
+            "url": "https://data.ontario.ca/agrifood",
+            "description": "[Agriculture & Food | Free | auth: none] Annual GDP from grains and oilseeds to dairy.",
+            "catalog_key": "signal-lab",
+        },
+        {
+            "title": "Personal Property Securities Register (PPSR) statistics",
+            "url": "https://afsa.gov.au/ppsr",
+            "description": "[Money Flows | Free | auth: none] Monthly PPSR registrations by sector and channel.",
+            "catalog_key": "signal-lab",
+        },
+        {
+            "title": "HadSST.4 global sea-surface temperature anomaly, monthly from 1850",
+            "url": "https://metoffice.gov.uk/hadsst4",
+            "description": "[Weather | Free | auth: none] Monthly global sea-surface temperature anomalies from 1850.",
+            "catalog_key": "signal-lab",
+        },
+        {
+            "title": "New Mangalore Port Authority monthly traffic statistics",
+            "url": "https://newmangaloreport.gov.in/statistics",
+            "description": "[Transport & Shipping | Free | auth: none] Monthly PDF statements of commodity-wise cargo traffic.",
+            "catalog_key": "signal-lab",
+        },
+        {
+            "title": "Waitlyze",
+            "url": "https://waitlyze.com",
+            "description": "Open-source waitlist platform: launch pages, referral fraud checks, analytics | OAuth | HTTP",
+            "catalog_key": "public-apis",
+        },
+        {
+            "title": "Carbon Monitor China: monthly provincial CO2 emissions",
+            "url": "https://carbonmonitor.org.cn",
+            "description": "[Energy | Free | auth: none] Monthly estimates of CO2 emissions from fossil fuels and cement.",
+            "catalog_key": "signal-lab",
+        },
+    ],
+)
+def test_evaluate_item_heuristic_rejects_out_of_scope_noise(item):
+    res = evaluate_item_heuristic(item)
+    assert res["is_worthwhile"] is False
+    assert res["impact_score"] < 7.0
+
+
+@pytest.mark.parametrize(
+    "item,expected_category",
+    [
+        (
+            {
+                "title": "U.S. EIA Company Level Imports (EIA-814)",
+                "url": "https://www.eia.gov/petroleum/imports/companylevel/",
+                "description": "[Energy | Free | auth: none] Monthly US crude and petroleum product imports by port and receiving refinery.",
+                "catalog_key": "signal-lab",
+            },
+            "Energy & Petroleum Data Feed",
+        ),
+        (
+            {
+                "title": "Port of Corpus Christi Executive Cargo Reports",
+                "url": "https://portofcc.com/cargo-reports",
+                "description": "[Transport & Shipping | Free | auth: none] Largest US crude-oil export port: tonnage by crude oil and refined products.",
+                "catalog_key": "signal-lab",
+            },
+            "Energy & Petroleum Data Feed",
+        ),
+        (
+            {
+                "title": "NWS Climate Prediction Center weekly population-weighted heating degree days (NOAA)",
+                "url": "https://www.cpc.ncep.noaa.gov/products/analysis_monitoring/cdus/degree_days/",
+                "description": "[Weather | Free | auth: none] Weekly heating degree day totals for each US state and region.",
+                "catalog_key": "signal-lab",
+            },
+            "NOAA & Weather Intelligence",
+        ),
+        (
+            {
+                "title": "Ontario wholesale gasoline and diesel prices against New York Harbor and Edmonton benchmarks",
+                "url": "https://data.ontario.ca/wholesale-gas",
+                "description": "[Energy | Free | auth: none] Daily wholesale gasoline and diesel prices vs New York Harbor spot prices.",
+                "catalog_key": "signal-lab",
+            },
+            "Energy & Petroleum Data Feed",
+        ),
+        (
+            {
+                "title": "PetrolCast",
+                "url": "https://petrolcast.example.com",
+                "description": "Official fuel prices by country, with history, forecasts and their accuracy record | `apiKey` | Yes",
+                "catalog_key": "public-apis",
+            },
+            "Energy & Petroleum Data Feed",
+        ),
+    ],
+)
+def test_evaluate_item_heuristic_accepts_core_domain_candidates(item, expected_category):
+    res = evaluate_item_heuristic(item)
+    assert res["is_worthwhile"] is True
+    assert res["impact_score"] >= 7.0
+    assert res["category"] == expected_category
+
+
+def test_infer_issue_domain_labels_ignores_auth_none_metadata():
+    item = {
+        "title": "Port of Corpus Christi Executive Cargo Reports",
+        "description": "[Transport & Shipping | Free | auth: none] Monthly crude oil and refined products exports.",
+        "url": "https://portofcc.com/cargo-reports",
+    }
+    eval_res = evaluate_item_heuristic(item)
+    labels = infer_issue_domain_labels(eval_res, item)
+    assert "enhancement" in labels
+    assert "data-ingestion" in labels
+    assert "security" not in labels
+
+
+def test_evaluate_item_with_llm_pre_filters_noise_without_calling_api(monkeypatch):
+    monkeypatch.setenv("GEMINI_API_KEY", "dummy-key")
+    crypto_item = {
+        "title": "CoinStats",
+        "url": "https://coinstats.app",
+        "description": "Crypto prices, market data, wallet balances and news",
+        "catalog_key": "public-apis",
+    }
+    with patch("src.llm_gateway.create_gemini_client") as mock_client:
+        res = evaluate_item_with_llm(crypto_item)
+        assert res["is_worthwhile"] is False
+        assert res["category"] == "Out of Scope"
+        mock_client.assert_not_called()
+
+
+def test_run_catalog_monitors_enforces_max_issues_per_run(monkeypatch, tmp_path):
+    sample_catalog = json.dumps({
+        "resources": [
+            {
+                "name": f"EIA Refinery Feed {idx}",
+                "domain": "Energy",
+                "badge": "Free",
+                "auth": "none",
+                "providerUrl": f"https://www.eia.gov/feed-{idx}",
+                "coverage": "Daily US gasoline, diesel, crude oil, and refinery utilization prices.",
+            }
+            for idx in range(5)
+        ]
+    })
+    fake_sources = {
+        "signal-lab": {
+            "url": "https://signal-lab.qdt.ai/catalog.json",
+            "name": "Signal Lab",
+            "format": "json",
+        }
+    }
+    monkeypatch.setattr("src.catalog_monitor.CATALOG_SOURCES", fake_sources)
+    monkeypatch.setattr(
+        "src.catalog_monitor.load_catalog_state",
+        lambda: {"version": "1.0", "last_scan": None, "known_urls": {"signal-lab": ["https://www.eia.gov/existing"]}},
+    )
+    monkeypatch.setattr("src.catalog_monitor.fetch_catalog_content", lambda url: sample_catalog)
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+
+    summary = run_catalog_monitors(dry_run=True, max_issues_per_run=2)
+    assert summary["new_items_discovered"] == 5
+    assert summary["worthwhile_items"] == 2
+    assert summary["deferred_by_cap"] == 3
+    assert len(summary["issues_created"]) == 2

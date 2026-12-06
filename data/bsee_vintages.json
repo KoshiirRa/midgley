@@ -474,5 +474,75 @@
       "is_storm_evacuation_active": false,
       "status": "SUCCESS"
     }
+  },
+  {
+    "as_of": "2026-12-03 19:30:48",
+    "data": {
+      "source": "Bureau of Safety and Environmental Enforcement (BSEE Official Bulletin)",
+      "source_url": "https://www.bsee.gov/stats-facts/offshore-stats-by-topic/hurricane-activity",
+      "provenance": "CACHED_VINTAGE",
+      "timestamp": "2026-12-03 19:30:47",
+      "bsee_gulf_oil_shutin_pct": 0.0,
+      "bsee_gulf_gas_shutin_pct": 0.0,
+      "bsee_evacuated_platforms_count": 0,
+      "is_storm_evacuation_active": false,
+      "status": "SUCCESS"
+    }
+  },
+  {
+    "as_of": "2026-12-04 11:03:58",
+    "data": {
+      "source": "Bureau of Safety and Environmental Enforcement (BSEE Official Bulletin)",
+      "source_url": "https://www.bsee.gov/stats-facts/offshore-stats-by-topic/hurricane-activity",
+      "provenance": "CACHED_VINTAGE",
+      "timestamp": "2026-12-04 11:03:57",
+      "bsee_gulf_oil_shutin_pct": 0.0,
+      "bsee_gulf_gas_shutin_pct": 0.0,
+      "bsee_evacuated_platforms_count": 0,
+      "is_storm_evacuation_active": false,
+      "status": "SUCCESS"
+    }
+  },
+  {
+    "as_of": "2026-12-05 03:39:50",
+    "data": {
+      "source": "Bureau of Safety and Environmental Enforcement (BSEE Official Bulletin)",
+      "source_url": "https://www.bsee.gov/stats-facts/offshore-stats-by-topic/hurricane-activity",
+      "provenance": "CACHED_VINTAGE",
+      "timestamp": "2026-12-05 03:39:49",
+      "bsee_gulf_oil_shutin_pct": 0.0,
+      "bsee_gulf_gas_shutin_pct": 0.0,
+      "bsee_evacuated_platforms_count": 0,
+      "is_storm_evacuation_active": false,
+      "status": "SUCCESS"
+    }
+  },
+  {
+    "as_of": "2026-12-05 21:16:57",
+    "data": {
+      "source": "Bureau of Safety and Environmental Enforcement (BSEE Official Bulletin)",
+      "source_url": "https://www.bsee.gov/stats-facts/offshore-stats-by-topic/hurricane-activity",
+      "provenance": "CACHED_VINTAGE",
+      "timestamp": "2026-12-05 21:16:57",
+      "bsee_gulf_oil_shutin_pct": 0.0,
+      "bsee_gulf_gas_shutin_pct": 0.0,
+      "bsee_evacuated_platforms_count": 0,
+      "is_storm_evacuation_active": false,
+      "status": "SUCCESS"
+    }
+  },
+  {
+    "as_of": "2026-12-06 03:15:55",
+    "data": {
+      "source": "Bureau of Safety and Environmental Enforcement (BSEE Official Bulletin)",
+      "source_url": "https://www.bsee.gov/stats-facts/offshore-stats-by-topic/hurricane-activity",
+      "provenance": "CACHED_VINTAGE",
+      "timestamp": "2026-12-06 03:15:55",
+      "bsee_gulf_oil_shutin_pct": 0.0,
+      "bsee_gulf_gas_shutin_pct": 0.0,
+      "bsee_evacuated_platforms_count": 0,
+      "is_storm_evacuation_active": false,
+      "status": "SUCCESS"
+    }
   }
 ]
