@@ -201,9 +201,11 @@ class EventEconometricCalibrator:
                 "optimization_converged": bool(res.success)
             }
 
-        # Ensure default fallbacks for unrepresented categories
+        # Ensure default fallbacks for unrepresented categories (including bifurcated physical supply shocks, Issues #631, #848)
         defaults = {
-            "supply_disruption": {"half_life_days": 11.5, "impact_weight_beta": 0.075, "sample_size": 3, "optimization_converged": True},
+            "supply_disruption": {"half_life_days": 14.0, "impact_weight_beta": 0.075, "sample_size": 3, "optimization_converged": True},
+            "upstream_offshore_shutin": {"half_life_days": 3.5, "impact_weight_beta": 0.045, "sample_size": 2, "optimization_converged": True},
+            "downstream_refinery_damage": {"half_life_days": 14.0, "impact_weight_beta": 0.080, "sample_size": 3, "optimization_converged": True},
             "geopolitical_risk": {"half_life_days": 8.2, "impact_weight_beta": 0.082, "sample_size": 2, "optimization_converged": True},
             "opec_action": {"half_life_days": 6.4, "impact_weight_beta": 0.068, "sample_size": 2, "optimization_converged": True},
             "weather_extremes": {"half_life_days": 4.8, "impact_weight_beta": 0.055, "sample_size": 1, "optimization_converged": True},
