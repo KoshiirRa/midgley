@@ -138,9 +138,9 @@ def _try_openai_single(headline: str, graph_context: str = "", spectral_context:
         )
         text = response.choices[0].message.content.strip()
         parsed = json.loads(text)
-        sup_val = float(parsed.get("supply_disruption", 0.0))
-        up_val = float(parsed.get("upstream_offshore_shutin", 0.0))
-        down_val = float(parsed.get("downstream_refinery_damage", 0.0))
+        sup_val = float(parsed.get("supply_disruption") or 0.0)
+        up_val = float(parsed.get("upstream_offshore_shutin") or 0.0)
+        down_val = float(parsed.get("downstream_refinery_damage") or 0.0)
         if up_val == 0.0 and down_val == 0.0 and sup_val > 0.0:
             rb = extract_event_features_rule_based(headline)
             if rb.get("upstream_offshore_shutin", 0.0) > rb.get("downstream_refinery_damage", 0.0):
@@ -185,9 +185,9 @@ def _try_anthropic_single(headline: str, graph_context: str = "", spectral_conte
         elif "```" in text:
             text = text.split("```")[1].split("```")[0].strip()
         parsed = json.loads(text)
-        sup_val = float(parsed.get("supply_disruption", 0.0))
-        up_val = float(parsed.get("upstream_offshore_shutin", 0.0))
-        down_val = float(parsed.get("downstream_refinery_damage", 0.0))
+        sup_val = float(parsed.get("supply_disruption") or 0.0)
+        up_val = float(parsed.get("upstream_offshore_shutin") or 0.0)
+        down_val = float(parsed.get("downstream_refinery_damage") or 0.0)
         if up_val == 0.0 and down_val == 0.0 and sup_val > 0.0:
             rb = extract_event_features_rule_based(headline)
             if rb.get("upstream_offshore_shutin", 0.0) > rb.get("downstream_refinery_damage", 0.0):

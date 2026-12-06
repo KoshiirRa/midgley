@@ -840,7 +840,8 @@ def fit_prospective_model(
     y_test: Optional[pd.Series] = None,
     model_type: str = "ridge",
     base_model: Optional[Any] = None,
-    alpha: float = 10.0
+    alpha: float = 10.0,
+    fit_intercept: bool = True
 ) -> Any:
     """
     Fits the prospective forecasting model on 100% of historical data
@@ -877,7 +878,11 @@ def fit_prospective_model(
         elif model_type == "rf":
             model = RandomForestRegressor(n_estimators=100, max_depth=5, random_state=42)
         else:
-            model = make_pipeline(StandardScaler(), StandardizedFeatureClipper(clip_value=3.5), Ridge(alpha=alpha))
+            model = make_pipeline(
+                StandardScaler(),
+                StandardizedFeatureClipper(clip_value=3.5),
+                Ridge(alpha=alpha, fit_intercept=fit_intercept)
+            )
 
     model.fit(X_full, y_full)
     return model
@@ -989,7 +994,9 @@ def train_and_compare_models(split_data: dict, model_type: str = "ridge", log_wa
         X_test=X_test_quant,
         y_test=y_test,
         model_type=model_type,
-        base_model=model_quant
+        base_model=model_quant,
+        alpha=1000.0 if model_type == "ridge" else 10.0,
+        fit_intercept=(not is_return_target) if model_type == "ridge" else True
     )
     prospective_model_hybrid = fit_prospective_model(
         X_train=X_train_hybrid,
@@ -997,7 +1004,9 @@ def train_and_compare_models(split_data: dict, model_type: str = "ridge", log_wa
         X_test=X_test_hybrid,
         y_test=y_test,
         model_type=model_type,
-        base_model=model_hybrid
+        base_model=model_hybrid,
+        alpha=1000.0 if model_type == "ridge" else 10.0,
+        fit_intercept=(not is_return_target) if model_type == "ridge" else True
     )
     
     # Reconstruct price levels if trained on percentage returns (Issue #397)
