@@ -1,6 +1,6 @@
 {
   "status": "success",
-  "timestamp": "2026-12-06T03:31:16.675412",
+  "timestamp": "2026-12-07T03:07:30.693213",
   "locale": {
     "code": "newark",
     "region_id": "Newark_DE",
@@ -18,7 +18,7 @@
       "served_granularity": "METRO",
       "is_fallback_granularity": false,
       "cache_status": "HIT_FRESH",
-      "timestamp": "2026-12-06T03:31:01Z"
+      "timestamp": "2026-12-07T03:06:55Z"
     },
     "cache_hit": false,
     "cache_age_seconds": 0.0,
@@ -40,7 +40,7 @@
     "directional_hit_rate_historical": 0.5588,
     "historical_mae_dollars": 0.2138,
     "evaluation_sample_size": 34,
-    "day_1_price": 3.431,
+    "day_1_price": 3.43,
     "day_2_price": 3.421,
     "day_3_price": 3.412,
     "day_4_price": 3.401,
