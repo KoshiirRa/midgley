@@ -2,9 +2,9 @@
   "bank_id": "Midgley",
   "source": "remote_cloud",
   "backend": "Vectorize Hindsight (Supabase pgvector)",
-  "memories_count": 552,
-  "observations_count": 462,
+  "memories_count": 558,
+  "observations_count": 468,
   "reflections_count": 0,
   "pending_reconciliation_count": 0,
-  "last_synced_at": "2026-12-07T03:07:27.901823+00:00"
+  "last_synced_at": "2026-12-07T03:46:20.438165+00:00"
 }

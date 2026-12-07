@@ -1,6 +1,6 @@
 {
   "status": "success",
-  "timestamp": "2026-12-07T03:07:30.693213",
+  "timestamp": "2026-12-07T03:46:22.414256",
   "locale": {
     "code": "newark",
     "region_id": "Newark_DE",
@@ -18,7 +18,7 @@
       "served_granularity": "METRO",
       "is_fallback_granularity": false,
       "cache_status": "HIT_FRESH",
-      "timestamp": "2026-12-07T03:06:55Z"
+      "timestamp": "2026-12-07T03:46:10Z"
     },
     "cache_hit": false,
     "cache_age_seconds": 0.0,
@@ -29,27 +29,27 @@
     "forecast_horizon_days": 5,
     "target_date": "2026-12-11",
     "current_base_price": 3.44,
-    "predicted_price_per_gal": 3.392,
-    "expected_change_dollars": -0.048,
-    "expected_change_percent": -1.4,
+    "predicted_price_per_gal": 3.393,
+    "expected_change_dollars": -0.047,
+    "expected_change_percent": -1.37,
     "projected_direction": "DOWN",
-    "prediction_lower_95ci": 2.919,
-    "prediction_upper_95ci": 3.865,
+    "prediction_lower_95ci": 2.935,
+    "prediction_upper_95ci": 3.851,
     "calibration_method": "conformal",
-    "calibration_sample_size": 70,
-    "directional_hit_rate_historical": 0.5588,
-    "historical_mae_dollars": 0.2138,
-    "evaluation_sample_size": 34,
-    "day_1_price": 3.43,
-    "day_2_price": 3.421,
-    "day_3_price": 3.412,
+    "calibration_sample_size": 66,
+    "directional_hit_rate_historical": 0.6333,
+    "historical_mae_dollars": 0.203,
+    "evaluation_sample_size": 30,
+    "day_1_price": 3.431,
+    "day_2_price": 3.42,
+    "day_3_price": 3.411,
     "day_4_price": 3.401,
-    "day_5_price": 3.392,
+    "day_5_price": 3.393,
     "feature_attributions": {
       "refining_crack_margin": {
         "name": "Refining Yield & Crack Spread",
         "category": "refining_crack_margin",
-        "delta_dollars": -0.017,
+        "delta_dollars": -0.016,
         "share_pct": 35.0,
         "direction": "DOWN",
         "description": "Narrowing refining margins and elevated product yield"
@@ -65,7 +65,7 @@
       "futures_commodity": {
         "name": "Futures & Commodity Benchmark",
         "category": "futures_commodity",
-        "delta_dollars": -0.01,
+        "delta_dollars": -0.009,
         "share_pct": 20.0,
         "direction": "DOWN",
         "description": "Softening NYMEX energy futures contract prices"
@@ -89,20 +89,20 @@
       "weather_environmental": {
         "name": "Weather & Environmental Signals",
         "category": "weather_environmental",
-        "delta_dollars": -0.002,
+        "delta_dollars": -0.003,
         "share_pct": 5.0,
         "direction": "DOWN",
         "description": "Favorable multi-basin weather conditions"
       }
     },
     "driver_breakdown": {
-      "summary_text": "Newark DE forecast $-0.048/gal (-1.40%): Driven primarily by Refining Yield & Crack Spread ($-0.017/gal), Regional Logistics & Hub Delivery ($-0.012/gal).",
+      "summary_text": "Newark DE forecast $-0.047/gal (-1.37%): Driven primarily by Refining Yield & Crack Spread ($-0.016/gal), Regional Logistics & Hub Delivery ($-0.012/gal).",
       "key_drivers": [
         {
           "category": "Refining Yield & Crack Spread",
           "description": "Narrowing refining margins and elevated product yield",
-          "impact_dollars": -0.017,
-          "impact_pct": -0.49,
+          "impact_dollars": -0.016,
+          "impact_pct": -0.47,
           "share_pct": 35.0,
           "direction": "DOWN"
         },
@@ -117,8 +117,8 @@
         {
           "category": "Futures & Commodity Benchmark",
           "description": "Softening NYMEX energy futures contract prices",
-          "impact_dollars": -0.01,
-          "impact_pct": -0.29,
+          "impact_dollars": -0.009,
+          "impact_pct": -0.26,
           "share_pct": 20.0,
           "direction": "DOWN"
         },
@@ -131,16 +131,16 @@
           "direction": "DOWN"
         },
         {
-          "category": "Tax & Regulatory Overhead",
-          "description": "Tax relief or off-peak RVP specification",
-          "impact_dollars": -0.002,
-          "impact_pct": -0.06,
+          "category": "Weather & Environmental Signals",
+          "description": "Favorable multi-basin weather conditions",
+          "impact_dollars": -0.003,
+          "impact_pct": -0.09,
           "share_pct": 5.0,
           "direction": "DOWN"
         },
         {
-          "category": "Weather & Environmental Signals",
-          "description": "Favorable multi-basin weather conditions",
+          "category": "Tax & Regulatory Overhead",
+          "description": "Tax relief or off-peak RVP specification",
           "impact_dollars": -0.002,
           "impact_pct": -0.06,
           "share_pct": 5.0,
@@ -153,8 +153,8 @@
     {
       "category": "Refining Yield & Crack Spread",
       "description": "Narrowing refining margins and elevated product yield",
-      "impact_dollars": -0.017,
-      "impact_pct": -0.49,
+      "impact_dollars": -0.016,
+      "impact_pct": -0.47,
       "share_pct": 35.0,
       "direction": "DOWN"
     },
@@ -169,8 +169,8 @@
     {
       "category": "Futures & Commodity Benchmark",
       "description": "Softening NYMEX energy futures contract prices",
-      "impact_dollars": -0.01,
-      "impact_pct": -0.29,
+      "impact_dollars": -0.009,
+      "impact_pct": -0.26,
       "share_pct": 20.0,
       "direction": "DOWN"
     },
@@ -183,16 +183,16 @@
       "direction": "DOWN"
     },
     {
-      "category": "Tax & Regulatory Overhead",
-      "description": "Tax relief or off-peak RVP specification",
-      "impact_dollars": -0.002,
-      "impact_pct": -0.06,
+      "category": "Weather & Environmental Signals",
+      "description": "Favorable multi-basin weather conditions",
+      "impact_dollars": -0.003,
+      "impact_pct": -0.09,
       "share_pct": 5.0,
       "direction": "DOWN"
     },
     {
-      "category": "Weather & Environmental Signals",
-      "description": "Favorable multi-basin weather conditions",
+      "category": "Tax & Regulatory Overhead",
+      "description": "Tax relief or off-peak RVP specification",
       "impact_dollars": -0.002,
       "impact_pct": -0.06,
       "share_pct": 5.0,
@@ -200,12 +200,12 @@
     }
   ],
   "driver_breakdown": {
-    "summary_text": "Newark DE forecast $-0.048/gal (-1.40%): Driven primarily by Refining Yield & Crack Spread ($-0.017/gal), Regional Logistics & Hub Delivery ($-0.012/gal).",
+    "summary_text": "Newark DE forecast $-0.047/gal (-1.37%): Driven primarily by Refining Yield & Crack Spread ($-0.016/gal), Regional Logistics & Hub Delivery ($-0.012/gal).",
     "components": {
       "refining_crack_margin": {
         "name": "Refining Yield & Crack Spread",
         "category": "refining_crack_margin",
-        "delta_dollars": -0.017,
+        "delta_dollars": -0.016,
         "share_pct": 35.0,
         "direction": "DOWN",
         "description": "Narrowing refining margins and elevated product yield"
@@ -221,7 +221,7 @@
       "futures_commodity": {
         "name": "Futures & Commodity Benchmark",
         "category": "futures_commodity",
-        "delta_dollars": -0.01,
+        "delta_dollars": -0.009,
         "share_pct": 20.0,
         "direction": "DOWN",
         "description": "Softening NYMEX energy futures contract prices"
@@ -245,7 +245,7 @@
       "weather_environmental": {
         "name": "Weather & Environmental Signals",
         "category": "weather_environmental",
-        "delta_dollars": -0.002,
+        "delta_dollars": -0.003,
         "share_pct": 5.0,
         "direction": "DOWN",
         "description": "Favorable multi-basin weather conditions"

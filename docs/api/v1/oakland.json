@@ -1,6 +1,6 @@
 {
   "status": "success",
-  "timestamp": "2026-12-07T03:07:30.271714",
+  "timestamp": "2026-12-07T03:46:22.124006",
   "locale": {
     "code": "oakland",
     "region_id": "Oakland_CA",
@@ -18,7 +18,7 @@
       "served_granularity": "METRO",
       "is_fallback_granularity": false,
       "cache_status": "HIT_FRESH",
-      "timestamp": "2026-12-07T03:07:02Z"
+      "timestamp": "2026-12-07T03:46:10Z"
     },
     "cache_hit": false,
     "cache_age_seconds": 0.0,
@@ -29,22 +29,22 @@
     "forecast_horizon_days": 5,
     "target_date": "2026-12-11",
     "current_base_price": 5.352,
-    "predicted_price_per_gal": 5.277,
-    "expected_change_dollars": -0.075,
-    "expected_change_percent": -1.4,
+    "predicted_price_per_gal": 5.278,
+    "expected_change_dollars": -0.074,
+    "expected_change_percent": -1.38,
     "projected_direction": "DOWN",
-    "prediction_lower_95ci": 4.775,
-    "prediction_upper_95ci": 5.779,
+    "prediction_lower_95ci": 4.786,
+    "prediction_upper_95ci": 5.77,
     "calibration_method": "conformal",
-    "calibration_sample_size": 70,
-    "directional_hit_rate_historical": 0.7353,
-    "historical_mae_dollars": 0.241,
-    "evaluation_sample_size": 34,
+    "calibration_sample_size": 66,
+    "directional_hit_rate_historical": 0.8667,
+    "historical_mae_dollars": 0.2322,
+    "evaluation_sample_size": 30,
     "day_1_price": 5.337,
-    "day_2_price": 5.33,
+    "day_2_price": 5.328,
     "day_3_price": 5.314,
-    "day_4_price": 5.295,
-    "day_5_price": 5.277,
+    "day_4_price": 5.296,
+    "day_5_price": 5.278,
     "feature_attributions": {
       "tax_regulatory": {
         "name": "Tax & Regulatory Overhead",
@@ -57,7 +57,7 @@
       "refining_crack_margin": {
         "name": "Refining Yield & Crack Spread",
         "category": "refining_crack_margin",
-        "delta_dollars": -0.019,
+        "delta_dollars": -0.018,
         "share_pct": 25.0,
         "direction": "DOWN",
         "description": "Narrowing refining margins and elevated product yield"
@@ -96,7 +96,7 @@
       }
     },
     "driver_breakdown": {
-      "summary_text": "Oakland CA forecast $-0.075/gal (-1.40%): Driven primarily by Tax & Regulatory Overhead ($-0.026/gal), Refining Yield & Crack Spread ($-0.019/gal).",
+      "summary_text": "Oakland CA forecast $-0.074/gal (-1.38%): Driven primarily by Tax & Regulatory Overhead ($-0.026/gal), Refining Yield & Crack Spread ($-0.018/gal).",
       "key_drivers": [
         {
           "category": "Tax & Regulatory Overhead",
@@ -109,8 +109,8 @@
         {
           "category": "Refining Yield & Crack Spread",
           "description": "Narrowing refining margins and elevated product yield",
-          "impact_dollars": -0.019,
-          "impact_pct": -0.36,
+          "impact_dollars": -0.018,
+          "impact_pct": -0.34,
           "share_pct": 25.0,
           "direction": "DOWN"
         },
@@ -161,8 +161,8 @@
     {
       "category": "Refining Yield & Crack Spread",
       "description": "Narrowing refining margins and elevated product yield",
-      "impact_dollars": -0.019,
-      "impact_pct": -0.36,
+      "impact_dollars": -0.018,
+      "impact_pct": -0.34,
       "share_pct": 25.0,
       "direction": "DOWN"
     },
@@ -200,7 +200,7 @@
     }
   ],
   "driver_breakdown": {
-    "summary_text": "Oakland CA forecast $-0.075/gal (-1.40%): Driven primarily by Tax & Regulatory Overhead ($-0.026/gal), Refining Yield & Crack Spread ($-0.019/gal).",
+    "summary_text": "Oakland CA forecast $-0.074/gal (-1.38%): Driven primarily by Tax & Regulatory Overhead ($-0.026/gal), Refining Yield & Crack Spread ($-0.018/gal).",
     "components": {
       "tax_regulatory": {
         "name": "Tax & Regulatory Overhead",
@@ -213,7 +213,7 @@
       "refining_crack_margin": {
         "name": "Refining Yield & Crack Spread",
         "category": "refining_crack_margin",
-        "delta_dollars": -0.019,
+        "delta_dollars": -0.018,
         "share_pct": 25.0,
         "direction": "DOWN",
         "description": "Narrowing refining margins and elevated product yield"
