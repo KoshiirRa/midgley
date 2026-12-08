@@ -6,8 +6,8 @@
     <!-- Open Graph / Discord Social Embed Metadata -->
     <meta property="og:site_name" content="Midgley Gas Price Prediction AI">
     <meta property="og:type" content="website">
-    <meta property="og:title" content="Tulsa OK Retail Gas Forecast ($2.867 → $2.896 | +1.01%) - Midgley AI">
-    <meta property="og:description" content="5-day retail gas price forecast for Tulsa OK metro. Baseline $2.867/gal, projected target $2.896/gal. Cushing WTI storage & West Tulsa HF Sinclair refinery model.">
+    <meta property="og:title" content="Tulsa OK Retail Gas Forecast ($2.867 → $2.884 | +0.59%) - Midgley AI">
+    <meta property="og:description" content="5-day retail gas price forecast for Tulsa OK metro. Baseline $2.867/gal, projected target $2.884/gal. Cushing WTI storage & West Tulsa HF Sinclair refinery model.">
     <meta property="og:url" content="https://koshiirra.github.io/midgley/tulsa/index.html">
     <meta property="og:image" content="https://koshiirra.github.io/midgley/assets/embeds/tulsa.png">
     <meta property="og:image:width" content="1200">
@@ -16,8 +16,8 @@
 
     <!-- Twitter Card Metadata -->
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Tulsa OK Retail Gas Forecast ($2.867 → $2.896 | +1.01%) - Midgley AI">
-    <meta name="twitter:description" content="5-day retail gas price forecast for Tulsa OK metro. Baseline $2.867/gal, projected target $2.896/gal. Cushing WTI storage & West Tulsa HF Sinclair refinery model.">
+    <meta name="twitter:title" content="Tulsa OK Retail Gas Forecast ($2.867 → $2.884 | +0.59%) - Midgley AI">
+    <meta name="twitter:description" content="5-day retail gas price forecast for Tulsa OK metro. Baseline $2.867/gal, projected target $2.884/gal. Cushing WTI storage & West Tulsa HF Sinclair refinery model.">
     <meta name="twitter:image" content="https://koshiirra.github.io/midgley/assets/embeds/tulsa.png">
 
     <!-- Discord Theme Accent Color -->
@@ -194,8 +194,8 @@
             </div>
             <div class="space-y-1">
                 <span class="text-xs text-slate-400">5-Day Projected Forecast</span>
-                <p class="text-3xl font-extrabold text-emerald-400">$2.896<span class="text-xs text-slate-400 font-normal">/gal</span></p>
-                <p class="text-xs text-rose-300 font-semibold">+1.0% Projected Trend</p>
+                <p class="text-3xl font-extrabold text-emerald-400">$2.884<span class="text-xs text-slate-400 font-normal">/gal</span></p>
+                <p class="text-xs text-rose-300 font-semibold">+0.6% Projected Trend</p>
             </div>
             <div class="space-y-1">
                 <span class="text-xs text-slate-400">Out-of-Time Error (MAE)</span>
@@ -226,13 +226,13 @@
             window.addEventListener('DOMContentLoaded', () => {
                 const canvasEl = document.getElementById('tulsaChart');
                 if (!canvasEl || typeof Chart === 'undefined') return;
-                const chartLabels = ["2026-10-28", "2026-10-29", "2026-10-30", "2026-11-02", "2026-11-03", "2026-11-04", "2026-11-05", "2026-11-06", "2026-11-11", "2026-11-12", "2026-11-13", "2026-11-16", "2026-11-17", "2026-11-18", "2026-11-19", "2026-11-20", "2026-11-23", "2026-11-24", "2026-11-25", "2026-11-27", "2026-11-30", "2026-12-01", "2026-12-02", "2026-12-03", "2026-12-04", "2026-12-07", "2026-12-08", "2026-12-09", "2026-12-10", "2026-12-11"];
+                const chartLabels = ["2026-10-29", "2026-10-30", "2026-11-02", "2026-11-03", "2026-11-04", "2026-11-05", "2026-11-06", "2026-11-11", "2026-11-12", "2026-11-13", "2026-11-16", "2026-11-17", "2026-11-18", "2026-11-19", "2026-11-20", "2026-11-23", "2026-11-24", "2026-11-25", "2026-11-27", "2026-11-30", "2026-12-01", "2026-12-02", "2026-12-03", "2026-12-04", "2026-12-07", "2026-12-08", "2026-12-09", "2026-12-10", "2026-12-11", "2026-12-14"];
                 if (!chartLabels.length) return;
                 new Chart(canvasEl.getContext('2d'), {
                     type: 'line',
                     data: {
                         labels: chartLabels,
-                        datasets: [{"label": "Tulsa OK Retail Actual ($/gal)", "data": [4.269, 4.269, 4.269, 4.102, 4.102, 4.102, 4.102, 4.102, 3.868, 3.868, 3.868, 3.868, 3.604, 3.604, 3.604, 3.604, 3.604, 3.38, 3.38, 3.38, 3.38, 3.187, 3.187, 3.187, 3.187, 3.187, null, null, null, null], "borderColor": "#10b981", "backgroundColor": "rgba(16, 185, 129, 0.1)", "borderWidth": 2.5, "fill": true, "spanGaps": true, "tension": 0.2}, {"label": "5-Day Model Forecast ($/gal)", "data": [3.88, 3.867, 3.841, 3.841, 3.834, 3.836, 3.803, 3.801, 3.685, 3.685, 3.444, 3.435, 3.474, 3.353, 3.36, 3.254, 3.162, 3.191, 3.173, 3.089, 3.02, 2.991, 3.051, 3.012, 2.912, 2.911, 2.951, 2.951, 2.92, 2.897], "borderColor": "#3b82f6", "borderDash": [5, 5], "borderWidth": 2, "fill": false, "spanGaps": true, "tension": 0.2}]
+                        datasets: [{"label": "Tulsa OK Retail Actual ($/gal)", "data": [4.269, 4.269, 4.102, 4.102, 4.102, 4.102, 4.102, 3.868, 3.868, 3.868, 3.868, 3.604, 3.604, 3.604, 3.604, 3.604, 3.38, 3.38, 3.38, 3.38, 3.187, 3.187, 3.187, 3.187, 3.187, null, null, null, null, null], "borderColor": "#10b981", "backgroundColor": "rgba(16, 185, 129, 0.1)", "borderWidth": 2.5, "fill": true, "spanGaps": true, "tension": 0.2}, {"label": "5-Day Model Forecast ($/gal)", "data": [3.867, 3.841, 3.841, 3.834, 3.836, 3.803, 3.801, 3.685, 3.685, 3.444, 3.435, 3.474, 3.353, 3.36, 3.254, 3.162, 3.191, 3.173, 3.089, 3.02, 2.991, 3.051, 3.012, 2.912, 2.911, 2.951, 2.951, 2.92, 2.897, 2.885], "borderColor": "#3b82f6", "borderDash": [5, 5], "borderWidth": 2, "fill": false, "spanGaps": true, "tension": 0.2}]
                     },
                     options: {
                         responsive: true,
@@ -259,13 +259,13 @@
             <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-blue-500/10 text-blue-400 border border-blue-500/20">PADD 2 Wholesale Pull</span> <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-blue-500/10 text-blue-400 border border-blue-500/20">Pipeline Tariff Step</span> <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-blue-500/10 text-blue-400 border border-blue-500/20">Cushing Crack Expansion</span> 
         </div>
         <div>
-            <h4 class="text-lg sm:text-xl font-extrabold text-white tracking-tight">Tulsa pump prices are projected to increase +$0.029/gal (+1.0%) over the next 5 business days.</h4>
+            <h4 class="text-lg sm:text-xl font-extrabold text-white tracking-tight">Tulsa pump prices are projected to increase +$0.017/gal (+0.6%) over the next 5 business days.</h4>
             <p class="text-sm text-slate-300 leading-relaxed mt-2">Tulsa retail gasoline is projected to drift higher (Cushing WTI Storage & West Tulsa HF Sinclair) following prompt RBOB futures strength and modest crude oil pass-through. Mid-Continent product inventories and wholesale rack replenishment support firming local distribution costs.</p>
         </div>
         
         <div class="mt-4 pt-3 border-t border-slate-800">
             <h5 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Key Attribution Drivers</h5>
-            <div class="space-y-1"><div class="flex items-center justify-between text-xs py-1.5 border-b border-slate-800/80">  <span class="text-slate-300"><i class="fa-solid fa-angle-right text-cyan-400 mr-2"></i>Cushing WTI Crack Spread Dynamics</span>  <span class="font-mono font-bold text-cyan-300">+$0.014/gal</span></div><div class="flex items-center justify-between text-xs py-1.5 border-b border-slate-800/80">  <span class="text-slate-300"><i class="fa-solid fa-angle-right text-cyan-400 mr-2"></i>Mid-Continent Refining Baseline & Supply</span>  <span class="font-mono font-bold text-cyan-300">+$0.009/gal</span></div><div class="flex items-center justify-between text-xs py-1.5 border-b border-slate-800/80">  <span class="text-slate-300"><i class="fa-solid fa-angle-right text-cyan-400 mr-2"></i>PADD 2 Product Inventory Balance</span>  <span class="font-mono font-bold text-cyan-300">+$0.006/gal</span></div></div>
+            <div class="space-y-1"><div class="flex items-center justify-between text-xs py-1.5 border-b border-slate-800/80">  <span class="text-slate-300"><i class="fa-solid fa-angle-right text-cyan-400 mr-2"></i>Cushing WTI Crack Spread Dynamics</span>  <span class="font-mono font-bold text-cyan-300">+$0.008/gal</span></div><div class="flex items-center justify-between text-xs py-1.5 border-b border-slate-800/80">  <span class="text-slate-300"><i class="fa-solid fa-angle-right text-cyan-400 mr-2"></i>Mid-Continent Refining Baseline & Supply</span>  <span class="font-mono font-bold text-cyan-300">+$0.005/gal</span></div><div class="flex items-center justify-between text-xs py-1.5 border-b border-slate-800/80">  <span class="text-slate-300"><i class="fa-solid fa-angle-right text-cyan-400 mr-2"></i>PADD 2 Product Inventory Balance</span>  <span class="font-mono font-bold text-cyan-300">+$0.004/gal</span></div></div>
         </div>
         
     </div>
@@ -281,14 +281,14 @@
                 </span>
             </div>
             <p class="text-xs text-slate-300 bg-slate-950 p-3.5 rounded-xl border border-slate-800/90 leading-relaxed">
-                <strong class="text-blue-400 font-semibold">Executive Model Attribution Summary:</strong> Tulsa OK forecast +$0.029/gal (+1.01%): Driven primarily by Regional Logistics & Hub Delivery (+$0.009/gal), Refining Yield & Crack Spread (+$0.009/gal).
+                <strong class="text-blue-400 font-semibold">Executive Model Attribution Summary:</strong> Tulsa OK forecast +$0.017/gal (+0.59%): Driven primarily by Regional Logistics & Hub Delivery (+$0.005/gal), Refining Yield & Crack Spread (+$0.005/gal).
             </p>
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5 pt-1">
                 
                 <div class="p-3.5 rounded-xl bg-slate-950 border border-emerald-500/30 flex flex-col justify-between space-y-2">
                     <div class="flex items-center justify-between gap-2">
                         <span class="font-semibold text-slate-200 text-xs">Regional Logistics & Hub Delivery</span>
-                        <span class="px-2 py-0.5 rounded text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">+$0.009/gal</span>
+                        <span class="px-2 py-0.5 rounded text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">+$0.005/gal</span>
                     </div>
                     <p class="text-slate-400 text-xs leading-snug">Delivery hub rack margin expansion & pipeline/barge throughput constraints</p>
                     <div class="flex items-center justify-between pt-1 border-t border-slate-800/80 text-[11px] text-slate-500">
@@ -299,7 +299,7 @@
                 <div class="p-3.5 rounded-xl bg-slate-950 border border-emerald-500/30 flex flex-col justify-between space-y-2">
                     <div class="flex items-center justify-between gap-2">
                         <span class="font-semibold text-slate-200 text-xs">Refining Yield & Crack Spread</span>
-                        <span class="px-2 py-0.5 rounded text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">+$0.009/gal</span>
+                        <span class="px-2 py-0.5 rounded text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">+$0.005/gal</span>
                     </div>
                     <p class="text-slate-400 text-xs leading-snug">3-2-1 refining crack margin expansion & regional plant utilization tightness</p>
                     <div class="flex items-center justify-between pt-1 border-t border-slate-800/80 text-[11px] text-slate-500">
@@ -310,7 +310,7 @@
                 <div class="p-3.5 rounded-xl bg-slate-950 border border-emerald-500/30 flex flex-col justify-between space-y-2">
                     <div class="flex items-center justify-between gap-2">
                         <span class="font-semibold text-slate-200 text-xs">Futures & Commodity Benchmark</span>
-                        <span class="px-2 py-0.5 rounded text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">+$0.007/gal</span>
+                        <span class="px-2 py-0.5 rounded text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">+$0.004/gal</span>
                     </div>
                     <p class="text-slate-400 text-xs leading-snug">NYMEX RBOB futures momentum and Cushing WTI crude benchmark gains</p>
                     <div class="flex items-center justify-between pt-1 border-t border-slate-800/80 text-[11px] text-slate-500">
@@ -321,7 +321,7 @@
                 <div class="p-3.5 rounded-xl bg-slate-950 border border-emerald-500/30 flex flex-col justify-between space-y-2">
                     <div class="flex items-center justify-between gap-2">
                         <span class="font-semibold text-slate-200 text-xs">Weather & Environmental Signals</span>
-                        <span class="px-2 py-0.5 rounded text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">+$0.003/gal</span>
+                        <span class="px-2 py-0.5 rounded text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">+$0.002/gal</span>
                     </div>
                     <p class="text-slate-400 text-xs leading-snug">NOAA severe weather risks, convective alerts & freeze warnings</p>
                     <div class="flex items-center justify-between pt-1 border-t border-slate-800/80 text-[11px] text-slate-500">
