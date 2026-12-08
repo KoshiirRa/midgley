@@ -421,7 +421,7 @@ def get_head_meta_tags(
     theme_color: str = "#0ea5e9"
 ) -> str:
     """Generates standard Open Graph, Twitter Card, and Discord theme metadata tags for HTML <head>."""
-    base_url = "https://koshiirra.github.io/midgley"
+    base_url = "https://midgley.starfleetengineers.com"
     
     clean_path = canonical_path.lstrip('/')
     page_url = f"{base_url}/{clean_path}" if clean_path else f"{base_url}/"
@@ -4332,11 +4332,11 @@ def generate_public_dashboard():
     <meta charset="UTF-8">
     <meta http-equiv="refresh" content="0; url={target_url}">
     <title>Greenville NC Retail Gas Forecast - Consolidated into Charlotte Hub - Midgley AI</title>
-    <link rel="canonical" href="https://koshiirra.github.io/midgley/charlotte.html" />
+    <link rel="canonical" href="https://midgley.starfleetengineers.com/charlotte.html" />
     <meta property="og:site_name" content="Midgley Gas Price Prediction AI">
     <meta property="og:title" content="Greenville NC Retail Gas Forecast - Consolidated into Charlotte Hub - Midgley AI">
     <meta property="og:description" content="Greenville NC retail gas forecasting model has been decommissioned into Charlotte Metro &amp; Carolinas Calibration Hub.">
-    <meta property="og:image" content="https://koshiirra.github.io/midgley/assets/og-preview.png">
+    <meta property="og:image" content="https://midgley.starfleetengineers.com/assets/og-preview.png">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="theme-color" content="#020617">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -5330,7 +5330,7 @@ def generate_public_dashboard():
     <link rel="canonical" href="{target_url}">
     <meta property="og:site_name" content="Midgley Gas Price Predictor">
     <meta property="og:title" content="Oakland & SF Bay Area Retail Gas Forecast - Midgley">
-    <meta property="og:image" content="https://koshiirra.github.io/midgley/assets/og-preview.png">
+    <meta property="og:image" content="https://midgley.starfleetengineers.com/assets/og-preview.png">
     <meta property="og:description" content="Oakland and SF Bay Area retail gas forecast and fuel logistics.">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="theme-color" content="#020617">

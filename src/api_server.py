@@ -2176,11 +2176,11 @@ def get_ai_plugin_manifest():
         "auth": {"type": "none"},
         "api": {
             "type": "openapi",
-            "url": "https://koshiirra.github.io/midgley/openapi.json"
+            "url": "https://midgley.starfleetengineers.com/openapi.json"
         },
-        "logo_url": "https://koshiirra.github.io/midgley/assets/icon.png",
+        "logo_url": "https://midgley.starfleetengineers.com/assets/icon.png",
         "contact_email": "m.cubed.3@gmail.com",
-        "legal_info_url": "https://koshiirra.github.io/midgley/"
+        "legal_info_url": "https://midgley.starfleetengineers.com/"
     }
 
 

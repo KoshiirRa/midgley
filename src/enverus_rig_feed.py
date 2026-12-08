@@ -10,7 +10,7 @@ Supports:
 2. Direct Drillinginfo REST Service Fallback (Issue #533)
 3. Markdown table parsing from serverless Chromium sessions
 4. Bitemporal vintage tracking and lookup caching with 12h TTL
-5. Policy User-Agent: MidgleyAgent/1.0 (+https://koshiirra.github.io/midgley/)
+5. Policy User-Agent: MidgleyAgent/1.0 (+https://midgley.starfleetengineers.com/)
 """
 
 import os

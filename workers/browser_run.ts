@@ -29,7 +29,7 @@ export async function fetchMarkdownViaBrowserRun(
 ): Promise<string | null> {
   const opts: BrowserRunOptions = typeof options === "string" ? { url: options } : options;
   const url = opts.url;
-  const userAgent = opts.userAgent || env?.MIDGLEY_AGENT_USER_AGENT || "MidgleyAgent/1.0 (+https://koshiirra.github.io/midgley/)";
+  const userAgent = opts.userAgent || env?.MIDGLEY_AGENT_USER_AGENT || "MidgleyAgent/1.0 (+https://midgley.starfleetengineers.com/)";
 
   if (!url) {
     return null;

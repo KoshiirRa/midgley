@@ -7,7 +7,7 @@
 [![Weekly Model Review](https://github.com/KoshiirRa/midgley/actions/workflows/weekly_model_review.yml/badge.svg?branch=main)](https://github.com/KoshiirRa/midgley/actions/workflows/weekly_model_review.yml)
 [![Automated Nightly Dev Release](https://github.com/KoshiirRa/midgley/actions/workflows/nightly_dev_release.yml/badge.svg?branch=dev)](https://github.com/KoshiirRa/midgley/actions/workflows/nightly_dev_release.yml)
 
-[![Public Dashboard](https://img.shields.io/badge/Public_Dashboard-koshiirra.github.io%2Fmidgley-blue.svg)](https://koshiirra.github.io/midgley/)
+[![Public Dashboard](https://img.shields.io/badge/Public_Dashboard-koshiirra.github.io%2Fmidgley-blue.svg)](https://midgley.starfleetengineers.com/)
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 [![Python 3.11 | 3.12 | 3.13](https://img.shields.io/badge/Python-3.11%20%7C%203.12%20%7C%203.13-green.svg)](pyproject.toml)
 [![AI Use Disclosure](https://img.shields.io/badge/AI_Use-Disclosed-blueviolet.svg)](AI_DISCLOSURE.md)
@@ -29,7 +29,7 @@ An **LLM Multi-Agent Time-Series Forecasting Framework** that integrates qualita
 | **Oakland, CA Metro Retail** | `$5.353`/gal | **`$5.275`/gal** | **DOWN 📉** | `2026-12-14` | `v1.6-Ipatieff-Oakland-Ridge` |
 | **SF Bay Area 9-County Avg** | `$5.481`/gal | **`$5.403`/gal** | **DOWN 📉** | `2026-12-14` | `v1.6-Ipatieff-BayArea-Ridge` |
 
-*🌐 View Interactive Web Dashboard & Public Visual Analytics at [koshiirra.github.io/midgley](https://koshiirra.github.io/midgley/)*
+*🌐 View Interactive Web Dashboard & Public Visual Analytics at [koshiirra.github.io/midgley](https://midgley.starfleetengineers.com/)*
 <!-- END_LIVE_FORECAST -->
 
 ---
@@ -46,7 +46,7 @@ In stark contrast to Midgley's legacy of unintended consequences on atmospheric 
 
 A live multi-page public web dashboard is automatically updated and deployed on every workflow run via GitHub Pages:
 
-👉 **[https://koshiirra.github.io/midgley/](https://koshiirra.github.io/midgley/)**
+👉 **[https://midgley.starfleetengineers.com/](https://midgley.starfleetengineers.com/)**
 
 - **`/` (Overview)**: Central Midgley overview landing page featuring summary forecast cards for all active locales, rolling accuracy improvement charts, and multi-agent system pillars.
 - **`/national` (National Wholesale)**: Dedicated NYMEX RBOB futures forecast & technical analytics page.
@@ -154,7 +154,7 @@ flowchart TD
 * **5. Synthesis & Scenario Simulator Agent ([`src/scenario_engine.py`](src/scenario_engine.py) & [`src/locations/<location>/main.py`](src/locations/)):** Runs counterfactual "What-If" simulations (e.g. HF Sinclair EF-3 tornado shocks, Cushing pipeline spills, Hormuz blockades, Hayward Fault quakes, PG&E PSPS power shutoffs, and weekend tariff announcements) backed by **Seasonal & Climatological Plausibility Gating** (Issue #300), date-window constraints, active real-time telemetry threshold triggers (NOAA SPC, USGS hydrology, USGS seismic), precursor forward scenario synthesis (1–14 days lookahead), and off-season counterfactual warning annotations.
 * **6. MLOps Prediction Logging Agent ([`src/prediction_logger.py`](src/prediction_logger.py)):** Logs 5-business-day out-of-time forecasts (`pd.bdate_range`, strictly evaluating commodity market trading days rather than calendar offsets, Issue #380) and 8 extended MLOps feature/attribution vectors (`llm_price_pressure`, `llm_supply_disruption`, `quant_baseline_5d_price`, `llm_augmentation_delta`, `prediction_lower_95ci`, `prediction_upper_95ci`, `within_95ci_hit`, `data_source_provenance`) to `data/prediction_history.csv`, isolating pure quantitative model forecasts ($\hat{P}_{\text{quant}}$) alongside hybrid forecasts ($\hat{P}_{\text{hybrid}}$) to compute true LLM augmentation deltas ($\Delta_{\text{LLM}} = \hat{P}_{\text{hybrid}} - \hat{P}_{\text{quant}}$, Issue #390), automatically backfills actual ground-truth prices from `yfinance` and official EIA regional series as target dates arrive, evaluates empirical 95% Confidence Interval Coverage (`within_95ci_hit`), and computes continuous rolling 30/60/90-day MAE, RMSE, MAPE, Directional Hit Rate %, Model MAE Uplift % vs. Naive Persistence, Model vs. Persistence Win Rate %, and LLM vs. Quant Win Rate % via `GET /api/v1/forecast/scoreboard`.
 * **7. Model Performance Review & Feedback Loop Agent ([`.github/workflows/weekly_model_review.yml`](.github/workflows/weekly_model_review.yml), [`src/agent_memory.py`](src/agent_memory.py), [`src/hindsight_client.py`](src/hindsight_client.py), [`src/weekly_issue_reporter.py`](src/weekly_issue_reporter.py), [`src/catalog_monitor.py`](src/catalog_monitor.py), [`src/arxiv_monitor.py`](src/arxiv_monitor.py) & [`docs/research_sources.md`](docs/research_sources.md)):** Automated Saturday runner (08:00 AM Central / 13:00 UTC) evaluating rolling MAE/RMSE metrics, performing LLM self-reviews of open GitHub issues, executing **Vectorize Hindsight Episodic Memory** qualitative root-cause post-mortems and historical shock analogy recall with scale-to-zero proactive warmup and zero-data-loss pending memory reconciliation, monitoring developer catalogs & arXiv research preprints, and feeding empirical diagnostic signals back into model recalibration.
-* **8. Public Web Dashboard & Presentation Agent ([`src/dashboard_generator.py`](src/dashboard_generator.py) & [`src/regional_metadata.py`](src/regional_metadata.py)):** Builds the multi-page responsive public web app deployed automatically to GitHub Pages ([koshiirra.github.io/midgley](https://koshiirra.github.io/midgley/)), rendering visual driver cards dynamically from decoupled JSON metadata profiles (`data/regional_metadata/`), including interactive technical breakdown pages (`docs/technical_breakdown.html`) and run JSON payloads (`docs/runs/`).
+* **8. Public Web Dashboard & Presentation Agent ([`src/dashboard_generator.py`](src/dashboard_generator.py) & [`src/regional_metadata.py`](src/regional_metadata.py)):** Builds the multi-page responsive public web app deployed automatically to GitHub Pages ([koshiirra.github.io/midgley](https://midgley.starfleetengineers.com/)), rendering visual driver cards dynamically from decoupled JSON metadata profiles (`data/regional_metadata/`), including interactive technical breakdown pages (`docs/technical_breakdown.html`) and run JSON payloads (`docs/runs/`).
 
 ---
 
@@ -171,7 +171,7 @@ Our empirical econometric analysis of executive social media posts (Twitter/X an
 ## ⚡ Key Features
 
 1. **Auto-Updating Live README Forecast Table (`src/readme_updater.py`):** Automatically injects the latest 5-day national & Tulsa forecasts into `README.md`.
-2. **Public Web Dashboard Generator (`src/dashboard_generator.py`):** Builds a responsive HTML/Tailwind/Chart.js web app (`docs/index.html`) deployed automatically to GitHub Pages ([koshiirra.github.io/midgley](https://koshiirra.github.io/midgley/)).
+2. **Public Web Dashboard Generator (`src/dashboard_generator.py`):** Builds a responsive HTML/Tailwind/Chart.js web app (`docs/index.html`) deployed automatically to GitHub Pages ([koshiirra.github.io/midgley](https://midgley.starfleetengineers.com/)).
 3. **Regional Tulsa, OK Retail Model (`tulsa_main.py`):** Dedicated regional forecasting module calibrated directly to live local pump prices, factoring in Cushing WTI crude proximity (50 miles from Tulsa) and HF Sinclair West Tulsa Refinery (125,000 bpd) shocks.
 4. **Two-Tiered NOAA Weather Integration (`src/noaa_weather.py`):**
    - **Tier 1 (National Basins):** NOAA NHC Hurricane advisories in Gulf Coast refining hubs & Permian/Bakken winter freeze warnings.

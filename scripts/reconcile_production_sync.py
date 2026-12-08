@@ -157,7 +157,7 @@ def format_sync_discord_payload(
 
     payload = {
         "username": "Midgley Pre-Audit MLOps",
-        "avatar_url": "https://koshiirra.github.io/midgley/assets/icon.png",
+        "avatar_url": "https://midgley.starfleetengineers.com/assets/icon.png",
         "embeds": [
             {
                 "title": title,

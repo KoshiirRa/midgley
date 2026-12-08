@@ -6,12 +6,12 @@
  * to ingest daily basin-level upstream crude drilling telemetry (Issue #533)
  * without consuming external Firecrawl quota.
  *
- * Policy User-Agent: MidgleyAgent/1.0 (+https://koshiirra.github.io/midgley/)
+ * Policy User-Agent: MidgleyAgent/1.0 (+https://midgley.starfleetengineers.com/)
  */
 
 import { fetchMarkdownViaBrowserRun } from "./browser_run";
 
-export const MIDGLEY_AGENT_USER_AGENT = "MidgleyAgent/1.0 (+https://koshiirra.github.io/midgley/)";
+export const MIDGLEY_AGENT_USER_AGENT = "MidgleyAgent/1.0 (+https://midgley.starfleetengineers.com/)";
 
 export interface EnverusBasinMetric {
   play: string;

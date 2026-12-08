@@ -6,7 +6,7 @@ compatibility_flags = ["nodejs_compat"]
 [vars]
 AXIOM_DATASET = "midgley-workers"
 EDGAR_8K_TICKERS = "PBF,DINO,MPC,VLO,PSX,XOM,CVX,SU,PARR,DK,KMI,EPD"
-MIDGLEY_AGENT_USER_AGENT = "MidgleyAgent/1.0 (+https://koshiirra.github.io/midgley/)"
+MIDGLEY_AGENT_USER_AGENT = "MidgleyAgent/1.0 (+https://midgley.starfleetengineers.com/)"
 HINDSIGHT_API_URL = "https://api.hindsight.vectorize.io"
 HINDSIGHT_DEDUPE_BANK_ID = "midgley-event-dedupe"
 CF_AI_GATEWAY_ID = "midgley-ai-gateway"

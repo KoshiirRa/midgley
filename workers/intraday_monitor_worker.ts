@@ -1653,7 +1653,7 @@ export async function getWorkerForecastData(
     try {
       const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
       const timeoutId = controller ? setTimeout(() => controller.abort(), 1800) : null;
-      const res = await fetch(`https://koshiirra.github.io/midgley/api/v1/${apiSlug}.json`, {
+      const res = await fetch(`https://midgley.starfleetengineers.com/api/v1/${apiSlug}.json`, {
         signal: controller ? controller.signal : undefined
       });
       if (timeoutId) clearTimeout(timeoutId);

@@ -7,12 +7,12 @@
  * 2. NYSERDA Weekly Transportation Fuel Price Survey (PADD 1B regional retail benchmarks)
  * 3. General Edge News-to-Markdown Scraper for incoming URLs with D1 caching
  *
- * Policy User-Agent: MidgleyAgent/1.0 (+https://koshiirra.github.io/midgley/)
+ * Policy User-Agent: MidgleyAgent/1.0 (+https://midgley.starfleetengineers.com/)
  */
 
 import { fetchMarkdownViaBrowserRun } from "./browser_run";
 
-export const MIDGLEY_AGENT_USER_AGENT = "MidgleyAgent/1.0 (+https://koshiirra.github.io/midgley/)";
+export const MIDGLEY_AGENT_USER_AGENT = "MidgleyAgent/1.0 (+https://midgley.starfleetengineers.com/)";
 
 export interface ScaqmdFlareEvent {
   facility_name: string;
