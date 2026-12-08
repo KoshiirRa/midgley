@@ -6005,7 +6005,7 @@ def generate_public_dashboard():
                 <i class="fa-solid fa-graduation-cap text-blue-400"></i> Mathematical & Econometric Architecture
             </h2>
             <p class="text-slate-300 text-base leading-relaxed">
-                Predicting energy commodity prices requires bridging quantitative financial futures with qualitative real-world shocks (war, refinery tornadoes, executive social posts, alternative physical rig data, and live financial media streams). This guide details the exact equations, vector spaces, and ML regularizations powering <strong>midgley {get_model_version()}</strong>.
+                Predicting energy commodity prices requires bridging quantitative financial futures with qualitative real-world shocks (war, refinery tornadoes, executive social posts, alternative physical rig data, and live financial media streams). This guide details the exact equations, vector spaces, and ML regularizations powering <strong>midgley {{MODEL_VERSION}}</strong>.
             </p>
             
             <!-- Research Citations & Data Sources Link Cards -->
@@ -6583,14 +6583,14 @@ def generate_public_dashboard():
 
     <!-- Footer -->
     <footer class="border-t border-slate-800 bg-slate-900/60 py-6 text-center text-xs text-slate-500">
-        <p>Project <strong class="text-slate-400">midgley v1.6 Ipatieff</strong> &bull; Released under Apache-2.0 License</p>
+        <p>Project <strong class="text-slate-400">midgley {{MODEL_VERSION}}</strong> &bull; Released under Apache-2.0 License</p>
         <p class="mt-2 max-w-4xl mx-auto px-4 text-[10px] text-slate-500 leading-relaxed">Meteorological forecast features incorporate Google WeatherNext 3 experimental data accessed via Google BigQuery. &copy; 2024-6 Google LLC, whose machine learning models were used to create the experimental data made available under the following licence terms <a href="https://storage.googleapis.com/weathernext-public/terms-of-use.pdf" class="text-cyan-400 underline" rel="noopener noreferrer" target="_blank">https://storage.googleapis.com/weathernext-public/terms-of-use.pdf</a>. This data is intended for experimental modelling only and is not intended, validated, or approved for real world use.</p>
     </footer>
 
 </body>
 </html>
-""".replace("{{NAV_MATH}}", nav_math).replace("{{KATEX_MOBILE_CSS}}", KATEX_MOBILE_CSS).replace("{{ANALYTICS_SCRIPT}}", get_analytics_script()).replace("{{HEAD_META}}", head_meta_math)
-    math_html = math_html.replace("{{NAV_MATH}}", nav_math).replace("{{KATEX_MOBILE_CSS}}", KATEX_MOBILE_CSS).replace("{{ANALYTICS_SCRIPT}}", get_analytics_script()).replace("{{HEAD_META}}", head_meta_math)
+""".replace("{{NAV_MATH}}", nav_math).replace("{{KATEX_MOBILE_CSS}}", KATEX_MOBILE_CSS).replace("{{ANALYTICS_SCRIPT}}", get_analytics_script()).replace("{{HEAD_META}}", head_meta_math).replace("{{MODEL_VERSION}}", get_model_version())
+    math_html = math_html.replace("{{NAV_MATH}}", nav_math).replace("{{KATEX_MOBILE_CSS}}", KATEX_MOBILE_CSS).replace("{{ANALYTICS_SCRIPT}}", get_analytics_script()).replace("{{HEAD_META}}", head_meta_math).replace("{{MODEL_VERSION}}", get_model_version())
 
     with open(MATH_PATH, "w", encoding="utf-8") as f:
         f.write(math_html)
