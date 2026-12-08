@@ -15,19 +15,19 @@
 An **LLM Multi-Agent Time-Series Forecasting Framework** that integrates qualitative real-world news feeds, **NOAA Weather Models**, **Global Maritime & Inland Waterway Chokepoints (Hormuz/Suez/Rivers/Waterborne Terminals)**, **Agent-Reach Multi-Protocol Reachability Adapters**, **AIHawk Self-Healing State Tax Portals**, **Alternative Physical Feeds (Cboe OVX & Baker Hughes Rigs)**, **Vectorize Hindsight Episodic Memory Synchronization**, and **Tulsa Regional Refining Dynamics** with quantitative commodity futures (`RB=F`, `CL=F`, `BZ=F`) to predict wholesale and retail unleaded gasoline prices.
 
 <!-- START_LIVE_FORECAST -->
-### 📢 Live 5-Day Price Forecasts (Updated: 2026-12-06 03:31 UTC)
+### 📢 Live 5-Day Price Forecasts (Updated: 2026-12-08 08:02 UTC)
 
 | Region / Market | Current Price | 5-Day Forecast | Projected Direction | Target Date | Model Version |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **National Wholesale (RBOB)** | `$2.464`/gal | **`$2.460`/gal** | **DOWN 📉** | `2026-12-11` | `v1.6-Ipatieff-National-Ridge` |
-| **Tulsa, OK Metro Retail** | `$2.868`/gal | **`$2.892`/gal** | **UP 📈** | `2026-12-11` | `v1.6-Ipatieff-Tulsa-Ridge` |
-| **Newark, DE Metro Retail** | `$3.441`/gal | **`$3.393`/gal** | **DOWN 📉** | `2026-12-11` | `v1.6-Ipatieff-Newark-Ridge` |
-| **Cincinnati, OH Retail** | `$2.859`/gal | **`$3.026`/gal** | **UP 📈** | `2026-12-11` | `v1.6-Ipatieff-CincinnatiOH-Ridge` |
-| **Northern Kentucky Retail** | `$3.109`/gal | **`$3.158`/gal** | **UP 📈** | `2026-12-11` | `v1.6-Ipatieff-CincinnatiKY-Ridge` |
-| **Charlotte, NC Metro Retail (Carolinas Hub)** | `$3.193`/gal | **`$3.220`/gal** | **UP 📈** | `2026-12-11` | `v1.6-Ipatieff-Charlotte-Ridge` |
-| **Port St. Lucie, FL Waterborne** | `$3.468`/gal | **`$3.476`/gal** | **UP 📈** | `2026-12-11` | `v1.6-Ipatieff-PortStLucie-Ridge` |
-| **Oakland, CA Metro Retail** | `$5.353`/gal | **`$5.278`/gal** | **DOWN 📉** | `2026-12-11` | `v1.6-Ipatieff-Oakland-Ridge` |
-| **SF Bay Area 9-County Avg** | `$5.481`/gal | **`$5.406`/gal** | **DOWN 📉** | `2026-12-11` | `v1.6-Ipatieff-BayArea-Ridge` |
+| **National Wholesale (RBOB)** | `$2.438`/gal | **`$2.428`/gal** | **DOWN 📉** | `2026-12-14` | `v1.6-Ipatieff-National-Ridge` |
+| **Tulsa, OK Metro Retail** | `$2.868`/gal | **`$2.885`/gal** | **UP 📈** | `2026-12-14` | `v1.6-Ipatieff-Tulsa-Ridge` |
+| **Newark, DE Metro Retail** | `$3.441`/gal | **`$3.389`/gal** | **DOWN 📉** | `2026-12-14` | `v1.6-Ipatieff-Newark-Ridge` |
+| **Cincinnati, OH Retail** | `$2.859`/gal | **`$3.015`/gal** | **UP 📈** | `2026-12-14` | `v1.6-Ipatieff-CincinnatiOH-Ridge` |
+| **Northern Kentucky Retail** | `$3.109`/gal | **`$3.142`/gal** | **UP 📈** | `2026-12-14` | `v1.6-Ipatieff-CincinnatiKY-Ridge` |
+| **Charlotte, NC Metro Retail (Carolinas Hub)** | `$3.193`/gal | **`$3.206`/gal** | **UP 📈** | `2026-12-14` | `v1.6-Ipatieff-Charlotte-Ridge` |
+| **Port St. Lucie, FL Waterborne** | `$3.468`/gal | **`$3.458`/gal** | **DOWN 📉** | `2026-12-14` | `v1.6-Ipatieff-PortStLucie-Ridge` |
+| **Oakland, CA Metro Retail** | `$5.353`/gal | **`$5.268`/gal** | **DOWN 📉** | `2026-12-14` | `v1.6-Ipatieff-Oakland-Ridge` |
+| **SF Bay Area 9-County Avg** | `$5.481`/gal | **`$5.396`/gal** | **DOWN 📉** | `2026-12-14` | `v1.6-Ipatieff-BayArea-Ridge` |
 
 *🌐 View Interactive Web Dashboard & Public Visual Analytics at [koshiirra.github.io/midgley](https://koshiirra.github.io/midgley/)*
 <!-- END_LIVE_FORECAST -->
@@ -224,6 +224,7 @@ Our empirical econometric analysis of executive social media posts (Twitter/X an
 50. **Deterministic NYMEX Trading Calendar & RBOB Roll Straddle Gating (`src/market_calendar.py` & `src/models.py`):** Features exchange trading holiday schedules (CME Globex calendar, anonymous Easter calculation, New Year's, MLK, Presidents' Day, Good Friday, Memorial Day, Juneteenth, July 4th, Labor Day, Thanksgiving, Christmas) and RBOB contract roll boundary detection (`get_rbob_contract_expiry`), flagging forecasts straddling monthly roll dates (`roll_straddling`) to prevent artificial pricing shocks across contract transitions.
 51. **Statutory Tax Event Provenance & Announcement Tracking (`data/known_future_events.json`):** Tracks statutory state and federal fuel tax adjustments with transparent legislative provenance URLs, statutory citations (e.g. Ohio HB 519, California SB 1), and formal announcement dates, enabling lookahead-safe backtesting and prospective tax shock anticipation.
 52. **Pirate Weather Reanalysis & Production Telemetry Ingestion (`src/noaa_weather.py`, `src/feature_engineering.py`, `src/scenario_engine.py`, Issue #442):** Ingests live and historical Dark Sky-compatible weather reanalysis (HRRR / ERA5) across exact refining hub coordinates, with dual-endpoint routing (`api.pirateweather.net` for forecasts and `timemachine.pirateweather.net` for historical timestamps), computing heating/cooling degree days, freeze-off duration hours, and real-time refinery cold-snap risk (`freeze_off_risk_index`), directly wired into feature matrix construction and scenario simulation gates with REST and MCP tools.
+53. **Google WeatherNext 3 Probabilistic Ensemble Forecasts & Edge Geo-Blocking (`src/weathernext.py`, `workers/static_site_worker.ts`, `wrangler.site.toml`):** Queries Google DeepMind's WeatherNext 3 0.1° global ensemble (`weathernext_3_0_0_0p1deg`) via Google BigQuery in a single batched 6-hourly synoptic query across 26 U.S. refining corridors and metro hubs, producing 7 bounded, strictly internal Non-Retrievable VAS features (`wn_forecast_hdd_5d_mean`, `wn_forecast_cdd_5d_mean`, `wn_freeze_tail_risk_5d`, `wn_temp_spread_5d`, `wn_wind_tail_risk_5d`, `wn_precip_tail_risk_5d`, `wn_data_available`). Live `< 5D` snapshots remain in authenticated Cloudflare D1 / `global_cache` while mature `>= 121h` CC BY 4.0 vintages graduate into `data/weathernext_vintages.json`. Public `docs/` dashboards are deployed via Cloudflare Workers Static Assets with HTTP 451 Restricted Countries geo-blocking.
 
 ---
 
@@ -296,4 +297,14 @@ In commitment to transparency, engineering integrity, and clear attribution:
 * **Quantitative Commodity Estimator:** Price forecasts are generated by regularized statistical models (**Standardized Ridge Regression** $\alpha=10.0$ and **XGBoost Regressors**) on numerical feature matrices, not generative text models.
 
 👉 **Read the complete policy: [`AI_DISCLOSURE.md`](AI_DISCLOSURE.md)**
+
+---
+
+## 🌦️ Meteorological Data Attribution (Google WeatherNext 3)
+
+Midgley's 1D–5D probabilistic meteorological risk features incorporate experimental forecast data from **Google WeatherNext 3** accessed via **Google BigQuery**:
+
+> © 2024-6 Google LLC, whose machine learning models were used to create the experimental data made available under the following licence terms https://storage.googleapis.com/weathernext-public/terms-of-use.pdf. This data is intended for experimental modelling only and is not intended, validated, or approved for real world use.
+
+Historic WeatherNext data (≥ 1 hour old) used for out-of-sample model training and backtesting (`data/weathernext_vintages.json`) is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Raw WeatherNext weather forecasts are never redistributed or exposed via public dashboards or APIs.
 

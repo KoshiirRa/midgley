@@ -114,7 +114,7 @@ Regenerate only affected public pages in a controlled valid-data state. Update g
 - Keep dependency versions/floors aligned across `pyproject.toml`, `requirements.txt`, and `requirements.lock`; preserve lock reproducibility and the configured lock-generation process.
 - Preserve Python >=3.11 and configured CI coverage for 3.11/3.12/3.13 on PRs and `main` pushes, including lint and regression gates.
 - Enforce LF line endings; resolve project/venv paths dynamically through existing environment/path conventions and use `%h` in systemd templates. Keep container data on persistent volumes with empty-volume bootstrap migrations.
-- Derive schedules from workflow, systemd, and worker configuration. Label time zones explicitly and account for daylight saving; do not copy conflicting prose schedules or fixed Central/UTC offsets. Preserve Actions-based GitHub Pages deployment.
+- Derive schedules from workflow, systemd, and worker configuration. Label time zones explicitly and account for daylight saving; do not copy conflicting prose schedules or fixed Central/UTC offsets. Preserve Actions-based Cloudflare Workers Static Assets deployment (`wrangler.site.toml` with Restricted Countries geo-blocking) for `docs/`.
 
 ## GitHub governance and releases
 

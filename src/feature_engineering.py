@@ -1224,6 +1224,57 @@ def create_feature_matrix(
         df['firms_flaring_anomaly_z_score'] = 0.0
     df = df.copy()
 
+    # 16. Google WeatherNext 3 Probabilistic 1D-5D Meteorological Risk (BigQuery)
+    _wn_feature_cols = [
+        'wn_forecast_hdd_5d_mean',
+        'wn_forecast_cdd_5d_mean',
+        'wn_freeze_tail_risk_5d',
+        'wn_temp_spread_5d',
+        'wn_wind_tail_risk_5d',
+        'wn_precip_tail_risk_5d',
+        'wn_data_available',
+    ]
+    try:
+        for _col in _wn_feature_cols:
+            df[_col] = 0.0
+
+        from src.weathernext import WeatherNextConnector
+
+        wn_connector = WeatherNextConnector()
+        wn_cutoff_str = (
+            as_of_cutoff.strftime("%Y-%m-%dT23:59:59+00:00")
+            if as_of_cutoff is not None
+            else None
+        )
+        wn_records = wn_connector.get_vintages_as_of(
+            region=region,
+            as_of_cutoff=wn_cutoff_str,
+        )
+        if wn_records:
+            wn_v_df = pd.DataFrame(wn_records)
+            wn_v_df['date'] = pd.to_datetime(wn_v_df['date'], errors='coerce')
+            wn_v_df = wn_v_df.dropna(subset=['date']).sort_values('date').drop_duplicates(subset=['date'], keep='last')
+            rename_map = {col: f"{col}_v" for col in _wn_feature_cols if col in wn_v_df.columns}
+            if rename_map:
+                wn_v_df = wn_v_df[['date'] + list(rename_map.keys())].rename(columns=rename_map)
+                df = pd.merge(df, wn_v_df, on='date', how='left')
+                for col, v_col in rename_map.items():
+                    if v_col in df.columns:
+                        df[col] = pd.to_numeric(df[v_col], errors='coerce').combine_first(df[col])
+                        df.drop(columns=[v_col], inplace=True)
+
+        if is_live_inference and len(df) > 0:
+            wn_live = wn_connector.fetch_hub_forecast_features(region=region)
+            if wn_live and wn_live.get('wn_data_available', 0.0) > 0.0:
+                for col in _wn_feature_cols:
+                    if col in wn_live:
+                        df.loc[df.index[-1], col] = float(wn_live[col])
+    except Exception as e:
+        logger.warning(f"Could not merge WeatherNext 3 probabilistic weather features: {e}")
+        for _col in _wn_feature_cols:
+            df[_col] = 0.0
+    df = df.copy()
+
     # 3. Event Feature Fusion with Exponential Decay Memory (Paper 2608.25128v1 Diagnostic Routing & Issues #355, #631)
     llm_feature_cols = [
         'geopolitical_risk',
@@ -1568,6 +1619,8 @@ def prepare_chronological_splits(
         'us_active_oil_rigs', 'permian_rigs',
         'hdd_5d_rolling', 'cdd_5d_rolling', 'freeze_warning_flag',
         'hdd_anomaly', 'hdd_anomaly_5d_rolling', 'hard_freeze_warning_flag', 'hard_freeze_consecutive_days',
+        'wn_forecast_hdd_5d_mean', 'wn_forecast_cdd_5d_mean', 'wn_freeze_tail_risk_5d',
+        'wn_temp_spread_5d', 'wn_wind_tail_risk_5d', 'wn_precip_tail_risk_5d', 'wn_data_available',
         'cot_rbob_net_speculative', 'cot_rbob_zscore_3y',
         'cot_commercial_hedger_ratio', 'cot_net_position_delta_1w',
         'ferc_colonial_line1_tariff_per_bbl', 'ferc_plantation_tariff_per_bbl',

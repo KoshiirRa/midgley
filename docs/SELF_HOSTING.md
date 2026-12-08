@@ -105,6 +105,17 @@ PIRATE_WEATHER_API_KEY=""
 # Free key from NASA FIRMS API. Optional: historical thermal baseline & cached observations run if unset.
 NASA_FIRMS_MAP_KEY=""
 
+# Optional Google WeatherNext 3 (BigQuery Analytics Hub - 1D-5D Probabilistic Ensemble Forecasts)
+# Requires allowlisted WeatherNext BigQuery Analytics Hub subscription and GCP ADC or Service Account credentials.
+# Install optional client: pip install ".[weathernext]" (google-cloud-bigquery>=3.25.0).
+# Degrades cleanly to zero-valued missingness-flagged features if unset or unauthenticated.
+WEATHERNEXT_ENABLED="1"
+WEATHERNEXT_BQ_PROJECT="your_gcp_project_id"
+WEATHERNEXT_BQ_DATASET="weathernext_3"
+WEATHERNEXT_BQ_TABLE="weathernext_3_0_0_0p1deg"
+WEATHERNEXT_MAX_BYTES_BILLED="1500000000000"
+# GOOGLE_APPLICATION_CREDENTIALS="/path/to/gcp-service-account.json"
+
 # Optional Wayback Machine Save Page Now 2 (SPN2) S3 Credentials (archive.org, Issue #491)
 # Free access keys from Internet Archive user account settings. Enables authenticated priority snapshot queues.
 WAYBACK_ACCESS_KEY=""
