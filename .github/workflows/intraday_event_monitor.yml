@@ -114,14 +114,9 @@ jobs:
             echo "::error::Could not rebase and push after 3 attempts"; exit 1
           fi
 
-      - name: Setup GitHub Pages
-        uses: actions/configure-pages@v6
-
-      - name: Upload Artifact for GitHub Pages
-        uses: actions/upload-pages-artifact@v5
+      - name: Deploy Geo-Blocked Static Dashboard to Cloudflare Workers Static Assets
+        uses: cloudflare/wrangler-action@v4
         with:
-          path: 'docs'
-
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v5
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID || vars.CLOUDFLARE_ACCOUNT_ID }}
+          command: deploy --config wrangler.site.toml
