@@ -11142,5 +11142,28 @@
       "overall_price_pressure": 0.68
     },
     "discord_notified": true
+  },
+  {
+    "timestamp": "2026-12-08T04:52:49.357741",
+    "headline": "Iran steps up attacks in the Strait of Hormuz \u2014 but CIA says Trump is waiting out desperate regime",
+    "source": "Geopolitical_Strait_of_Hormuz",
+    "url": "https://news.google.com/rss/articles/CBMi1AFBVV95cUxONFhXdjhwVjdBX3RuMnJqX3N4bjFZUHprcHVYY2g0bTJnbi12Z3VrLW04UTcwNzZXZGNPSmhaYTNuLUoyaDlDZmprVDJ3bjVaeXJuSnk0eV9hdi1JYlJFeVRhaEJWRHJfdlNVMmw2aldUdUJ6MlVmMmZVX0VDczhyZHJTTDVaM3FrdHF6ZkY5T1AyajlreGN4Tk96SXVSUi1QdnZQdTR3Vjd3cVZxdHNQMm9YcHVUN01WS2hEVjNYOERlM3lxUENzWHZyZ3ZXTm9DLUhMRw?oc=5",
+    "raw_url": "https://news.google.com/rss/articles/CBMi1AFBVV95cUxONFhXdjhwVjdBX3RuMnJqX3N4bjFZUHprcHVYY2g0bTJnbi12Z3VrLW04UTcwNzZXZGNPSmhaYTNuLUoyaDlDZmprVDJ3bjVaeXJuSnk0eV9hdi1JYlJFeVRhaEJWRHJfdlNVMmw2aldUdUJ6MlVmMmZVX0VDczhyZHJTTDVaM3FrdHF6ZkY5T1AyajlreGN4Tk96SXVSUi1QdnZQdTR3Vjd3cVZxdHNQMm9YcHVUN01WS2hEVjNYOERlM3lxUENzWHZyZ3ZXTm9DLUhMRw?oc=5",
+    "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMi1AFBVV95cUxONFhXdjhwVjdBX3RuMnJqX3N4bjFZUHprcHVYY2g0bTJnbi12Z3VrLW04UTcwNzZXZGNPSmhaYTNuLUoyaDlDZmprVDJ3bjVaeXJuSnk0eV9hdi1JYlJFeVRhaEJWRHJfdlNVMmw2aldUdUJ6MlVmMmZVX0VDczhyZHJTTDVaM3FrdHF6ZkY5T1AyajlreGN4Tk96SXVSUi1QdnZQdTR3Vjd3cVZxdHNQMm9YcHVUN01WS2hEVjNYOERlM3lxUENzWHZyZ3ZXTm9DLUhMRw?oc=5",
+    "is_anomaly": true,
+    "target_locales": [
+      "National"
+    ],
+    "discovered_sources": [],
+    "scores": {
+      "geopolitical_risk": 0.85,
+      "supply_disruption": 0.65,
+      "upstream_offshore_shutin": 0.1,
+      "downstream_refinery_damage": 0.0,
+      "demand_sentiment": -0.15,
+      "opec_action": 0.2,
+      "overall_price_pressure": 0.58
+    },
+    "discord_notified": true
   }
 ]

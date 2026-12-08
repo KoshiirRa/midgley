@@ -1,6 +1,6 @@
 {
   "status": "success",
-  "timestamp": "2026-12-07T14:52:48.379676",
+  "timestamp": "2026-12-08T04:53:22.555651",
   "locale": {
     "code": "port_st_lucie",
     "region_id": "Port_St_Lucie_FL",
@@ -18,7 +18,7 @@
       "served_granularity": "METRO",
       "is_fallback_granularity": false,
       "cache_status": "HIT_FRESH",
-      "timestamp": "2026-12-07T14:52:20Z"
+      "timestamp": "2026-12-08T04:52:56Z"
     },
     "cache_hit": false,
     "cache_age_seconds": 0.0,
@@ -41,7 +41,7 @@
     "historical_mae_dollars": 0.1532,
     "evaluation_sample_size": 30,
     "day_1_price": 3.47,
-    "day_2_price": 3.486,
+    "day_2_price": 3.473,
     "day_3_price": 3.486,
     "day_4_price": 3.485,
     "day_5_price": 3.483,

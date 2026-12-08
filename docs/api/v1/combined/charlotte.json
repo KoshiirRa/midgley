@@ -1,6 +1,6 @@
 {
   "status": "success",
-  "timestamp": "2026-12-07T14:52:48.071631",
+  "timestamp": "2026-12-08T04:53:22.255017",
   "locale": {
     "code": "charlotte",
     "region_id": "Charlotte_NC",
@@ -18,7 +18,7 @@
       "served_granularity": "METRO",
       "is_fallback_granularity": false,
       "cache_status": "HIT_FRESH",
-      "timestamp": "2026-12-07T14:52:20Z"
+      "timestamp": "2026-12-08T04:52:56Z"
     },
     "cache_hit": false,
     "cache_age_seconds": 0.0,
@@ -41,7 +41,7 @@
     "historical_mae_dollars": 0.2328,
     "evaluation_sample_size": 30,
     "day_1_price": 3.2,
-    "day_2_price": 3.221,
+    "day_2_price": 3.207,
     "day_3_price": 3.225,
     "day_4_price": 3.229,
     "day_5_price": 3.23,
