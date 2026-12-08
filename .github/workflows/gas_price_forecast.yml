@@ -104,6 +104,7 @@ jobs:
       - name: Update README Live Forecast Summary Table
         run: |
           python scripts/readme_updater.py
+          python scripts/verify_docs_parity.py --sync
 
       - name: Upload Pipeline Execution Log
         if: always()
