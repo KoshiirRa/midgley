@@ -1783,7 +1783,7 @@ Total Orientation PlayWeekMonthYear
 
       const env: IntradayEnv = {
         MYBROWSER: mockBrowser,
-        MIDGLEY_AGENT_USER_AGENT: "MidgleyAgent/1.0 (+https://koshiirra.github.io/midgley/)"
+        MIDGLEY_AGENT_USER_AGENT: "MidgleyAgent/1.0 (+https://midgley.starfleetengineers.com/)"
       };
 
       const result = await getEnverusDailyRigCount(env, { force_refresh: true });
@@ -1806,7 +1806,7 @@ Total Orientation PlayWeekMonthYear
 
       const env: IntradayEnv = {
         MYBROWSER: mockBrowser,
-        MIDGLEY_AGENT_USER_AGENT: "MidgleyAgent/1.0 (+https://koshiirra.github.io/midgley/)"
+        MIDGLEY_AGENT_USER_AGENT: "MidgleyAgent/1.0 (+https://midgley.starfleetengineers.com/)"
       };
 
       const req = new Request("https://worker.local/api/v1/energy/rig-count/enverus");
@@ -2560,7 +2560,7 @@ Survey Date: October 20, 2026
 
       const env: IntradayEnv = {
         MYBROWSER: mockBrowser,
-        MIDGLEY_AGENT_USER_AGENT: "MidgleyAgent/1.0 (+https://koshiirra.github.io/midgley/)"
+        MIDGLEY_AGENT_USER_AGENT: "MidgleyAgent/1.0 (+https://midgley.starfleetengineers.com/)"
       };
 
       const result = await getScaqmdFlareReports(env, { force_refresh: true });
@@ -2583,7 +2583,7 @@ Survey Date: October 20, 2026
 
       const env: IntradayEnv = {
         MYBROWSER: mockBrowser,
-        MIDGLEY_AGENT_USER_AGENT: "MidgleyAgent/1.0 (+https://koshiirra.github.io/midgley/)"
+        MIDGLEY_AGENT_USER_AGENT: "MidgleyAgent/1.0 (+https://midgley.starfleetengineers.com/)"
       };
 
       const result = await getNyserdaWeeklyFuelPrices(env, { force_refresh: true });
@@ -2607,7 +2607,7 @@ Survey Date: October 20, 2026
 
       const env: IntradayEnv = {
         MYBROWSER: mockBrowser,
-        MIDGLEY_AGENT_USER_AGENT: "MidgleyAgent/1.0 (+https://koshiirra.github.io/midgley/)"
+        MIDGLEY_AGENT_USER_AGENT: "MidgleyAgent/1.0 (+https://midgley.starfleetengineers.com/)"
       };
 
       const res = await scrapeNewsMarkdownAtEdge(env, "https://energywire.example.com/delaware-hydrocracker-outage", { force_refresh: true });
@@ -2631,7 +2631,7 @@ Survey Date: October 20, 2026
 
       const env: IntradayEnv = {
         MYBROWSER: mockBrowser,
-        MIDGLEY_AGENT_USER_AGENT: "MidgleyAgent/1.0 (+https://koshiirra.github.io/midgley/)"
+        MIDGLEY_AGENT_USER_AGENT: "MidgleyAgent/1.0 (+https://midgley.starfleetengineers.com/)"
       };
 
       // 1. Test SCAQMD route

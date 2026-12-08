@@ -43,7 +43,7 @@ Total Orientation PlayWeekMonthYear
 def test_user_agent_policy():
     """Verify MidgleyAgent policy string format and production dashboard link."""
     assert "MidgleyAgent" in MIDGLEY_AGENT_USER_AGENT
-    assert "https://koshiirra.github.io/midgley/" in MIDGLEY_AGENT_USER_AGENT
+    assert "https://midgley.starfleetengineers.com/" in MIDGLEY_AGENT_USER_AGENT
 
 
 def test_parse_enverus_markdown():

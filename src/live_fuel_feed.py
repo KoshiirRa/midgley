@@ -605,7 +605,7 @@ def fetch_aaa_csv_price_for_date(
     meta = REGION_METADATA.get(region, {})
     state_code = meta.get("state", "")
     headers = {
-        "User-Agent": "MidgleyAgent/1.0 (+https://koshiirra.github.io/midgley/)"
+        "User-Agent": "MidgleyAgent/1.0 (+https://midgley.starfleetengineers.com/)"
     }
 
     for is_state_mode, url_template, prefix in (

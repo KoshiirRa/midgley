@@ -84,7 +84,7 @@ all = [
 ]
 
 [project.urls]
-Homepage = "https://koshiirra.github.io/midgley/"
+Homepage = "https://midgley.starfleetengineers.com/"
 Repository = "https://github.com/KoshiirRa/midgley"
 
 [tool.pytest.ini_options]

@@ -29,7 +29,7 @@ DEFAULT_USER_AGENT = os.getenv(
 # Standardized policy user agent linking to the production dashboard (Issues #533, #640)
 MIDGLEY_AGENT_USER_AGENT = os.getenv(
     "MIDGLEY_AGENT_USER_AGENT",
-    "MidgleyAgent/1.0 (+https://koshiirra.github.io/midgley/)"
+    "MidgleyAgent/1.0 (+https://midgley.starfleetengineers.com/)"
 )
 
 DEFAULT_RETRY_STATUSES = (429, 500, 502, 503, 504)

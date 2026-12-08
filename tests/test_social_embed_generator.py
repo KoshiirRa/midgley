@@ -23,8 +23,8 @@ def test_get_head_meta_tags():
     assert '<meta property="og:site_name" content="Midgley Gas Price Prediction AI">' in tags
     assert '<meta property="og:title" content="Test Title">' in tags
     assert '<meta property="og:description" content="Test Description">' in tags
-    assert '<meta property="og:url" content="https://koshiirra.github.io/midgley/tulsa.html">' in tags
-    assert '<meta property="og:image" content="https://koshiirra.github.io/midgley/assets/embeds/tulsa.png">' in tags
+    assert '<meta property="og:url" content="https://midgley.starfleetengineers.com/tulsa.html">' in tags
+    assert '<meta property="og:image" content="https://midgley.starfleetengineers.com/assets/embeds/tulsa.png">' in tags
     assert '<meta property="og:image:width" content="1200">' in tags
     assert '<meta property="og:image:height" content="630">' in tags
     assert '<meta name="twitter:card" content="summary_large_image">' in tags

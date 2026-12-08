@@ -1,7 +1,7 @@
 """
 Static API Feeds Exporter (src/static_api_exporter.py)
 Exports static JSON payloads for all supported metro hubs into docs/api/v1/
-so mobile and web clients can query https://koshiirra.github.io/midgley/api/v1/
+so mobile and web clients can query https://midgley.starfleetengineers.com/api/v1/
 directly with 100% uptime and $0 infrastructure overhead.
 """
 

@@ -6,11 +6,11 @@ The **Midgley MCP & REST API Gateway** exposes real-time unleaded gasoline pump 
 
 ## 🚀 Quick Start & Endpoint Overview
 
-* **Production Static JSON API (Zero-Cost CDN)**: `https://koshiirra.github.io/midgley/api/v1/`
+* **Production Static JSON API (Zero-Cost CDN)**: `https://midgley.starfleetengineers.com/api/v1/`
 * **Primary Dev API Base URL**: `http://localhost:8000` (or configured API Gateway)
 * **Local Dev VM Direct Port**: `http://10.42.42.54:8000`
-* **OpenAPI 3.1 Spec**: `https://koshiirra.github.io/midgley/openapi.json`
-* **GPT Action Manifest**: `https://koshiirra.github.io/midgley/.well-known/ai-plugin.json`
+* **OpenAPI 3.1 Spec**: `https://midgley.starfleetengineers.com/openapi.json`
+* **GPT Action Manifest**: `https://midgley.starfleetengineers.com/.well-known/ai-plugin.json`
 * **MCP SSE Connection**: `http://localhost:8000/mcp/sse`
 
 ---
@@ -22,17 +22,17 @@ For lightweight client applications (such as mobile apps, automotive head units,
 ### Static Feed Endpoints
 | URL Pattern | Method | Description |
 | :--- | :--- | :--- |
-| `https://koshiirra.github.io/midgley/api/v1/combined.json` | `GET` | National combined live price, 5-day forecast, and top catalysts |
-| `https://koshiirra.github.io/midgley/api/v1/combined_{locale}.json` | `GET` | Metro-specific combined feed (e.g., `combined_tulsa.json`, `combined_oakland.json`) |
-| `https://koshiirra.github.io/midgley/api/v1/{locale}.json` | `GET` | Metro price and forecast payload alias |
-| `https://koshiirra.github.io/midgley/api/v1/combined/{locale}.json` | `GET` | Sub-directory route alias for REST path compatibility |
+| `https://midgley.starfleetengineers.com/api/v1/combined.json` | `GET` | National combined live price, 5-day forecast, and top catalysts |
+| `https://midgley.starfleetengineers.com/api/v1/combined_{locale}.json` | `GET` | Metro-specific combined feed (e.g., `combined_tulsa.json`, `combined_oakland.json`) |
+| `https://midgley.starfleetengineers.com/api/v1/{locale}.json` | `GET` | Metro price and forecast payload alias |
+| `https://midgley.starfleetengineers.com/api/v1/combined/{locale}.json` | `GET` | Sub-directory route alias for REST path compatibility |
 
 ### Available Locales for Static API
 `national`, `tulsa`, `oakland`, `newark`, `cincinnati`, `greenville`, `charlotte`, `port_st_lucie`, `chicago`, `houston`, `los_angeles`, `denver`, `new_york`, `bayarea`
 
 ### Example Request
 ```bash
-curl -s "https://koshiirra.github.io/midgley/api/v1/combined_tulsa.json"
+curl -s "https://midgley.starfleetengineers.com/api/v1/combined_tulsa.json"
 ```
 
 ### Static vs Dynamic Architecture

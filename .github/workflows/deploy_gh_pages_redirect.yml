@@ -1,0 +1,41 @@
+name: Deploy GitHub Pages Redirect Stub
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'github_pages_redirect/**'
+      - '.github/workflows/deploy_gh_pages_redirect.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages-redirect"
+  cancel-in-progress: false
+
+jobs:
+  deploy-redirect:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v7
+
+      - name: Setup GitHub Pages
+        uses: actions/configure-pages@v6
+
+      - name: Upload Redirect Stub Artifact
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: 'github_pages_redirect'
+
+      - name: Deploy Redirect Stub to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5
