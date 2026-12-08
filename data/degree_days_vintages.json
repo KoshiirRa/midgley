@@ -27344,11 +27344,11 @@
     }
   },
   {
-    "as_of": "2026-12-08 07:42:08",
+    "as_of": "2026-12-08 15:38:29",
     "valid_date": "2026-12-08",
     "hub_code": "gulf_coast_houston",
-    "mean_temp_f": 39.7,
-    "heating_degree_days_hdd": 25.3,
+    "mean_temp_f": 36.6,
+    "heating_degree_days_hdd": 28.4,
     "cooling_degree_days_cdd": 0.0,
     "freeze_warning": true,
     "extreme_heat_warning": false,
@@ -27356,10 +27356,10 @@
     "data": {
       "hub_code": "gulf_coast_houston",
       "name": "West Tulsa HF Sinclair & Cushing Hub",
-      "mean_temp_f": 39.7,
-      "max_temp_f": 48.6,
-      "min_temp_f": 30.8,
-      "heating_degree_days_hdd": 25.3,
+      "mean_temp_f": 36.6,
+      "max_temp_f": 47.1,
+      "min_temp_f": 26.1,
+      "heating_degree_days_hdd": 28.4,
       "cooling_degree_days_cdd": 0.0,
       "freeze_warning": true,
       "hard_freeze_warning": false,
@@ -27368,15 +27368,15 @@
       "source": "Open-Meteo Weather API (Zero-Cost)",
       "is_free_alternative": true,
       "cost_per_query": 0.0,
-      "timestamp": "2026-12-08 07:42:07"
+      "timestamp": "2026-12-08 15:38:28"
     }
   },
   {
-    "as_of": "2026-12-08 07:50:42",
+    "as_of": "2026-12-08 15:46:28",
     "valid_date": "2026-12-08",
     "hub_code": "Tulsa_OK",
-    "mean_temp_f": 39.7,
-    "heating_degree_days_hdd": 25.3,
+    "mean_temp_f": 36.6,
+    "heating_degree_days_hdd": 28.4,
     "cooling_degree_days_cdd": 0.0,
     "freeze_warning": true,
     "extreme_heat_warning": false,
@@ -27384,10 +27384,10 @@
     "data": {
       "hub_code": "Tulsa_OK",
       "name": "West Tulsa HF Sinclair & Cushing Hub",
-      "mean_temp_f": 39.7,
-      "max_temp_f": 48.6,
-      "min_temp_f": 30.8,
-      "heating_degree_days_hdd": 25.3,
+      "mean_temp_f": 36.6,
+      "max_temp_f": 47.1,
+      "min_temp_f": 26.1,
+      "heating_degree_days_hdd": 28.4,
       "cooling_degree_days_cdd": 0.0,
       "freeze_warning": true,
       "hard_freeze_warning": false,
@@ -27396,15 +27396,15 @@
       "source": "Open-Meteo Weather API (Zero-Cost)",
       "is_free_alternative": true,
       "cost_per_query": 0.0,
-      "timestamp": "2026-12-08 07:50:41"
+      "timestamp": "2026-12-08 15:46:27"
     }
   },
   {
-    "as_of": "2026-12-08 07:51:14",
+    "as_of": "2026-12-08 15:47:03",
     "valid_date": "2026-12-08",
     "hub_code": "Newark_DE",
-    "mean_temp_f": 40.5,
-    "heating_degree_days_hdd": 24.5,
+    "mean_temp_f": 40.8,
+    "heating_degree_days_hdd": 24.2,
     "cooling_degree_days_cdd": 0.0,
     "freeze_warning": false,
     "extreme_heat_warning": false,
@@ -27412,10 +27412,10 @@
     "data": {
       "hub_code": "Newark_DE",
       "name": "Delaware City Refinery & C&D Canal",
-      "mean_temp_f": 40.5,
-      "max_temp_f": 46.7,
+      "mean_temp_f": 40.8,
+      "max_temp_f": 47.3,
       "min_temp_f": 34.3,
-      "heating_degree_days_hdd": 24.5,
+      "heating_degree_days_hdd": 24.2,
       "cooling_degree_days_cdd": 0.0,
       "freeze_warning": false,
       "hard_freeze_warning": false,
@@ -27424,15 +27424,15 @@
       "source": "Open-Meteo Weather API (Zero-Cost)",
       "is_free_alternative": true,
       "cost_per_query": 0.0,
-      "timestamp": "2026-12-08 07:51:13"
+      "timestamp": "2026-12-08 15:47:03"
     }
   },
   {
-    "as_of": "2026-12-08 07:51:41",
+    "as_of": "2026-12-08 15:47:36",
     "valid_date": "2026-12-08",
     "hub_code": "Cincinnati_OH",
-    "mean_temp_f": 38.5,
-    "heating_degree_days_hdd": 26.5,
+    "mean_temp_f": 35.4,
+    "heating_degree_days_hdd": 29.6,
     "cooling_degree_days_cdd": 0.0,
     "freeze_warning": true,
     "extreme_heat_warning": false,
@@ -27440,10 +27440,10 @@
     "data": {
       "hub_code": "Cincinnati_OH",
       "name": "Catlettsburg KY Refinery & Ohio River Locks",
-      "mean_temp_f": 38.5,
-      "max_temp_f": 46.2,
-      "min_temp_f": 30.7,
-      "heating_degree_days_hdd": 26.5,
+      "mean_temp_f": 35.4,
+      "max_temp_f": 44.5,
+      "min_temp_f": 26.3,
+      "heating_degree_days_hdd": 29.6,
       "cooling_degree_days_cdd": 0.0,
       "freeze_warning": true,
       "hard_freeze_warning": false,
@@ -27452,15 +27452,15 @@
       "source": "Open-Meteo Weather API (Zero-Cost)",
       "is_free_alternative": true,
       "cost_per_query": 0.0,
-      "timestamp": "2026-12-08 07:51:40"
+      "timestamp": "2026-12-08 15:47:35"
     }
   },
   {
-    "as_of": "2026-12-08 07:52:21",
+    "as_of": "2026-12-08 15:48:16",
     "valid_date": "2026-12-08",
     "hub_code": "Charlotte_NC",
-    "mean_temp_f": 46.9,
-    "heating_degree_days_hdd": 18.1,
+    "mean_temp_f": 45.4,
+    "heating_degree_days_hdd": 19.6,
     "cooling_degree_days_cdd": 0.0,
     "freeze_warning": false,
     "extreme_heat_warning": false,
@@ -27468,10 +27468,10 @@
     "data": {
       "hub_code": "Charlotte_NC",
       "name": "Paw Creek Petroleum Distribution Terminal",
-      "mean_temp_f": 46.9,
-      "max_temp_f": 55.0,
-      "min_temp_f": 38.7,
-      "heating_degree_days_hdd": 18.1,
+      "mean_temp_f": 45.4,
+      "max_temp_f": 54.4,
+      "min_temp_f": 36.4,
+      "heating_degree_days_hdd": 19.6,
       "cooling_degree_days_cdd": 0.0,
       "freeze_warning": false,
       "hard_freeze_warning": false,
@@ -27480,15 +27480,15 @@
       "source": "Open-Meteo Weather API (Zero-Cost)",
       "is_free_alternative": true,
       "cost_per_query": 0.0,
-      "timestamp": "2026-12-08 07:52:21"
+      "timestamp": "2026-12-08 15:48:15"
     }
   },
   {
-    "as_of": "2026-12-08 07:52:52",
+    "as_of": "2026-12-08 15:48:48",
     "valid_date": "2026-12-08",
     "hub_code": "Oakland_CA",
-    "mean_temp_f": 48.0,
-    "heating_degree_days_hdd": 17.0,
+    "mean_temp_f": 49.3,
+    "heating_degree_days_hdd": 15.7,
     "cooling_degree_days_cdd": 0.0,
     "freeze_warning": false,
     "extreme_heat_warning": false,
@@ -27496,10 +27496,10 @@
     "data": {
       "hub_code": "Oakland_CA",
       "name": "Chevron Richmond & Martinez Refineries",
-      "mean_temp_f": 48.0,
-      "max_temp_f": 57.5,
-      "min_temp_f": 38.4,
-      "heating_degree_days_hdd": 17.0,
+      "mean_temp_f": 49.3,
+      "max_temp_f": 59.2,
+      "min_temp_f": 39.4,
+      "heating_degree_days_hdd": 15.7,
       "cooling_degree_days_cdd": 0.0,
       "freeze_warning": false,
       "hard_freeze_warning": false,
@@ -27508,27 +27508,27 @@
       "source": "Open-Meteo Weather API (Zero-Cost)",
       "is_free_alternative": true,
       "cost_per_query": 0.0,
-      "timestamp": "2026-12-08 07:52:51"
+      "timestamp": "2026-12-08 15:48:48"
     }
   },
   {
-    "as_of": "2026-12-08 07:54:25",
+    "as_of": "2026-12-08 15:50:23",
     "valid_date": "2026-12-08",
     "hub_code": "Port_St_Lucie_FL",
-    "mean_temp_f": 75.2,
+    "mean_temp_f": 76.1,
     "heating_degree_days_hdd": 0.0,
-    "cooling_degree_days_cdd": 10.2,
+    "cooling_degree_days_cdd": 11.1,
     "freeze_warning": false,
     "extreme_heat_warning": false,
     "source": "Open-Meteo Weather API (Zero-Cost)",
     "data": {
       "hub_code": "Port_St_Lucie_FL",
       "name": "Port Everglades & Port Canaveral Marine Terminals",
-      "mean_temp_f": 75.2,
-      "max_temp_f": 79.2,
-      "min_temp_f": 71.3,
+      "mean_temp_f": 76.1,
+      "max_temp_f": 81.1,
+      "min_temp_f": 71.1,
       "heating_degree_days_hdd": 0.0,
-      "cooling_degree_days_cdd": 10.2,
+      "cooling_degree_days_cdd": 11.1,
       "freeze_warning": false,
       "hard_freeze_warning": false,
       "hard_freeze_threshold_f": 20.0,
@@ -27536,43 +27536,43 @@
       "source": "Open-Meteo Weather API (Zero-Cost)",
       "is_free_alternative": true,
       "cost_per_query": 0.0,
-      "timestamp": "2026-12-08 07:54:24"
+      "timestamp": "2026-12-08 15:50:22"
     }
   },
   {
-    "as_of": "2026-12-08 07:55:02",
+    "as_of": "2026-12-08 15:50:53",
     "valid_date": "2026-12-08",
     "hub_code": "Chicago_IL",
-    "mean_temp_f": 37.9,
-    "heating_degree_days_hdd": 27.1,
+    "mean_temp_f": 37.0,
+    "heating_degree_days_hdd": 28.0,
     "cooling_degree_days_cdd": 0.0,
-    "freeze_warning": false,
+    "freeze_warning": true,
     "extreme_heat_warning": false,
     "source": "Open-Meteo Weather API (Zero-Cost)",
     "data": {
       "hub_code": "Chicago_IL",
       "name": "BP Whiting IN & Citgo Lemont IL Refineries",
-      "mean_temp_f": 37.9,
-      "max_temp_f": 43.6,
-      "min_temp_f": 32.2,
-      "heating_degree_days_hdd": 27.1,
+      "mean_temp_f": 37.0,
+      "max_temp_f": 42.0,
+      "min_temp_f": 32.0,
+      "heating_degree_days_hdd": 28.0,
       "cooling_degree_days_cdd": 0.0,
-      "freeze_warning": false,
+      "freeze_warning": true,
       "hard_freeze_warning": false,
       "hard_freeze_threshold_f": 5.0,
       "extreme_heat_warning": false,
       "source": "Open-Meteo Weather API (Zero-Cost)",
       "is_free_alternative": true,
       "cost_per_query": 0.0,
-      "timestamp": "2026-12-08 07:55:01"
+      "timestamp": "2026-12-08 15:50:52"
     }
   },
   {
-    "as_of": "2026-12-08 07:55:33",
+    "as_of": "2026-12-08 15:51:24",
     "valid_date": "2026-12-08",
     "hub_code": "Houston_TX",
-    "mean_temp_f": 51.2,
-    "heating_degree_days_hdd": 13.8,
+    "mean_temp_f": 50.5,
+    "heating_degree_days_hdd": 14.5,
     "cooling_degree_days_cdd": 0.0,
     "freeze_warning": false,
     "extreme_heat_warning": false,
@@ -27580,10 +27580,10 @@
     "data": {
       "hub_code": "Houston_TX",
       "name": "Houston Ship Channel & USGC Refining Complex",
-      "mean_temp_f": 51.2,
+      "mean_temp_f": 50.5,
       "max_temp_f": 55.1,
-      "min_temp_f": 47.3,
-      "heating_degree_days_hdd": 13.8,
+      "min_temp_f": 45.9,
+      "heating_degree_days_hdd": 14.5,
       "cooling_degree_days_cdd": 0.0,
       "freeze_warning": false,
       "hard_freeze_warning": false,
@@ -27592,15 +27592,15 @@
       "source": "Open-Meteo Weather API (Zero-Cost)",
       "is_free_alternative": true,
       "cost_per_query": 0.0,
-      "timestamp": "2026-12-08 07:55:32"
+      "timestamp": "2026-12-08 15:51:23"
     }
   },
   {
-    "as_of": "2026-12-08 07:56:05",
+    "as_of": "2026-12-08 15:51:55",
     "valid_date": "2026-12-08",
     "hub_code": "Los_Angeles_CA",
-    "mean_temp_f": 58.4,
-    "heating_degree_days_hdd": 6.6,
+    "mean_temp_f": 57.1,
+    "heating_degree_days_hdd": 7.9,
     "cooling_degree_days_cdd": 0.0,
     "freeze_warning": false,
     "extreme_heat_warning": false,
@@ -27608,10 +27608,10 @@
     "data": {
       "hub_code": "Los_Angeles_CA",
       "name": "Chevron El Segundo & Wilmington/Torrance Refining Hub",
-      "mean_temp_f": 58.4,
-      "max_temp_f": 70.7,
-      "min_temp_f": 46.1,
-      "heating_degree_days_hdd": 6.6,
+      "mean_temp_f": 57.1,
+      "max_temp_f": 69.5,
+      "min_temp_f": 44.8,
+      "heating_degree_days_hdd": 7.9,
       "cooling_degree_days_cdd": 0.0,
       "freeze_warning": false,
       "hard_freeze_warning": false,
@@ -27620,15 +27620,15 @@
       "source": "Open-Meteo Weather API (Zero-Cost)",
       "is_free_alternative": true,
       "cost_per_query": 0.0,
-      "timestamp": "2026-12-08 07:56:04"
+      "timestamp": "2026-12-08 15:51:55"
     }
   },
   {
-    "as_of": "2026-12-08 07:56:33",
+    "as_of": "2026-12-08 15:52:28",
     "valid_date": "2026-12-08",
     "hub_code": "Denver_CO",
-    "mean_temp_f": 39.7,
-    "heating_degree_days_hdd": 25.3,
+    "mean_temp_f": 36.6,
+    "heating_degree_days_hdd": 28.4,
     "cooling_degree_days_cdd": 0.0,
     "freeze_warning": true,
     "extreme_heat_warning": false,
@@ -27636,10 +27636,10 @@
     "data": {
       "hub_code": "Denver_CO",
       "name": "West Tulsa HF Sinclair & Cushing Hub",
-      "mean_temp_f": 39.7,
-      "max_temp_f": 48.6,
-      "min_temp_f": 30.8,
-      "heating_degree_days_hdd": 25.3,
+      "mean_temp_f": 36.6,
+      "max_temp_f": 47.1,
+      "min_temp_f": 26.1,
+      "heating_degree_days_hdd": 28.4,
       "cooling_degree_days_cdd": 0.0,
       "freeze_warning": true,
       "hard_freeze_warning": false,
@@ -27648,15 +27648,15 @@
       "source": "Open-Meteo Weather API (Zero-Cost)",
       "is_free_alternative": true,
       "cost_per_query": 0.0,
-      "timestamp": "2026-12-08 07:56:32"
+      "timestamp": "2026-12-08 15:52:27"
     }
   },
   {
-    "as_of": "2026-12-08 07:57:07",
+    "as_of": "2026-12-08 15:52:55",
     "valid_date": "2026-12-08",
     "hub_code": "New_York_NY",
-    "mean_temp_f": 39.7,
-    "heating_degree_days_hdd": 25.3,
+    "mean_temp_f": 36.6,
+    "heating_degree_days_hdd": 28.4,
     "cooling_degree_days_cdd": 0.0,
     "freeze_warning": true,
     "extreme_heat_warning": false,
@@ -27664,10 +27664,10 @@
     "data": {
       "hub_code": "New_York_NY",
       "name": "West Tulsa HF Sinclair & Cushing Hub",
-      "mean_temp_f": 39.7,
-      "max_temp_f": 48.6,
-      "min_temp_f": 30.8,
-      "heating_degree_days_hdd": 25.3,
+      "mean_temp_f": 36.6,
+      "max_temp_f": 47.1,
+      "min_temp_f": 26.1,
+      "heating_degree_days_hdd": 28.4,
       "cooling_degree_days_cdd": 0.0,
       "freeze_warning": true,
       "hard_freeze_warning": false,
@@ -27676,15 +27676,15 @@
       "source": "Open-Meteo Weather API (Zero-Cost)",
       "is_free_alternative": true,
       "cost_per_query": 0.0,
-      "timestamp": "2026-12-08 07:57:07"
+      "timestamp": "2026-12-08 15:52:55"
     }
   },
   {
-    "as_of": "2026-12-08 07:57:51",
+    "as_of": "2026-12-08 15:53:28",
     "valid_date": "2026-12-08",
     "hub_code": "Seattle_WA",
-    "mean_temp_f": 39.7,
-    "heating_degree_days_hdd": 25.3,
+    "mean_temp_f": 36.6,
+    "heating_degree_days_hdd": 28.4,
     "cooling_degree_days_cdd": 0.0,
     "freeze_warning": true,
     "extreme_heat_warning": false,
@@ -27692,10 +27692,10 @@
     "data": {
       "hub_code": "Seattle_WA",
       "name": "West Tulsa HF Sinclair & Cushing Hub",
-      "mean_temp_f": 39.7,
-      "max_temp_f": 48.6,
-      "min_temp_f": 30.8,
-      "heating_degree_days_hdd": 25.3,
+      "mean_temp_f": 36.6,
+      "max_temp_f": 47.1,
+      "min_temp_f": 26.1,
+      "heating_degree_days_hdd": 28.4,
       "cooling_degree_days_cdd": 0.0,
       "freeze_warning": true,
       "hard_freeze_warning": false,
@@ -27704,15 +27704,15 @@
       "source": "Open-Meteo Weather API (Zero-Cost)",
       "is_free_alternative": true,
       "cost_per_query": 0.0,
-      "timestamp": "2026-12-08 07:57:51"
+      "timestamp": "2026-12-08 15:53:27"
     }
   },
   {
-    "as_of": "2026-12-08 07:58:40",
+    "as_of": "2026-12-08 15:54:14",
     "valid_date": "2026-12-08",
     "hub_code": "Phoenix_AZ",
-    "mean_temp_f": 39.7,
-    "heating_degree_days_hdd": 25.3,
+    "mean_temp_f": 36.6,
+    "heating_degree_days_hdd": 28.4,
     "cooling_degree_days_cdd": 0.0,
     "freeze_warning": true,
     "extreme_heat_warning": false,
@@ -27720,10 +27720,10 @@
     "data": {
       "hub_code": "Phoenix_AZ",
       "name": "West Tulsa HF Sinclair & Cushing Hub",
-      "mean_temp_f": 39.7,
-      "max_temp_f": 48.6,
-      "min_temp_f": 30.8,
-      "heating_degree_days_hdd": 25.3,
+      "mean_temp_f": 36.6,
+      "max_temp_f": 47.1,
+      "min_temp_f": 26.1,
+      "heating_degree_days_hdd": 28.4,
       "cooling_degree_days_cdd": 0.0,
       "freeze_warning": true,
       "hard_freeze_warning": false,
@@ -27732,15 +27732,15 @@
       "source": "Open-Meteo Weather API (Zero-Cost)",
       "is_free_alternative": true,
       "cost_per_query": 0.0,
-      "timestamp": "2026-12-08 07:58:39"
+      "timestamp": "2026-12-08 15:54:13"
     }
   },
   {
-    "as_of": "2026-12-08 07:59:08",
+    "as_of": "2026-12-08 15:54:44",
     "valid_date": "2026-12-08",
     "hub_code": "Anchorage_AK",
-    "mean_temp_f": 39.7,
-    "heating_degree_days_hdd": 25.3,
+    "mean_temp_f": 36.6,
+    "heating_degree_days_hdd": 28.4,
     "cooling_degree_days_cdd": 0.0,
     "freeze_warning": true,
     "extreme_heat_warning": false,
@@ -27748,10 +27748,10 @@
     "data": {
       "hub_code": "Anchorage_AK",
       "name": "West Tulsa HF Sinclair & Cushing Hub",
-      "mean_temp_f": 39.7,
-      "max_temp_f": 48.6,
-      "min_temp_f": 30.8,
-      "heating_degree_days_hdd": 25.3,
+      "mean_temp_f": 36.6,
+      "max_temp_f": 47.1,
+      "min_temp_f": 26.1,
+      "heating_degree_days_hdd": 28.4,
       "cooling_degree_days_cdd": 0.0,
       "freeze_warning": true,
       "hard_freeze_warning": false,
@@ -27760,15 +27760,15 @@
       "source": "Open-Meteo Weather API (Zero-Cost)",
       "is_free_alternative": true,
       "cost_per_query": 0.0,
-      "timestamp": "2026-12-08 07:59:07"
+      "timestamp": "2026-12-08 15:54:44"
     }
   },
   {
-    "as_of": "2026-12-08 07:59:35",
+    "as_of": "2026-12-08 15:55:20",
     "valid_date": "2026-12-08",
     "hub_code": "Honolulu_HI",
-    "mean_temp_f": 39.7,
-    "heating_degree_days_hdd": 25.3,
+    "mean_temp_f": 36.6,
+    "heating_degree_days_hdd": 28.4,
     "cooling_degree_days_cdd": 0.0,
     "freeze_warning": true,
     "extreme_heat_warning": false,
@@ -27776,10 +27776,10 @@
     "data": {
       "hub_code": "Honolulu_HI",
       "name": "West Tulsa HF Sinclair & Cushing Hub",
-      "mean_temp_f": 39.7,
-      "max_temp_f": 48.6,
-      "min_temp_f": 30.8,
-      "heating_degree_days_hdd": 25.3,
+      "mean_temp_f": 36.6,
+      "max_temp_f": 47.1,
+      "min_temp_f": 26.1,
+      "heating_degree_days_hdd": 28.4,
       "cooling_degree_days_cdd": 0.0,
       "freeze_warning": true,
       "hard_freeze_warning": false,
@@ -27788,15 +27788,15 @@
       "source": "Open-Meteo Weather API (Zero-Cost)",
       "is_free_alternative": true,
       "cost_per_query": 0.0,
-      "timestamp": "2026-12-08 07:59:35"
+      "timestamp": "2026-12-08 15:55:19"
     }
   },
   {
-    "as_of": "2026-12-08 08:00:26",
+    "as_of": "2026-12-08 15:55:56",
     "valid_date": "2026-12-08",
     "hub_code": "Guam_GU",
-    "mean_temp_f": 39.7,
-    "heating_degree_days_hdd": 25.3,
+    "mean_temp_f": 36.6,
+    "heating_degree_days_hdd": 28.4,
     "cooling_degree_days_cdd": 0.0,
     "freeze_warning": true,
     "extreme_heat_warning": false,
@@ -27804,10 +27804,10 @@
     "data": {
       "hub_code": "Guam_GU",
       "name": "West Tulsa HF Sinclair & Cushing Hub",
-      "mean_temp_f": 39.7,
-      "max_temp_f": 48.6,
-      "min_temp_f": 30.8,
-      "heating_degree_days_hdd": 25.3,
+      "mean_temp_f": 36.6,
+      "max_temp_f": 47.1,
+      "min_temp_f": 26.1,
+      "heating_degree_days_hdd": 28.4,
       "cooling_degree_days_cdd": 0.0,
       "freeze_warning": true,
       "hard_freeze_warning": false,
@@ -27816,15 +27816,15 @@
       "source": "Open-Meteo Weather API (Zero-Cost)",
       "is_free_alternative": true,
       "cost_per_query": 0.0,
-      "timestamp": "2026-12-08 08:00:25"
+      "timestamp": "2026-12-08 15:55:55"
     }
   },
   {
-    "as_of": "2026-12-08 08:00:58",
+    "as_of": "2026-12-08 15:56:23",
     "valid_date": "2026-12-08",
     "hub_code": "San_Juan_PR",
-    "mean_temp_f": 39.7,
-    "heating_degree_days_hdd": 25.3,
+    "mean_temp_f": 36.6,
+    "heating_degree_days_hdd": 28.4,
     "cooling_degree_days_cdd": 0.0,
     "freeze_warning": true,
     "extreme_heat_warning": false,
@@ -27832,10 +27832,10 @@
     "data": {
       "hub_code": "San_Juan_PR",
       "name": "West Tulsa HF Sinclair & Cushing Hub",
-      "mean_temp_f": 39.7,
-      "max_temp_f": 48.6,
-      "min_temp_f": 30.8,
-      "heating_degree_days_hdd": 25.3,
+      "mean_temp_f": 36.6,
+      "max_temp_f": 47.1,
+      "min_temp_f": 26.1,
+      "heating_degree_days_hdd": 28.4,
       "cooling_degree_days_cdd": 0.0,
       "freeze_warning": true,
       "hard_freeze_warning": false,
@@ -27844,11 +27844,11 @@
       "source": "Open-Meteo Weather API (Zero-Cost)",
       "is_free_alternative": true,
       "cost_per_query": 0.0,
-      "timestamp": "2026-12-08 08:00:57"
+      "timestamp": "2026-12-08 15:56:23"
     }
   },
   {
-    "as_of": "2026-12-08 08:01:20",
+    "as_of": "2026-12-08 15:56:49",
     "valid_date": "2026-12-08",
     "hub_code": "Boston_MA",
     "mean_temp_f": 39.0,
@@ -27861,8 +27861,8 @@
       "hub_code": "Boston_MA",
       "name": "Boston Harbor & Chelsea River Marine Terminals",
       "mean_temp_f": 39.0,
-      "max_temp_f": 44.3,
-      "min_temp_f": 33.6,
+      "max_temp_f": 45.1,
+      "min_temp_f": 33.0,
       "heating_degree_days_hdd": 26.0,
       "cooling_degree_days_cdd": 0.0,
       "freeze_warning": false,
@@ -27872,7 +27872,7 @@
       "source": "Open-Meteo Weather API (Zero-Cost)",
       "is_free_alternative": true,
       "cost_per_query": 0.0,
-      "timestamp": "2026-12-08 08:01:19"
+      "timestamp": "2026-12-08 15:56:48"
     }
   }
 ]

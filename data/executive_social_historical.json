@@ -1,7 +1,7 @@
 {
   "benchmark_key": "executive_social",
-  "last_refreshed_utc": "2026-12-08 08:01:16",
-  "records_count": 44,
+  "last_refreshed_utc": "2026-12-08 15:56:46",
+  "records_count": 54,
   "data": [
     {
       "date": "2018-04-20 07:42:00",
@@ -394,7 +394,17 @@
       "actual_1d_rbob_return_pct": 0.0
     },
     {
-      "date": "2026-12-08 07:57:46",
+      "date": "2026-12-08 15:38:33",
+      "platform": "Google News RSS",
+      "post_text": "Japan, US Reach $36 Billion of Gas, Mineral Deals in Trump Pact - EnergyNow.com",
+      "target": "Energy_Market",
+      "sentiment_type": "Live_Executive_Commentary",
+      "is_weekend": false,
+      "actual_1d_crude_return_pct": 0.0,
+      "actual_1d_rbob_return_pct": 0.0
+    },
+    {
+      "date": "2026-12-08 15:38:33",
       "platform": "Google News RSS",
       "post_text": "US LNG Producers Eye Bonanza If Trump and Xi Can Ease Tariffs - EnergyNow.com",
       "target": "Energy_Market",
@@ -404,7 +414,27 @@
       "actual_1d_rbob_return_pct": 0.0
     },
     {
-      "date": "2026-12-08 07:57:46",
+      "date": "2026-12-08 15:38:33",
+      "platform": "Google News RSS",
+      "post_text": "Canada\u2019s Oil and Gas Industry Is Too Damn Cocky - Energi.Media",
+      "target": "Energy_Market",
+      "sentiment_type": "Live_Executive_Commentary",
+      "is_weekend": false,
+      "actual_1d_crude_return_pct": 0.0,
+      "actual_1d_rbob_return_pct": 0.0
+    },
+    {
+      "date": "2026-12-08 15:38:33",
+      "platform": "Google News RSS",
+      "post_text": "Trump-Xi Talks Could Mean $6 Billion of US Gas for China - EnergyNow.com",
+      "target": "Energy_Market",
+      "sentiment_type": "Live_Executive_Commentary",
+      "is_weekend": false,
+      "actual_1d_crude_return_pct": 0.0,
+      "actual_1d_rbob_return_pct": 0.0
+    },
+    {
+      "date": "2026-12-08 15:38:33",
       "platform": "Google News RSS",
       "post_text": "China Isn\u2019t Importing Any US LNG, But It\u2019s Still in the Game: Bousso - EnergyNow.com",
       "target": "Energy_Market",
@@ -414,9 +444,9 @@
       "actual_1d_rbob_return_pct": 0.0
     },
     {
-      "date": "2026-12-08 07:57:46",
+      "date": "2026-12-08 15:54:09",
       "platform": "Google News RSS",
-      "post_text": "Canada\u2019s Oil and Gas Industry Is Too Cocky - Energi.Media",
+      "post_text": "Japan, US Reach $36 Billion of Gas, Mineral Deals in Trump Pact - EnergyNow.com",
       "target": "Energy_Market",
       "sentiment_type": "Live_Executive_Commentary",
       "is_weekend": false,
@@ -424,9 +454,9 @@
       "actual_1d_rbob_return_pct": 0.0
     },
     {
-      "date": "2026-12-08 07:57:46",
+      "date": "2026-12-08 15:54:09",
       "platform": "Google News RSS",
-      "post_text": "Iran War is One \u2018TACO\u2019 Too Far: McGeever - Energy News, Top Headlines, Commentaries, Features & Events - EnergyNow.com",
+      "post_text": "US LNG Producers Eye Bonanza If Trump and Xi Can Ease Tariffs - EnergyNow.com",
       "target": "Energy_Market",
       "sentiment_type": "Live_Executive_Commentary",
       "is_weekend": false,
@@ -434,9 +464,79 @@
       "actual_1d_rbob_return_pct": 0.0
     },
     {
-      "date": "2026-12-08 07:57:46",
+      "date": "2026-12-08 15:54:09",
+      "platform": "Google News RSS",
+      "post_text": "Canada\u2019s Oil and Gas Industry Is Too Damn Cocky - Energi.Media",
+      "target": "Energy_Market",
+      "sentiment_type": "Live_Executive_Commentary",
+      "is_weekend": false,
+      "actual_1d_crude_return_pct": 0.0,
+      "actual_1d_rbob_return_pct": 0.0
+    },
+    {
+      "date": "2026-12-08 15:54:09",
       "platform": "Google News RSS",
       "post_text": "Trump-Xi Talks Could Mean $6 Billion of US Gas for China - EnergyNow.com",
+      "target": "Energy_Market",
+      "sentiment_type": "Live_Executive_Commentary",
+      "is_weekend": false,
+      "actual_1d_crude_return_pct": 0.0,
+      "actual_1d_rbob_return_pct": 0.0
+    },
+    {
+      "date": "2026-12-08 15:54:09",
+      "platform": "Google News RSS",
+      "post_text": "China Isn\u2019t Importing Any US LNG, But It\u2019s Still in the Game: Bousso - EnergyNow.com",
+      "target": "Energy_Market",
+      "sentiment_type": "Live_Executive_Commentary",
+      "is_weekend": false,
+      "actual_1d_crude_return_pct": 0.0,
+      "actual_1d_rbob_return_pct": 0.0
+    },
+    {
+      "date": "2026-12-08 15:54:09",
+      "platform": "Google News RSS",
+      "post_text": "Japan, US Reach $36 Billion of Gas, Mineral Deals in Trump Pact - EnergyNow.com",
+      "target": "Energy_Market",
+      "sentiment_type": "Live_Executive_Commentary",
+      "is_weekend": false,
+      "actual_1d_crude_return_pct": 0.0,
+      "actual_1d_rbob_return_pct": 0.0
+    },
+    {
+      "date": "2026-12-08 15:54:09",
+      "platform": "Google News RSS",
+      "post_text": "US LNG Producers Eye Bonanza If Trump and Xi Can Ease Tariffs - EnergyNow.com",
+      "target": "Energy_Market",
+      "sentiment_type": "Live_Executive_Commentary",
+      "is_weekend": false,
+      "actual_1d_crude_return_pct": 0.0,
+      "actual_1d_rbob_return_pct": 0.0
+    },
+    {
+      "date": "2026-12-08 15:54:09",
+      "platform": "Google News RSS",
+      "post_text": "Canada\u2019s Oil and Gas Industry Is Too Damn Cocky - Energi.Media",
+      "target": "Energy_Market",
+      "sentiment_type": "Live_Executive_Commentary",
+      "is_weekend": false,
+      "actual_1d_crude_return_pct": 0.0,
+      "actual_1d_rbob_return_pct": 0.0
+    },
+    {
+      "date": "2026-12-08 15:54:09",
+      "platform": "Google News RSS",
+      "post_text": "Trump-Xi Talks Could Mean $6 Billion of US Gas for China - EnergyNow.com",
+      "target": "Energy_Market",
+      "sentiment_type": "Live_Executive_Commentary",
+      "is_weekend": false,
+      "actual_1d_crude_return_pct": 0.0,
+      "actual_1d_rbob_return_pct": 0.0
+    },
+    {
+      "date": "2026-12-08 15:54:09",
+      "platform": "Google News RSS",
+      "post_text": "China Isn\u2019t Importing Any US LNG, But It\u2019s Still in the Game: Bousso - EnergyNow.com",
       "target": "Energy_Market",
       "sentiment_type": "Live_Executive_Commentary",
       "is_weekend": false,

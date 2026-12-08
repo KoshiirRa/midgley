@@ -13182,7 +13182,7 @@
     }
   },
   {
-    "as_of": "2026-12-08 07:50:45",
+    "as_of": "2026-12-08 15:46:31",
     "valid_date": "2026-12-08",
     "corridor_key": "cushing_ok",
     "composite_seismic_risk_index": 0.0,
@@ -13191,7 +13191,7 @@
     "data": {
       "status": "SUCCESS",
       "source": "USGS Earthquake Hazards Program (earthquake.usgs.gov)",
-      "timestamp": "2026-12-08 07:50:45",
+      "timestamp": "2026-12-08 15:46:31",
       "filtered_corridor": "cushing_ok",
       "temporal_window_days": 30,
       "events": [],
@@ -13218,7 +13218,7 @@
     }
   },
   {
-    "as_of": "2026-12-08 07:51:14",
+    "as_of": "2026-12-08 15:47:04",
     "valid_date": "2026-12-08",
     "corridor_key": "mid_atlantic",
     "composite_seismic_risk_index": 0.0,
@@ -13227,7 +13227,7 @@
     "data": {
       "status": "SUCCESS",
       "source": "USGS Earthquake Hazards Program (earthquake.usgs.gov)",
-      "timestamp": "2026-12-08 07:51:14",
+      "timestamp": "2026-12-08 15:47:04",
       "filtered_corridor": "mid_atlantic",
       "temporal_window_days": 30,
       "events": [],
@@ -13254,7 +13254,7 @@
     }
   },
   {
-    "as_of": "2026-12-08 07:56:05",
+    "as_of": "2026-12-08 15:51:56",
     "valid_date": "2026-12-08",
     "corridor_key": "socal",
     "composite_seismic_risk_index": 0.0204,
@@ -13263,7 +13263,7 @@
     "data": {
       "status": "SUCCESS",
       "source": "USGS Earthquake Hazards Program (earthquake.usgs.gov)",
-      "timestamp": "2026-12-08 07:56:05",
+      "timestamp": "2026-12-08 15:51:56",
       "filtered_corridor": "socal",
       "temporal_window_days": 30,
       "events": [
@@ -13408,7 +13408,7 @@
           "depth_km": 12.7,
           "mmi": 3.64,
           "alert": null,
-          "felt": 3102,
+          "felt": 3103,
           "max_facility_shock": 0.0254,
           "closest_facility": "Chevron El Segundo Refinery",
           "closest_distance_km": 7.9,
@@ -13505,7 +13505,7 @@
     }
   },
   {
-    "as_of": "2026-12-08 08:01:52",
+    "as_of": "2026-12-08 15:57:15",
     "valid_date": "2026-12-08",
     "corridor_key": "bay_area",
     "composite_seismic_risk_index": 0.0,
@@ -13514,7 +13514,7 @@
     "data": {
       "status": "SUCCESS",
       "source": "USGS Earthquake Hazards Program (earthquake.usgs.gov)",
-      "timestamp": "2026-12-08 08:01:52",
+      "timestamp": "2026-12-08 15:57:15",
       "filtered_corridor": "bay_area",
       "temporal_window_days": 30,
       "events": [],
