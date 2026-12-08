@@ -11165,5 +11165,28 @@
       "overall_price_pressure": 0.58
     },
     "discord_notified": true
+  },
+  {
+    "timestamp": "2026-12-08T17:53:01.201163",
+    "headline": "Qatar blames Iran for LNG tanker attack in Strait of Hormuz as exports lag - Al",
+    "source": "Geopolitical_Strait_of_Hormuz",
+    "url": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxQMFc4NUREZFhocE5XamtTR2JCVE9HS210NGZIc2h1Wlh4ZTJNeHY5UTlUMHA5QzVrS1J0N1Q5dExwaU41ZXNpZU5Md0tTc2ZQdEZkc3JHVEhPZEl2akNZNFN3WDJNLTlkN0VHU2N2Mk4xVVJFQlVRb3llU1VpVk5CTGVmNlowSERES0FobDVROVFBcUhrYUR0aGxFcUs1bzkxNjR0YjloemFndw?oc=5",
+    "raw_url": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxQMFc4NUREZFhocE5XamtTR2JCVE9HS210NGZIc2h1Wlh4ZTJNeHY5UTlUMHA5QzVrS1J0N1Q5dExwaU41ZXNpZU5Md0tTc2ZQdEZkc3JHVEhPZEl2akNZNFN3WDJNLTlkN0VHU2N2Mk4xVVJFQlVRb3llU1VpVk5CTGVmNlowSERES0FobDVROVFBcUhrYUR0aGxFcUs1bzkxNjR0YjloemFndw?oc=5",
+    "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMiqgFBVV95cUxQMFc4NUREZFhocE5XamtTR2JCVE9HS210NGZIc2h1Wlh4ZTJNeHY5UTlUMHA5QzVrS1J0N1Q5dExwaU41ZXNpZU5Md0tTc2ZQdEZkc3JHVEhPZEl2akNZNFN3WDJNLTlkN0VHU2N2Mk4xVVJFQlVRb3llU1VpVk5CTGVmNlowSERES0FobDVROVFBcUhrYUR0aGxFcUs1bzkxNjR0YjloemFndw?oc=5",
+    "is_anomaly": true,
+    "target_locales": [
+      "National"
+    ],
+    "discovered_sources": [],
+    "scores": {
+      "geopolitical_risk": 0.85,
+      "supply_disruption": 0.65,
+      "upstream_offshore_shutin": 0.1,
+      "downstream_refinery_damage": 0.0,
+      "demand_sentiment": -0.1,
+      "opec_action": 0.0,
+      "overall_price_pressure": 0.72
+    },
+    "discord_notified": true
   }
 ]
