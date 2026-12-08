@@ -1,8 +1,7 @@
 <!DOCTYPE html>
 <html lang="en" class="dark scroll-smooth">
 <head>
-    <!-- Cloudflare Web Analytics -->
-    <script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "1ae2ce4322b14229bad5f1c4bf222a01"}'></script>
+
     <!-- Open Graph / Discord Social Embed Metadata -->
     <meta property="og:site_name" content="Midgley Gas Price Prediction AI">
     <meta property="og:type" content="website">
@@ -86,7 +85,7 @@
                 </a>
                 <div>
                     <h1 class="text-2xl font-bold tracking-tight text-white flex items-center gap-2 flex-wrap">
-                        midgley <span class="text-xs px-2.5 py-0.5 rounded-full bg-orange-500/20 text-orange-400 border border-orange-500/30 font-normal">Release v0.8.7</span> <span class="text-xs px-2.5 py-0.5 rounded-full bg-blue-500/20 text-blue-400 border border-blue-500/30 font-normal">Model v1.6 Ipatieff</span> <span class="text-xs px-2.5 py-0.5 rounded-full bg-purple-500/20 text-purple-300 border border-purple-500/30 font-normal" title="MiroFish Multi-Agent Simulation Cohort Active"><i class="fa-solid fa-users-gear text-[10px] mr-1"></i>Multi-Agent Cohort: ON</span>
+                        midgley <span class="text-xs px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-400 border border-amber-500/30 font-normal">Dev Branch v0.8.7-dev</span> <span class="text-xs px-2.5 py-0.5 rounded-full bg-blue-500/20 text-blue-400 border border-blue-500/30 font-normal">Model v1.6 Ipatieff</span> <span class="text-xs px-2.5 py-0.5 rounded-full bg-slate-500/20 text-slate-400 border border-slate-500/30 font-normal" title="Standard Linear Scenario Engine Active"><i class="fa-solid fa-users-slash text-[10px] mr-1"></i>Multi-Agent Cohort: OFF</span>
                     </h1>
                     <p class="text-xs text-slate-400">LLM-Augmented Unleaded Gasoline, NOAA Weather & Alternative Physical Data Engine</p>
                 </div>
@@ -1256,6 +1255,39 @@
                     <div class="flex items-center justify-between text-[11px] text-slate-400 pt-2 border-t border-slate-800/60">
                         <span>Provider: NASA EOSDIS / FIRMS</span>
                         <span class="text-emerald-400 font-semibold">$0 Free Map Key / Cache Fallback</span>
+                    </div>
+                </div>
+
+                <!-- Card 4.11: Google WeatherNext 3 (BigQuery Probabilistic Forecasts) -->
+                <div class="feed-card p-5 rounded-2xl bg-slate-900 border border-slate-800 flex flex-col justify-between space-y-4" data-tags="google weathernext deepmind bigquery ensemble probabilistic weather forecast wind freeze hdd cdd">
+                    <div class="space-y-3">
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="flex items-center gap-2.5">
+                                <div class="p-2 rounded-xl bg-cyan-500/10 text-cyan-400 border border-cyan-500/20">
+                                    <i class="fa-solid fa-cloud-bolt"></i>
+                                </div>
+                                <div>
+                                    <h4 class="text-sm font-bold text-white">Google WeatherNext 3 (BigQuery)</h4>
+                                    <span class="font-mono text-xs text-cyan-400">weathernext_3_0_0_0p1deg</span>
+                                </div>
+                            </div>
+                            <span class="text-[10px] px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-400 border border-cyan-500/30 font-medium">6h Synoptic &bull; 1D–5D</span>
+                        </div>
+                        <p class="text-xs text-slate-300 leading-relaxed">
+                            Forward-looking 1D–5D (24h–120h) probabilistic ensemble weather quantiles (0.1&deg; grid) queried in a single batched Google BigQuery synoptic call across U.S. refining corridors and metro hubs, producing strictly internal, non-retrievable derived risk indices (HDD/CDD, hard-freeze tail risk, 100m wind storm risk, precipitation tail risk, and ensemble spread).
+                        </p>
+                        <div class="p-2.5 rounded-xl bg-slate-950/80 border border-slate-800/80 space-y-1 text-[11px] font-mono">
+                            <div class="text-slate-400"><span class="text-slate-500">Features:</span> wn_forecast_hdd_5d_mean, wn_forecast_cdd_5d_mean, wn_freeze_tail_risk_5d, wn_temp_spread_5d, wn_wind_tail_risk_5d, wn_precip_tail_risk_5d, wn_data_available</div>
+                            <div class="text-slate-400"><span class="text-slate-500">Consumer:</span> <code class="text-blue-300">src/weathernext.py</code> &bull; <code class="text-blue-300">src/feature_engineering.py</code></div>
+                            <div class="text-slate-400"><span class="text-slate-500">Auth / TTL:</span> Optional GCP ADC / Service Account &bull; 6h synoptic cache TTL (100 MB cap)</div>
+                        </div>
+                        <p class="text-[10px] text-slate-400 leading-relaxed">
+                            Accessed via Google BigQuery. &copy; 2024-6 Google LLC, whose machine learning models were used to create the experimental data made available under the following licence terms <a href="https://storage.googleapis.com/weathernext-public/terms-of-use.pdf" class="text-cyan-400 underline" rel="noopener noreferrer" target="_blank">https://storage.googleapis.com/weathernext-public/terms-of-use.pdf</a>. This data is intended for experimental modelling only and is not intended, validated, or approved for real world use. Historic data (&ge; 1h old) is licensed under CC BY 4.0.
+                        </p>
+                    </div>
+                    <div class="flex items-center justify-between text-[11px] text-slate-400 pt-2 border-t border-slate-800/60">
+                        <span>Provider: Google DeepMind / BigQuery</span>
+                        <span class="text-emerald-400 font-semibold">$0 BigQuery Free Tier (~25–40 MB/run)</span>
                     </div>
                 </div>
 

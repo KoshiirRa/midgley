@@ -2206,6 +2206,7 @@ def generate_technical_breakdown_file(audit_data: dict, docs_dir: str = DOCS_DIR
 
     <footer class="border-t border-slate-800 bg-slate-900/60 py-6 text-center text-xs text-slate-500 font-mono">
         <p>Midgley Project &bull; Technical Breakdown & Math Audit Ledger &bull; Log Timestamp: {log_ts_esc}</p>
+        <p class="mt-2 max-w-4xl mx-auto px-4 text-[10px] text-slate-500 leading-relaxed">Meteorological forecast features incorporate Google WeatherNext 3 experimental data accessed via Google BigQuery. &copy; 2024-6 Google LLC, whose machine learning models were used to create the experimental data made available under the following licence terms <a href="https://storage.googleapis.com/weathernext-public/terms-of-use.pdf" class="text-cyan-400 underline" rel="noopener noreferrer" target="_blank">https://storage.googleapis.com/weathernext-public/terms-of-use.pdf</a>. This data is intended for experimental modelling only and is not intended, validated, or approved for real world use.</p>
     </footer>
 
     <!-- Client-Side Dynamic Run Payload Switcher & KaTeX Auto-Renderer -->
@@ -3553,6 +3554,7 @@ def generate_public_dashboard():
     <!-- Footer -->
     <footer class="border-t border-slate-800 bg-slate-900/60 py-6 text-center text-xs text-slate-500">
         <p>Project <strong class="text-slate-400">midgley</strong> &bull; Named in ironic homage to Thomas Midgley Jr. &bull; Released under Apache-2.0 License</p>
+        <p class="mt-2 max-w-4xl mx-auto px-4 text-[10px] text-slate-500 leading-relaxed">Meteorological forecast features incorporate Google WeatherNext 3 experimental data accessed via Google BigQuery. &copy; 2024-6 Google LLC, whose machine learning models were used to create the experimental data made available under the following licence terms <a href="https://storage.googleapis.com/weathernext-public/terms-of-use.pdf" class="text-cyan-400 underline" rel="noopener noreferrer" target="_blank">https://storage.googleapis.com/weathernext-public/terms-of-use.pdf</a>. This data is intended for experimental modelling only and is not intended, validated, or approved for real world use.</p>
     </footer>
 
     <!-- JavaScript Charting -->
@@ -3871,6 +3873,7 @@ def generate_public_dashboard():
 
     <footer class="border-t border-slate-800 bg-slate-900/60 py-6 text-center text-xs text-slate-500">
         <p>Project <strong class="text-slate-400">midgley {{MODEL_VERSION}}</strong> &bull; Released under Apache-2.0 License</p>
+        <p class="mt-2 max-w-4xl mx-auto px-4 text-[10px] text-slate-500 leading-relaxed">Meteorological forecast features incorporate Google WeatherNext 3 experimental data accessed via Google BigQuery. &copy; 2024-6 Google LLC, whose machine learning models were used to create the experimental data made available under the following licence terms <a href="https://storage.googleapis.com/weathernext-public/terms-of-use.pdf" class="text-cyan-400 underline" rel="noopener noreferrer" target="_blank">https://storage.googleapis.com/weathernext-public/terms-of-use.pdf</a>. This data is intended for experimental modelling only and is not intended, validated, or approved for real world use.</p>
     </footer>
 
 </body>
@@ -4004,6 +4007,7 @@ def generate_public_dashboard():
 
     <footer class="border-t border-slate-800 bg-slate-900/60 py-6 mt-12 text-center text-xs text-slate-500">
         Midgley Unleaded Gas Price Forecasting Engine &bull; Tulsa, OK Metro Calibration Agent
+        <p class="mt-2 max-w-4xl mx-auto px-4 text-[10px] text-slate-500 leading-relaxed">Meteorological forecast features incorporate Google WeatherNext 3 experimental data accessed via Google BigQuery. &copy; 2024-6 Google LLC, whose machine learning models were used to create the experimental data made available under the following licence terms <a href="https://storage.googleapis.com/weathernext-public/terms-of-use.pdf" class="text-cyan-400 underline" rel="noopener noreferrer" target="_blank">https://storage.googleapis.com/weathernext-public/terms-of-use.pdf</a>. This data is intended for experimental modelling only and is not intended, validated, or approved for real world use.</p>
     </footer>
 
 </body>
@@ -4137,6 +4141,7 @@ def generate_public_dashboard():
 
     <footer class="border-t border-slate-800 bg-slate-900/60 py-6 mt-12 text-center text-xs text-slate-500">
         Midgley Unleaded Gas Price Forecasting Engine &bull; Newark, DE Metro Calibration Agent
+        <p class="mt-2 max-w-4xl mx-auto px-4 text-[10px] text-slate-500 leading-relaxed">Meteorological forecast features incorporate Google WeatherNext 3 experimental data accessed via Google BigQuery. &copy; 2024-6 Google LLC, whose machine learning models were used to create the experimental data made available under the following licence terms <a href="https://storage.googleapis.com/weathernext-public/terms-of-use.pdf" class="text-cyan-400 underline" rel="noopener noreferrer" target="_blank">https://storage.googleapis.com/weathernext-public/terms-of-use.pdf</a>. This data is intended for experimental modelling only and is not intended, validated, or approved for real world use.</p>
     </footer>
 
 </body>
@@ -4303,6 +4308,7 @@ def generate_public_dashboard():
 
     <footer class="border-t border-slate-800 bg-slate-900/60 py-6 mt-12 text-center text-xs text-slate-500">
         Midgley Unleaded Gas Price Forecasting Engine &bull; Cincinnati, OH/KY Metro Calibration Agent
+        <p class="mt-2 max-w-4xl mx-auto px-4 text-[10px] text-slate-500 leading-relaxed">Meteorological forecast features incorporate Google WeatherNext 3 experimental data accessed via Google BigQuery. &copy; 2024-6 Google LLC, whose machine learning models were used to create the experimental data made available under the following licence terms <a href="https://storage.googleapis.com/weathernext-public/terms-of-use.pdf" class="text-cyan-400 underline" rel="noopener noreferrer" target="_blank">https://storage.googleapis.com/weathernext-public/terms-of-use.pdf</a>. This data is intended for experimental modelling only and is not intended, validated, or approved for real world use.</p>
     </footer>
 
 </body>
@@ -4481,6 +4487,7 @@ def generate_public_dashboard():
 
     <footer class="border-t border-slate-800 bg-slate-900/60 py-6 mt-12 text-center text-xs text-slate-500">
         Midgley Unleaded Gas Price Forecasting Engine &bull; Charlotte, NC Metro Calibration Agent
+        <p class="mt-2 max-w-4xl mx-auto px-4 text-[10px] text-slate-500 leading-relaxed">Meteorological forecast features incorporate Google WeatherNext 3 experimental data accessed via Google BigQuery. &copy; 2024-6 Google LLC, whose machine learning models were used to create the experimental data made available under the following licence terms <a href="https://storage.googleapis.com/weathernext-public/terms-of-use.pdf" class="text-cyan-400 underline" rel="noopener noreferrer" target="_blank">https://storage.googleapis.com/weathernext-public/terms-of-use.pdf</a>. This data is intended for experimental modelling only and is not intended, validated, or approved for real world use.</p>
     </footer>
 
 </body>
@@ -4614,6 +4621,7 @@ def generate_public_dashboard():
 
     <footer class="border-t border-slate-800 bg-slate-900/60 py-6 mt-12 text-center text-xs text-slate-500">
         Midgley Unleaded Gas Price Forecasting Engine &bull; Port St. Lucie, FL Metro Calibration Agent
+        <p class="mt-2 max-w-4xl mx-auto px-4 text-[10px] text-slate-500 leading-relaxed">Meteorological forecast features incorporate Google WeatherNext 3 experimental data accessed via Google BigQuery. &copy; 2024-6 Google LLC, whose machine learning models were used to create the experimental data made available under the following licence terms <a href="https://storage.googleapis.com/weathernext-public/terms-of-use.pdf" class="text-cyan-400 underline" rel="noopener noreferrer" target="_blank">https://storage.googleapis.com/weathernext-public/terms-of-use.pdf</a>. This data is intended for experimental modelling only and is not intended, validated, or approved for real world use.</p>
     </footer>
 
 </body>
@@ -4748,6 +4756,7 @@ def generate_public_dashboard():
 
     <footer class="border-t border-slate-800 bg-slate-900/60 py-6 mt-12 text-center text-xs text-slate-500">
         Midgley Unleaded Gas Price Forecasting Engine &bull; Greater Chicago, IL/IN Metro Calibration Agent
+        <p class="mt-2 max-w-4xl mx-auto px-4 text-[10px] text-slate-500 leading-relaxed">Meteorological forecast features incorporate Google WeatherNext 3 experimental data accessed via Google BigQuery. &copy; 2024-6 Google LLC, whose machine learning models were used to create the experimental data made available under the following licence terms <a href="https://storage.googleapis.com/weathernext-public/terms-of-use.pdf" class="text-cyan-400 underline" rel="noopener noreferrer" target="_blank">https://storage.googleapis.com/weathernext-public/terms-of-use.pdf</a>. This data is intended for experimental modelling only and is not intended, validated, or approved for real world use.</p>
     </footer>
 
 </body>
@@ -4882,6 +4891,7 @@ def generate_public_dashboard():
 
     <footer class="border-t border-slate-800 bg-slate-900/60 py-6 mt-12 text-center text-xs text-slate-500">
         Midgley Unleaded Gas Price Forecasting Engine &bull; Houston, TX Metro Calibration Agent
+        <p class="mt-2 max-w-4xl mx-auto px-4 text-[10px] text-slate-500 leading-relaxed">Meteorological forecast features incorporate Google WeatherNext 3 experimental data accessed via Google BigQuery. &copy; 2024-6 Google LLC, whose machine learning models were used to create the experimental data made available under the following licence terms <a href="https://storage.googleapis.com/weathernext-public/terms-of-use.pdf" class="text-cyan-400 underline" rel="noopener noreferrer" target="_blank">https://storage.googleapis.com/weathernext-public/terms-of-use.pdf</a>. This data is intended for experimental modelling only and is not intended, validated, or approved for real world use.</p>
     </footer>
 
 </body>
@@ -5016,6 +5026,7 @@ def generate_public_dashboard():
 
     <footer class="border-t border-slate-800 bg-slate-900/60 py-6 mt-12 text-center text-xs text-slate-500">
         Midgley Unleaded Gas Price Forecasting Engine &bull; Los Angeles, CA Metro Calibration Agent
+        <p class="mt-2 max-w-4xl mx-auto px-4 text-[10px] text-slate-500 leading-relaxed">Meteorological forecast features incorporate Google WeatherNext 3 experimental data accessed via Google BigQuery. &copy; 2024-6 Google LLC, whose machine learning models were used to create the experimental data made available under the following licence terms <a href="https://storage.googleapis.com/weathernext-public/terms-of-use.pdf" class="text-cyan-400 underline" rel="noopener noreferrer" target="_blank">https://storage.googleapis.com/weathernext-public/terms-of-use.pdf</a>. This data is intended for experimental modelling only and is not intended, validated, or approved for real world use.</p>
     </footer>
 
 </body>
@@ -5150,6 +5161,7 @@ def generate_public_dashboard():
 
     <footer class="border-t border-slate-800 bg-slate-900/60 py-6 mt-12 text-center text-xs text-slate-500">
         Midgley Unleaded Gas Price Forecasting Engine &bull; Denver, CO Metro Calibration Agent
+        <p class="mt-2 max-w-4xl mx-auto px-4 text-[10px] text-slate-500 leading-relaxed">Meteorological forecast features incorporate Google WeatherNext 3 experimental data accessed via Google BigQuery. &copy; 2024-6 Google LLC, whose machine learning models were used to create the experimental data made available under the following licence terms <a href="https://storage.googleapis.com/weathernext-public/terms-of-use.pdf" class="text-cyan-400 underline" rel="noopener noreferrer" target="_blank">https://storage.googleapis.com/weathernext-public/terms-of-use.pdf</a>. This data is intended for experimental modelling only and is not intended, validated, or approved for real world use.</p>
     </footer>
 
 </body>
@@ -5284,6 +5296,7 @@ def generate_public_dashboard():
 
     <footer class="border-t border-slate-800 bg-slate-900/60 py-6 mt-12 text-center text-xs text-slate-500">
         Midgley Unleaded Gas Price Forecasting Engine &bull; New York, NY Metro Calibration Agent
+        <p class="mt-2 max-w-4xl mx-auto px-4 text-[10px] text-slate-500 leading-relaxed">Meteorological forecast features incorporate Google WeatherNext 3 experimental data accessed via Google BigQuery. &copy; 2024-6 Google LLC, whose machine learning models were used to create the experimental data made available under the following licence terms <a href="https://storage.googleapis.com/weathernext-public/terms-of-use.pdf" class="text-cyan-400 underline" rel="noopener noreferrer" target="_blank">https://storage.googleapis.com/weathernext-public/terms-of-use.pdf</a>. This data is intended for experimental modelling only and is not intended, validated, or approved for real world use.</p>
     </footer>
 
 </body>
@@ -5517,6 +5530,7 @@ def generate_public_dashboard():
 
     <footer class="border-t border-slate-800 bg-slate-900/60 py-6 text-center text-xs text-slate-500">
         <p>Project <strong class="text-slate-400">midgley {get_model_version()}</strong> &bull; Released under Apache-2.0 License</p>
+        <p class="mt-2 max-w-4xl mx-auto px-4 text-[10px] text-slate-500 leading-relaxed">Meteorological forecast features incorporate Google WeatherNext 3 experimental data accessed via Google BigQuery. &copy; 2024-6 Google LLC, whose machine learning models were used to create the experimental data made available under the following licence terms <a href="https://storage.googleapis.com/weathernext-public/terms-of-use.pdf" class="text-cyan-400 underline" rel="noopener noreferrer" target="_blank">https://storage.googleapis.com/weathernext-public/terms-of-use.pdf</a>. This data is intended for experimental modelling only and is not intended, validated, or approved for real world use.</p>
     </footer>
 
     <script>
@@ -5803,6 +5817,7 @@ def generate_public_dashboard():
 
     <footer class="border-t border-slate-800 bg-slate-900/60 py-6 text-center text-xs text-slate-500">
         <p>Project <strong class="text-slate-400">midgley {get_model_version()}</strong> &bull; Released under Apache-2.0 License</p>
+        <p class="mt-2 max-w-4xl mx-auto px-4 text-[10px] text-slate-500 leading-relaxed">Meteorological forecast features incorporate Google WeatherNext 3 experimental data accessed via Google BigQuery. &copy; 2024-6 Google LLC, whose machine learning models were used to create the experimental data made available under the following licence terms <a href="https://storage.googleapis.com/weathernext-public/terms-of-use.pdf" class="text-cyan-400 underline" rel="noopener noreferrer" target="_blank">https://storage.googleapis.com/weathernext-public/terms-of-use.pdf</a>. This data is intended for experimental modelling only and is not intended, validated, or approved for real world use.</p>
     </footer>
 
     <script>
@@ -6209,6 +6224,18 @@ def generate_public_dashboard():
                     <strong>Geographic Asymmetry Calibration:</strong> Captures critical spatial supply divergence across \(7.82\text{M bpd}\) of PADD 3 refining assets. Eastern Gulf landfalls (e.g. Florida Panhandle / Destin) impact only Mississippi Sound and Mobile Bay facilities (Chevron Pascagoula, Vertex Mobile), yielding low exposure (\(&lt;15\%\)), while Western Gulf tracks targeting the Upper Texas Coast and Southwest Louisiana directly intersect the dense refining epicenter (Houston Ship Channel, Galveston Bay, Port Arthur, Lake Charles), yielding proportional high exposure (\(&gt;50\%\)).
                 </p>
             </div>
+
+            <!-- Equation 5.3: Google WeatherNext 3 (BigQuery) Probabilistic 1D-5D Ensemble Tail-Risk Layer -->
+            <div class="math-box p-6 rounded-r-2xl space-y-4 border-l-cyan-500">
+                <h4 class="text-sm uppercase tracking-wider text-cyan-400 font-bold">Equation 5.3: Google WeatherNext 3 (BigQuery) Probabilistic 1D&ndash;5D Tail-Risk Layer</h4>
+                <div class="text-center text-base sm:text-lg font-mono py-4 px-2 bg-slate-950 rounded-xl border border-slate-800 text-cyan-200 overflow-x-auto">
+                    $$R^{\text{freeze}}_{t} = \text{clip}\!\left(\frac{\tau_{\text{hub}} - \min_{h \in [24,120]} T^{(p10)}_{t,h}}{20}, 0, 1\right), \quad R^{\text{wind}}_{t} = \text{clip}\!\left(\frac{\max_{h \in [24,120]} W^{(p90)}_{100\text{m},t,h} - 15}{25}, 0, 1\right)$$
+                </div>
+                <p class="text-xs text-slate-400 leading-relaxed">
+                    <strong>Single-Batch 6-Hourly Synoptic Ingestion (<code class="text-cyan-300">src/weathernext.py</code>):</strong> Queries Google DeepMind&rsquo;s WeatherNext 3 0.1&deg; global ensemble (<code class="text-cyan-300">weathernext_3_0_0_0p1deg</code> via Google BigQuery) across 26 U.S. refining corridors and Midgley metro hubs over horizons \(h \in [24, 120]\text{ hours}\), producing 7 bounded, strictly internal Non-Retrievable VAS features (<code class="text-cyan-300">wn_forecast_hdd_5d_mean</code>, <code class="text-cyan-300">wn_forecast_cdd_5d_mean</code>, <code class="text-cyan-300">wn_freeze_tail_risk_5d</code>, <code class="text-cyan-300">wn_temp_spread_5d</code>, <code class="text-cyan-300">wn_wind_tail_risk_5d</code>, <code class="text-cyan-300">wn_precip_tail_risk_5d</code>, <code class="text-cyan-300">wn_data_available</code>) with strict bitemporal <code class="text-cyan-300">as_of &le; forecast_origin</code> enforcement.<br>
+                    <strong>Licensing &amp; Attribution:</strong> Accessed via Google BigQuery. &copy; 2024-6 Google LLC, whose machine learning models were used to create the experimental data made available under the following licence terms <a href="https://storage.googleapis.com/weathernext-public/terms-of-use.pdf" class="text-cyan-400 underline" rel="noopener noreferrer" target="_blank">https://storage.googleapis.com/weathernext-public/terms-of-use.pdf</a>. This data is intended for experimental modelling only and is not intended, validated, or approved for real world use. Historic data (&ge; 1h old) is licensed under CC BY 4.0.
+                </p>
+            </div>
         </section>
 
         <!-- Section 06: Global & Regional Maritime Chokepoints, Inland River Barging & Waterborne Terminals -->
@@ -6557,6 +6584,7 @@ def generate_public_dashboard():
     <!-- Footer -->
     <footer class="border-t border-slate-800 bg-slate-900/60 py-6 text-center text-xs text-slate-500">
         <p>Project <strong class="text-slate-400">midgley v1.6 Ipatieff</strong> &bull; Released under Apache-2.0 License</p>
+        <p class="mt-2 max-w-4xl mx-auto px-4 text-[10px] text-slate-500 leading-relaxed">Meteorological forecast features incorporate Google WeatherNext 3 experimental data accessed via Google BigQuery. &copy; 2024-6 Google LLC, whose machine learning models were used to create the experimental data made available under the following licence terms <a href="https://storage.googleapis.com/weathernext-public/terms-of-use.pdf" class="text-cyan-400 underline" rel="noopener noreferrer" target="_blank">https://storage.googleapis.com/weathernext-public/terms-of-use.pdf</a>. This data is intended for experimental modelling only and is not intended, validated, or approved for real world use.</p>
     </footer>
 
 </body>
@@ -6854,6 +6882,7 @@ def generate_savings_advisor_page():
     <!-- Footer -->
     <footer class="border-t border-slate-800 bg-slate-900/60 py-6 text-center text-xs text-slate-500">
         <p>Project <strong class="text-slate-400">midgley {get_model_version()}</strong> &bull; Released under Apache-2.0 License</p>
+        <p class="mt-2 max-w-4xl mx-auto px-4 text-[10px] text-slate-500 leading-relaxed">Meteorological forecast features incorporate Google WeatherNext 3 experimental data accessed via Google BigQuery. &copy; 2024-6 Google LLC, whose machine learning models were used to create the experimental data made available under the following licence terms <a href="https://storage.googleapis.com/weathernext-public/terms-of-use.pdf" class="text-cyan-400 underline" rel="noopener noreferrer" target="_blank">https://storage.googleapis.com/weathernext-public/terms-of-use.pdf</a>. This data is intended for experimental modelling only and is not intended, validated, or approved for real world use.</p>
     </footer>
 
     <!-- Interactive Calculation Script -->
@@ -7223,6 +7252,7 @@ def generate_diesel_page():
 
     <footer class="border-t border-slate-800 bg-slate-900/60 py-6 text-center text-xs text-slate-500">
         <p>Project <strong class="text-slate-400">midgley {get_model_version()}</strong> &bull; Released under Apache-2.0 License</p>
+        <p class="mt-2 max-w-4xl mx-auto px-4 text-[10px] text-slate-500 leading-relaxed">Meteorological forecast features incorporate Google WeatherNext 3 experimental data accessed via Google BigQuery. &copy; 2024-6 Google LLC, whose machine learning models were used to create the experimental data made available under the following licence terms <a href="https://storage.googleapis.com/weathernext-public/terms-of-use.pdf" class="text-cyan-400 underline" rel="noopener noreferrer" target="_blank">https://storage.googleapis.com/weathernext-public/terms-of-use.pdf</a>. This data is intended for experimental modelling only and is not intended, validated, or approved for real world use.</p>
     </footer>
 </body>
 </html>"""
@@ -7856,6 +7886,7 @@ def generate_telemetry_page():
 
     <footer class="border-t border-slate-800 bg-slate-900/60 py-6 text-center text-xs text-slate-500">
         <p>Project <strong class="text-slate-400">midgley {get_model_version()}</strong> &bull; Released under Apache-2.0 License</p>
+        <p class="mt-2 max-w-4xl mx-auto px-4 text-[10px] text-slate-500 leading-relaxed">Meteorological forecast features incorporate Google WeatherNext 3 experimental data accessed via Google BigQuery. &copy; 2024-6 Google LLC, whose machine learning models were used to create the experimental data made available under the following licence terms <a href="https://storage.googleapis.com/weathernext-public/terms-of-use.pdf" class="text-cyan-400 underline" rel="noopener noreferrer" target="_blank">https://storage.googleapis.com/weathernext-public/terms-of-use.pdf</a>. This data is intended for experimental modelling only and is not intended, validated, or approved for real world use.</p>
     </footer>
 </body>
 </html>"""

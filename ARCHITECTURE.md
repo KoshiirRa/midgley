@@ -113,7 +113,7 @@ Point-in-time model evaluation uses official EIA/FRED weekly retail pump prices 
 
 ## 2. Two-Tiered NOAA Weather Integration Architecture
 
-The forecasting engine integrates a **two-tiered weather ingestion model** via the NOAA NWS API (`api.weather.gov`) and lightweight terminal connector `t.wxs.us`, combining macro energy basin risks with localized metro-level convective, freeze, and flood threats:
+The forecasting engine integrates a **two-tiered weather ingestion model** via the NOAA NWS API (`api.weather.gov`) and lightweight terminal connector `t.wxs.us`, combining macro energy basin risks with localized metro-level convective, freeze, and flood threats, complemented by forward-looking **Google WeatherNext 3 (BigQuery)** 1D–5D probabilistic ensemble risk features (`src/weathernext.py`, `weathernext_3_0_0_0p1deg`, single batched 6-hourly synoptic query with `as_of <= forecast_origin` bitemporal vintages and strict Non-Retrievable VAS compliance; public `docs/` static hosting is served via Cloudflare Workers Static Assets in `wrangler.site.toml` / `workers/static_site_worker.ts` with HTTP 451 geo-blocking for Restricted Countries):
 
 ```
                ┌─────────────────────────────────────────────────────────────┐

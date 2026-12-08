@@ -59,6 +59,14 @@ jobs:
           restore-keys: |
             lookup-cache-${{ runner.os }}-
 
+      - name: Authenticate to Google Cloud (Optional WeatherNext 3 BigQuery)
+        if: ${{ secrets.GCP_SA_KEY != '' || secrets.GCP_WORKLOAD_IDENTITY_PROVIDER != '' }}
+        uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.GCP_SA_KEY }}
+          workload_identity_provider: ${{ secrets.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ secrets.GCP_SERVICE_ACCOUNT }}
+
       - name: Run National & Tulsa Regional LLM Gas Price Pipeline
         env:
           MIDGLEY_BRANCH: ${{ github.ref_name }}
@@ -82,6 +90,10 @@ jobs:
           HEADLINE_ARENA_CLIENT_ID: ${{ secrets.HEADLINE_ARENA_CLIENT_ID }}
           HEADLINE_ARENA_CLIENT_SECRET: ${{ secrets.HEADLINE_ARENA_CLIENT_SECRET }}
           MIDGLEY_ENABLE_MULTI_AGENT_SIMULATION: ${{ vars.MIDGLEY_ENABLE_MULTI_AGENT_SIMULATION || secrets.MIDGLEY_ENABLE_MULTI_AGENT_SIMULATION }}
+          WEATHERNEXT_ENABLED: ${{ vars.WEATHERNEXT_ENABLED || '1' }}
+          WEATHERNEXT_BQ_PROJECT: ${{ vars.WEATHERNEXT_BQ_PROJECT || 'midgley' }}
+          WEATHERNEXT_BQ_DATASET: ${{ vars.WEATHERNEXT_BQ_DATASET || 'weathernext_3' }}
+          WEATHERNEXT_BQ_TABLE: ${{ vars.WEATHERNEXT_BQ_TABLE || 'weathernext_3_0_0_0p1deg' }}
           MIDGLEY_ENV: "prod"
           MIDGLEY_SKIP_BACKFILL: "1"
         run: |
@@ -128,14 +140,10 @@ jobs:
             echo "::error::Could not rebase and push after 3 attempts"; exit 1
           fi
 
-      - name: Setup GitHub Pages
-        uses: actions/configure-pages@v6
-
-      - name: Upload Artifact for GitHub Pages
-        uses: actions/upload-pages-artifact@v5
+      - name: Deploy Geo-Blocked Static Dashboard to Cloudflare Workers Static Assets
+        if: ${{ secrets.CLOUDFLARE_API_TOKEN != '' }}
+        uses: cloudflare/wrangler-action@v4
         with:
-          path: 'docs'
-
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v5
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID || vars.CLOUDFLARE_ACCOUNT_ID }}
+          command: deploy --config wrangler.site.toml
