@@ -69,6 +69,28 @@ class TestAPIServer(unittest.TestCase):
         self.assertIn("summary_text", data["driver_breakdown"])
         self.assertEqual(len(data["key_drivers"]), 6)
 
+    def test_get_rbob_wholesale(self):
+        res = self.client.get("/api/v1/rbob")
+        self.assertEqual(res.status_code, 200)
+        data = res.json()
+        self.assertEqual(data["status"], "success")
+        self.assertTrue(data["timestamp"].endswith("Z"))
+        self.assertEqual(data["locale"]["code"], "national")
+        self.assertEqual(data["locale"]["region_id"], "National")
+        self.assertEqual(data["locale"]["name"], "National Wholesale RBOB Futures")
+        self.assertEqual(data["live_lookup"]["source"], "NYMEX RBOB Front-Month Futures")
+        self.assertEqual(data["live_lookup"]["provenance"]["granularity"], "NATIONAL_WHOLESALE")
+        self.assertFalse(data["live_lookup"]["provenance"]["is_fallback_granularity"])
+        self.assertTrue(data["live_lookup"]["provenance"]["timestamp"].endswith("Z"))
+        fc = data["forecast"]
+        self.assertEqual(fc["forecast_horizon_days"], 5)
+        self.assertEqual(fc["current_base_price"], data["live_lookup"]["current_price_per_gal"])
+        for d_idx in range(1, 6):
+            self.assertIn(f"day_{d_idx}_price", fc)
+        self.assertIn("feature_attributions", fc)
+        self.assertIn("futures_commodity", fc["feature_attributions"])
+        self.assertIn("refining_crack_margin", fc["feature_attributions"])
+
     def test_get_greenville_forecast(self):
         res = self.client.get("/api/v1/combined?locale=greenville")
         self.assertEqual(res.status_code, 200)

@@ -29,7 +29,11 @@ def export_all_static_api_endpoints(docs_dir: str = "docs") -> dict:
     """
     Generates and saves static JSON API payloads into docs/api/v1/
     """
-    from src.api_server import _get_combined_impl, list_supported_locales
+    from src.api_server import (
+        _get_combined_impl,
+        _get_rbob_wholesale_impl,
+        list_supported_locales,
+    )
 
     api_dir = os.path.join(docs_dir, "api", "v1")
     combined_dir = os.path.join(api_dir, "combined")
@@ -62,6 +66,18 @@ def export_all_static_api_endpoints(docs_dir: str = "docs") -> dict:
         except Exception as e:
             logger.error("Failed to export static API payload for locale %s: %s", loc, e)
 
+    # Export dedicated National Wholesale NYMEX RBOB Futures endpoint: docs/api/v1/rbob.json
+    rbob_exported = False
+    try:
+        rbob_payload = _get_rbob_wholesale_impl(days=5)
+        rbob_path = os.path.join(api_dir, "rbob.json")
+        with open(rbob_path, "w", encoding="utf-8") as f:
+            json.dump(rbob_payload, f, indent=2)
+        rbob_exported = True
+        logger.info("Exported static API endpoint for National Wholesale RBOB: %s", rbob_path)
+    except Exception as e:
+        logger.error("Failed to export static RBOB API payload: %s", e)
+
     # Export master combined index: docs/api/v1/combined.json
     master_combined = {
         "status": "success",
@@ -82,6 +98,7 @@ def export_all_static_api_endpoints(docs_dir: str = "docs") -> dict:
     return {
         "status": "success",
         "exported_locales_count": len(all_combined_map),
+        "rbob_exported": rbob_exported,
         "api_dir": api_dir
     }
 
