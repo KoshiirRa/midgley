@@ -1,6 +1,6 @@
 {
   "status": "success",
-  "timestamp": "2026-12-09T07:10:54.976761",
+  "timestamp": "2026-12-09T17:49:00.015306",
   "locale": {
     "code": "national",
     "region_id": "National",
@@ -18,7 +18,7 @@
       "served_granularity": "METRO",
       "is_fallback_granularity": true,
       "cache_status": "HIT_FRESH",
-      "timestamp": "2026-12-09T07:10:54Z"
+      "timestamp": "2026-12-09T17:48:59Z"
     },
     "cache_hit": false,
     "cache_age_seconds": 0.0,
