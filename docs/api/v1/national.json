@@ -1,6 +1,6 @@
 {
   "status": "success",
-  "timestamp": "2026-12-09T17:49:00.015306",
+  "timestamp": "2026-12-09T21:51:12.219633",
   "locale": {
     "code": "national",
     "region_id": "National",
@@ -13,12 +13,12 @@
     "provenance": {
       "source": "AAA National Daily CSV (US Average)",
       "region_id": "National",
-      "padd": "PADD 2",
+      "padd": "US National",
       "requested_granularity": "NATIONAL",
-      "served_granularity": "METRO",
-      "is_fallback_granularity": true,
+      "served_granularity": "NATIONAL",
+      "is_fallback_granularity": false,
       "cache_status": "HIT_FRESH",
-      "timestamp": "2026-12-09T17:48:59Z"
+      "timestamp": "2026-12-09T21:51:11Z"
     },
     "cache_hit": false,
     "cache_age_seconds": 0.0,
@@ -29,12 +29,12 @@
     "forecast_horizon_days": 5,
     "target_date": "2026-12-15",
     "current_base_price": 3.53,
-    "predicted_price_per_gal": 3.526,
-    "expected_change_dollars": -0.004,
-    "expected_change_percent": -0.11,
+    "predicted_price_per_gal": 3.525,
+    "expected_change_dollars": -0.005,
+    "expected_change_percent": -0.14,
     "projected_direction": "DOWN",
-    "prediction_lower_95ci": 3.174,
-    "prediction_upper_95ci": 3.878,
+    "prediction_lower_95ci": 3.173,
+    "prediction_upper_95ci": 3.877,
     "calibration_method": "conformal",
     "calibration_sample_size": 65,
     "directional_hit_rate_historical": 0.2941,
@@ -43,8 +43,8 @@
     "day_1_price": 3.529,
     "day_2_price": 3.53,
     "day_3_price": 3.529,
-    "day_4_price": 3.528,
-    "day_5_price": 3.526,
+    "day_4_price": 3.529,
+    "day_5_price": 3.525,
     "feature_attributions": {
       "futures_commodity": {
         "name": "Futures & Commodity Benchmark",
@@ -89,14 +89,14 @@
       "tax_regulatory": {
         "name": "Tax & Regulatory Overhead",
         "category": "tax_regulatory",
-        "delta_dollars": 0.0,
+        "delta_dollars": -0.001,
         "share_pct": 2.5,
-        "direction": "FLAT",
-        "description": "Fixed statutory tax overhead"
+        "direction": "DOWN",
+        "description": "Tax relief or off-peak RVP specification"
       }
     },
     "driver_breakdown": {
-      "summary_text": "National forecast $-0.004/gal (-0.11%): Driven primarily by Futures & Commodity Benchmark ($-0.002/gal), Refining Yield & Crack Spread ($-0.001/gal).",
+      "summary_text": "National forecast $-0.005/gal (-0.14%): Driven primarily by Futures & Commodity Benchmark ($-0.002/gal), Refining Yield & Crack Spread ($-0.001/gal).",
       "key_drivers": [
         {
           "category": "Futures & Commodity Benchmark",
@@ -123,6 +123,14 @@
           "direction": "DOWN"
         },
         {
+          "category": "Tax & Regulatory Overhead",
+          "description": "Tax relief or off-peak RVP specification",
+          "impact_dollars": -0.001,
+          "impact_pct": -0.03,
+          "share_pct": 2.5,
+          "direction": "DOWN"
+        },
+        {
           "category": "Weather & Environmental Signals",
           "description": "Neutral weather impact",
           "impact_dollars": -0.0,
@@ -136,14 +144,6 @@
           "impact_dollars": -0.0,
           "impact_pct": -0.0,
           "share_pct": 5.0,
-          "direction": "FLAT"
-        },
-        {
-          "category": "Tax & Regulatory Overhead",
-          "description": "Fixed statutory tax overhead",
-          "impact_dollars": 0.0,
-          "impact_pct": 0.0,
-          "share_pct": 2.5,
           "direction": "FLAT"
         }
       ]
@@ -175,6 +175,14 @@
       "direction": "DOWN"
     },
     {
+      "category": "Tax & Regulatory Overhead",
+      "description": "Tax relief or off-peak RVP specification",
+      "impact_dollars": -0.001,
+      "impact_pct": -0.03,
+      "share_pct": 2.5,
+      "direction": "DOWN"
+    },
+    {
       "category": "Weather & Environmental Signals",
       "description": "Neutral weather impact",
       "impact_dollars": -0.0,
@@ -189,18 +197,10 @@
       "impact_pct": -0.0,
       "share_pct": 5.0,
       "direction": "FLAT"
-    },
-    {
-      "category": "Tax & Regulatory Overhead",
-      "description": "Fixed statutory tax overhead",
-      "impact_dollars": 0.0,
-      "impact_pct": 0.0,
-      "share_pct": 2.5,
-      "direction": "FLAT"
     }
   ],
   "driver_breakdown": {
-    "summary_text": "National forecast $-0.004/gal (-0.11%): Driven primarily by Futures & Commodity Benchmark ($-0.002/gal), Refining Yield & Crack Spread ($-0.001/gal).",
+    "summary_text": "National forecast $-0.005/gal (-0.14%): Driven primarily by Futures & Commodity Benchmark ($-0.002/gal), Refining Yield & Crack Spread ($-0.001/gal).",
     "components": {
       "futures_commodity": {
         "name": "Futures & Commodity Benchmark",
@@ -245,10 +245,10 @@
       "tax_regulatory": {
         "name": "Tax & Regulatory Overhead",
         "category": "tax_regulatory",
-        "delta_dollars": 0.0,
+        "delta_dollars": -0.001,
         "share_pct": 2.5,
-        "direction": "FLAT",
-        "description": "Fixed statutory tax overhead"
+        "direction": "DOWN",
+        "description": "Tax relief or off-peak RVP specification"
       }
     }
   }
