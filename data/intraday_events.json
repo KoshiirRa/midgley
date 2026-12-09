@@ -11188,5 +11188,51 @@
       "overall_price_pressure": 0.72
     },
     "discord_notified": true
+  },
+  {
+    "timestamp": "2026-12-09T03:26:49.500417",
+    "headline": "Iran Claims 7 Tankers Hit Strait Of Hormuz Mines, US Denies",
+    "source": "Geopolitical_Strait_of_Hormuz",
+    "url": "https://news.google.com/rss/articles/CBMiekFVX3lxTE5DUTd3UUc4Mk9QVWl6bHpreFNrVkNveTg5TkFZYUdETGJVa2MzNWd6Z0dYWmQtcFdDSjhBalcxdFZDVFBpQ1hJN1lQWkhsb3Q3ODd1YTJwMjdaVGcyMEJoeUh3QldOZFRUamZva1I5TGdMSDk1R09vSmhn?oc=5",
+    "raw_url": "https://news.google.com/rss/articles/CBMiekFVX3lxTE5DUTd3UUc4Mk9QVWl6bHpreFNrVkNveTg5TkFZYUdETGJVa2MzNWd6Z0dYWmQtcFdDSjhBalcxdFZDVFBpQ1hJN1lQWkhsb3Q3ODd1YTJwMjdaVGcyMEJoeUh3QldOZFRUamZva1I5TGdMSDk1R09vSmhn?oc=5",
+    "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMiekFVX3lxTE5DUTd3UUc4Mk9QVWl6bHpreFNrVkNveTg5TkFZYUdETGJVa2MzNWd6Z0dYWmQtcFdDSjhBalcxdFZDVFBpQ1hJN1lQWkhsb3Q3ODd1YTJwMjdaVGcyMEJoeUh3QldOZFRUamZva1I5TGdMSDk1R09vSmhn?oc=5",
+    "is_anomaly": true,
+    "target_locales": [
+      "National"
+    ],
+    "discovered_sources": [],
+    "scores": {
+      "geopolitical_risk": 0.85,
+      "supply_disruption": 0.45,
+      "upstream_offshore_shutin": 0.0,
+      "downstream_refinery_damage": 0.45,
+      "demand_sentiment": -0.05,
+      "opec_action": 0.0,
+      "overall_price_pressure": 0.62
+    },
+    "discord_notified": true
+  },
+  {
+    "timestamp": "2026-12-09T17:48:27.830341",
+    "headline": "Iran\u2019s IRGC says it will retain control of the Strait of Hormuz",
+    "source": "Geopolitical_Strait_of_Hormuz",
+    "url": "https://news.google.com/rss/articles/CBMirgFBVV95cUxOX3JvX3hWT08zcFdlbXFOXzA2UXN5a2hjZ252Ry1oLTdoSTVYanNNbzNRRlpIQnFlRzUxODZ6M3BfZEVHc1dSVXpra2tkOXdSd1E3UGs4clR3aDJ4TnpWWHhuYVNiWXRLT2pZblg5MFJTVzc4UXh2aFlWd1AyeFE2ZWs5QnBtSW93T05tdFhBanpQUWktb2dXTlBmS3hoOHhma19vN1I2d0xQc3FCQmc?oc=5",
+    "raw_url": "https://news.google.com/rss/articles/CBMirgFBVV95cUxOX3JvX3hWT08zcFdlbXFOXzA2UXN5a2hjZ252Ry1oLTdoSTVYanNNbzNRRlpIQnFlRzUxODZ6M3BfZEVHc1dSVXpra2tkOXdSd1E3UGs4clR3aDJ4TnpWWHhuYVNiWXRLT2pZblg5MFJTVzc4UXh2aFlWd1AyeFE2ZWs5QnBtSW93T05tdFhBanpQUWktb2dXTlBmS3hoOHhma19vN1I2d0xQc3FCQmc?oc=5",
+    "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMirgFBVV95cUxOX3JvX3hWT08zcFdlbXFOXzA2UXN5a2hjZ252Ry1oLTdoSTVYanNNbzNRRlpIQnFlRzUxODZ6M3BfZEVHc1dSVXpra2tkOXdSd1E3UGs4clR3aDJ4TnpWWHhuYVNiWXRLT2pZblg5MFJTVzc4UXh2aFlWd1AyeFE2ZWs5QnBtSW93T05tdFhBanpQUWktb2dXTlBmS3hoOHhma19vN1I2d0xQc3FCQmc?oc=5",
+    "is_anomaly": true,
+    "target_locales": [
+      "National"
+    ],
+    "discovered_sources": [],
+    "scores": {
+      "geopolitical_risk": 0.65,
+      "supply_disruption": 0.35,
+      "upstream_offshore_shutin": 0.0,
+      "downstream_refinery_damage": 0.35,
+      "demand_sentiment": 0.0,
+      "opec_action": 0.1,
+      "overall_price_pressure": 0.5
+    },
+    "discord_notified": true
   }
 ]

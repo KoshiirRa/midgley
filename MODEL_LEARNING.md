@@ -1,6 +1,6 @@
 # 🧠 Model Learning, Adaptation & Longitudinal Evolution Journal
 
-> **Last Evaluated & Synced:** `2026-12-08 17:53 UTC` | **Repository Architecture:** `v1.6 Ipatieff`
+> **Last Evaluated & Synced:** `2026-12-09 17:49 UTC` | **Repository Architecture:** `v1.6 Ipatieff`
 
 This journal tracks and documents how Midgley's multi-agent quantitative and LLM system learns, recalibrates, and adapts over time through **Rolling Ridge Re-weighting**, **Episodic Outlier Reflection (Retain-Recall-Reflect)**, and **Sapient PRAXIST Autonomous Hypothesis Testing**.
 
@@ -10,11 +10,11 @@ This journal tracks and documents how Midgley's multi-agent quantitative and LLM
 
 | Time Window | Evaluations | Model MAE | Naive Baseline MAE | Model Uplift vs. Naive | Directional Hit Rate | LLM Win Rate | Status |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **7-Day Window** | 942 | `$0.1434/gal` | `$0.1501/gal` | **`+4.50%`** | **`63.59%`** | `73.7%` | 🟢 Optimal |
-| **14-Day Window** | 1502 | `$0.1479/gal` | `$0.1592/gal` | **`+7.10%`** | **`65.38%`** | `62.3%` | 🟢 Optimal |
-| **30-Day Window** | 2884 | `$0.1676/gal` | `$0.1757/gal` | **`+4.60%`** | **`60.68%`** | `58.2%` | 🟢 Optimal |
-| **90-Day Window** | 5887 | `$0.1697/gal` | `$0.1675/gal` | `-1.34%` | **`48.36%`** | `61.9%` | ⚠️ Calibration Active |
-| **All-Time Window** | 5887 | `$0.1697/gal` | `$0.1675/gal` | `-1.34%` | **`48.36%`** | `61.9%` | ⚠️ Calibration Active |
+| **7-Day Window** | 990 | `$0.1401/gal` | `$0.1465/gal` | **`+4.37%`** | **`64.55%`** | `79.1%` | 🟢 Optimal |
+| **14-Day Window** | 1550 | `$0.1447/gal` | `$0.1552/gal` | **`+6.76%`** | **`65.23%`** | `67.7%` | 🟢 Optimal |
+| **30-Day Window** | 3060 | `$0.1660/gal` | `$0.1741/gal` | **`+4.65%`** | **`61.11%`** | `60.2%` | 🟢 Optimal |
+| **90-Day Window** | 6063 | `$0.1689/gal` | `$0.1669/gal` | `-1.16%` | **`48.94%`** | `62.8%` | ⚠️ Calibration Active |
+| **All-Time Window** | 6063 | `$0.1689/gal` | `$0.1669/gal` | `-1.16%` | **`48.94%`** | `62.8%` | ⚠️ Calibration Active |
 
 ---
 

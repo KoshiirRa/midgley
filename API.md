@@ -22,9 +22,10 @@ For lightweight client applications (such as mobile apps, automotive head units,
 ### Static Feed Endpoints
 | URL Pattern | Method | Description |
 | :--- | :--- | :--- |
-| `https://midgley.starfleetengineers.com/api/v1/combined.json` | `GET` | National combined live price, 5-day forecast, and top catalysts |
+| `https://midgley.starfleetengineers.com/api/v1/rbob.json` | `GET` | National Wholesale NYMEX RBOB Front-Month Futures 5-day forecast (matches `/national` HTML; strictly separated from AAA retail pump prices) |
+| `https://midgley.starfleetengineers.com/api/v1/combined.json` | `GET` | Master index of retail locale combined live prices, 5-day forecasts, and top catalysts |
 | `https://midgley.starfleetengineers.com/api/v1/combined_{locale}.json` | `GET` | Metro-specific combined feed (e.g., `combined_tulsa.json`, `combined_oakland.json`) |
-| `https://midgley.starfleetengineers.com/api/v1/{locale}.json` | `GET` | Metro price and forecast payload alias |
+| `https://midgley.starfleetengineers.com/api/v1/{locale}.json` | `GET` | Metro retail price and forecast payload alias |
 | `https://midgley.starfleetengineers.com/api/v1/combined/{locale}.json` | `GET` | Sub-directory route alias for REST path compatibility |
 
 ### Available Locales for Static API
@@ -50,7 +51,7 @@ Midgley endpoints under `/api/v1/prices/*`, `/api/v1/forecast/*`, `/api/v1/combi
 | Route Category | Authentication Required | Header / Param | Description |
 | :--- | :--- | :--- | :--- |
 | **Public / Unauthenticated** | None | None | `/health`, `/`, `/api/v1/locales`, `/api/v1/system/*` (read-only), `/api/v1/telemetry/*`, `/api/v1/usgs/*`, `/api/v1/aqi/*`, `/api/v1/macro/*`, `/api/v1/graph/topology`, `/api/v1/graph/subgraph`, `/api/v1/memory/precedents`, `/metrics` |
-| **Basic Tier API Key** | API Key (`basic` or `privileged`) | `X-API-Key`, `Authorization: Bearer`, or `?api_key=` | `/api/v1/prices/live`, `/api/v1/forecast/predict`, `/api/v1/forecast/batch`, `/api/v1/combined`, `/api/v1/combined/batch`, `/api/v1/forecast/scenarios`, `/api/v1/forecast/simulate` (standard catalog scenarios), `/api/v1/forecast/scoreboard`, `/api/v1/forecast/purged-cv`, `/api/v1/diesel/*`, `/mcp/*` (standard catalog simulations & queries) |
+| **Basic Tier API Key** | API Key (`basic` or `privileged`) | `X-API-Key`, `Authorization: Bearer`, or `?api_key=` | `/api/v1/rbob`, `/api/v1/prices/live`, `/api/v1/forecast/predict`, `/api/v1/forecast/batch`, `/api/v1/combined`, `/api/v1/combined/batch`, `/api/v1/forecast/scenarios`, `/api/v1/forecast/simulate` (standard catalog scenarios), `/api/v1/forecast/scoreboard`, `/api/v1/forecast/purged-cv`, `/api/v1/diesel/*`, `/mcp/*` (standard catalog simulations & queries) |
 | **Privileged Tier API Key** | API Key (`privileged` only) | `X-API-Key`, `Authorization: Bearer`, or `?api_key=` | `/api/v1/forecast/simulate` (with custom headline / LLM cohort simulation), `/api/v1/connectors/headline-arena/submit`, `/api/v1/graph/ingest` |
 | **Admin Secret Protected** | Admin Secret | `X-Admin-Secret` | `/api/v1/admin/keys` (POST, GET), `/api/v1/admin/keys/{prefix}` (DELETE), `/api/v1/forecast/cloud-sync` (POST), `/api/v1/system/cache-status?probe=true` |
 | **HMAC Webhook Signed** | HMAC-SHA256 Signature + Timestamp | `X-Midgley-Signature`, `X-Signature-Timestamp` | `/api/v1/events/webhook`, `/api/v1/events/queue-consumer`, `/api/v1/events/poll` |
