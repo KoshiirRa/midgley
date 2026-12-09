@@ -108,6 +108,7 @@ REGION_METADATA = {
     "National": {
         "zip": "20001",
         "state": "US",
+        "padd": "US National",
         "static_anchor": 4.316,
         "name": "National Wholesale / US Average",
         "aaa_keywords": ["National Average", "US Average", "Current Avg."]
@@ -1156,7 +1157,9 @@ def fetch_live_metro_retail_price(region_code: str = "Tulsa_OK", use_cache: bool
 
         # Determine granularity level
         source_name = res.get("source", "Static Anchor")
-        if "State" in source_name or "EIA State" in source_name:
+        if "National" in source_name or "US Average" in source_name:
+            served_granularity = "NATIONAL"
+        elif "State" in source_name or "EIA State" in source_name:
             served_granularity = "STATE"
         elif "GasBuddy" in source_name or "Metro" in source_name or "AAA" in source_name:
             served_granularity = "METRO"
@@ -1164,7 +1167,9 @@ def fetch_live_metro_retail_price(region_code: str = "Tulsa_OK", use_cache: bool
             served_granularity = "NATIONAL"
 
         req_granularity = "NATIONAL" if region_code == "National" else "METRO"
-        padd = meta.get("padd", "PADD 2") if 'meta' in locals() else "PADD 2"
+        region_meta = REGION_METADATA.get(region_code, {})
+        default_padd = "US National" if region_code == "National" else "PADD 2"
+        padd = region_meta.get("padd", default_padd)
 
         res["provenance"] = global_cache.build_provenance_chain(
             source=source_name,

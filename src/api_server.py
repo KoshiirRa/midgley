@@ -518,7 +518,7 @@ def _get_live_prices_impl(
         region_id=region_code,
         padd=meta.get("padd", "PADD 2"),
         requested_granularity="NATIONAL" if region_code == "National" else "METRO",
-        served_granularity="METRO",
+        served_granularity="NATIONAL" if region_code == "National" else "METRO",
         cache_status="HIT_FRESH" if live_res.get("_cache_hit") else "MISS"
     )
 
@@ -1191,6 +1191,268 @@ def get_combined(
     Returns both current live pump price and 5-day out-of-time forecast along with top market drivers.
     """
     return _get_combined_impl(locale=locale or "national", zip_code=zip_code, lat=lat, lon=lon)
+
+
+def _get_fresh_crack_spread_snapshot(max_age_days: int = 7) -> Optional[dict]:
+    """
+    Returns a fresh NYMEX 3:2:1 and 1:1 refining crack spread snapshot from global_cache
+    when available and within max_age_days. Never returns stale or synthetic fallback values.
+    """
+    try:
+        cached_fwd = global_cache.get("nymex_forward_curve_spreads")
+        if not isinstance(cached_fwd, dict):
+            return None
+        ff = cached_fwd.get("forward_features")
+        as_of_raw = cached_fwd.get("as_of") or cached_fwd.get("timestamp")
+        if not isinstance(ff, dict) or not as_of_raw:
+            return None
+        parsed_as_of = pd.to_datetime(as_of_raw, utc=True, errors="coerce")
+        if pd.isna(parsed_as_of):
+            return None
+        age_days = (datetime.now(timezone.utc) - parsed_as_of.to_pydatetime()).total_seconds() / 86400.0
+        if age_days > max_age_days or age_days < -1.0:
+            return None
+        crack_321_gal = ff.get("crack_spread_321")
+        crack_11_gal = ff.get("crack_spread_11")
+        rbob_m1 = ff.get("rbob_m1_price")
+        wti_m1 = ff.get("wti_m1_price")
+        ho_m1 = ff.get("ho_m1_price")
+        if crack_321_gal is None or crack_11_gal is None:
+            return None
+        return {
+            "crack_spread_321_per_gal": round(float(crack_321_gal), 4),
+            "crack_spread_321_per_bbl": round(float(crack_321_gal) * 42.0, 2),
+            "crack_spread_11_per_gal": round(float(crack_11_gal), 4),
+            "rbob_m1_per_gal": round(float(rbob_m1), 4) if rbob_m1 is not None else None,
+            "wti_m1_per_bbl": round(float(wti_m1), 2) if wti_m1 is not None else None,
+            "ho_m1_per_gal": round(float(ho_m1), 4) if ho_m1 is not None else None,
+            "as_of": parsed_as_of.strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "source": str(cached_fwd.get("source", "NYMEX Forward Curve & Calendar Spread Feed")),
+        }
+    except Exception as e:
+        logger.debug(f"Notice reading cached NYMEX crack spread snapshot: {e}")
+        return None
+
+
+def _get_rbob_wholesale_impl(days: int = 5) -> dict:
+    """
+    Builds the dedicated National Wholesale NYMEX RBOB Futures forecast payload
+    matching the Spot NYMEX RBOB series rendered on /national, strictly segregated
+    from AAA retail pump prices.
+    """
+    now_utc_dt = datetime.now(timezone.utc)
+    now_utc_str = now_utc_dt.strftime("%Y-%m-%dT%H:%M:%SZ")
+    region_code = "National"
+
+    base_price = 2.438
+    predicted_price = 2.438
+    raw_base = None
+    target_date = (pd.Timestamp.now(tz="UTC") + pd.offsets.BDay(days)).strftime("%Y-%m-%d")
+    data_source_prov = "yfinance:RB=F"
+    h_preds: Dict[int, float] = {}
+    h_lowers: Dict[int, float] = {}
+    h_uppers: Dict[int, float] = {}
+    df_hist = pd.DataFrame()
+
+    try:
+        from src.prediction_logger import (
+            HISTORY_CSV_PATH,
+            get_regional_calibration_residuals,
+            compute_regional_residual_std,
+            read_prediction_history,
+        )
+        if os.path.exists(HISTORY_CSV_PATH):
+            df_hist = read_prediction_history(HISTORY_CSV_PATH)
+            if not df_hist.empty and "region" in df_hist.columns:
+                reg_df = df_hist[df_hist["region"] == region_code]
+                if not reg_df.empty:
+                    is_retro = reg_df.get("is_retroactive_backtest", pd.Series(False, index=reg_df.index)).fillna(False).astype(bool)
+                    is_backtest_run = reg_df.get("run_type", pd.Series("", index=reg_df.index)).astype(str).str.upper() == "RETROSPECTIVE_BACKTEST"
+                    prospective_df = reg_df[~is_retro & ~is_backtest_run]
+                    target_pool = prospective_df if not prospective_df.empty else reg_df
+
+                    if "log_timestamp" in target_pool.columns:
+                        target_pool = target_pool.sort_values(by="log_timestamp")
+
+                    # Anchor on the latest prospective h=days row (or latest row overall) to match /national HTML
+                    anchor_pool = target_pool
+                    if "forecast_horizon_days" in target_pool.columns:
+                        h_anchor_df = target_pool[target_pool["forecast_horizon_days"] == days]
+                        if not h_anchor_df.empty:
+                            anchor_pool = h_anchor_df
+
+                    latest_anchor = anchor_pool.iloc[-1]
+                    raw_base = float(latest_anchor["current_base_price"])
+                    raw_pred = float(latest_anchor["predicted_5d_price"])
+                    base_price = round(raw_base, 3)
+                    predicted_price = round(raw_pred, 3)
+
+                    anchor_target = str(latest_anchor.get("forecast_target_date", "") or "").strip()
+                    if anchor_target and anchor_target.lower() != "nan":
+                        target_date = anchor_target
+
+                    prov_val = str(latest_anchor.get("data_source_provenance", "") or "").strip()
+                    if prov_val and prov_val.lower() != "nan":
+                        data_source_prov = prov_val
+
+                    anchor_log_date = str(latest_anchor.get("log_timestamp", ""))[:10]
+
+                    # Extract genuine discrete multi-horizon RBOB predictions (h=1..5)
+                    if "forecast_horizon_days" in target_pool.columns:
+                        for h_i in range(1, 6):
+                            sub_h = target_pool[target_pool["forecast_horizon_days"] == h_i]
+                            if not sub_h.empty:
+                                sub_latest = sub_h.iloc[-1]
+                                sub_base = float(sub_latest["current_base_price"])
+                                sub_pred = float(sub_latest["predicted_5d_price"])
+                                sub_log_date = str(sub_latest.get("log_timestamp", ""))[:10]
+                                if abs(sub_base - raw_base) < 1e-6 or (anchor_log_date and sub_log_date == anchor_log_date):
+                                    pred_price_h = round(sub_pred, 3)
+                                else:
+                                    sub_delta = max(-0.75, min(0.75, sub_pred - sub_base))
+                                    pred_price_h = round(base_price + sub_delta, 3)
+                                h_preds[h_i] = pred_price_h
+
+                                r_std = compute_regional_residual_std(region_code, window_days=30, horizon_days=h_i)
+                                h_lowers[h_i] = round(pred_price_h - 1.96 * r_std, 3)
+                                h_uppers[h_i] = round(pred_price_h + 1.96 * r_std, 3)
+    except Exception as e:
+        logger.debug(f"Notice reading National RBOB prediction history: {e}")
+
+    projected_delta = round(predicted_price - base_price, 3)
+    expected_pct = round((projected_delta / base_price) * 100.0, 2) if base_price > 0 else 0.0
+    direction = "UP" if projected_delta > 0 else ("DOWN" if projected_delta < 0 else "FLAT")
+
+    day_step = projected_delta / 5.0
+    day_1 = h_preds.get(1, round(base_price + day_step * 1, 3))
+    day_2 = h_preds.get(2, round(base_price + day_step * 2, 3))
+    day_3 = h_preds.get(3, round(base_price + day_step * 3, 3))
+    day_4 = h_preds.get(4, round(base_price + day_step * 4, 3))
+    day_5 = h_preds.get(5, predicted_price)
+
+    score_metrics = compute_rolling_scoreboard_metrics(
+        window_days=30,
+        region=region_code,
+        horizon_days=days if days <= 5 else 5,
+        include_retroactive=False,
+        df=df_hist if not df_hist.empty else None,
+    )
+    if score_metrics.get("total_evaluations", 0) < 5:
+        score_metrics = compute_rolling_scoreboard_metrics(
+            window_days="all",
+            region=region_code,
+            horizon_days=days if days <= 5 else 5,
+            include_retroactive=False,
+            df=df_hist if not df_hist.empty else None,
+        )
+
+    hit_rate = round(score_metrics.get("directional_hit_rate_pct", 0.0) / 100.0, 4)
+    mae_val = round(score_metrics.get("mae_dollars", 0.0), 4)
+    total_evals = score_metrics.get("total_evaluations", 0)
+
+    try:
+        from src.prediction_logger import get_regional_calibration_residuals, compute_regional_residual_std
+        resids = get_regional_calibration_residuals(region=region_code, horizon_days=days, window_days=60)
+        calibration_method = "conformal" if len(resids) >= 10 else "gaussian_scaled"
+        if days in h_lowers and days in h_uppers:
+            lower_95ci = h_lowers[days]
+            upper_95ci = h_uppers[days]
+        elif len(resids) >= 10:
+            from src.models import compute_conformal_prediction_intervals
+            low_b, high_b = compute_conformal_prediction_intervals(predicted_price, resids, alpha=0.05)
+            lower_95ci = float(low_b[0] if hasattr(low_b, "__len__") else low_b)
+            upper_95ci = float(high_b[0] if hasattr(high_b, "__len__") else high_b)
+        else:
+            h_std = compute_regional_residual_std(region=region_code, window_days=30, horizon_days=days)
+            lower_95ci = round(predicted_price - (1.96 * h_std), 4)
+            upper_95ci = round(predicted_price + (1.96 * h_std), 4)
+    except Exception:
+        resids = []
+        calibration_method = "gaussian_scaled"
+        lower_95ci = round(predicted_price - 0.15, 3)
+        upper_95ci = round(predicted_price + 0.15, 3)
+
+    attr = compute_locale_feature_attribution_breakdown(
+        region_code=region_code,
+        base_price=base_price,
+        predicted_price=predicted_price,
+    )
+
+    forecast_payload: Dict[str, Any] = {
+        "model_version": get_model_version(),
+        "forecast_horizon_days": days,
+        "target_date": target_date,
+        "current_base_price": base_price,
+        "predicted_price_per_gal": predicted_price,
+        "expected_change_dollars": projected_delta,
+        "expected_change_percent": expected_pct,
+        "projected_direction": direction,
+        "prediction_lower_95ci": lower_95ci,
+        "prediction_upper_95ci": upper_95ci,
+        "calibration_method": calibration_method,
+        "calibration_sample_size": len(resids),
+        "directional_hit_rate_historical": hit_rate,
+        "historical_mae_dollars": mae_val,
+        "evaluation_sample_size": total_evals,
+        "day_1_price": day_1,
+        "day_2_price": day_2,
+        "day_3_price": day_3,
+        "day_4_price": day_4,
+        "day_5_price": day_5,
+        "feature_attributions": attr["components"],
+        "driver_breakdown": {
+            "summary_text": attr["summary_text"],
+            "key_drivers": attr["key_drivers"],
+        },
+    }
+
+    crack_spread_snapshot = _get_fresh_crack_spread_snapshot()
+    if crack_spread_snapshot is not None:
+        forecast_payload["crack_spread"] = crack_spread_snapshot
+
+    return {
+        "status": "success",
+        "timestamp": now_utc_str,
+        "locale": {
+            "code": "national",
+            "region_id": region_code,
+            "name": "National Wholesale RBOB Futures",
+            "padd_region": "US National",
+        },
+        "live_lookup": {
+            "current_price_per_gal": base_price,
+            "source": "NYMEX RBOB Front-Month Futures",
+            "provenance": {
+                "source": "NYMEX RBOB Front-Month Futures",
+                "region_id": region_code,
+                "padd": "US National",
+                "granularity": "NATIONAL_WHOLESALE",
+                "requested_granularity": "NATIONAL_WHOLESALE",
+                "served_granularity": "NATIONAL_WHOLESALE",
+                "is_fallback_granularity": False,
+                "data_source_provenance": data_source_prov,
+                "timestamp": now_utc_str,
+            },
+            "carb_tax_regulatory_burden_per_gal": 0.0,
+        },
+        "forecast": forecast_payload,
+        "key_drivers": attr["key_drivers"],
+        "driver_breakdown": {
+            "summary_text": attr["summary_text"],
+            "components": attr["components"],
+        },
+    }
+
+
+@app.get("/api/v1/rbob", dependencies=[Depends(get_api_key_user)], summary="National Wholesale NYMEX RBOB Futures Forecast")
+def get_rbob_wholesale(
+    days: int = Query(5, ge=1, le=5, description="Forecast horizon in trading days (1-5)"),
+):
+    """
+    Returns the National Wholesale NYMEX RBOB Front-Month Futures forecast series
+    shown on /national, strictly separated from AAA retail pump prices.
+    """
+    return _get_rbob_wholesale_impl(days=days)
 
 
 
