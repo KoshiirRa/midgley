@@ -27135,7 +27135,7 @@
     "error": "HTTP Error 520: UNKNOWN"
   },
   "https://news.google.com/rss/articles/CBMipwFBVV95cUxONDJoT3V5dDRoWVFjS0ZYUnV5dnQ0YzJ1VnNGUmVLb1BGM1drZ1o1ZjZZYk9fakNmcVZ5QWQ5NldiMFZHM1ktNkh6QnRfUFEwUVVFdERyX2RBeEdPSE90NUZSX1V0bzhuR0ZQbXdmU3hwX0lzX0xTN0c5LTE3a2tJdmZxZ1F5UG1Kd1pJdE4tcC1wSU1TVFhMczlsOVdOVTRCOS1vTkRicw?oc=5": {
-    "timestamp": "2026-12-06T13:00:26.031351+00:00",
+    "timestamp": "2026-12-09T03:25:56.511612+00:00",
     "status": "FALLBACK_PENDING",
     "url": "https://news.google.com/rss/articles/CBMipwFBVV95cUxONDJoT3V5dDRoWVFjS0ZYUnV5dnQ0YzJ1VnNGUmVLb1BGM1drZ1o1ZjZZYk9fakNmcVZ5QWQ5NldiMFZHM1ktNkh6QnRfUFEwUVVFdERyX2RBeEdPSE90NUZSX1V0bzhuR0ZQbXdmU3hwX0lzX0xTN0c5LTE3a2tJdmZxZ1F5UG1Kd1pJdE4tcC1wSU1TVFhMczlsOVdOVTRCOS1vTkRicw?oc=5",
     "canonical_url": "https://news.google.com/rss/articles/CBMipwFBVV95cUxONDJoT3V5dDRoWVFjS0ZYUnV5dnQ0YzJ1VnNGUmVLb1BGM1drZ1o1ZjZZYk9fakNmcVZ5QWQ5NldiMFZHM1ktNkh6QnRfUFEwUVVFdERyX2RBeEdPSE90NUZSX1V0bzhuR0ZQbXdmU3hwX0lzX0xTN0c5LTE3a2tJdmZxZ1F5UG1Kd1pJdE4tcC1wSU1TVFhMczlsOVdOVTRCOS1vTkRicw?oc=5",
@@ -28990,6 +28990,52 @@
     "canonical_url": "https://news.google.com/rss/articles/CBMimgFBVV95cUxQcDU5MjRyQm1ELXZTM2xxRFRROFh1ZnMxM1FjN1A2VWdLdXc3a20yazh0Y08tS21vVU9NX21rZGNZRXRHWWw2SlNwYkppaG1DVDhpVWZzSTBNaURvd1pKcDY0VGRuVkZiQlZoSnNLNDhlTm5NR2JES0ItZTg0RDhyUUhkUGU1b2xxWTZtMmF2NFF3Tmw3R25XVU13?oc=5",
     "headline": "Fuel: which company has the lowest prices in Cyprus - Philenews",
     "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMimgFBVV95cUxQcDU5MjRyQm1ELXZTM2xxRFRROFh1ZnMxM1FjN1A2VWdLdXc3a20yazh0Y08tS21vVU9NX21rZGNZRXRHWWw2SlNwYkppaG1DVDhpVWZzSTBNaURvd1pKcDY0VGRuVkZiQlZoSnNLNDhlTm5NR2JES0ItZTg0RDhyUUhkUGU1b2xxWTZtMmF2NFF3Tmw3R25XVU13?oc=5",
+    "error": "HTTP Error 429: TOO MANY REQUESTS"
+  },
+  "https://news.google.com/rss/articles/CBMi4gFBVV95cUxOeDQ4Y2RJZEo2TXlWZVg0VG1pMmxHcjA0TzRfMmk1d1l2bWlyTlBia0Rta1VrY2NXcnpDX194bkZrbjMxXzIybWh5a25KMGRHYk5QYXZiMWpSN3FoTEYtUDRIbS02Ymp1Q1RjbVFaVEhkRFYydTN1YTU0WVNzbVlNbzRLczZfZVNkczJjVzdQLWluV25ici1BbmlQWG8tQVF1ZlRybFpBZno3cElpai12cGRSNVdlajlnYVMzVHo1YVBlMmZXbW9BZUhzLUZKb254b1VQd092Q3B5c1FoanZNbUJ3?oc=5": {
+    "timestamp": "2026-12-09T03:26:05.452340+00:00",
+    "status": "FALLBACK_PENDING",
+    "url": "https://news.google.com/rss/articles/CBMi4gFBVV95cUxOeDQ4Y2RJZEo2TXlWZVg0VG1pMmxHcjA0TzRfMmk1d1l2bWlyTlBia0Rta1VrY2NXcnpDX194bkZrbjMxXzIybWh5a25KMGRHYk5QYXZiMWpSN3FoTEYtUDRIbS02Ymp1Q1RjbVFaVEhkRFYydTN1YTU0WVNzbVlNbzRLczZfZVNkczJjVzdQLWluV25ici1BbmlQWG8tQVF1ZlRybFpBZno3cElpai12cGRSNVdlajlnYVMzVHo1YVBlMmZXbW9BZUhzLUZKb254b1VQd092Q3B5c1FoanZNbUJ3?oc=5",
+    "canonical_url": "https://news.google.com/rss/articles/CBMi4gFBVV95cUxOeDQ4Y2RJZEo2TXlWZVg0VG1pMmxHcjA0TzRfMmk1d1l2bWlyTlBia0Rta1VrY2NXcnpDX194bkZrbjMxXzIybWh5a25KMGRHYk5QYXZiMWpSN3FoTEYtUDRIbS02Ymp1Q1RjbVFaVEhkRFYydTN1YTU0WVNzbVlNbzRLczZfZVNkczJjVzdQLWluV25ici1BbmlQWG8tQVF1ZlRybFpBZno3cElpai12cGRSNVdlajlnYVMzVHo1YVBlMmZXbW9BZUhzLUZKb254b1VQd092Q3B5c1FoanZNbUJ3?oc=5",
+    "headline": "Where to find the cheapest fuel in Lismore - The Daily Telegraph",
+    "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMi4gFBVV95cUxOeDQ4Y2RJZEo2TXlWZVg0VG1pMmxHcjA0TzRfMmk1d1l2bWlyTlBia0Rta1VrY2NXcnpDX194bkZrbjMxXzIybWh5a25KMGRHYk5QYXZiMWpSN3FoTEYtUDRIbS02Ymp1Q1RjbVFaVEhkRFYydTN1YTU0WVNzbVlNbzRLczZfZVNkczJjVzdQLWluV25ici1BbmlQWG8tQVF1ZlRybFpBZno3cElpai12cGRSNVdlajlnYVMzVHo1YVBlMmZXbW9BZUhzLUZKb254b1VQd092Q3B5c1FoanZNbUJ3?oc=5",
+    "error": "The read operation timed out"
+  },
+  "https://news.google.com/rss/articles/CBMi8gFBVV95cUxQWFBVU055ZkYtdENQVmNLT2MtbXh6QW9YalVIYms5bGVWdFdyamxaNXZfcWZjSXljQUtkbUQ0MkVvYUlrRkFvMEpmTmd1VDNNTTJacEhLdE5YT2Y4cEs0VWNOR3YtdnFXcVZxenczZEh5VXA4RUh4MkhxVHZOVEFCT1BYVEx5UkM5OTRmdFZFVVhWWWoyQ2RpUlB0U1FVRFFoQjQxNmNWblJQT01uRGEtZEdOQ0dPQjRLTGdDNUZQbVZORFRLaC1zRXpDTThhNUpSc01qWE5TSzRxN3dfV2pscmlXcWxUYkxkQjhaR3ZmVThXZw?oc=5": {
+    "timestamp": "2026-12-09T03:26:13.296313+00:00",
+    "status": "FALLBACK_PENDING",
+    "url": "https://news.google.com/rss/articles/CBMi8gFBVV95cUxQWFBVU055ZkYtdENQVmNLT2MtbXh6QW9YalVIYms5bGVWdFdyamxaNXZfcWZjSXljQUtkbUQ0MkVvYUlrRkFvMEpmTmd1VDNNTTJacEhLdE5YT2Y4cEs0VWNOR3YtdnFXcVZxenczZEh5VXA4RUh4MkhxVHZOVEFCT1BYVEx5UkM5OTRmdFZFVVhWWWoyQ2RpUlB0U1FVRFFoQjQxNmNWblJQT01uRGEtZEdOQ0dPQjRLTGdDNUZQbVZORFRLaC1zRXpDTThhNUpSc01qWE5TSzRxN3dfV2pscmlXcWxUYkxkQjhaR3ZmVThXZw?oc=5",
+    "canonical_url": "https://news.google.com/rss/articles/CBMi8gFBVV95cUxQWFBVU055ZkYtdENQVmNLT2MtbXh6QW9YalVIYms5bGVWdFdyamxaNXZfcWZjSXljQUtkbUQ0MkVvYUlrRkFvMEpmTmd1VDNNTTJacEhLdE5YT2Y4cEs0VWNOR3YtdnFXcVZxenczZEh5VXA4RUh4MkhxVHZOVEFCT1BYVEx5UkM5OTRmdFZFVVhWWWoyQ2RpUlB0U1FVRFFoQjQxNmNWblJQT01uRGEtZEdOQ0dPQjRLTGdDNUZQbVZORFRLaC1zRXpDTThhNUpSc01qWE5TSzRxN3dfV2pscmlXcWxUYkxkQjhaR3ZmVThXZw?oc=5",
+    "headline": "Where to find the cheapest fuel in Coffs Harbour - The Daily Telegraph",
+    "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMi8gFBVV95cUxQWFBVU055ZkYtdENQVmNLT2MtbXh6QW9YalVIYms5bGVWdFdyamxaNXZfcWZjSXljQUtkbUQ0MkVvYUlrRkFvMEpmTmd1VDNNTTJacEhLdE5YT2Y4cEs0VWNOR3YtdnFXcVZxenczZEh5VXA4RUh4MkhxVHZOVEFCT1BYVEx5UkM5OTRmdFZFVVhWWWoyQ2RpUlB0U1FVRFFoQjQxNmNWblJQT01uRGEtZEdOQ0dPQjRLTGdDNUZQbVZORFRLaC1zRXpDTThhNUpSc01qWE5TSzRxN3dfV2pscmlXcWxUYkxkQjhaR3ZmVThXZw?oc=5",
+    "error": "The read operation timed out"
+  },
+  "https://news.google.com/rss/articles/CBMirwFBVV95cUxOXzhLZ0tRX3dOM2ZaTGxNU1poQ0Utd3RzQlhFbS1QclJIMFRpeUhQYTRCWWNZTmhhSEpVNkxidnByNTlNTkN3UEhqODNJUWZuamZ5VkQzV2pFTTcyYnVPci1XUTVNcmxDMVhRT2RKcmh2VDU4OWdCRTR5UlozS2p2cW1WUlMtUHRHLTJOb2tFZ1U2bnNlcUxUU09vcFBiT0k1ckx3S2xuVURyMzJ6M0w0?oc=5": {
+    "timestamp": "2026-12-09T03:26:20.668150+00:00",
+    "status": "FALLBACK_PENDING",
+    "url": "https://news.google.com/rss/articles/CBMirwFBVV95cUxOXzhLZ0tRX3dOM2ZaTGxNU1poQ0Utd3RzQlhFbS1QclJIMFRpeUhQYTRCWWNZTmhhSEpVNkxidnByNTlNTkN3UEhqODNJUWZuamZ5VkQzV2pFTTcyYnVPci1XUTVNcmxDMVhRT2RKcmh2VDU4OWdCRTR5UlozS2p2cW1WUlMtUHRHLTJOb2tFZ1U2bnNlcUxUU09vcFBiT0k1ckx3S2xuVURyMzJ6M0w0?oc=5",
+    "canonical_url": "https://news.google.com/rss/articles/CBMirwFBVV95cUxOXzhLZ0tRX3dOM2ZaTGxNU1poQ0Utd3RzQlhFbS1QclJIMFRpeUhQYTRCWWNZTmhhSEpVNkxidnByNTlNTkN3UEhqODNJUWZuamZ5VkQzV2pFTTcyYnVPci1XUTVNcmxDMVhRT2RKcmh2VDU4OWdCRTR5UlozS2p2cW1WUlMtUHRHLTJOb2tFZ1U2bnNlcUxUU09vcFBiT0k1ckx3S2xuVURyMzJ6M0w0?oc=5",
+    "headline": "7 Reasons Premium Gas Is Wasted in Some Turbo Cars - NewsBreak: Local News & Alerts",
+    "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMirwFBVV95cUxOXzhLZ0tRX3dOM2ZaTGxNU1poQ0Utd3RzQlhFbS1QclJIMFRpeUhQYTRCWWNZTmhhSEpVNkxidnByNTlNTkN3UEhqODNJUWZuamZ5VkQzV2pFTTcyYnVPci1XUTVNcmxDMVhRT2RKcmh2VDU4OWdCRTR5UlozS2p2cW1WUlMtUHRHLTJOb2tFZ1U2bnNlcUxUU09vcFBiT0k1ckx3S2xuVURyMzJ6M0w0?oc=5",
+    "error": "The read operation timed out"
+  },
+  "https://news.google.com/rss/articles/CBMi5gFBVV95cUxPQjQyTnJaQ05XZURINGc4NGQxV2ZhNUQtTm0yT09SWU1IbXloTG9lRVUtZGNsaDRTWVdzbXJDYndYdXVCTmhTM05wRGFTeHpZX1JpcXFhNDdaS3A3b3hJakgtQURkdUlodUl4aTRTYnZyWjEzdGNmS1JDNWlCcmZVMHlGSTJqQUtqTS1CVVQzU01QYS1FNE4yLVk3a29QSTZiRlZiM3V4Z2hkMWQzZC1aQzJMWXpPcDNKMjQwY0p6Vk5mcmJMVTc3a2FxSGNmS25xSUEtQUFCQjEwNXh4MzFJalNyOXRtQQ?oc=5": {
+    "timestamp": "2026-12-09T03:26:27.713417+00:00",
+    "status": "FALLBACK_PENDING",
+    "url": "https://news.google.com/rss/articles/CBMi5gFBVV95cUxPQjQyTnJaQ05XZURINGc4NGQxV2ZhNUQtTm0yT09SWU1IbXloTG9lRVUtZGNsaDRTWVdzbXJDYndYdXVCTmhTM05wRGFTeHpZX1JpcXFhNDdaS3A3b3hJakgtQURkdUlodUl4aTRTYnZyWjEzdGNmS1JDNWlCcmZVMHlGSTJqQUtqTS1CVVQzU01QYS1FNE4yLVk3a29QSTZiRlZiM3V4Z2hkMWQzZC1aQzJMWXpPcDNKMjQwY0p6Vk5mcmJMVTc3a2FxSGNmS25xSUEtQUFCQjEwNXh4MzFJalNyOXRtQQ?oc=5",
+    "canonical_url": "https://news.google.com/rss/articles/CBMi5gFBVV95cUxPQjQyTnJaQ05XZURINGc4NGQxV2ZhNUQtTm0yT09SWU1IbXloTG9lRVUtZGNsaDRTWVdzbXJDYndYdXVCTmhTM05wRGFTeHpZX1JpcXFhNDdaS3A3b3hJakgtQURkdUlodUl4aTRTYnZyWjEzdGNmS1JDNWlCcmZVMHlGSTJqQUtqTS1CVVQzU01QYS1FNE4yLVk3a29QSTZiRlZiM3V4Z2hkMWQzZC1aQzJMWXpPcDNKMjQwY0p6Vk5mcmJMVTc3a2FxSGNmS25xSUEtQUFCQjEwNXh4MzFJalNyOXRtQQ?oc=5",
+    "headline": "Where to find the cheapest fuel in Manly - The Daily Telegraph",
+    "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMi5gFBVV95cUxPQjQyTnJaQ05XZURINGc4NGQxV2ZhNUQtTm0yT09SWU1IbXloTG9lRVUtZGNsaDRTWVdzbXJDYndYdXVCTmhTM05wRGFTeHpZX1JpcXFhNDdaS3A3b3hJakgtQURkdUlodUl4aTRTYnZyWjEzdGNmS1JDNWlCcmZVMHlGSTJqQUtqTS1CVVQzU01QYS1FNE4yLVk3a29QSTZiRlZiM3V4Z2hkMWQzZC1aQzJMWXpPcDNKMjQwY0p6Vk5mcmJMVTc3a2FxSGNmS25xSUEtQUFCQjEwNXh4MzFJalNyOXRtQQ?oc=5",
+    "error": "The read operation timed out"
+  },
+  "https://news.google.com/rss/articles/CBMihAFBVV95cUxOOVExZ3Y4RWpfZnlIQXFGeHA0ejdoN0NCTnBCSVJJOUo5TWFRcjdsMlZLV0FBTE9jNkZ1T0tUQVBISDFlZGttY1A5WU1NUmRBd3Z5Y2tmWWFzSjRFT0VTeElTYWhLbjlHSFVZeXlvOFR3LUJPZUNnNjdwTWhXYTd2ZzI3cHA?oc=5": {
+    "timestamp": "2026-12-09T03:26:29.062545+00:00",
+    "status": "FALLBACK_PENDING",
+    "http_status": 429,
+    "url": "https://news.google.com/rss/articles/CBMihAFBVV95cUxOOVExZ3Y4RWpfZnlIQXFGeHA0ejdoN0NCTnBCSVJJOUo5TWFRcjdsMlZLV0FBTE9jNkZ1T0tUQVBISDFlZGttY1A5WU1NUmRBd3Z5Y2tmWWFzSjRFT0VTeElTYWhLbjlHSFVZeXlvOFR3LUJPZUNnNjdwTWhXYTd2ZzI3cHA?oc=5",
+    "canonical_url": "https://news.google.com/rss/articles/CBMihAFBVV95cUxOOVExZ3Y4RWpfZnlIQXFGeHA0ejdoN0NCTnBCSVJJOUo5TWFRcjdsMlZLV0FBTE9jNkZ1T0tUQVBISDFlZGttY1A5WU1NUmRBd3Z5Y2tmWWFzSjRFT0VTeElTYWhLbjlHSFVZeXlvOFR3LUJPZUNnNjdwTWhXYTd2ZzI3cHA?oc=5",
+    "headline": "Petrol and diesel drivers urged to fill up on Wednesday and Thursday - AOL.co.uk",
+    "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMihAFBVV95cUxOOVExZ3Y4RWpfZnlIQXFGeHA0ejdoN0NCTnBCSVJJOUo5TWFRcjdsMlZLV0FBTE9jNkZ1T0tUQVBISDFlZGttY1A5WU1NUmRBd3Z5Y2tmWWFzSjRFT0VTeElTYWhLbjlHSFVZeXlvOFR3LUJPZUNnNjdwTWhXYTd2ZzI3cHA?oc=5",
     "error": "HTTP Error 429: TOO MANY REQUESTS"
   }
 }
