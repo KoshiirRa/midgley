@@ -1,7 +1,7 @@
 {
   "benchmark_key": "geopolitical",
-  "last_refreshed_utc": "2026-12-09 21:27:48",
-  "records_count": 1320,
+  "last_refreshed_utc": "2026-12-10 10:24:03",
+  "records_count": 1329,
   "data": [
     {
       "date": "2023-04-27 00:00:00",
@@ -9241,6 +9241,69 @@
       "headline": "Hormuz Energy Shock Hit EU Jobs, says EU Commissioner (Video)",
       "category": "Iran_Hormuz",
       "chokepoint": "Strait_of_Hormuz",
+      "url": ""
+    },
+    {
+      "date": "2026-12-10",
+      "headline": "Iran Claims 2 Oil Tankers Exploded Near Strait Of Hormuz",
+      "category": "Geopolitical_Strait_of_Hormuz",
+      "chokepoint": "Strait_of_Hormuz",
+      "url": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTFBpTVNsREhjNUo1TDRibkVMd0FxSi1MdXVWT2lPUXc3Y3NZd3ZFN25kZGlGcGVBSUIxNlRsam5KclZ0YlpiUkJObG9FQ1Q0eDYxeUNveHM4clhfN0JsdnZ3QUI5YncycDg?oc=5"
+    },
+    {
+      "date": "2026-12-10",
+      "headline": "US urges shipowners to increase oil shipments through Strait of Hormuz - FT",
+      "category": "Geopolitical_Strait_of_Hormuz",
+      "chokepoint": "Strait_of_Hormuz",
+      "url": "https://news.google.com/rss/articles/CBMiUkFVX3lxTE9ITmpTTWlQdVBMNkU4RmMxUW42YTUyUDlxWUhTVGx0WVBHNUFKMkoxb3VXV1RzVktOX3pqX1NwVUJkNVV5SVItZWJHUnVUaW4zN3c?oc=5"
+    },
+    {
+      "date": "2026-12-10",
+      "headline": "Iran Can\u2019t Stop the Oil Without All-Out War It Doesn\u2019t Want",
+      "category": "Geopolitical_Strait_of_Hormuz",
+      "chokepoint": "Strait_of_Hormuz",
+      "url": "https://news.google.com/rss/articles/CBMirwFBVV95cUxQUGNIRWQ1S1pLMGItSUdaVTZ2WnZER3lyR2h2TUdZLU0xcWNTMnF0ZVpiMmx0dGtkOTFUMUcyUWRENHg2MDVKTHV3enhQdmppM3I0YjBaODdBOXB2U1NCR2Q0NnpDTUlscjk3RGVRbUZwR2p6V2trU2EwQTRuZGktSHFsV29BNzc5X3lPVWRORnplN0NZN1FEZVJlNzJBR0hURTZ1Yy1XN05vbEVRZG1J?oc=5"
+    },
+    {
+      "date": "2026-12-10",
+      "headline": "Venezuela's Oil Exports Fall as US Demand for Its Crude Erodes",
+      "category": "Geopolitical_Venezuela_Orinoco",
+      "chokepoint": "Venezuela_Orinoco",
+      "url": "https://news.google.com/rss/articles/CBMikAFBVV95cUxNaHA3UTAxSjcteVQ0Mk5HMk11Yll3eVZTRGxtTF9Ua19oSXRCanUzN203SGFUXy04Umx0RXJjOG5NWG5GNloyTXkxcHNGN013UURJZ051eTFaUnJubGZsalNmdXplMVFZbWZ6bmFnb0lKWThUeFMzSnJiZzc5WURzRGZqYnlReEVCS3JBa0dBcWY?oc=5"
+    },
+    {
+      "date": "2026-12-09",
+      "headline": "Venezuela warns against oil exploration in disputed Guyana waters",
+      "category": "Venezuela",
+      "chokepoint": "Venezuela_Orinoco",
+      "url": ""
+    },
+    {
+      "date": "2026-12-09",
+      "headline": "US urges traders and shipowners to send more oil through Strait of Hormuz",
+      "category": "Iran_Hormuz",
+      "chokepoint": "Strait_of_Hormuz",
+      "url": ""
+    },
+    {
+      "date": "2026-12-09",
+      "headline": "Houthi strikes on Saudi Arabia: Fake videos of real attacks go viral",
+      "category": "Suez_RedSea",
+      "chokepoint": "Suez_Bab_el_Mandeb",
+      "url": ""
+    },
+    {
+      "date": "2026-12-09",
+      "headline": "Rubio warns Venezuela opposition against cancelling U.S. oil deals",
+      "category": "Venezuela",
+      "chokepoint": "Venezuela_Orinoco",
+      "url": ""
+    },
+    {
+      "date": "2026-12-09",
+      "headline": "Venezuela warns Guyana against resuming exploration in offshore oil block",
+      "category": "Venezuela",
+      "chokepoint": "Venezuela_Orinoco",
       "url": ""
     }
   ]

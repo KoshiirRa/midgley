@@ -1,6 +1,6 @@
 {
   "status": "success",
-  "timestamp": "2026-12-09T21:51:13.969389",
+  "timestamp": "2026-12-10T10:47:51.840988",
   "locale": {
     "code": "cincinnati",
     "region_id": "Cincinnati_OH",
@@ -18,7 +18,7 @@
       "served_granularity": "METRO",
       "is_fallback_granularity": false,
       "cache_status": "HIT_FRESH",
-      "timestamp": "2026-12-09T21:50:57Z"
+      "timestamp": "2026-12-10T10:47:37Z"
     },
     "cache_hit": false,
     "cache_age_seconds": 0.0,
@@ -27,29 +27,29 @@
   "forecast": {
     "model_version": "v1.6 Ipatieff",
     "forecast_horizon_days": 5,
-    "target_date": "2026-12-15",
+    "target_date": "2026-12-16",
     "current_base_price": 2.858,
-    "predicted_price_per_gal": 3.005,
-    "expected_change_dollars": 0.147,
-    "expected_change_percent": 5.14,
+    "predicted_price_per_gal": 3.002,
+    "expected_change_dollars": 0.144,
+    "expected_change_percent": 5.04,
     "projected_direction": "UP",
-    "prediction_lower_95ci": 2.579,
-    "prediction_upper_95ci": 3.431,
+    "prediction_lower_95ci": 2.574,
+    "prediction_upper_95ci": 3.43,
     "calibration_method": "conformal",
-    "calibration_sample_size": 65,
-    "directional_hit_rate_historical": 0.5588,
-    "historical_mae_dollars": 0.1872,
-    "evaluation_sample_size": 34,
+    "calibration_sample_size": 66,
+    "directional_hit_rate_historical": 0.5429,
+    "historical_mae_dollars": 0.1891,
+    "evaluation_sample_size": 35,
     "day_1_price": 2.887,
-    "day_2_price": 2.933,
-    "day_3_price": 2.963,
-    "day_4_price": 2.986,
-    "day_5_price": 3.005,
+    "day_2_price": 2.931,
+    "day_3_price": 2.96,
+    "day_4_price": 2.983,
+    "day_5_price": 3.002,
     "feature_attributions": {
       "regional_logistics": {
         "name": "Regional Logistics & Hub Delivery",
         "category": "regional_logistics",
-        "delta_dollars": 0.051,
+        "delta_dollars": 0.05,
         "share_pct": 35.0,
         "direction": "UP",
         "description": "Delivery hub rack margin expansion & pipeline/barge throughput constraints"
@@ -57,7 +57,7 @@
       "refining_crack_margin": {
         "name": "Refining Yield & Crack Spread",
         "category": "refining_crack_margin",
-        "delta_dollars": 0.037,
+        "delta_dollars": 0.036,
         "share_pct": 25.0,
         "direction": "UP",
         "description": "3-2-1 refining crack margin expansion & regional plant utilization tightness"
@@ -73,7 +73,7 @@
       "tax_regulatory": {
         "name": "Tax & Regulatory Overhead",
         "category": "tax_regulatory",
-        "delta_dollars": 0.015,
+        "delta_dollars": 0.014,
         "share_pct": 10.0,
         "direction": "UP",
         "description": "Statutory motor fuel tax fees & CARB summer-blend compliance overhead"
@@ -96,21 +96,21 @@
       }
     },
     "driver_breakdown": {
-      "summary_text": "Cincinnati OH forecast +$0.147/gal (+5.14%): Driven primarily by Regional Logistics & Hub Delivery (+$0.051/gal), Refining Yield & Crack Spread (+$0.037/gal).",
+      "summary_text": "Cincinnati OH forecast +$0.144/gal (+5.04%): Driven primarily by Regional Logistics & Hub Delivery (+$0.050/gal), Refining Yield & Crack Spread (+$0.036/gal).",
       "key_drivers": [
         {
           "category": "Regional Logistics & Hub Delivery",
           "description": "Delivery hub rack margin expansion & pipeline/barge throughput constraints",
-          "impact_dollars": 0.051,
-          "impact_pct": 1.78,
+          "impact_dollars": 0.05,
+          "impact_pct": 1.75,
           "share_pct": 35.0,
           "direction": "UP"
         },
         {
           "category": "Refining Yield & Crack Spread",
           "description": "3-2-1 refining crack margin expansion & regional plant utilization tightness",
-          "impact_dollars": 0.037,
-          "impact_pct": 1.29,
+          "impact_dollars": 0.036,
+          "impact_pct": 1.26,
           "share_pct": 25.0,
           "direction": "UP"
         },
@@ -125,8 +125,8 @@
         {
           "category": "Tax & Regulatory Overhead",
           "description": "Statutory motor fuel tax fees & CARB summer-blend compliance overhead",
-          "impact_dollars": 0.015,
-          "impact_pct": 0.52,
+          "impact_dollars": 0.014,
+          "impact_pct": 0.49,
           "share_pct": 10.0,
           "direction": "UP"
         },
@@ -153,16 +153,16 @@
     {
       "category": "Regional Logistics & Hub Delivery",
       "description": "Delivery hub rack margin expansion & pipeline/barge throughput constraints",
-      "impact_dollars": 0.051,
-      "impact_pct": 1.78,
+      "impact_dollars": 0.05,
+      "impact_pct": 1.75,
       "share_pct": 35.0,
       "direction": "UP"
     },
     {
       "category": "Refining Yield & Crack Spread",
       "description": "3-2-1 refining crack margin expansion & regional plant utilization tightness",
-      "impact_dollars": 0.037,
-      "impact_pct": 1.29,
+      "impact_dollars": 0.036,
+      "impact_pct": 1.26,
       "share_pct": 25.0,
       "direction": "UP"
     },
@@ -177,8 +177,8 @@
     {
       "category": "Tax & Regulatory Overhead",
       "description": "Statutory motor fuel tax fees & CARB summer-blend compliance overhead",
-      "impact_dollars": 0.015,
-      "impact_pct": 0.52,
+      "impact_dollars": 0.014,
+      "impact_pct": 0.49,
       "share_pct": 10.0,
       "direction": "UP"
     },
@@ -200,12 +200,12 @@
     }
   ],
   "driver_breakdown": {
-    "summary_text": "Cincinnati OH forecast +$0.147/gal (+5.14%): Driven primarily by Regional Logistics & Hub Delivery (+$0.051/gal), Refining Yield & Crack Spread (+$0.037/gal).",
+    "summary_text": "Cincinnati OH forecast +$0.144/gal (+5.04%): Driven primarily by Regional Logistics & Hub Delivery (+$0.050/gal), Refining Yield & Crack Spread (+$0.036/gal).",
     "components": {
       "regional_logistics": {
         "name": "Regional Logistics & Hub Delivery",
         "category": "regional_logistics",
-        "delta_dollars": 0.051,
+        "delta_dollars": 0.05,
         "share_pct": 35.0,
         "direction": "UP",
         "description": "Delivery hub rack margin expansion & pipeline/barge throughput constraints"
@@ -213,7 +213,7 @@
       "refining_crack_margin": {
         "name": "Refining Yield & Crack Spread",
         "category": "refining_crack_margin",
-        "delta_dollars": 0.037,
+        "delta_dollars": 0.036,
         "share_pct": 25.0,
         "direction": "UP",
         "description": "3-2-1 refining crack margin expansion & regional plant utilization tightness"
@@ -229,7 +229,7 @@
       "tax_regulatory": {
         "name": "Tax & Regulatory Overhead",
         "category": "tax_regulatory",
-        "delta_dollars": 0.015,
+        "delta_dollars": 0.014,
         "share_pct": 10.0,
         "direction": "UP",
         "description": "Statutory motor fuel tax fees & CARB summer-blend compliance overhead"

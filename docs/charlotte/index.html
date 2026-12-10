@@ -6,8 +6,8 @@
     <!-- Open Graph / Discord Social Embed Metadata -->
     <meta property="og:site_name" content="Midgley Gas Price Prediction AI">
     <meta property="og:type" content="website">
-    <meta property="og:title" content="Charlotte NC Retail Gas Forecast ($3.192 → $3.187 | -0.16%) - Midgley AI">
-    <meta property="og:description" content="5-day retail gas price forecast for Charlotte NC metro. Baseline $3.192/gal, projected target $3.187/gal. Paw Creek terminal & NC/SC cross-border tax gap model.">
+    <meta property="og:title" content="Charlotte NC Retail Gas Forecast ($3.192 → $3.186 | -0.19%) - Midgley AI">
+    <meta property="og:description" content="5-day retail gas price forecast for Charlotte NC metro. Baseline $3.192/gal, projected target $3.186/gal. Paw Creek terminal & NC/SC cross-border tax gap model.">
     <meta property="og:url" content="https://midgley.starfleetengineers.com/charlotte/index.html">
     <meta property="og:image" content="https://midgley.starfleetengineers.com/assets/embeds/charlotte.png">
     <meta property="og:image:width" content="1200">
@@ -16,8 +16,8 @@
 
     <!-- Twitter Card Metadata -->
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Charlotte NC Retail Gas Forecast ($3.192 → $3.187 | -0.16%) - Midgley AI">
-    <meta name="twitter:description" content="5-day retail gas price forecast for Charlotte NC metro. Baseline $3.192/gal, projected target $3.187/gal. Paw Creek terminal & NC/SC cross-border tax gap model.">
+    <meta name="twitter:title" content="Charlotte NC Retail Gas Forecast ($3.192 → $3.186 | -0.19%) - Midgley AI">
+    <meta name="twitter:description" content="5-day retail gas price forecast for Charlotte NC metro. Baseline $3.192/gal, projected target $3.186/gal. Paw Creek terminal & NC/SC cross-border tax gap model.">
     <meta name="twitter:image" content="https://midgley.starfleetengineers.com/assets/embeds/charlotte.png">
 
     <!-- Discord Theme Accent Color -->
@@ -194,17 +194,17 @@
             </div>
             <div class="space-y-1">
                 <span class="text-xs text-slate-400">5-Day Projected Forecast</span>
-                <p class="text-3xl font-extrabold text-cyan-400">$3.187<span class="text-xs text-slate-400 font-normal">/gal</span></p>
+                <p class="text-3xl font-extrabold text-cyan-400">$3.186<span class="text-xs text-slate-400 font-normal">/gal</span></p>
                 <p class="text-xs text-cyan-300 font-semibold">-0.2% Projected Trend</p>
             </div>
             <div class="space-y-1">
                 <span class="text-xs text-slate-400">Out-of-Time Error (MAE)</span>
-                <p class="text-3xl font-extrabold text-emerald-400">$0.1786<span class="text-xs text-slate-400 font-normal">/gal</span></p>
-                <p class="text-xs text-slate-500">MAPE: 5.45% | RMSE: $0.2117</p>
+                <p class="text-3xl font-extrabold text-emerald-400">$0.1777<span class="text-xs text-slate-400 font-normal">/gal</span></p>
+                <p class="text-xs text-slate-500">MAPE: 5.42% | RMSE: $0.2111</p>
             </div>
             <div class="space-y-1">
                 <span class="text-xs text-slate-400">Directional Accuracy</span>
-                <p class="text-3xl font-extrabold text-emerald-400">54.12%</p>
+                <p class="text-3xl font-extrabold text-emerald-400">54.16%</p>
                 <p class="text-xs text-slate-500">Out-of-Time Test Hit Rate</p>
             </div>
         </div>
@@ -226,13 +226,13 @@
             window.addEventListener('DOMContentLoaded', () => {
                 const canvasEl = document.getElementById('charlotteChart');
                 if (!canvasEl || typeof Chart === 'undefined') return;
-                const chartLabels = ["2026-10-30", "2026-11-02", "2026-11-03", "2026-11-04", "2026-11-05", "2026-11-06", "2026-11-11", "2026-11-12", "2026-11-13", "2026-11-16", "2026-11-17", "2026-11-18", "2026-11-19", "2026-11-20", "2026-11-23", "2026-11-24", "2026-11-25", "2026-11-27", "2026-11-30", "2026-12-01", "2026-12-02", "2026-12-03", "2026-12-04", "2026-12-07", "2026-12-08", "2026-12-09", "2026-12-10", "2026-12-11", "2026-12-14", "2026-12-15"];
+                const chartLabels = ["2026-11-02", "2026-11-03", "2026-11-04", "2026-11-05", "2026-11-06", "2026-11-11", "2026-11-12", "2026-11-13", "2026-11-16", "2026-11-17", "2026-11-18", "2026-11-19", "2026-11-20", "2026-11-23", "2026-11-24", "2026-11-25", "2026-11-27", "2026-11-30", "2026-12-01", "2026-12-02", "2026-12-03", "2026-12-04", "2026-12-07", "2026-12-08", "2026-12-09", "2026-12-10", "2026-12-11", "2026-12-14", "2026-12-15", "2026-12-16"];
                 if (!chartLabels.length) return;
                 new Chart(canvasEl.getContext('2d'), {
                     type: 'line',
                     data: {
                         labels: chartLabels,
-                        datasets: [{"label": "Charlotte NC Retail Actual ($/gal)", "data": [3.832, 3.695, 3.695, 3.695, 3.695, 3.695, 3.609, 3.609, 3.609, 3.609, 3.436, 3.436, 3.436, 3.436, 3.436, 3.305, 3.305, 3.305, 3.305, 3.177, 3.177, 3.177, 3.177, 3.177, 3.232, 3.232, null, null, null, null], "borderColor": "#06b6d4", "backgroundColor": "rgba(6, 182, 212, 0.1)", "borderWidth": 2.5, "fill": true, "spanGaps": true, "tension": 0.2}, {"label": "5-Day Model Forecast ($/gal)", "data": [3.392, 3.391, 3.345, 3.34, 3.392, 3.381, 3.46, 3.354, 3.477, 3.3, 3.39, 3.501, 3.498, 3.187, 3.078, 3.232, 3.138, 3.066, 3.037, 2.994, 2.893, 2.851, 2.801, 2.795, 2.897, 3.132, 3.226, 3.231, 3.17, 3.188], "borderColor": "#3b82f6", "borderDash": [5, 5], "borderWidth": 2, "fill": false, "spanGaps": true, "tension": 0.2}]
+                        datasets: [{"label": "Charlotte NC Retail Actual ($/gal)", "data": [3.695, 3.695, 3.695, 3.695, 3.695, 3.609, 3.609, 3.609, 3.609, 3.436, 3.436, 3.436, 3.436, 3.436, 3.305, 3.305, 3.305, 3.305, 3.177, 3.177, 3.177, 3.177, 3.177, 3.232, 3.232, 3.232, null, null, null, null], "borderColor": "#06b6d4", "backgroundColor": "rgba(6, 182, 212, 0.1)", "borderWidth": 2.5, "fill": true, "spanGaps": true, "tension": 0.2}, {"label": "5-Day Model Forecast ($/gal)", "data": [3.391, 3.345, 3.34, 3.392, 3.381, 3.46, 3.354, 3.477, 3.3, 3.39, 3.501, 3.498, 3.187, 3.078, 3.232, 3.138, 3.066, 3.037, 2.994, 2.893, 2.851, 2.801, 2.795, 2.897, 3.132, 3.226, 3.231, 3.17, 3.188, 3.187], "borderColor": "#3b82f6", "borderDash": [5, 5], "borderWidth": 2, "fill": false, "spanGaps": true, "tension": 0.2}]
                     },
                     options: {
                         responsive: true,
@@ -259,13 +259,13 @@
             <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-blue-500/10 text-blue-400 border border-blue-500/20">Colonial Pipeline Line 1 Dispatch</span> <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-blue-500/10 text-blue-400 border border-blue-500/20">PADD 1C Supply Cushion</span> <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-blue-500/10 text-blue-400 border border-blue-500/20">Terminal Rack Softening</span> 
         </div>
         <div>
-            <h4 class="text-lg sm:text-xl font-extrabold text-white tracking-tight">Charlotte & Piedmont region pump prices are projected to decline -$0.005/gal (-0.2%).</h4>
+            <h4 class="text-lg sm:text-xl font-extrabold text-white tracking-tight">Charlotte & Piedmont region pump prices are projected to decline -$0.006/gal (-0.2%).</h4>
             <p class="text-sm text-slate-300 leading-relaxed mt-2">Charlotte & Piedmont retail gasoline reflects pipeline flows along the Colonial Pipeline corridor to Paw Creek Terminal (Colonial & Plantation Pipeline Paw Creek Terminal). Steady line throughput and healthy terminal inventories across the Carolinas are facilitating downward cost pass-through at local retail pumps.</p>
         </div>
         
         <div class="mt-4 pt-3 border-t border-slate-800">
             <h5 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Key Attribution Drivers</h5>
-            <div class="space-y-1"><div class="flex items-center justify-between text-xs py-1.5 border-b border-slate-800/80">  <span class="text-slate-300"><i class="fa-solid fa-angle-right text-cyan-400 mr-2"></i>Colonial Pipeline Line 1 Proration to Paw Creek Terminal</span>  <span class="font-mono font-bold text-cyan-300">-$0.003/gal</span></div><div class="flex items-center justify-between text-xs py-1.5 border-b border-slate-800/80">  <span class="text-slate-300"><i class="fa-solid fa-angle-right text-cyan-400 mr-2"></i>PADD 1C Regional Highway Freight Demand (BTS TSI)</span>  <span class="font-mono font-bold text-cyan-300">-$0.002/gal</span></div><div class="flex items-center justify-between text-xs py-1.5 border-b border-slate-800/80">  <span class="text-slate-300"><i class="fa-solid fa-angle-right text-cyan-400 mr-2"></i>Gulf Coast Wholesale Spot Basis</span>  <span class="font-mono font-bold text-cyan-300">$0.000/gal</span></div></div>
+            <div class="space-y-1"><div class="flex items-center justify-between text-xs py-1.5 border-b border-slate-800/80">  <span class="text-slate-300"><i class="fa-solid fa-angle-right text-cyan-400 mr-2"></i>Colonial Pipeline Line 1 Proration to Paw Creek Terminal</span>  <span class="font-mono font-bold text-cyan-300">-$0.003/gal</span></div><div class="flex items-center justify-between text-xs py-1.5 border-b border-slate-800/80">  <span class="text-slate-300"><i class="fa-solid fa-angle-right text-cyan-400 mr-2"></i>PADD 1C Regional Highway Freight Demand (BTS TSI)</span>  <span class="font-mono font-bold text-cyan-300">-$0.002/gal</span></div><div class="flex items-center justify-between text-xs py-1.5 border-b border-slate-800/80">  <span class="text-slate-300"><i class="fa-solid fa-angle-right text-cyan-400 mr-2"></i>Gulf Coast Wholesale Spot Basis</span>  <span class="font-mono font-bold text-cyan-300">-$0.001/gal</span></div></div>
         </div>
         
     </div>
@@ -281,7 +281,7 @@
                 </span>
             </div>
             <p class="text-xs text-slate-300 bg-slate-950 p-3.5 rounded-xl border border-slate-800/90 leading-relaxed">
-                <strong class="text-blue-400 font-semibold">Executive Model Attribution Summary:</strong> Charlotte NC forecast $-0.005/gal (-0.16%): Driven primarily by Regional Logistics & Hub Delivery ($-0.002/gal), Futures & Commodity Benchmark ($-0.001/gal).
+                <strong class="text-blue-400 font-semibold">Executive Model Attribution Summary:</strong> Charlotte NC forecast $-0.006/gal (-0.19%): Driven primarily by Regional Logistics & Hub Delivery ($-0.002/gal), Futures & Commodity Benchmark ($-0.002/gal).
             </p>
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5 pt-1">
                 
@@ -299,7 +299,7 @@
                 <div class="p-3.5 rounded-xl bg-slate-950 border border-rose-500/30 flex flex-col justify-between space-y-2">
                     <div class="flex items-center justify-between gap-2">
                         <span class="font-semibold text-slate-200 text-xs">Futures & Commodity Benchmark</span>
-                        <span class="px-2 py-0.5 rounded text-xs font-bold bg-rose-500/20 text-rose-300 border border-rose-500/30">-$0.001/gal</span>
+                        <span class="px-2 py-0.5 rounded text-xs font-bold bg-rose-500/20 text-rose-300 border border-rose-500/30">-$0.002/gal</span>
                     </div>
                     <p class="text-slate-400 text-xs leading-snug">Softening NYMEX energy futures contract prices</p>
                     <div class="flex items-center justify-between pt-1 border-t border-slate-800/80 text-[11px] text-slate-500">

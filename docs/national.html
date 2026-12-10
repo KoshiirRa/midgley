@@ -6,8 +6,8 @@
     <!-- Open Graph / Discord Social Embed Metadata -->
     <meta property="og:site_name" content="Midgley Gas Price Prediction AI">
     <meta property="og:type" content="website">
-    <meta property="og:title" content="National Wholesale RBOB Forecast ($2.488 → $2.483 | -0.20%) - Midgley AI">
-    <meta property="og:description" content="5-day forecast for National Wholesale RBOB futures. Baseline $2.488/gal, projected target $2.483/gal. Calibrated with regularized Ridge Regression and Finlight LLM news stream.">
+    <meta property="og:title" content="National Wholesale RBOB Forecast ($2.490 → $2.485 | -0.20%) - Midgley AI">
+    <meta property="og:description" content="5-day forecast for National Wholesale RBOB futures. Baseline $2.490/gal, projected target $2.485/gal. Calibrated with regularized Ridge Regression and Finlight LLM news stream.">
     <meta property="og:url" content="https://midgley.starfleetengineers.com/national.html">
     <meta property="og:image" content="https://midgley.starfleetengineers.com/assets/embeds/national.png">
     <meta property="og:image:width" content="1200">
@@ -16,8 +16,8 @@
 
     <!-- Twitter Card Metadata -->
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="National Wholesale RBOB Forecast ($2.488 → $2.483 | -0.20%) - Midgley AI">
-    <meta name="twitter:description" content="5-day forecast for National Wholesale RBOB futures. Baseline $2.488/gal, projected target $2.483/gal. Calibrated with regularized Ridge Regression and Finlight LLM news stream.">
+    <meta name="twitter:title" content="National Wholesale RBOB Forecast ($2.490 → $2.485 | -0.20%) - Midgley AI">
+    <meta name="twitter:description" content="5-day forecast for National Wholesale RBOB futures. Baseline $2.490/gal, projected target $2.485/gal. Calibrated with regularized Ridge Regression and Finlight LLM news stream.">
     <meta name="twitter:image" content="https://midgley.starfleetengineers.com/assets/embeds/national.png">
 
     <!-- Discord Theme Accent Color -->
@@ -189,22 +189,22 @@
         <div class="p-6 rounded-2xl bg-slate-900 border border-slate-800 grid grid-cols-1 md:grid-cols-4 gap-6">
             <div class="space-y-1">
                 <span class="text-xs text-slate-400">Current Wholesale Futures</span>
-                <p class="text-3xl font-extrabold text-white">$2.488<span class="text-xs text-slate-400 font-normal">/gal</span></p>
+                <p class="text-3xl font-extrabold text-white">$2.490<span class="text-xs text-slate-400 font-normal">/gal</span></p>
                 <p class="text-xs text-slate-500">Spot NYMEX RBOB Contract</p>
             </div>
             <div class="space-y-1">
                 <span class="text-xs text-slate-400">5-Day Projected Forecast</span>
-                <p class="text-3xl font-extrabold text-blue-400">$2.483<span class="text-xs text-slate-400 font-normal">/gal</span></p>
+                <p class="text-3xl font-extrabold text-blue-400">$2.485<span class="text-xs text-slate-400 font-normal">/gal</span></p>
                 <p class="text-xs text-emerald-300 font-semibold">-0.2% Projected Trend</p>
             </div>
             <div class="space-y-1">
                 <span class="text-xs text-slate-400">Out-of-Time Error (MAE)</span>
-                <p class="text-3xl font-extrabold text-emerald-400">$0.3121<span class="text-xs text-slate-400 font-normal">/gal</span></p>
-                <p class="text-xs text-slate-500">MAPE: 8.28% | RMSE: $0.4885</p>
+                <p class="text-3xl font-extrabold text-emerald-400">$0.3108<span class="text-xs text-slate-400 font-normal">/gal</span></p>
+                <p class="text-xs text-slate-500">MAPE: 8.24% | RMSE: $0.4869</p>
             </div>
             <div class="space-y-1">
                 <span class="text-xs text-slate-400">Directional Accuracy</span>
-                <p class="text-3xl font-extrabold text-emerald-400">48.76%</p>
+                <p class="text-3xl font-extrabold text-emerald-400">48.70%</p>
                 <p class="text-xs text-emerald-300 font-semibold">+4.40% boost vs. quant baseline</p>
             </div>
         </div>
@@ -226,13 +226,13 @@
             window.addEventListener('DOMContentLoaded', () => {
                 const canvasEl = document.getElementById('nationalChart');
                 if (!canvasEl || typeof Chart === 'undefined') return;
-                const chartLabels = ["2026-10-30", "2026-11-02", "2026-11-03", "2026-11-04", "2026-11-05", "2026-11-06", "2026-11-11", "2026-11-12", "2026-11-13", "2026-11-16", "2026-11-17", "2026-11-18", "2026-11-19", "2026-11-20", "2026-11-23", "2026-11-24", "2026-11-25", "2026-11-27", "2026-11-30", "2026-12-01", "2026-12-02", "2026-12-03", "2026-12-04", "2026-12-07", "2026-12-08", "2026-12-09", "2026-12-10", "2026-12-11", "2026-12-14", "2026-12-15"];
+                const chartLabels = ["2026-11-02", "2026-11-03", "2026-11-04", "2026-11-05", "2026-11-06", "2026-11-11", "2026-11-12", "2026-11-13", "2026-11-16", "2026-11-17", "2026-11-18", "2026-11-19", "2026-11-20", "2026-11-23", "2026-11-24", "2026-11-25", "2026-11-27", "2026-11-30", "2026-12-01", "2026-12-02", "2026-12-03", "2026-12-04", "2026-12-07", "2026-12-08", "2026-12-09", "2026-12-10", "2026-12-11", "2026-12-14", "2026-12-15", "2026-12-16"];
                 if (!chartLabels.length) return;
                 new Chart(canvasEl.getContext('2d'), {
                     type: 'line',
                     data: {
                         labels: chartLabels,
-                        datasets: [{"label": "National Retail Actual ($/gal)", "data": [3.114, 2.9, 2.936, 2.711, 2.793, 2.768, 2.56, 2.631, 2.6, 2.486, 2.484, 2.444, 2.476, 2.481, 2.405, 2.383, 2.442, 2.443, 2.434, 2.476, 2.555, 2.512, 2.471, 2.438, 2.437, 2.484, null, null, null, null], "borderColor": "#3b82f6", "backgroundColor": "rgba(59, 130, 246, 0.1)", "borderWidth": 2.5, "fill": true, "spanGaps": true, "tension": 0.2}, {"label": "5-Day Model Forecast ($/gal)", "data": [3.116, 3.007, 2.967, 3.002, 3.088, 3.269, 2.773, 2.775, 2.939, 2.639, 2.678, 2.799, 2.866, 2.613, 2.472, 2.615, 2.494, 2.52, 2.517, 2.428, 2.374, 2.448, 2.428, 2.419, 2.507, 2.562, 2.506, 2.486, 2.435, 2.483], "borderColor": "#3b82f6", "borderDash": [5, 5], "borderWidth": 2, "fill": false, "spanGaps": true, "tension": 0.2}]
+                        datasets: [{"label": "National Retail Actual ($/gal)", "data": [2.9, 2.936, 2.711, 2.793, 2.768, 2.56, 2.631, 2.6, 2.486, 2.484, 2.444, 2.476, 2.481, 2.405, 2.383, 2.442, 2.443, 2.434, 2.476, 2.555, 2.512, 2.471, 2.438, 2.437, 2.484, 2.492, null, null, null, null], "borderColor": "#3b82f6", "backgroundColor": "rgba(59, 130, 246, 0.1)", "borderWidth": 2.5, "fill": true, "spanGaps": true, "tension": 0.2}, {"label": "5-Day Model Forecast ($/gal)", "data": [3.007, 2.967, 3.002, 3.088, 3.269, 2.773, 2.775, 2.939, 2.639, 2.678, 2.799, 2.866, 2.613, 2.472, 2.615, 2.494, 2.52, 2.517, 2.428, 2.374, 2.448, 2.428, 2.419, 2.507, 2.562, 2.506, 2.486, 2.435, 2.483, 2.485], "borderColor": "#3b82f6", "borderDash": [5, 5], "borderWidth": 2, "fill": false, "spanGaps": true, "tension": 0.2}]
                     },
                     options: {
                         responsive: true,
@@ -261,21 +261,21 @@
                 <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-2">
                     <span class="text-xs font-semibold text-rose-400">Strait of Hormuz Closure</span>
                     <h4 class="text-sm font-semibold text-white">Full Tanker Transit Blockade</h4>
-                    <p class="text-2xl font-bold text-rose-400">$2.988 <span class="text-xs font-normal text-rose-300">(+$0.500/gal)</span></p>
+                    <p class="text-2xl font-bold text-rose-400">$2.990 <span class="text-xs font-normal text-rose-300">(+$0.500/gal)</span></p>
                     <p class="text-xs text-slate-500">20.5M bpd petroleum flow halted</p>
                 </div>
 
                 <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-2">
                     <span class="text-xs font-semibold text-amber-400">Red Sea / Bab el-Mandeb</span>
                     <h4 class="text-sm font-semibold text-white">Houthi Drone/Missile Escalation</h4>
-                    <p class="text-2xl font-bold text-rose-400">$2.658 <span class="text-xs font-normal text-rose-300">(+$0.170/gal)</span></p>
+                    <p class="text-2xl font-bold text-rose-400">$2.660 <span class="text-xs font-normal text-rose-300">(+$0.170/gal)</span></p>
                     <p class="text-xs text-slate-500">+14 day Cape of Good Hope detour</p>
                 </div>
 
                 <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-2">
                     <span class="text-xs font-semibold text-emerald-400">Panama Canal Low Water</span>
                     <h4 class="text-sm font-semibold text-white">Gatun Lake Drought Transit Cuts</h4>
-                    <p class="text-2xl font-bold text-rose-400">$2.568 <span class="text-xs font-normal text-rose-300">(+$0.080/gal)</span></p>
+                    <p class="text-2xl font-bold text-rose-400">$2.570 <span class="text-xs font-normal text-rose-300">(+$0.080/gal)</span></p>
                     <p class="text-xs text-slate-500">US Gulf to West Coast arbitrage restricted</p>
                 </div>
             </div>
@@ -292,7 +292,7 @@
         </div>
         <div>
             <h4 class="text-lg sm:text-xl font-extrabold text-white tracking-tight">National Wholesale RBOB Futures: 5-Day Outlook -$0.005/gal (-0.2%)</h4>
-            <p class="text-sm text-slate-300 leading-relaxed mt-2">Front-month National Wholesale NYMEX RBOB Gasoline futures ($2.488/gal) trade in a balanced backwardation (prompt premium) regime. U.S. refinery utilization and finished gasoline commercial inventories remain in equilibrium against WTI crude oil ($75.00/bbl). Multi-scale quantitative modeling (ElasticNet + Shock Memory Fusion) projects stable wholesale prices over the 5-day horizon.</p>
+            <p class="text-sm text-slate-300 leading-relaxed mt-2">Front-month National Wholesale NYMEX RBOB Gasoline futures ($2.490/gal) trade in a balanced backwardation (prompt premium) regime. U.S. refinery utilization and finished gasoline commercial inventories remain in equilibrium against WTI crude oil ($75.00/bbl). Multi-scale quantitative modeling (ElasticNet + Shock Memory Fusion) projects stable wholesale prices over the 5-day horizon.</p>
         </div>
         
         <div class="mt-4 pt-3 border-t border-slate-800">

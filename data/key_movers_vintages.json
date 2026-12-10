@@ -84,18 +84,6 @@
     "valid_date": "2026-03-18"
   },
   {
-    "date": "2026-03-18",
-    "entity": "Jerome_Powell",
-    "person": "Jerome Powell",
-    "headline": "Jerome Powell Says He\u2019s Sticking Around - Bloomberg",
-    "impact_category": "Jerome_Powell_Statement",
-    "category": "Jerome_Powell_Statement",
-    "source": "Key Movers Live RSS (Jerome_Powell)",
-    "market_reaction_pct": 0.0,
-    "as_of": "2026-12-10 07:26:20",
-    "valid_date": "2026-03-18"
-  },
-  {
     "date": "2026-12-07",
     "entity": "US_Energy_Secretary_DOE",
     "person": "US Energy Secretary DOE",
@@ -106,5 +94,17 @@
     "market_reaction_pct": 0.0,
     "as_of": "2026-12-10 07:26:20",
     "valid_date": "2026-12-07"
+  },
+  {
+    "date": "2026-03-18",
+    "entity": "Jerome_Powell",
+    "person": "Jerome Powell",
+    "headline": "Jerome Powell Says He\u2019s Sticking Around - Bloomberg",
+    "impact_category": "Jerome_Powell_Statement",
+    "category": "Jerome_Powell_Statement",
+    "source": "Key Movers Live RSS (Jerome_Powell)",
+    "market_reaction_pct": 0.0,
+    "as_of": "2026-12-10 10:40:21",
+    "valid_date": "2026-03-18"
   }
 ]
