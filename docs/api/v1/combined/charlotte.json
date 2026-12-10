@@ -1,6 +1,6 @@
 {
   "status": "success",
-  "timestamp": "2026-12-09T17:49:02.054545",
+  "timestamp": "2026-12-10T10:47:52.292033",
   "locale": {
     "code": "charlotte",
     "region_id": "Charlotte_NC",
@@ -18,7 +18,7 @@
       "served_granularity": "METRO",
       "is_fallback_granularity": false,
       "cache_status": "HIT_FRESH",
-      "timestamp": "2026-12-09T17:48:35Z"
+      "timestamp": "2026-12-10T10:47:38Z"
     },
     "cache_hit": false,
     "cache_age_seconds": 0.0,
@@ -27,24 +27,24 @@
   "forecast": {
     "model_version": "v1.6 Ipatieff",
     "forecast_horizon_days": 5,
-    "target_date": "2026-12-15",
+    "target_date": "2026-12-16",
     "current_base_price": 3.192,
-    "predicted_price_per_gal": 3.187,
-    "expected_change_dollars": -0.005,
-    "expected_change_percent": -0.16,
+    "predicted_price_per_gal": 3.186,
+    "expected_change_dollars": -0.006,
+    "expected_change_percent": -0.19,
     "projected_direction": "DOWN",
-    "prediction_lower_95ci": 2.696,
-    "prediction_upper_95ci": 3.678,
+    "prediction_lower_95ci": 2.702,
+    "prediction_upper_95ci": 3.67,
     "calibration_method": "conformal",
-    "calibration_sample_size": 65,
-    "directional_hit_rate_historical": 0.6176,
-    "historical_mae_dollars": 0.224,
-    "evaluation_sample_size": 34,
+    "calibration_sample_size": 66,
+    "directional_hit_rate_historical": 0.6286,
+    "historical_mae_dollars": 0.2178,
+    "evaluation_sample_size": 35,
     "day_1_price": 3.191,
-    "day_2_price": 3.192,
-    "day_3_price": 3.19,
-    "day_4_price": 3.189,
-    "day_5_price": 3.187,
+    "day_2_price": 3.189,
+    "day_3_price": 3.188,
+    "day_4_price": 3.187,
+    "day_5_price": 3.186,
     "feature_attributions": {
       "regional_logistics": {
         "name": "Regional Logistics & Hub Delivery",
@@ -57,7 +57,7 @@
       "futures_commodity": {
         "name": "Futures & Commodity Benchmark",
         "category": "futures_commodity",
-        "delta_dollars": -0.001,
+        "delta_dollars": -0.002,
         "share_pct": 25.0,
         "direction": "DOWN",
         "description": "Softening NYMEX energy futures contract prices"
@@ -96,7 +96,7 @@
       }
     },
     "driver_breakdown": {
-      "summary_text": "Charlotte NC forecast $-0.005/gal (-0.16%): Driven primarily by Regional Logistics & Hub Delivery ($-0.002/gal), Futures & Commodity Benchmark ($-0.001/gal).",
+      "summary_text": "Charlotte NC forecast $-0.006/gal (-0.19%): Driven primarily by Regional Logistics & Hub Delivery ($-0.002/gal), Futures & Commodity Benchmark ($-0.002/gal).",
       "key_drivers": [
         {
           "category": "Regional Logistics & Hub Delivery",
@@ -109,8 +109,8 @@
         {
           "category": "Futures & Commodity Benchmark",
           "description": "Softening NYMEX energy futures contract prices",
-          "impact_dollars": -0.001,
-          "impact_pct": -0.03,
+          "impact_dollars": -0.002,
+          "impact_pct": -0.06,
           "share_pct": 25.0,
           "direction": "DOWN"
         },
@@ -161,8 +161,8 @@
     {
       "category": "Futures & Commodity Benchmark",
       "description": "Softening NYMEX energy futures contract prices",
-      "impact_dollars": -0.001,
-      "impact_pct": -0.03,
+      "impact_dollars": -0.002,
+      "impact_pct": -0.06,
       "share_pct": 25.0,
       "direction": "DOWN"
     },
@@ -200,7 +200,7 @@
     }
   ],
   "driver_breakdown": {
-    "summary_text": "Charlotte NC forecast $-0.005/gal (-0.16%): Driven primarily by Regional Logistics & Hub Delivery ($-0.002/gal), Futures & Commodity Benchmark ($-0.001/gal).",
+    "summary_text": "Charlotte NC forecast $-0.006/gal (-0.19%): Driven primarily by Regional Logistics & Hub Delivery ($-0.002/gal), Futures & Commodity Benchmark ($-0.002/gal).",
     "components": {
       "regional_logistics": {
         "name": "Regional Logistics & Hub Delivery",
@@ -213,7 +213,7 @@
       "futures_commodity": {
         "name": "Futures & Commodity Benchmark",
         "category": "futures_commodity",
-        "delta_dollars": -0.001,
+        "delta_dollars": -0.002,
         "share_pct": 25.0,
         "direction": "DOWN",
         "description": "Softening NYMEX energy futures contract prices"
