@@ -34,11 +34,11 @@
   },
   "tax_structure": {
     "title": "CARB Environmental Tax, Cap-and-Trade & LA County Sales Tax Burden",
-    "description": "California imposes $0.953/gal state environmental tax and regulatory fee burden ($0.596 excise + $0.234 Cap-and-Trade + $0.088 LCFS + $0.035 UST/fees), yielding $1.407/gal total statutory tax with Federal excise ($0.184/gal) and Los Angeles County/Metro district sales taxes.",
+    "description": "Historical FY 2024-25 California state-only tax and estimated CARB compliance subtotal of $0.953/gal ($0.596 statutory state excise + $0.234 est. Cap-and-Trade + $0.088 est. LCFS + $0.035 UST/fees), yielding $1.407/gal historical all-in with Federal excise ($0.184/gal) and LA County/Metro sales taxes (illustrative FY 2026-27 CEC all-in breakdown: $1.403/gal). Already embedded in observed retail pump prices.",
     "state_tax_per_gal": 0.953,
     "federal_tax_per_gal": 0.184,
     "total_tax_per_gal": 1.407,
-    "notes": "CARB Phase 3 CaRFG mandate + South Coast AQMD Rule 461 vapor recovery compliance"
+    "notes": "CARB Phase 3 CaRFG mandate + South Coast AQMD Rule 461 vapor recovery compliance; statutory taxes and market-priced compliance costs are already embedded in observed pump prices"
   },
   "infrastructure_delivery": {
     "title": "Los Angeles CARBOB Spot & Watson Station Rack Margin Dynamics",
