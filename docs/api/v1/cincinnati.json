@@ -1,6 +1,6 @@
 {
   "status": "success",
-  "timestamp": "2026-12-10T10:47:51.840988",
+  "timestamp": "2026-12-11T11:56:39.590114",
   "locale": {
     "code": "cincinnati",
     "region_id": "Cincinnati_OH",
@@ -18,7 +18,7 @@
       "served_granularity": "METRO",
       "is_fallback_granularity": false,
       "cache_status": "HIT_FRESH",
-      "timestamp": "2026-12-10T10:47:37Z"
+      "timestamp": "2026-12-11T11:56:25Z"
     },
     "cache_hit": false,
     "cache_age_seconds": 0.0,
@@ -27,29 +27,29 @@
   "forecast": {
     "model_version": "v1.6 Ipatieff",
     "forecast_horizon_days": 5,
-    "target_date": "2026-12-16",
+    "target_date": "2026-12-17",
     "current_base_price": 2.858,
-    "predicted_price_per_gal": 3.002,
-    "expected_change_dollars": 0.144,
-    "expected_change_percent": 5.04,
+    "predicted_price_per_gal": 2.999,
+    "expected_change_dollars": 0.141,
+    "expected_change_percent": 4.93,
     "projected_direction": "UP",
     "prediction_lower_95ci": 2.574,
-    "prediction_upper_95ci": 3.43,
+    "prediction_upper_95ci": 3.424,
     "calibration_method": "conformal",
-    "calibration_sample_size": 66,
-    "directional_hit_rate_historical": 0.5429,
-    "historical_mae_dollars": 0.1891,
-    "evaluation_sample_size": 35,
-    "day_1_price": 2.887,
-    "day_2_price": 2.931,
-    "day_3_price": 2.96,
-    "day_4_price": 2.983,
-    "day_5_price": 3.002,
+    "calibration_sample_size": 70,
+    "directional_hit_rate_historical": 0.4872,
+    "historical_mae_dollars": 0.1904,
+    "evaluation_sample_size": 39,
+    "day_1_price": 2.886,
+    "day_2_price": 2.93,
+    "day_3_price": 2.958,
+    "day_4_price": 2.98,
+    "day_5_price": 2.999,
     "feature_attributions": {
       "regional_logistics": {
         "name": "Regional Logistics & Hub Delivery",
         "category": "regional_logistics",
-        "delta_dollars": 0.05,
+        "delta_dollars": 0.049,
         "share_pct": 35.0,
         "direction": "UP",
         "description": "Delivery hub rack margin expansion & pipeline/barge throughput constraints"
@@ -57,7 +57,7 @@
       "refining_crack_margin": {
         "name": "Refining Yield & Crack Spread",
         "category": "refining_crack_margin",
-        "delta_dollars": 0.036,
+        "delta_dollars": 0.035,
         "share_pct": 25.0,
         "direction": "UP",
         "description": "3-2-1 refining crack margin expansion & regional plant utilization tightness"
@@ -65,7 +65,7 @@
       "futures_commodity": {
         "name": "Futures & Commodity Benchmark",
         "category": "futures_commodity",
-        "delta_dollars": 0.029,
+        "delta_dollars": 0.028,
         "share_pct": 20.0,
         "direction": "UP",
         "description": "NYMEX RBOB futures momentum and Cushing WTI crude benchmark gains"
@@ -96,29 +96,29 @@
       }
     },
     "driver_breakdown": {
-      "summary_text": "Cincinnati OH forecast +$0.144/gal (+5.04%): Driven primarily by Regional Logistics & Hub Delivery (+$0.050/gal), Refining Yield & Crack Spread (+$0.036/gal).",
+      "summary_text": "Cincinnati OH forecast +$0.141/gal (+4.93%): Driven primarily by Regional Logistics & Hub Delivery (+$0.049/gal), Refining Yield & Crack Spread (+$0.035/gal).",
       "key_drivers": [
         {
           "category": "Regional Logistics & Hub Delivery",
           "description": "Delivery hub rack margin expansion & pipeline/barge throughput constraints",
-          "impact_dollars": 0.05,
-          "impact_pct": 1.75,
+          "impact_dollars": 0.049,
+          "impact_pct": 1.71,
           "share_pct": 35.0,
           "direction": "UP"
         },
         {
           "category": "Refining Yield & Crack Spread",
           "description": "3-2-1 refining crack margin expansion & regional plant utilization tightness",
-          "impact_dollars": 0.036,
-          "impact_pct": 1.26,
+          "impact_dollars": 0.035,
+          "impact_pct": 1.22,
           "share_pct": 25.0,
           "direction": "UP"
         },
         {
           "category": "Futures & Commodity Benchmark",
           "description": "NYMEX RBOB futures momentum and Cushing WTI crude benchmark gains",
-          "impact_dollars": 0.029,
-          "impact_pct": 1.01,
+          "impact_dollars": 0.028,
+          "impact_pct": 0.98,
           "share_pct": 20.0,
           "direction": "UP"
         },
@@ -153,24 +153,24 @@
     {
       "category": "Regional Logistics & Hub Delivery",
       "description": "Delivery hub rack margin expansion & pipeline/barge throughput constraints",
-      "impact_dollars": 0.05,
-      "impact_pct": 1.75,
+      "impact_dollars": 0.049,
+      "impact_pct": 1.71,
       "share_pct": 35.0,
       "direction": "UP"
     },
     {
       "category": "Refining Yield & Crack Spread",
       "description": "3-2-1 refining crack margin expansion & regional plant utilization tightness",
-      "impact_dollars": 0.036,
-      "impact_pct": 1.26,
+      "impact_dollars": 0.035,
+      "impact_pct": 1.22,
       "share_pct": 25.0,
       "direction": "UP"
     },
     {
       "category": "Futures & Commodity Benchmark",
       "description": "NYMEX RBOB futures momentum and Cushing WTI crude benchmark gains",
-      "impact_dollars": 0.029,
-      "impact_pct": 1.01,
+      "impact_dollars": 0.028,
+      "impact_pct": 0.98,
       "share_pct": 20.0,
       "direction": "UP"
     },
@@ -200,12 +200,12 @@
     }
   ],
   "driver_breakdown": {
-    "summary_text": "Cincinnati OH forecast +$0.144/gal (+5.04%): Driven primarily by Regional Logistics & Hub Delivery (+$0.050/gal), Refining Yield & Crack Spread (+$0.036/gal).",
+    "summary_text": "Cincinnati OH forecast +$0.141/gal (+4.93%): Driven primarily by Regional Logistics & Hub Delivery (+$0.049/gal), Refining Yield & Crack Spread (+$0.035/gal).",
     "components": {
       "regional_logistics": {
         "name": "Regional Logistics & Hub Delivery",
         "category": "regional_logistics",
-        "delta_dollars": 0.05,
+        "delta_dollars": 0.049,
         "share_pct": 35.0,
         "direction": "UP",
         "description": "Delivery hub rack margin expansion & pipeline/barge throughput constraints"
@@ -213,7 +213,7 @@
       "refining_crack_margin": {
         "name": "Refining Yield & Crack Spread",
         "category": "refining_crack_margin",
-        "delta_dollars": 0.036,
+        "delta_dollars": 0.035,
         "share_pct": 25.0,
         "direction": "UP",
         "description": "3-2-1 refining crack margin expansion & regional plant utilization tightness"
@@ -221,7 +221,7 @@
       "futures_commodity": {
         "name": "Futures & Commodity Benchmark",
         "category": "futures_commodity",
-        "delta_dollars": 0.029,
+        "delta_dollars": 0.028,
         "share_pct": 20.0,
         "direction": "UP",
         "description": "NYMEX RBOB futures momentum and Cushing WTI crude benchmark gains"

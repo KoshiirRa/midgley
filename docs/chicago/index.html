@@ -6,8 +6,8 @@
     <!-- Open Graph / Discord Social Embed Metadata -->
     <meta property="og:site_name" content="Midgley Gas Price Prediction AI">
     <meta property="og:type" content="website">
-    <meta property="og:title" content="Greater Chicago IL/IN Retail Gas Forecast ($3.758 → $3.773 | +0.40%) - Midgley AI">
-    <meta property="og:description" content="5-day retail gas price forecast for Greater Chicago IL/IN metro. Baseline $3.758/gal, projected target $3.773/gal. BP Whiting 435 kbpd & CITGO Lemont refinery model.">
+    <meta property="og:title" content="Greater Chicago IL/IN Retail Gas Forecast ($3.758 → $3.771 | +0.35%) - Midgley AI">
+    <meta property="og:description" content="5-day retail gas price forecast for Greater Chicago IL/IN metro. Baseline $3.758/gal, projected target $3.771/gal. BP Whiting 435 kbpd & CITGO Lemont refinery model.">
     <meta property="og:url" content="https://midgley.starfleetengineers.com/chicago/index.html">
     <meta property="og:image" content="https://midgley.starfleetengineers.com/assets/embeds/chicago.png">
     <meta property="og:image:width" content="1200">
@@ -16,8 +16,8 @@
 
     <!-- Twitter Card Metadata -->
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Greater Chicago IL/IN Retail Gas Forecast ($3.758 → $3.773 | +0.40%) - Midgley AI">
-    <meta name="twitter:description" content="5-day retail gas price forecast for Greater Chicago IL/IN metro. Baseline $3.758/gal, projected target $3.773/gal. BP Whiting 435 kbpd & CITGO Lemont refinery model.">
+    <meta name="twitter:title" content="Greater Chicago IL/IN Retail Gas Forecast ($3.758 → $3.771 | +0.35%) - Midgley AI">
+    <meta name="twitter:description" content="5-day retail gas price forecast for Greater Chicago IL/IN metro. Baseline $3.758/gal, projected target $3.771/gal. BP Whiting 435 kbpd & CITGO Lemont refinery model.">
     <meta name="twitter:image" content="https://midgley.starfleetengineers.com/assets/embeds/chicago.png">
 
     <!-- Discord Theme Accent Color -->
@@ -194,17 +194,17 @@
             </div>
             <div class="space-y-1">
                 <span class="text-xs text-slate-400">5-Day Projected Forecast</span>
-                <p class="text-3xl font-extrabold text-sky-400">$3.773<span class="text-xs text-slate-400 font-normal">/gal</span></p>
-                <p class="text-xs text-rose-300 font-semibold">+0.4% Projected Trend</p>
+                <p class="text-3xl font-extrabold text-sky-400">$3.771<span class="text-xs text-slate-400 font-normal">/gal</span></p>
+                <p class="text-xs text-rose-300 font-semibold">+0.3% Projected Trend</p>
             </div>
             <div class="space-y-1">
                 <span class="text-xs text-slate-400">Out-of-Time Error (MAE)</span>
-                <p class="text-3xl font-extrabold text-emerald-400">$0.1167<span class="text-xs text-slate-400 font-normal">/gal</span></p>
-                <p class="text-xs text-slate-500">MAPE: 2.65% | RMSE: $0.1379</p>
+                <p class="text-3xl font-extrabold text-emerald-400">$0.1153<span class="text-xs text-slate-400 font-normal">/gal</span></p>
+                <p class="text-xs text-slate-500">MAPE: 2.63% | RMSE: $0.1364</p>
             </div>
             <div class="space-y-1">
                 <span class="text-xs text-slate-400">Directional Accuracy</span>
-                <p class="text-3xl font-extrabold text-emerald-400">36.22%</p>
+                <p class="text-3xl font-extrabold text-emerald-400">35.40%</p>
                 <p class="text-xs text-slate-500">Out-of-Time Test Hit Rate</p>
             </div>
         </div>
@@ -226,13 +226,13 @@
             window.addEventListener('DOMContentLoaded', () => {
                 const canvasEl = document.getElementById('chicagoChart');
                 if (!canvasEl || typeof Chart === 'undefined') return;
-                const chartLabels = ["2026-11-02", "2026-11-03", "2026-11-04", "2026-11-05", "2026-11-06", "2026-11-11", "2026-11-12", "2026-11-13", "2026-11-16", "2026-11-17", "2026-11-18", "2026-11-19", "2026-11-20", "2026-11-23", "2026-11-24", "2026-11-25", "2026-11-27", "2026-11-30", "2026-12-01", "2026-12-02", "2026-12-03", "2026-12-04", "2026-12-07", "2026-12-08", "2026-12-09", "2026-12-10", "2026-12-11", "2026-12-14", "2026-12-15", "2026-12-16"];
+                const chartLabels = ["2026-11-03", "2026-11-04", "2026-11-05", "2026-11-06", "2026-11-11", "2026-11-12", "2026-11-13", "2026-11-16", "2026-11-17", "2026-11-18", "2026-11-19", "2026-11-20", "2026-11-23", "2026-11-24", "2026-11-25", "2026-11-27", "2026-11-30", "2026-12-01", "2026-12-02", "2026-12-03", "2026-12-04", "2026-12-07", "2026-12-08", "2026-12-09", "2026-12-10", "2026-12-11", "2026-12-14", "2026-12-15", "2026-12-16", "2026-12-17"];
                 if (!chartLabels.length) return;
                 new Chart(canvasEl.getContext('2d'), {
                     type: 'line',
                     data: {
                         labels: chartLabels,
-                        datasets: [{"label": "Chicago IL Retail Actual ($/gal)", "data": [4.706, 4.706, 4.706, 4.706, 4.706, 4.461, 4.461, 4.461, 4.461, 4.193, 4.193, 4.193, 4.193, 4.193, 3.953, 3.953, 3.953, 3.953, 3.712, 3.712, 3.712, 3.712, 3.712, 3.692, 3.692, 3.692, null, null, null, null], "borderColor": "#0ea5e9", "backgroundColor": "rgba(14, 165, 233, 0.1)", "borderWidth": 2.5, "fill": true, "spanGaps": true, "tension": 0.2}, {"label": "5-Day Model Forecast ($/gal)", "data": [5.076, 5.024, 4.982, 4.949, 4.92, 4.776, 4.729, 4.486, 4.454, 4.496, 4.37, 4.317, 4.235, 4.105, 4.105, 4.085, 3.983, 3.89, 3.852, 3.858, 3.779, 3.68, 3.666, 3.778, 3.816, 3.795, 3.772, 3.76, 3.777, 3.774], "borderColor": "#3b82f6", "borderDash": [5, 5], "borderWidth": 2, "fill": false, "spanGaps": true, "tension": 0.2}]
+                        datasets: [{"label": "Chicago IL Retail Actual ($/gal)", "data": [4.706, 4.706, 4.706, 4.706, 4.461, 4.461, 4.461, 4.461, 4.193, 4.193, 4.193, 4.193, 4.193, 3.953, 3.953, 3.953, 3.953, 3.712, 3.712, 3.712, 3.712, 3.712, 3.692, 3.692, 3.692, 3.692, null, null, null, null], "borderColor": "#0ea5e9", "backgroundColor": "rgba(14, 165, 233, 0.1)", "borderWidth": 2.5, "fill": true, "spanGaps": true, "tension": 0.2}, {"label": "5-Day Model Forecast ($/gal)", "data": [5.024, 4.982, 4.949, 4.92, 4.776, 4.729, 4.486, 4.454, 4.496, 4.37, 4.317, 4.235, 4.105, 4.105, 4.085, 3.983, 3.89, 3.852, 3.858, 3.779, 3.68, 3.666, 3.778, 3.816, 3.795, 3.772, 3.76, 3.777, 3.774, 3.772], "borderColor": "#3b82f6", "borderDash": [5, 5], "borderWidth": 2, "fill": false, "spanGaps": true, "tension": 0.2}]
                     },
                     options: {
                         responsive: true,
@@ -259,13 +259,13 @@
             <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-blue-500/10 text-blue-400 border border-blue-500/20">Great Lakes Refining Tightness</span> <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-blue-500/10 text-blue-400 border border-blue-500/20">Chicago CBOB Rack Premium</span> <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-blue-500/10 text-blue-400 border border-blue-500/20">Multi-Tier Tax Load Exposure</span> 
         </div>
         <div>
-            <h4 class="text-lg sm:text-xl font-extrabold text-white tracking-tight">Chicagoland retail prices are projected to increase +$0.015/gal (+0.4%).</h4>
+            <h4 class="text-lg sm:text-xl font-extrabold text-white tracking-tight">Chicagoland retail prices are projected to increase +$0.013/gal (+0.3%).</h4>
             <p class="text-sm text-slate-300 leading-relaxed mt-2">Chicagoland retail pricing reflects localized refining and pipeline confluence across northern Illinois and Indiana (BP Whiting (435 kbpd) & CITGO Lemont (177 kbpd) Refining Complex). Wholesale Chicago CBOB rack premiums and summer RFG 7.4 psi volatility constraints amplify upward price pass-through, while the heavy statutory tax load (Illinois, Cook County, City of Chicago) compounds wholesale cost increases at local retail pumps.</p>
         </div>
         
         <div class="mt-4 pt-3 border-t border-slate-800">
             <h5 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Key Attribution Drivers</h5>
-            <div class="space-y-1"><div class="flex items-center justify-between text-xs py-1.5 border-b border-slate-800/80">  <span class="text-slate-300"><i class="fa-solid fa-angle-right text-cyan-400 mr-2"></i>BP Whiting & Lemont Great Lakes Refining Complex</span>  <span class="font-mono font-bold text-cyan-300">+$0.008/gal</span></div><div class="flex items-center justify-between text-xs py-1.5 border-b border-slate-800/80">  <span class="text-slate-300"><i class="fa-solid fa-angle-right text-cyan-400 mr-2"></i>Cook County / Northwest Indiana Tax Differential Arbitrage</span>  <span class="font-mono font-bold text-cyan-300">+$0.005/gal</span></div><div class="flex items-center justify-between text-xs py-1.5 border-b border-slate-800/80">  <span class="text-slate-300"><i class="fa-solid fa-angle-right text-cyan-400 mr-2"></i>Chicago CBOB Wholesale Spot Rack Basis</span>  <span class="font-mono font-bold text-cyan-300">+$0.002/gal</span></div></div>
+            <div class="space-y-1"><div class="flex items-center justify-between text-xs py-1.5 border-b border-slate-800/80">  <span class="text-slate-300"><i class="fa-solid fa-angle-right text-cyan-400 mr-2"></i>BP Whiting & Lemont Great Lakes Refining Complex</span>  <span class="font-mono font-bold text-cyan-300">+$0.006/gal</span></div><div class="flex items-center justify-between text-xs py-1.5 border-b border-slate-800/80">  <span class="text-slate-300"><i class="fa-solid fa-angle-right text-cyan-400 mr-2"></i>Cook County / Northwest Indiana Tax Differential Arbitrage</span>  <span class="font-mono font-bold text-cyan-300">+$0.004/gal</span></div><div class="flex items-center justify-between text-xs py-1.5 border-b border-slate-800/80">  <span class="text-slate-300"><i class="fa-solid fa-angle-right text-cyan-400 mr-2"></i>Chicago CBOB Wholesale Spot Rack Basis</span>  <span class="font-mono font-bold text-cyan-300">+$0.003/gal</span></div></div>
         </div>
         
     </div>
@@ -281,7 +281,7 @@
                 </span>
             </div>
             <p class="text-xs text-slate-300 bg-slate-950 p-3.5 rounded-xl border border-slate-800/90 leading-relaxed">
-                <strong class="text-blue-400 font-semibold">Executive Model Attribution Summary:</strong> Chicago IL forecast +$0.015/gal (+0.40%): Driven primarily by Tax & Regulatory Overhead (+$0.004/gal), Refining Yield & Crack Spread (+$0.004/gal).
+                <strong class="text-blue-400 font-semibold">Executive Model Attribution Summary:</strong> Chicago IL forecast +$0.013/gal (+0.35%): Driven primarily by Tax & Regulatory Overhead (+$0.004/gal), Refining Yield & Crack Spread (+$0.003/gal).
             </p>
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5 pt-1">
                 
@@ -299,7 +299,7 @@
                 <div class="p-3.5 rounded-xl bg-slate-950 border border-emerald-500/30 flex flex-col justify-between space-y-2">
                     <div class="flex items-center justify-between gap-2">
                         <span class="font-semibold text-slate-200 text-xs">Refining Yield & Crack Spread</span>
-                        <span class="px-2 py-0.5 rounded text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">+$0.004/gal</span>
+                        <span class="px-2 py-0.5 rounded text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">+$0.003/gal</span>
                     </div>
                     <p class="text-slate-400 text-xs leading-snug">3-2-1 refining crack margin expansion & regional plant utilization tightness</p>
                     <div class="flex items-center justify-between pt-1 border-t border-slate-800/80 text-[11px] text-slate-500">
@@ -340,12 +340,12 @@
                         <span class="font-mono text-slate-300">5.0%</span>
                     </div>
                 </div>
-                <div class="p-3.5 rounded-xl bg-slate-950 border border-emerald-500/30 flex flex-col justify-between space-y-2">
+                <div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800 flex flex-col justify-between space-y-2">
                     <div class="flex items-center justify-between gap-2">
                         <span class="font-semibold text-slate-200 text-xs">Weather & Environmental Signals</span>
-                        <span class="px-2 py-0.5 rounded text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">+$0.001/gal</span>
+                        <span class="px-2 py-0.5 rounded text-xs font-bold bg-slate-500/20 text-slate-400 border border-slate-500/30">$0.000/gal</span>
                     </div>
-                    <p class="text-slate-400 text-xs leading-snug">NOAA severe weather risks, convective alerts & freeze warnings</p>
+                    <p class="text-slate-400 text-xs leading-snug">Neutral weather impact</p>
                     <div class="flex items-center justify-between pt-1 border-t border-slate-800/80 text-[11px] text-slate-500">
                         <span>Model Share Weight</span>
                         <span class="font-mono text-slate-300">5.0%</span>

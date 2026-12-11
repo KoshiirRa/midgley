@@ -1,6 +1,6 @@
 {
   "status": "success",
-  "timestamp": "2026-12-10T10:47:51.506173",
+  "timestamp": "2026-12-11T11:56:39.172509",
   "locale": {
     "code": "newark",
     "region_id": "Newark_DE",
@@ -18,7 +18,7 @@
       "served_granularity": "METRO",
       "is_fallback_granularity": false,
       "cache_status": "HIT_FRESH",
-      "timestamp": "2026-12-10T10:47:37Z"
+      "timestamp": "2026-12-11T11:56:25Z"
     },
     "cache_hit": false,
     "cache_age_seconds": 0.0,
@@ -27,19 +27,19 @@
   "forecast": {
     "model_version": "v1.6 Ipatieff",
     "forecast_horizon_days": 5,
-    "target_date": "2026-12-16",
+    "target_date": "2026-12-17",
     "current_base_price": 3.44,
     "predicted_price_per_gal": 3.402,
     "expected_change_dollars": -0.038,
     "expected_change_percent": -1.1,
     "projected_direction": "DOWN",
-    "prediction_lower_95ci": 2.923,
-    "prediction_upper_95ci": 3.881,
+    "prediction_lower_95ci": 2.908,
+    "prediction_upper_95ci": 3.896,
     "calibration_method": "conformal",
-    "calibration_sample_size": 66,
-    "directional_hit_rate_historical": 0.5429,
-    "historical_mae_dollars": 0.217,
-    "evaluation_sample_size": 35,
+    "calibration_sample_size": 70,
+    "directional_hit_rate_historical": 0.4872,
+    "historical_mae_dollars": 0.2267,
+    "evaluation_sample_size": 39,
     "day_1_price": 3.432,
     "day_2_price": 3.423,
     "day_3_price": 3.416,
