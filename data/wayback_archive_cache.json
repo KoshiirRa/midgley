@@ -9929,13 +9929,13 @@
     "error": "The read operation timed out"
   },
   "https://news.google.com/rss/articles/CBMiogFBVV95cUxPZFFXR09yZWZFb0g0RTUycGVURG83NHFKR2xGZm96U2lzT000cnRTMmplcnIxd2h5QXU5cEtwdUpreWg1NlZpWXg4TnBDWEs1UjgzT3VIeXNZMnljUTdkR0Z1djZtMTFaODBVOWJIZ1hsZVUxREx5TkVIcmtQLWFOTnJtbGZFVzZUWUQ0SFNCV3prNl9odjlBQ2pJQk14N1BhZ2c?oc=5": {
-    "timestamp": "2026-12-09T17:47:48.976189+00:00",
+    "timestamp": "2026-12-11T17:51:49.847067+00:00",
     "status": "FALLBACK_PENDING",
     "url": "https://news.google.com/rss/articles/CBMiogFBVV95cUxPZFFXR09yZWZFb0g0RTUycGVURG83NHFKR2xGZm96U2lzT000cnRTMmplcnIxd2h5QXU5cEtwdUpreWg1NlZpWXg4TnBDWEs1UjgzT3VIeXNZMnljUTdkR0Z1djZtMTFaODBVOWJIZ1hsZVUxREx5TkVIcmtQLWFOTnJtbGZFVzZUWUQ0SFNCV3prNl9odjlBQ2pJQk14N1BhZ2c?oc=5",
     "canonical_url": "https://news.google.com/rss/articles/CBMiogFBVV95cUxPZFFXR09yZWZFb0g0RTUycGVURG83NHFKR2xGZm96U2lzT000cnRTMmplcnIxd2h5QXU5cEtwdUpreWg1NlZpWXg4TnBDWEs1UjgzT3VIeXNZMnljUTdkR0Z1djZtMTFaODBVOWJIZ1hsZVUxREx5TkVIcmtQLWFOTnJtbGZFVzZUWUQ0SFNCV3prNl9odjlBQ2pJQk14N1BhZ2c?oc=5",
     "headline": "US, Canada Trade Negotiators Meet After Trump Sets New Tariff Deadline - EnergyNow.com",
     "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMiogFBVV95cUxPZFFXR09yZWZFb0g0RTUycGVURG83NHFKR2xGZm96U2lzT000cnRTMmplcnIxd2h5QXU5cEtwdUpreWg1NlZpWXg4TnBDWEs1UjgzT3VIeXNZMnljUTdkR0Z1djZtMTFaODBVOWJIZ1hsZVUxREx5TkVIcmtQLWFOTnJtbGZFVzZUWUQ0SFNCV3prNl9odjlBQ2pJQk14N1BhZ2c?oc=5",
-    "error": "<urlopen error timed out>"
+    "error": "The read operation timed out"
   },
   "https://news.google.com/rss/articles/CBMikgFBVV95cUxQVlpXcDJZWW1NUWpzbFVjTy1ucV9OejVmLXFwR1FOSXZjUnA1TmpJVTRXN3AyakJ6aUxQOWR2M0JMYzc1bzItMGFBQ2RucDFWSE9YZXYtMHJyaTVmOEdsek43N2RVSVc5MFpJWFlqdlJwOFc5aUVOVmRsODlMTkoxNGFwbW5hWG5rTDZUcElkZWlxdw?oc=5": {
     "timestamp": "2026-10-02T07:45:18.868918",
@@ -29300,6 +29300,34 @@
     "canonical_url": "https://news.google.com/rss/articles/CBMiV0FVX3lxTE1Ub0dDU1FRTGFrYmFwTkxyeW9tcWc4eXMtcEJaQWh2bGQ4RnY3NjVWWjdkNkE2WERGcFExeW5zRGRmZmI3NUhwZ1lUTWtZMklwZkJ1MWdMdw?oc=5",
     "headline": "WEEKLY FUEL REPORT - KBOE 104.9 FM",
     "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMiV0FVX3lxTE1Ub0dDU1FRTGFrYmFwTkxyeW9tcWc4eXMtcEJaQWh2bGQ4RnY3NjVWWjdkNkE2WERGcFExeW5zRGRmZmI3NUhwZ1lUTWtZMklwZkJ1MWdMdw?oc=5",
+    "error": "HTTP Error 429: TOO MANY REQUESTS"
+  },
+  "https://news.google.com/rss/articles/CBMisAFBVV95cUxORng2U1hoMzBweTBldXZ3aEpoX2wzWnU2Wl9GUTJJcnUwbi1PZEhmVk1LQUdieFB2QUlmQ3FtSk9iaEtwaE9rY0NBckljZmd3MUx6V3FBYjUwSG00N0hsQ3lQM3cwWWNtUWplWUgxdmozQzcyaHdjZWpZY2FCNFRIaWJyWmVSRUVkaG03YlRhMTNtTVJOWUR6dHJrWkpoQU42UklaNS1xcXowQ2pFTTFtSg?oc=5": {
+    "timestamp": "2026-12-11T17:51:34.963681+00:00",
+    "status": "FALLBACK_PENDING",
+    "url": "https://news.google.com/rss/articles/CBMisAFBVV95cUxORng2U1hoMzBweTBldXZ3aEpoX2wzWnU2Wl9GUTJJcnUwbi1PZEhmVk1LQUdieFB2QUlmQ3FtSk9iaEtwaE9rY0NBckljZmd3MUx6V3FBYjUwSG00N0hsQ3lQM3cwWWNtUWplWUgxdmozQzcyaHdjZWpZY2FCNFRIaWJyWmVSRUVkaG03YlRhMTNtTVJOWUR6dHJrWkpoQU42UklaNS1xcXowQ2pFTTFtSg?oc=5",
+    "canonical_url": "https://news.google.com/rss/articles/CBMisAFBVV95cUxORng2U1hoMzBweTBldXZ3aEpoX2wzWnU2Wl9GUTJJcnUwbi1PZEhmVk1LQUdieFB2QUlmQ3FtSk9iaEtwaE9rY0NBckljZmd3MUx6V3FBYjUwSG00N0hsQ3lQM3cwWWNtUWplWUgxdmozQzcyaHdjZWpZY2FCNFRIaWJyWmVSRUVkaG03YlRhMTNtTVJOWUR6dHJrWkpoQU42UklaNS1xcXowQ2pFTTFtSg?oc=5",
+    "headline": "Delta Air Lines climbs 8% as airline peers rally amid recent slide (DAL:NYSE) - Seeking Alpha",
+    "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMisAFBVV95cUxORng2U1hoMzBweTBldXZ3aEpoX2wzWnU2Wl9GUTJJcnUwbi1PZEhmVk1LQUdieFB2QUlmQ3FtSk9iaEtwaE9rY0NBckljZmd3MUx6V3FBYjUwSG00N0hsQ3lQM3cwWWNtUWplWUgxdmozQzcyaHdjZWpZY2FCNFRIaWJyWmVSRUVkaG03YlRhMTNtTVJOWUR6dHJrWkpoQU42UklaNS1xcXowQ2pFTTFtSg?oc=5",
+    "error": "The read operation timed out"
+  },
+  "https://news.google.com/rss/articles/CBMicEFVX3lxTE11N2ZYZUVUN2ozVzFURllSWWlDSkJ2YS1HVHV6T3YwQm1scVlIWXF3WmE4R3ZGXzlpdDFfSkpuUXNmTi02eEZfeVJUUHBobWNNMk1vVjlydllDZ21ZTTBYaXhiSXZsd1B3Z3E2MUFpc08?oc=5": {
+    "timestamp": "2026-12-11T17:51:57.496373+00:00",
+    "status": "FALLBACK_PENDING",
+    "url": "https://news.google.com/rss/articles/CBMicEFVX3lxTE11N2ZYZUVUN2ozVzFURllSWWlDSkJ2YS1HVHV6T3YwQm1scVlIWXF3WmE4R3ZGXzlpdDFfSkpuUXNmTi02eEZfeVJUUHBobWNNMk1vVjlydllDZ21ZTTBYaXhiSXZsd1B3Z3E2MUFpc08?oc=5",
+    "canonical_url": "https://news.google.com/rss/articles/CBMicEFVX3lxTE11N2ZYZUVUN2ozVzFURllSWWlDSkJ2YS1HVHV6T3YwQm1scVlIWXF3WmE4R3ZGXzlpdDFfSkpuUXNmTi02eEZfeVJUUHBobWNNMk1vVjlydllDZ21ZTTBYaXhiSXZsd1B3Z3E2MUFpc08?oc=5",
+    "headline": "Costco earnings: tariff refunds fund price cuts but are nearly gone - Quartz",
+    "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMicEFVX3lxTE11N2ZYZUVUN2ozVzFURllSWWlDSkJ2YS1HVHV6T3YwQm1scVlIWXF3WmE4R3ZGXzlpdDFfSkpuUXNmTi02eEZfeVJUUHBobWNNMk1vVjlydllDZ21ZTTBYaXhiSXZsd1B3Z3E2MUFpc08?oc=5",
+    "error": "The read operation timed out"
+  },
+  "https://news.google.com/rss/articles/CBMirgFBVV95cUxNbkZjN1RwNHhJWE1CbmREM29WWXh2RkxwYW15WXUyc2VJN196OXFmbjhha3RPMlNKbDB3ZlJQTFBCY19DUHZweXBrRkhMeWx0SzhaWm1weHZsbVhpa1I1RlYwMGY3dGROcWdTVG1wMFRTR2tjQW1TZFlzRXBkR1NaMFVkSlR2MUZFSWxQNld4czlDYUpxT2hSVTNCTlI0RVN0WGtiVEE1alczbkJXaGc?oc=5": {
+    "timestamp": "2026-12-11T17:51:59.084494+00:00",
+    "status": "FALLBACK_PENDING",
+    "http_status": 429,
+    "url": "https://news.google.com/rss/articles/CBMirgFBVV95cUxNbkZjN1RwNHhJWE1CbmREM29WWXh2RkxwYW15WXUyc2VJN196OXFmbjhha3RPMlNKbDB3ZlJQTFBCY19DUHZweXBrRkhMeWx0SzhaWm1weHZsbVhpa1I1RlYwMGY3dGROcWdTVG1wMFRTR2tjQW1TZFlzRXBkR1NaMFVkSlR2MUZFSWxQNld4czlDYUpxT2hSVTNCTlI0RVN0WGtiVEE1alczbkJXaGc?oc=5",
+    "canonical_url": "https://news.google.com/rss/articles/CBMirgFBVV95cUxNbkZjN1RwNHhJWE1CbmREM29WWXh2RkxwYW15WXUyc2VJN196OXFmbjhha3RPMlNKbDB3ZlJQTFBCY19DUHZweXBrRkhMeWx0SzhaWm1weHZsbVhpa1I1RlYwMGY3dGROcWdTVG1wMFRTR2tjQW1TZFlzRXBkR1NaMFVkSlR2MUZFSWxQNld4czlDYUpxT2hSVTNCTlI0RVN0WGtiVEE1alczbkJXaGc?oc=5",
+    "headline": "Costco Profit Tops Wall Street Estimates on Tariff Refunds - Bloomberg",
+    "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMirgFBVV95cUxNbkZjN1RwNHhJWE1CbmREM29WWXh2RkxwYW15WXUyc2VJN196OXFmbjhha3RPMlNKbDB3ZlJQTFBCY19DUHZweXBrRkhMeWx0SzhaWm1weHZsbVhpa1I1RlYwMGY3dGROcWdTVG1wMFRTR2tjQW1TZFlzRXBkR1NaMFVkSlR2MUZFSWxQNld4czlDYUpxT2hSVTNCTlI0RVN0WGtiVEE1alczbkJXaGc?oc=5",
     "error": "HTTP Error 429: TOO MANY REQUESTS"
   }
 }
