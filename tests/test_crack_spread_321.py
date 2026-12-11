@@ -62,5 +62,37 @@ class TestCrackSpread321(unittest.TestCase):
         self.assertFalse(df_feat['crack_spread_321'].isnull().any())
         self.assertFalse(df_feat['crack_spread_321_delta_5d'].isnull().any())
 
+    def test_crack_spread_321_unit_regression_250_300_84(self):
+        """
+        Regression check for 3-2-1 crack spread units across all calculation paths:
+        G = $2.50/gal, D = $3.00/gal, C = $84.00/bbl
+        -> Crack_321 ($/bbl) = (42 * (2*2.50 + 3.00) - 3*84.00) / 3 = $28.00/bbl
+        -> Crack_321 ($/gal) = (2*2.50 + 3.00 - 3*(84.00/42)) / 3 = 2/3 ~= $0.666667/gal
+        """
+        from src.feature_engineering import compute_physical_cash_crack_321
+        from src.diesel_regional import compute_321_refining_crack_spread
+
+        dates = pd.date_range('2026-01-01', periods=60, freq='B')
+        df_manual = pd.DataFrame({
+            'date': dates,
+            'gasoline_rbob': 2.50,
+            'heating_oil': 3.00,
+            'wti_crude': 84.00,
+        })
+        df_feat = create_feature_matrix(df_manual, forecast_horizon=5)
+
+        expected_bbl = 28.0
+        expected_gal = 28.0 / 42.0  # 0.6666666...
+
+        np.testing.assert_almost_equal(df_feat['crack_spread_321'].iloc[0], expected_bbl, decimal=6)
+        np.testing.assert_almost_equal(df_feat['crack_spread_321_gal'].iloc[0], expected_gal, decimal=6)
+        np.testing.assert_almost_equal(
+            df_feat['crack_spread_321_gal'].iloc[0],
+            df_feat['crack_spread_321'].iloc[0] / 42.0,
+            decimal=6,
+        )
+        self.assertAlmostEqual(compute_physical_cash_crack_321(2.50, 3.00, 84.00), expected_bbl, places=2)
+        self.assertAlmostEqual(compute_321_refining_crack_spread(2.50, 3.00, 84.00), round(expected_gal, 4), places=4)
+
 if __name__ == '__main__':
     unittest.main()

@@ -34,11 +34,11 @@
   },
   "tax_structure": {
     "title": "CARB Regulatory Tax & Bay Area Surcharges",
-    "description": "California statewide $0.953/gal state regulatory fee load plus county/city local sales tax variations across San Francisco, Santa Clara, Alameda, and Solano counties.",
+    "description": "Historical FY 2024-25 California statewide $0.953/gal state-only tax and estimated CARB compliance subtotal ($0.596 statutory state excise + $0.234 est. Cap-and-Trade + $0.088 est. LCFS + $0.035 UST/fees), plus Federal excise ($0.184/gal) and county/city local sales taxes (illustrative FY 2026-27 CEC all-in breakdown: $1.403/gal). Already embedded in observed retail pump prices.",
     "state_tax_per_gal": 0.953,
     "federal_tax_per_gal": 0.184,
     "total_tax_per_gal": 1.407,
-    "notes": "Includes 8.625% SF municipal sales tax and local transportation surcharges"
+    "notes": "Includes 8.625% SF municipal sales tax and local transportation surcharges; statutory taxes and market-priced compliance costs are already embedded in observed pump prices"
   },
   "infrastructure_delivery": {
     "title": "Transit Corridor & Geological Fault Infrastructure",

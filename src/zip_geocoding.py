@@ -500,7 +500,7 @@ HUB_BASELINE_TAXES: Dict[str, float] = {
     "port_st_lucie": 0.362,
     "chicago": 0.550,
     "houston": 0.200,
-    "los_angeles": 0.953,
+    "los_angeles": 0.634,
     "denver": 0.280,
     "new_york": 0.472,
     "oakland": 0.634,

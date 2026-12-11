@@ -1,8 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <!-- Cloudflare Web Analytics -->
-    <script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "1ae2ce4322b14229bad5f1c4bf222a01"}'></script>
+
     <!-- Open Graph / Discord Social Embed Metadata -->
     <meta property="og:site_name" content="Midgley Gas Price Prediction AI">
     <meta property="og:type" content="website">
@@ -85,7 +84,7 @@
                 </a>
                 <div>
                     <h1 class="text-2xl font-bold tracking-tight text-white flex items-center gap-2 flex-wrap">
-                        midgley <span class="text-xs px-2.5 py-0.5 rounded-full bg-orange-500/20 text-orange-400 border border-orange-500/30 font-normal">Release v0.8.7</span> <span class="text-xs px-2.5 py-0.5 rounded-full bg-blue-500/20 text-blue-400 border border-blue-500/30 font-normal">Model v1.6 Ipatieff</span> <span class="text-xs px-2.5 py-0.5 rounded-full bg-purple-500/20 text-purple-300 border border-purple-500/30 font-normal" title="MiroFish Multi-Agent Simulation Cohort Active"><i class="fa-solid fa-users-gear text-[10px] mr-1"></i>Multi-Agent Cohort: ON</span>
+                        midgley <span class="text-xs px-2.5 py-0.5 rounded-full bg-orange-500/20 text-orange-400 border border-orange-500/30 font-normal">Release v0.8.7</span> <span class="text-xs px-2.5 py-0.5 rounded-full bg-blue-500/20 text-blue-400 border border-blue-500/30 font-normal">Model v1.6 Ipatieff</span> <span class="text-xs px-2.5 py-0.5 rounded-full bg-slate-500/20 text-slate-400 border border-slate-500/30 font-normal" title="Standard Linear Scenario Engine Active"><i class="fa-solid fa-users-slash text-[10px] mr-1"></i>Multi-Agent Cohort: OFF</span>
                     </h1>
                     <p class="text-xs text-slate-400">LLM-Augmented Unleaded Gasoline, NOAA Weather & Alternative Physical Data Engine</p>
                 </div>
@@ -241,10 +240,10 @@
                 </div>
                 <h4 class="text-sm uppercase tracking-wider text-blue-400 font-bold pt-2">Equation 1.2: Industry Standard 3-2-1 Refining Crack Margin ($/bbl &amp; $/gal) (Issue #169)</h4>
                 <div class="text-center text-lg sm:text-xl font-mono py-4 bg-slate-950 rounded-xl border border-slate-800 text-blue-200">
-                    $$\text{Crack}_{321, t} = \frac{2 P_{\text{RBOB}, t} + P_{\text{ULSD}, t} - 3 \left( \frac{P_{\text{WTI}, t}}{42.0} \right)}{3.0}, \quad \text{Crack}_{321, t}^{\text{gal}} = \frac{\text{Crack}_{321, t}}{42.0}$$
+                    $$\text{Crack}_{321,\$/\text{bbl}, t} = \frac{42\left(2 P_{\text{RBOB}, t} + P_{\text{ULSD}, t}\right) - 3 P_{\text{WTI}, t}}{3}, \quad \text{Crack}_{321,\$/\text{gal}, t} = \frac{2 P_{\text{RBOB}, t} + P_{\text{ULSD}, t} - 3\left(\frac{P_{\text{WTI}, t}}{42}\right)}{3} = \frac{\text{Crack}_{321,\$/\text{bbl}, t}}{42}$$
                 </div>
                 <p class="text-xs text-slate-400">
-                    where \(P_{\text{RBOB}}\) is NYMEX RBOB Futures, \(P_{\text{WTI}}\) is West Texas Intermediate Crude, and \(P_{\text{ULSD}}\) is Heating Oil/Diesel. Rolling moving averages \(\text{MA}_K(t) = \frac{1}{K}\sum_{i=0}^{K-1} P_{t-i}\) across \(K \in \{7, 14, 30\}\) and technical momentum indicators (RSI-14, MACD line/signal, Bollinger %B, and ATR-14) capture autoregressive price trends.
+                    where \(P_{\text{RBOB}}\) (NYMEX RBOB Futures) and \(P_{\text{ULSD}}\) (NY Harbor Heating Oil/Diesel) are quoted in \(\$/\text{gal}\), and \(P_{\text{WTI}}\) (West Texas Intermediate Crude) is quoted in \(\$/\text{bbl}\) (\(42\text{ gal/bbl}\)). Numerical check: \(P_{\text{RBOB}} = \$2.50/\text{gal}\), \(P_{\text{ULSD}} = \$3.00/\text{gal}\), \(P_{\text{WTI}} = \$84.00/\text{bbl}\) yields \(\text{Crack}_{321,\$/\text{bbl}} = \$28.00/\text{bbl}\) and \(\text{Crack}_{321,\$/\text{gal}} \approx \$0.6667/\text{gal}\). Rolling moving averages \(\text{MA}_K(t) = \frac{1}{K}\sum_{i=0}^{K-1} P_{t-i}\) across \(K \in \{7, 14, 30\}\) and technical momentum indicators (RSI-14, MACD line/signal, Bollinger %B, and ATR-14) capture autoregressive price trends.
                 </p>
             </div>
         </section>
@@ -535,16 +534,16 @@
             </div>
 
             <p class="text-slate-300 leading-relaxed text-sm">
-                Rather than predicting non-stationary raw price levels, our model fits a standardized, z-score-clipped (\(|z| \le 3.5\)) <strong>zero-intercept RidgeCV return regressor</strong> across an extended regularization grid (\(\alpha \in [0.1, 10^6]\)) selected via MAE-aligned purged chronological cross-validation to predict \(h\)-day percentage price returns (\(\Delta\%\)), applied directly to today's live pump price (\(P_{\text{Live Base}}\)):
+                Rather than predicting non-stationary raw price levels, our wholesale estimator fits a training-only standardized, z-score-clipped (\(|z| \le 3.5\)) <strong>zero-intercept RidgeCV return regressor</strong> across an extended regularization grid (\(\alpha \in [0.1, 10^6]\)) selected via MAE-aligned purged chronological cross-validation to predict \(h\)-day wholesale RBOB percentage returns (\(\hat{r}_{t+h}\)), which are reconstructed multiplicatively from today's baseline price (\(P_t\)):
             </p>
 
             <div class="math-box p-6 rounded-r-2xl space-y-4">
-                <h4 class="text-sm uppercase tracking-wider text-blue-400 font-bold">Equation 10.1: Persistence-Centered Regularized Ridge Objective &amp; Calibration (Issues #397, #778, #848)</h4>
+                <h4 class="text-sm uppercase tracking-wider text-blue-400 font-bold">Equation 10.1: Persistence-Centered Regularized Ridge Objective &amp; Return Reconstruction (Issues #397, #778, #848)</h4>
                 <div class="text-center text-lg sm:text-xl font-mono py-4 bg-slate-950 rounded-xl border border-slate-800 text-blue-200">
-                    $$\min_{\boldsymbol{\beta}} \sum_{i=1}^{N} \left( y_i - \tilde{\mathbf{x}}_i^T \boldsymbol{\beta} \right)^2 + \alpha^* \|\boldsymbol{\beta}\|_2^2, \quad \tilde{\mathbf{x}}_i = \operatorname{clip}\!\left(\frac{\mathbf{x}_i - \boldsymbol{\mu}}{\boldsymbol{\sigma}}, -3.5, 3.5\right), \quad \hat{P}_{t+h} = P_{\text{Live Base}} \times (1 + \hat{y}_{t+h})$$
+                    $$\min_{\boldsymbol{\beta}} \sum_{i=1}^{N} \left( r_i - \tilde{\mathbf{x}}_i^T \boldsymbol{\beta} \right)^2 + \alpha^* \|\boldsymbol{\beta}\|_2^2, \quad \tilde{\mathbf{x}}_i = \operatorname{clip}\!\left(\frac{\mathbf{x}_i - \boldsymbol{\mu}_{\text{train}}}{\boldsymbol{\sigma}_{\text{train}}}, -3.5, 3.5\right), \quad \hat{r}_{t+h} = \operatorname{clip}\!\left(\tilde{\mathbf{x}}_t^T \boldsymbol{\beta}^*, -0.25, 0.25\right), \quad \hat{P}_{t+h}^{\text{raw}} = P_t (1 + \hat{r}_{t+h})$$
                 </div>
                 <p class="text-xs text-slate-400">
-                    where \(\alpha^* \in [0.1, 10^6]\) is selected by MAE-scored <code>PurgedGroupTimeSeriesSplit</code> CV and omitting the unpenalized intercept on return targets centers L2 shrinkage at exact naive persistence (\(\mathbb{E}[r_{t+h}] = 0\)) so stale historical drift cannot degrade out-of-time accuracy during regime reversals.
+                    where \(\boldsymbol{\mu}_{\text{train}}\) and \(\boldsymbol{\sigma}_{\text{train}}\) are fitted strictly on training data inside <code>StandardScaler</code> (never on test folds), \(\alpha^* \in [0.1, 10^6]\) is selected by MAE-scored <code>PurgedGroupTimeSeriesSplit</code> CV, and omitting the unpenalized intercept on return targets centers L2 shrinkage at exact naive persistence (\(\hat{r}_{t+h} = 0 \implies \hat{P}_{t+h}^{\text{raw}} = P_t\)) so stale historical drift cannot degrade out-of-time accuracy during regime reversals.
                 </p>
             </div>
 
@@ -567,21 +566,28 @@
             </div>
 
             <p class="text-slate-300 leading-relaxed text-sm">
-                California operates as an isolated refining island with zero interstate product pipelines crossing the Sierra Nevada. Retail prices in Los Angeles (\(\$4.890/\text{gal}\)), Oakland (\(\$5.550/\text{gal}\)), and the 9-County SF Bay Area (\(\$5.650/\text{gal}\)) embed a mandatory <strong>\(\$0.953/\text{gal}\) state tax &amp; regulatory burden</strong>:
+                California operates as an isolated refining island with zero interstate product pipelines crossing the Sierra Nevada. Observed retail pump prices in Los Angeles, Oakland, and the 9-County SF Bay Area <strong>already embed</strong> all federal and state fuel taxes as well as market-priced CARB environmental compliance pass-throughs. Because statutory taxes, price-dependent sales taxes, and market-priced carbon compliance costs differ in legal nature and update cadence, Midgley decomposes them explicitly and does <strong>not</strong> re-add baseline taxes on top of observed retail prices when forecasting:
             </p>
 
             <div class="math-box p-6 rounded-r-2xl space-y-4 border-l-amber-500">
-                <h4 class="text-sm uppercase tracking-wider text-amber-400 font-bold">Equation 11.1: Total Statutory CARB Tax &amp; Fee Accumulation</h4>
-                <div class="text-center text-lg sm:text-xl font-mono py-4 px-2 bg-slate-950 rounded-xl border border-slate-800 text-amber-200 overflow-x-auto">
+                <h4 class="text-sm uppercase tracking-wider text-amber-400 font-bold">Equation 11.1: California Pump Tax &amp; CARB Compliance Decomposition (Illustrative vs. Dynamic)</h4>
+                <div class="text-center text-base sm:text-lg font-mono py-4 px-2 bg-slate-950 rounded-xl border border-slate-800 text-amber-200 overflow-x-auto">
                     $$\begin{aligned}
-                    T_{\text{CARB}} &= \tau_{\text{Excise}} + \tau_{\text{CapTrade}} + \tau_{\text{LCFS}} + \tau_{\text{Local/UST}} + \tau_{\text{Federal}} \\[6pt]
-                    &= \$0.634 + \$0.250 + \$0.185 + \$0.150 + \$0.184 \\[6pt]
-                    &= \$0.953/\text{gal}
+                    T_{\text{CA, all-in}}^{\text{illustrative}} &= \underbrace{\tau_{\text{State Excise}} + \tau_{\text{Federal}}}_{\text{Statutory Excise Taxes}} + \underbrace{\tau_{\text{Sales/UST (est.)}}}_{\text{Est. Sales Tax \& UST}} + \underbrace{c_{\text{CapTrade}} + c_{\text{LCFS}}}_{\text{Est. CARB Compliance Pass-Through}} \\[6pt]
+                    &= (\$0.634 + \$0.184) + \$0.150 + (\$0.250 + \$0.185) = \$1.403/\text{gal}
                     \end{aligned}$$
                 </div>
-                <p class="text-xs text-slate-400">
-                    <strong>Refining Crack Spreads:</strong> \(\text{RichmondCrack}_t = P_{\text{Oakland Retail}, t} - \frac{P_{\text{Brent}, t}}{42.0}\), \(\text{ElSegundoCrack}_t = P_{\text{LA CARBOB}, t} - \frac{P_{\text{Brent}, t}}{42.0}\).<br>
-                    <strong>Physical Risk Shocks:</strong> El Segundo / Torrance FCC Trip (\(+\$0.450/\text{gal}\)), Hayward Fault Seismic (\(+\$0.420/\text{gal}\)), Newport-Inglewood Seismic (\(+\$0.380/\text{gal}\)), PG&amp;E / SCE PSPS Red Flag Wildfire Blackout (\(+\$0.350/\text{gal}\)), and PTWC Tsunami Berth Closure (\(+\$0.165/\text{gal}\)).
+                <div class="text-center text-sm sm:text-base font-mono py-3 px-2 bg-slate-950 rounded-xl border border-slate-800 text-amber-300 overflow-x-auto">
+                    $$T_{\text{CARB}}^{\text{FY24--25 (state-only)}} = \$0.596_{\text{excise}} + \$0.234_{\text{CapTrade (est.)}} + \$0.088_{\text{LCFS (est.)}} + \$0.035_{\text{UST/fees}} = \$0.953/\text{gal}$$
+                </div>
+                <div class="text-center text-sm font-mono py-3 px-2 bg-slate-950/80 rounded-xl border border-slate-800 text-cyan-200 overflow-x-auto">
+                    $$c_{\text{CapTrade}}(t) = P_{\text{allow}}(t) \times 0.008887, \qquad c_{\text{LCFS}}(t) = P_{\text{credit}}(t) \times \frac{\text{CI}_{\text{base}} - \text{CI}_{\text{target}}}{10^6} \times 121.78$$
+                </div>
+                <p class="text-xs text-slate-400 leading-relaxed">
+                    <strong>1. Statutory Taxes vs. Estimated Compliance Costs:</strong> In the illustrative CEC breakdown (<code>src/state_open_data.py</code>), statutory excise taxes are California state excise (\(\$0.634/\text{gal}\), illustrative FY 2026&ndash;27 schedule; historical FY 2024&ndash;25 was \(\$0.596/\text{gal}\)) plus Federal excise (\(\$0.184/\text{gal}\), 26 U.S.C. &sect; 4081). State/local sales taxes plus the California UST fee (\(\$0.020/\text{gal}\) statutory in <code>data/local_tax_schedules.json</code>) are estimated together at \(\$0.150/\text{gal}\) (do not add a separate UST fee on top of a bundled sales/UST estimate). Cap-and-Trade (\(\approx \$0.250/\text{gal}\) illustrative) and LCFS (\(\approx \$0.185/\text{gal}\) illustrative) are <em>market-priced regulatory compliance pass-throughs</em>, not statutory flat taxes, and are tracked dynamically in <code>src/carb_compliance.py</code> from WCI allowance prices (\(P_{\text{allow}}\), \(\$/\text{MT}\)) and CARB LCFS credit prices (\(P_{\text{credit}}\), \(\$/\text{MT}\)).<br>
+                    <strong>2. Reconciliation with Legacy \(\$0.953/\text{gal}\) Reference:</strong> The legacy \(\$0.953/\text{gal}\) figure appearing in historical metadata and API summaries represents the FY 2024&ndash;25 <em>state-only</em> subtotal (\(\$0.596 + \$0.234 + \$0.088 + \$0.035 = \$0.953/\text{gal}\)), which excludes Federal excise (\(\$0.184/\text{gal}\)) and state/local sales taxes.<br>
+                    <strong>3. Treatment in Forecasting:</strong> Because observed California retail pump prices already embed all baseline taxes and compliance costs, \(T_{\text{CA, all-in}}\) is used for attribution/metadata only and is <strong>never added to forecasts</strong>. Only incremental announced future tax changes (\(\Delta \tau_{r, t \to t+h}\), e.g. scheduled July 1 excise indexation or emergency tax holidays with \(\text{announcement\_date} \le \text{as\_of\_date}\)) adjust forward retail predictions.<br>
+                    <strong>Refining Crack Spreads &amp; Illustrative Shock Scenarios:</strong> \(\text{RichmondCrack}_t = P_{\text{Oakland Retail}, t} - \frac{P_{\text{Brent}, t}}{42}\), \(\text{ElSegundoCrack}_t = P_{\text{LA CARBOB}, t} - \frac{P_{\text{Brent}, t}}{42}\). Counterfactual scenario shocks (not added to baseline forecasts): El Segundo / Torrance FCC Trip (\(+\$0.450/\text{gal}\)), Hayward Fault Seismic (\(+\$0.420/\text{gal}\)), Newport-Inglewood Seismic (\(+\$0.380/\text{gal}\)), PG&amp;E / SCE PSPS Red Flag Wildfire Blackout (\(+\$0.350/\text{gal}\)), and PTWC Tsunami Berth Closure (\(+\$0.165/\text{gal}\)).
                 </p>
             </div>
         </section>
@@ -598,12 +604,13 @@
             </p>
 
             <div class="math-box p-6 rounded-r-2xl space-y-4 border-l-purple-500">
-                <h4 class="text-sm uppercase tracking-wider text-purple-400 font-bold">Equation 12.1: Distillate Crack Spread &amp; 3-2-1 Margin Formulas</h4>
+                <h4 class="text-sm uppercase tracking-wider text-purple-400 font-bold">Equation 12.1: Distillate Crack Spread &amp; 3-2-1 Margin Formulas ($/gal &amp; $/bbl)</h4>
                 <div class="text-center text-lg sm:text-xl font-mono py-4 bg-slate-950 rounded-xl border border-slate-800 text-purple-200">
-                    $$\text{DistillateCrack}_t = P_{\text{ULSD}, t} - \frac{P_{\text{WTI}, t}}{42.0}, \quad \text{Crack}_{321, t} = \frac{2 P_{\text{RBOB}, t} + P_{\text{ULSD}, t} - 3 \left( \frac{P_{\text{WTI}, t}}{42.0} \right)}{3.0}$$
+                    $$\text{DistillateCrack}_{\$/\text{gal}, t} = P_{\text{ULSD}, t} - \frac{P_{\text{WTI}, t}}{42}, \quad \text{Crack}_{321,\$/\text{gal}, t} = \frac{2 P_{\text{RBOB}, t} + P_{\text{ULSD}, t} - 3\left(\frac{P_{\text{WTI}, t}}{42}\right)}{3} = \frac{\text{Crack}_{321,\$/\text{bbl}, t}}{42}$$
                 </div>
                 <p class="text-xs text-slate-400">
-                    <strong>Regulatory Excise &amp; Renewable Diesel Overhead:</strong> Federal diesel tax (\(\$0.244/\text{gal}\)), state excise differential, and California statutory CARB ULSD / D4 Biomass-Based Diesel RIN &amp; RD99 renewable diesel compliance overhead (\(\$1.120/\text{gal}\)) (queryable via REST API at <code>GET /api/v1/diesel/live</code>, <code>GET /api/v1/diesel/forecast</code>, and <code>GET /api/v1/diesel/simulate</code>).
+                    where \(P_{\text{RBOB}, t}\) and \(P_{\text{ULSD}, t}\) are in \(\$/\text{gal}\) and \(P_{\text{WTI}, t}\) is in \(\$/\text{bbl}\) (matching Equation 1.2 and <code>src/diesel_regional.py</code>).<br>
+                    <strong>Regulatory Excise &amp; Renewable Diesel Overhead:</strong> Federal diesel tax (\(\$0.244/\text{gal}\)), state excise differential, and California CARB ULSD / D4 Biomass-Based Diesel RIN &amp; RD99 renewable diesel compliance overhead (\(\$1.120/\text{gal}\) illustrative) (queryable via REST API at <code>GET /api/v1/diesel/live</code>, <code>GET /api/v1/diesel/forecast</code>, and <code>GET /api/v1/diesel/simulate</code>).
                 </p>
             </div>
         </section>
@@ -620,12 +627,12 @@
             </p>
 
             <div class="math-box p-6 rounded-r-2xl space-y-4 border-l-emerald-500">
-                <h4 class="text-sm uppercase tracking-wider text-emerald-400 font-bold">Equation 13.1: Adaptive Sigmoid Volatility Gate &amp; Empirical Residual Bounds</h4>
-                <div class="text-center text-lg sm:text-xl font-mono py-4 bg-slate-950 rounded-xl border border-slate-800 text-emerald-200">
-                    $$\lambda_{\text{vol}} = \frac{1}{1 + e^{-200.0 \cdot (\sigma_{14\text{d}} - 0.015)}}, \quad \hat{y}_{t+5} = \lambda_{\text{vol}} \hat{y}_{\text{model}} + (1 - \lambda_{\text{vol}}) y_t, \quad \text{CI}_{95\%} = \hat{y}_{t+5} \pm 1.96 \cdot \sigma_{\text{residual, 30d}}(r)$$
+                <h4 class="text-sm uppercase tracking-wider text-emerald-400 font-bold">Equation 13.1: Adaptive Sigmoid Volatility Gate &amp; Empirical Residual Prediction Interval</h4>
+                <div class="text-center text-base sm:text-lg font-mono py-4 px-2 bg-slate-950 rounded-xl border border-slate-800 text-emerald-200 overflow-x-auto">
+                    $$\lambda_{\text{vol}} = \frac{1}{1 + e^{-200.0 \cdot (\sigma_{14\text{d}} - 0.015)}}, \quad \hat{P}_{t+h} = (1 - \lambda_{\text{vol}}) P_t + \lambda_{\text{vol}} P_t (1 + \hat{r}_{t+h}) = P_t (1 + \lambda_{\text{vol}} \hat{r}_{t+h}), \quad \text{PI}_{95\%} = \hat{P}_{t+h} \pm 1.96 \cdot \sigma_{\text{residual, 30d}}(r)$$
                 </div>
                 <p class="text-xs text-slate-400">
-                    When \(\sigma_{14\text{d}} \ll 0.015\), \(\lambda_{\text{vol}} \to 0.0\) (shrinking forecasts to pure naive persistence). When \(\sigma_{14\text{d}} > 0.015\), \(\lambda_{\text{vol}} \to 1.0\) (preserving 100% of event shock vectors). Empirical 95% confidence bounds derived from 30-day regional residual standard error elevate empirical coverage to \(\ge 90\%\).
+                    Blending in price space between today's price \(P_t\) and the return-reconstructed forecast \(\hat{P}_{t+h}^{\text{raw}} = P_t(1 + \hat{r}_{t+h})\) is algebraically identical to scaling the predicted return by \(\lambda_{\text{vol}}\). When \(\sigma_{14\text{d}} \ll 0.015\), \(\lambda_{\text{vol}} \to 0\) (exact naive persistence, \(\hat{P}_{t+h} = P_t\)); when \(\hat{r}_{t+h} = 0\), \(\hat{P}_{t+h} = P_t\) for any \(\lambda_{\text{vol}}\). Empirical 95% prediction intervals (\(\text{PI}_{95\%}\)) are derived from 30-day regional residual standard error in <code>src/models.py</code>.
                 </p>
             </div>
         </section>
@@ -638,26 +645,26 @@
             </div>
 
             <p class="text-slate-300 leading-relaxed text-sm">
-                Wholesale commodity futures must be adjusted for localized transportation tariffs, state/local excise taxes, and rack margin markups across each specific metro hub:
+                Observed retail pump prices diverge from wholesale NYMEX RBOB futures due to localized transportation tariffs, state/local excise taxes, environmental compliance costs, and rack/retail margins. These baseline components are <strong>already embedded in observed retail series \(P_{r, t}\)</strong> and are decomposed diagnostically rather than re-added onto forecasts:
             </p>
 
             <div class="math-box p-6 rounded-r-2xl space-y-4 border-l-cyan-500">
-                <h4 class="text-sm uppercase tracking-wider text-cyan-400 font-bold">Equation 14.1: Metro Spatial Basis &amp; Retail Margin Accumulator</h4>
+                <h4 class="text-sm uppercase tracking-wider text-cyan-400 font-bold">Equation 14.1: Observed Metro Spatial Basis &amp; Retail Margin Decomposition (Embedded in \(P_{r, t}\))</h4>
                 <div class="text-center text-base sm:text-lg font-mono py-4 px-2 bg-slate-950 rounded-xl border border-slate-800 text-cyan-200 overflow-x-auto">
-                    $$\Delta_{\text{metro}, r} = P_{\text{Rack}, r} - P_{\text{Wholesale RBOB}} = \tau_{\text{state}, r} + \text{Tariff}_{\text{pipeline}, r} + \text{Freight}_{\text{waterborne}, r} + \text{Margin}_{\text{retail}, r}$$
+                    $$\Delta_{\text{metro}, r} = P_{\text{Retail}, r} - P_{\text{Wholesale RBOB}} = \tau_{\text{tax/compliance}, r} + \text{Tariff}_{\text{pipeline}, r} + \text{Freight}_{\text{waterborne}, r} + \text{Margin}_{\text{rack/retail}, r}$$
                 </div>
                 <p class="text-xs text-slate-400 leading-relaxed">
                     <strong>Tulsa OK:</strong> Direct pipeline connection to Cushing WTI / Magellan system with Oklahoma state tax (\(\$0.190/\text{gal}\)) and minimal transit basis.<br>
                     <strong>Newark DE:</strong> PADD 1B Delaware City refinery rack with Delaware state tax (\(\$0.230/\text{gal}\)) and Delmarva barge freight.<br>
                     <strong>Cincinnati OH/KY:</strong> Dual-state Ohio (\(\$0.385/\text{gal}\)) and Kentucky (\(\$0.287/\text{gal}\)) tax differential and Ohio River barge transit rates.<br>
                     <strong>Greenville NC &amp; Charlotte NC:</strong> PADD 1C Colonial Pipeline Line 1 tariffs, Selma/Apex rack differentials, and North Carolina excise tax (\(\$0.404/\text{gal}\)).<br>
-                    <strong>Oakland &amp; SF Bay Area CA:</strong> PADD 5 isolated island with statutory CARB regulatory burden (\(\$0.953/\text{gal}\)) and local county sales taxes.<br>
+                    <strong>Oakland &amp; SF Bay Area CA:</strong> PADD 5 isolated island with California state excise (\(\$0.634/\text{gal}\) illustrative FY 2026&ndash;27; \(\$0.596/\text{gal}\) FY 2024&ndash;25), market-priced CARB compliance, and local sales taxes (illustrative all-in \(\$1.403/\text{gal}\); legacy FY24&ndash;25 state-only reference \(\$0.953/\text{gal}\), see Section 11).<br>
                     <strong>Port St. Lucie FL:</strong> Florida waterborne ATB tanker delivery freight from Gulf Coast refining hubs and Florida state tax (\(\$0.352/\text{gal}\)).<br>
                     <strong>Chicago IL/IN:</strong> Multi-tiered Illinois (\(\$0.470/\text{gal}\)), Cook County (\(\$0.060/\text{gal}\)), and Chicago city (\(\$0.080/\text{gal}\)) motor fuel taxes with Indiana cross-border arbitrage and BP Whiting / CITGO Lemont rack margin pass-through.<br>
                     <strong>Houston TX:</strong> PADD 3 Gulf Coast refining epicenter directly adjacent to Baytown and Port Arthur mega-refineries, Texas state excise tax (\(\$0.200/\text{gal}\)), prompt USGC spot pass-through, and zero local pipeline import tariff.<br>
-                    <strong>Los Angeles CA:</strong> PADD 5 South Coast Basin refining cluster (Marathon Carson/Wilmington, Chevron El Segundo, PBF Torrance), statutory CARB regulatory burden (\(\$0.953/\text{gal}\)), LA CARBOB spot pass-through, and Kinder Morgan Watson Station rack distribution.<br><br>
-                    <strong>Dynamic Emergency Tax Suspensions &amp; Disaster Relief Holidays (\(\tau_{\text{state}, r}(t)\)) (Issue #632):</strong><br>
-                    When governors declare States of Emergency (e.g. post-hurricane supply disruption relief) and suspend statutory motor fuels taxes, \(\tau_{\text{state}, r}(t)\) resolves dynamically through point-in-time regulatory event registries (<code class="text-amber-300">data/known_future_events.json</code>). Tax waivers are activated strictly when \(\text{announcement\_date} \le \text{as\_of\_date}\) across the effective holiday interval \([t_{\text{effective}}, t_{\text{expiration}}]\), automatically reverting to baseline rates upon sunset without leaking unannounced executive orders into historical backtests.
+                    <strong>Los Angeles CA:</strong> PADD 5 South Coast Basin refining cluster (Marathon Carson/Wilmington, Chevron El Segundo, PBF Torrance), LA CARBOB spot pass-through, Kinder Morgan Watson Station rack distribution, and California pump tax/CARB compliance burden (illustrative all-in \(\$1.403/\text{gal}\); legacy FY24&ndash;25 state-only reference \(\$0.953/\text{gal}\), see Section 11).<br><br>
+                    <strong>Dynamic Emergency Tax Suspensions &amp; Disaster Relief Holidays (\(\Delta \tau_{r, t \to t+h}\)) (Issue #632):</strong><br>
+                    When governors declare States of Emergency (e.g. post-hurricane supply disruption relief) and suspend statutory motor fuels taxes, or when scheduled excise indexations take effect, only the <em>incremental forward tax change</em> \(\Delta \tau_{r, t \to t+h} = \tau_{r}(t+h) - \tau_{r}(t)\) resolves dynamically through point-in-time regulatory event registries (<code class="text-amber-300">data/known_future_events.json</code>). Tax waivers are activated strictly when \(\text{announcement\_date} \le \text{as\_of\_date}\) across the effective holiday interval \([t_{\text{effective}}, t_{\text{expiration}}]\), automatically reverting to baseline rates upon sunset without leaking unannounced executive orders into historical backtests.
                 </p>
             </div>
         </section>
@@ -670,21 +677,35 @@
             </div>
 
             <p class="text-slate-300 leading-relaxed text-sm">
-                The ultimate retail price forecast \(\hat{P}_{r, t+5}\) for any regional market \(r\) is synthesized by composing the mathematical operations from all preceding sections into a unified multi-layer estimator. The architecture transitions sequentially from quantitative futures and qualitative shock memory to regularized regime projection, spatial basis calibration, statutory tax burdens, physical friction offsets, and volatility-gated persistence blending:
+                The end-to-end production pipeline operates in <strong>two strictly separated stages</strong> (wholesale RBOB return forecasting in <code>src/models.py</code>, followed by regional retail calibration in <code>src/locations/runner.py</code> and <code>src/asymmetric_ecm.py</code>). All quantitative, physical, weather, maritime, seismic, Qlib, and decayed event-memory signals enter as standardized exogenous features \(\tilde{\mathbf{x}}_t\) in Stage 1; regional basis and baseline taxes are already embedded in today's observed retail anchor \(P_{r, t}\) and are never double-counted in Stage 2:
             </p>
 
             <div class="math-box p-6 rounded-r-2xl space-y-6 border-l-amber-500">
-                <h4 class="text-sm uppercase tracking-wider text-amber-400 font-bold">Equation 15.1: Master Multi-Layer Retail Price Estimator</h4>
+                <h4 class="text-sm uppercase tracking-wider text-amber-400 font-bold">Equation 15.1: Stage 1 Wholesale RBOB Return Estimator &amp; Persistence Shrinkage (<code>src/models.py</code>)</h4>
                 <div class="text-center text-base sm:text-lg font-mono py-5 px-2 bg-slate-950 rounded-xl border border-slate-800 text-amber-200 overflow-x-auto">
                     $$\begin{aligned}
-                    \hat{P}_{r, t+5} &= \lambda_{\text{vol}} \cdot \Big[ \underbrace{\beta_0 + \sum_{k=1}^K \beta_k X_{k, t}}_{\text{Sec 01 \& 12: Quant Futures \& Crack}} + \underbrace{\boldsymbol{\beta}_{\text{phys}}^T \mathbf{X}_{\text{Physical}, t}}_{\text{Sec 02: Alternative Physical Feeds}} + \underbrace{\boldsymbol{\beta}_{\text{shock}}^T \mathbf{M}_t}_{\text{Sec 03, 04 \& 09: News/Social Decayed Memory}} \\[8pt]
-                    &\qquad\qquad + \underbrace{\boldsymbol{\beta}_{\alpha}^T \mathbf{f}_{\text{Qlib}, t}}_{\text{Sec 08: Symbolic Alphas}} + \underbrace{\Delta_{\text{metro}, r}}_{\text{Sec 14: Spatial Basis}} + \underbrace{T_{\text{tax}, r}}_{\text{Sec 11 \& 14: State/CARB Burden}} + \underbrace{\delta_{\text{physical}, r}}_{\text{Sec 05, 06 \& 07: Weather/River/Seismic Friction}} \Big] + (1 - \lambda_{\text{vol}}) \cdot P_{r, t}
+                    \mathbf{x}_t &= \Big[\; \underbrace{\mathbf{x}_{\text{Futures/Crack}, t}}_{\text{Sec 01 \& 12}},\; \underbrace{\mathbf{X}_{\text{Physical}, t}}_{\text{Sec 02}},\; \underbrace{\mathbf{W}_t,\; \mathbf{X}_{\text{Hazard}, t}}_{\text{Sec 05, 06 \& 07}},\; \underbrace{\mathbf{f}_{\text{Qlib}, t}}_{\text{Sec 08}},\; \underbrace{\mathbf{M}_t}_{\text{Sec 03, 04 \& 09}} \;\Big] \\[8pt]
+                    \hat{r}_{\text{RBOB}, t+h} &= \operatorname{clip}\!\left(\tilde{\mathbf{x}}_t^T \boldsymbol{\beta}^*,\; -0.25,\; 0.25\right), \qquad \hat{P}_{\text{RBOB}, t+h} = (1 - \lambda_{\text{eff}}) P_{\text{RBOB}, t} + \lambda_{\text{eff}} P_{\text{RBOB}, t}(1 + \hat{r}_{\text{RBOB}, t+h}) = P_{\text{RBOB}, t}\,(1 + \lambda_{\text{eff}}\, \hat{r}_{\text{RBOB}, t+h})
                     \end{aligned}$$
                 </div>
+                <p class="text-xs text-slate-400 leading-relaxed">
+                    where \(\tilde{\mathbf{x}}_t = \operatorname{clip}\!\left((\mathbf{x}_t - \boldsymbol{\mu}_{\text{train}}) / \boldsymbol{\sigma}_{\text{train}}, -3.5, 3.5\right)\) uses training-only standardization, \(\boldsymbol{\beta}^*\) is the zero-intercept RidgeCV return vector (Section 10), and \(\lambda_{\text{eff}} \in [0, 1]\) reflects validation-gated persistence shrinkage (<code>apply_validation_performance_gating</code>) and/or volatility-gated blending (Section 13) prior to horizon plausibility clamping (<code>enforce_forecast_plausibility_gate</code>). Both \(\hat{r}_{\text{RBOB}, t+h} = 0\) and \(\lambda_{\text{eff}} = 0\) reduce exactly to naive persistence (\(\hat{P}_{\text{RBOB}, t+h} = P_{\text{RBOB}, t}\)).
+                </p>
 
-                <h4 class="text-sm uppercase tracking-wider text-amber-400 font-bold pt-2">Equation 15.2: Volatility-Calibrated Empirical Prediction Interval</h4>
+                <h4 class="text-sm uppercase tracking-wider text-amber-400 font-bold pt-2">Equation 15.2: Stage 2 Regional Retail Pass-Through &amp; Incremental Forward Tax Delta (<code>src/locations/runner.py</code>)</h4>
                 <div class="text-center text-base sm:text-lg font-mono py-4 px-2 bg-slate-950 rounded-xl border border-slate-800 text-amber-200 overflow-x-auto">
-                    $$\text{CI}_{95\%}(r, t+5) = \hat{P}_{r, t+5} \pm 1.96 \cdot \sigma_{\text{residual, 30d}}(r)$$
+                    $$\hat{P}_{r, t+h} = \begin{cases}
+                    \mathcal{E}_r\!\left(P_{r, t},\; P_{\text{RBOB}, t},\; \hat{P}_{\text{RBOB}, t+h} - P_{\text{RBOB}, t}\right) + \Delta \tau_{r, t \to t+h}, & \text{if Asymmetric ECM fitted (primary retail path)} \\[6pt]
+                    P_{r, t}\,(1 + \hat{r}_{\text{RBOB}, t+h}^{\text{eff}}) + \Delta \tau_{r, t \to t+h}, & \text{fallback multiplicative return path}
+                    \end{cases}$$
+                </div>
+                <p class="text-xs text-slate-400 leading-relaxed">
+                    Anchored at today's Kalman-nowcasted retail pump price \(P_{r, t}\) (which already embeds baseline spatial basis \(\Delta_{\text{metro}, r}\) and baseline taxes/CARB compliance \(T_{\text{tax}, r}\)), Stage 2 propagates the wholesale RBOB forecast delta through the region-specific Asymmetric Error Correction Model \(\mathcal{E}_r\) (<code>src/asymmetric_ecm.py</code>) and adds <strong>only</strong> point-in-time incremental forward tax changes \(\Delta \tau_{r, t \to t+h}\) (<code>get_known_future_tax_deltas</code>). If matured live evaluations show degradation, <code>apply_live_skill_guardrail</code> applies final persistence blending toward \(P_{r, t}\).
+                </p>
+
+                <h4 class="text-sm uppercase tracking-wider text-amber-400 font-bold pt-2">Equation 15.3: Volatility-Calibrated Empirical Prediction Interval</h4>
+                <div class="text-center text-base sm:text-lg font-mono py-4 px-2 bg-slate-950 rounded-xl border border-slate-800 text-amber-200 overflow-x-auto">
+                    $$\text{PI}_{95\%}(r, t+h) = \hat{P}_{r, t+h} \pm 1.96 \cdot \sigma_{\text{residual, 30d}}(r)$$
                 </div>
 
                 <!-- Structured Component Factor Breakdown Table -->
@@ -694,54 +715,54 @@
                             <tr class="border-b border-slate-800 text-slate-400">
                                 <th class="pb-2 font-semibold">Factor Term</th>
                                 <th class="pb-2 font-semibold">Originating Section</th>
-                                <th class="pb-2 font-semibold">Mathematical &amp; Econometric Role</th>
+                                <th class="pb-2 font-semibold">Pipeline Entry &amp; Econometric Role</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-slate-800/60 text-slate-300">
                             <tr>
-                                <td class="py-2.5 font-mono text-blue-400 font-bold">\(X_{k, t}\) &amp; \(\text{Crack}_{321, t}\)</td>
+                                <td class="py-2.5 font-mono text-blue-400 font-bold">\(\mathbf{x}_{\text{Futures/Crack}, t}\) &amp; \(\text{Crack}_{321, t}\)</td>
                                 <td class="py-2.5 text-slate-400">Section 01 &amp; Section 12</td>
-                                <td class="py-2.5">NYMEX RBOB (\(RB=F\)), WTI Crude (\(CL=F\)), ULSD (\(HO=F\)), and 3-2-1 refining margins.</td>
+                                <td class="py-2.5"><strong>Stage 1 feature:</strong> NYMEX RBOB (\(RB=F\)), WTI Crude (\(CL=F\)), ULSD (\(HO=F\)), and 3-2-1 refining margins (\(\$/\text{bbl}\) &amp; \(\$/\text{gal}\)).</td>
                             </tr>
                             <tr>
                                 <td class="py-2.5 font-mono text-emerald-400 font-bold">\(\mathbf{X}_{\text{Physical}, t}\)</td>
                                 <td class="py-2.5 text-slate-400">Section 02</td>
-                                <td class="py-2.5">Cboe OVX options volatility, Baker Hughes rig counts, Treasury yields, CFTC COT, and EIA inventories.</td>
+                                <td class="py-2.5"><strong>Stage 1 feature:</strong> Cboe OVX options volatility, Baker Hughes rig counts, Treasury yields, CFTC COT, and EIA inventories.</td>
                             </tr>
                             <tr>
                                 <td class="py-2.5 font-mono text-purple-400 font-bold">\(\mathbf{V}_{\text{News}, t}\) &amp; \(\mathbf{V}_{\text{social}, t}\)</td>
                                 <td class="py-2.5 text-slate-400">Section 03 &amp; Section 04</td>
-                                <td class="py-2.5">Live Finlight/Firecrawl/RSS/Webhook feeds with Tier 1&ndash;3 failover, and executive social media gap dynamics.</td>
+                                <td class="py-2.5"><strong>Stage 1 input to \(\mathbf{M}_t\):</strong> Live Finlight/Firecrawl/RSS/Webhook feeds with Tier 1&ndash;3 failover, and executive social media gap dynamics.</td>
                             </tr>
                             <tr>
                                 <td class="py-2.5 font-mono text-amber-400 font-bold">\(\mathbf{M}_t = \sum \mathbf{M}_{c, t-1} e^{-\lambda_c} + \omega \mathbf{V}_t\)</td>
                                 <td class="py-2.5 text-slate-400">Section 09</td>
-                                <td class="py-2.5">Category-specific half-lives (\(t_{1/2} \in [2.5, 14.0]\text{ days}\)) and Context Routing diagnostic fusion weight.</td>
+                                <td class="py-2.5"><strong>Stage 1 feature:</strong> Category-specific half-lives (\(t_{1/2} \in [2.5, 14.0]\text{ days}\)) and Context Routing diagnostic fusion weight.</td>
                             </tr>
                             <tr>
-                                <td class="py-2.5 font-mono text-cyan-400 font-bold">\(\boldsymbol{\beta}(\mathbf{W})\) &amp; \(\mathbf{f}_{\text{Qlib}, t}\)</td>
-                                <td class="py-2.5 text-slate-400">Section 08 &amp; Section 10</td>
-                                <td class="py-2.5">\(L_2\)-regularized Ridge projection with Purged CPCV and Qlib DDG-DA GMM market regime weights \(w_i\).</td>
-                            </tr>
-                            <tr>
-                                <td class="py-2.5 font-mono text-rose-400 font-bold">\(\Delta_{\text{metro}, r}\) &amp; \(T_{\text{tax}, r}\)</td>
-                                <td class="py-2.5 text-slate-400">Section 11 &amp; Section 14</td>
-                                <td class="py-2.5">Hub-to-rack pipeline basis differentials, state excise taxes, and California CARB burden (\(\$0.953/\text{gal}\)).</td>
-                            </tr>
-                            <tr>
-                                <td class="py-2.5 font-mono text-teal-400 font-bold">\(\delta_{\text{physical}, r}\)</td>
+                                <td class="py-2.5 font-mono text-teal-400 font-bold">\(\mathbf{W}_t\) &amp; \(\mathbf{X}_{\text{Hazard}, t}\)</td>
                                 <td class="py-2.5 text-slate-400">Section 05, Section 06 &amp; Section 07</td>
-                                <td class="py-2.5">NOAA convective storm alerts, maritime chokepoints, USGS 3D seismic intensity \(I\), and river barge draft indices.</td>
+                                <td class="py-2.5"><strong>Stage 1 feature:</strong> NOAA/WeatherNext alerts, maritime chokepoints, USGS 3D seismic intensity \(I\), and river barge draft indices.</td>
                             </tr>
                             <tr>
-                                <td class="py-2.5 font-mono text-emerald-400 font-bold">\(\lambda_{\text{vol}} = \sigma(\sigma_{14\text{d}})\)</td>
-                                <td class="py-2.5 text-slate-400">Section 13</td>
-                                <td class="py-2.5">Continuous sigmoid volatility gate dynamically blending model projection with naive persistence \(P_{r, t}\).</td>
+                                <td class="py-2.5 font-mono text-cyan-400 font-bold">\(\boldsymbol{\beta}^*\) &amp; \(\mathbf{f}_{\text{Qlib}, t}\)</td>
+                                <td class="py-2.5 text-slate-400">Section 08 &amp; Section 10</td>
+                                <td class="py-2.5"><strong>Stage 1 estimator:</strong> Zero-intercept \(L_2\)-regularized RidgeCV return model with training-only scaling, Purged CPCV, and Qlib/CoSPOT features.</td>
                             </tr>
                             <tr>
-                                <td class="py-2.5 font-mono text-indigo-400 font-bold">\(\text{CI}_{95\%}\)</td>
+                                <td class="py-2.5 font-mono text-rose-400 font-bold">\(\Delta_{\text{metro}, r}\), \(T_{\text{CA, all-in}}\), \(\Delta \tau_{r, t \to t+h}\)</td>
+                                <td class="py-2.5 text-slate-400">Section 11 &amp; Section 14</td>
+                                <td class="py-2.5"><strong>Stage 2 baseline &amp; delta:</strong> Baseline basis and taxes (e.g. CA \(\$1.403/\text{gal}\) illustrative all-in; \(\$0.953/\text{gal}\) legacy FY24&ndash;25 state-only) are already embedded in \(P_{r, t}\); only incremental announced changes \(\Delta \tau_{r, t \to t+h}\) are added.</td>
+                            </tr>
+                            <tr>
+                                <td class="py-2.5 font-mono text-emerald-400 font-bold">\(\lambda_{\text{vol}}\) &amp; \(\lambda_{\text{eff}}\)</td>
                                 <td class="py-2.5 text-slate-400">Section 13</td>
-                                <td class="py-2.5">Empirical 30-day residual standard error establishing \(\ge 90\%\) out-of-time coverage bands.</td>
+                                <td class="py-2.5"><strong>Shrinkage gate:</strong> Blends return-reconstructed forecast with naive persistence \(P_t\) via \(P_t(1 + \lambda \hat{r})\).</td>
+                            </tr>
+                            <tr>
+                                <td class="py-2.5 font-mono text-indigo-400 font-bold">\(\text{PI}_{95\%}\)</td>
+                                <td class="py-2.5 text-slate-400">Section 13</td>
+                                <td class="py-2.5"><strong>Uncertainty band:</strong> Empirical 30-day regional residual prediction interval around \(\hat{P}_{r, t+h}\).</td>
                             </tr>
                         </tbody>
                     </table>

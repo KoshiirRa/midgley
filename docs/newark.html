@@ -199,12 +199,12 @@
             </div>
             <div class="space-y-1">
                 <span class="text-xs text-slate-400">Out-of-Time Error (MAE)</span>
-                <p class="text-3xl font-extrabold text-emerald-400">$0.2335<span class="text-xs text-slate-400 font-normal">/gal</span></p>
-                <p class="text-xs text-slate-500">MAPE: 6.43% | RMSE: $0.2638</p>
+                <p class="text-3xl font-extrabold text-emerald-400">$0.2338<span class="text-xs text-slate-400 font-normal">/gal</span></p>
+                <p class="text-xs text-slate-500">MAPE: 6.44% | RMSE: $0.2640</p>
             </div>
             <div class="space-y-1">
                 <span class="text-xs text-slate-400">Directional Accuracy</span>
-                <p class="text-3xl font-extrabold text-emerald-400">43.58%</p>
+                <p class="text-3xl font-extrabold text-emerald-400">43.32%</p>
                 <p class="text-xs text-slate-500">DEZ001 NOAA & C&D Canal detour signals</p>
             </div>
         </div>
@@ -226,13 +226,13 @@
             window.addEventListener('DOMContentLoaded', () => {
                 const canvasEl = document.getElementById('newarkChart');
                 if (!canvasEl || typeof Chart === 'undefined') return;
-                const chartLabels = ["2026-11-02", "2026-11-03", "2026-11-04", "2026-11-05", "2026-11-06", "2026-11-11", "2026-11-12", "2026-11-13", "2026-11-16", "2026-11-17", "2026-11-18", "2026-11-19", "2026-11-20", "2026-11-23", "2026-11-24", "2026-11-25", "2026-11-27", "2026-11-30", "2026-12-01", "2026-12-02", "2026-12-03", "2026-12-04", "2026-12-07", "2026-12-08", "2026-12-09", "2026-12-10", "2026-12-11", "2026-12-14", "2026-12-15", "2026-12-16"];
+                const chartLabels = ["2026-11-03", "2026-11-04", "2026-11-05", "2026-11-06", "2026-11-11", "2026-11-12", "2026-11-13", "2026-11-16", "2026-11-17", "2026-11-18", "2026-11-19", "2026-11-20", "2026-11-23", "2026-11-24", "2026-11-25", "2026-11-27", "2026-11-30", "2026-12-01", "2026-12-02", "2026-12-03", "2026-12-04", "2026-12-07", "2026-12-08", "2026-12-09", "2026-12-10", "2026-12-11", "2026-12-14", "2026-12-15", "2026-12-16", "2026-12-17"];
                 if (!chartLabels.length) return;
                 new Chart(canvasEl.getContext('2d'), {
                     type: 'line',
                     data: {
                         labels: chartLabels,
-                        datasets: [{"label": "Newark DE Retail Actual ($/gal)", "data": [4.232, 4.232, 4.232, 4.232, 4.232, 4.146, 4.146, 4.146, 4.146, 4.064, 4.064, 4.064, 4.064, 4.064, 3.95, 3.95, 3.95, 3.95, 3.814, 3.814, 3.814, 3.814, 3.814, 3.704, 3.704, 3.704, null, null, null, null], "borderColor": "#3b82f6", "backgroundColor": "rgba(59, 130, 246, 0.1)", "borderWidth": 2.5, "fill": true, "spanGaps": true, "tension": 0.2}, {"label": "5-Day Model Forecast ($/gal)", "data": [3.768, 3.822, 3.852, 3.931, 3.935, 4.048, 3.925, 4.144, 3.919, 4.043, 4.199, 4.192, 3.847, 3.77, 3.968, 3.856, 3.791, 3.765, 3.716, 3.536, 3.484, 3.405, 3.395, 3.394, 3.409, 3.397, 3.394, 3.409, 3.409, 3.403], "borderColor": "#3b82f6", "borderDash": [5, 5], "borderWidth": 2, "fill": false, "spanGaps": true, "tension": 0.2}]
+                        datasets: [{"label": "Newark DE Retail Actual ($/gal)", "data": [4.232, 4.232, 4.232, 4.232, 4.146, 4.146, 4.146, 4.146, 4.064, 4.064, 4.064, 4.064, 4.064, 3.95, 3.95, 3.95, 3.95, 3.814, 3.814, 3.814, 3.814, 3.814, 3.704, 3.704, 3.704, 3.704, null, null, null, null], "borderColor": "#3b82f6", "backgroundColor": "rgba(59, 130, 246, 0.1)", "borderWidth": 2.5, "fill": true, "spanGaps": true, "tension": 0.2}, {"label": "5-Day Model Forecast ($/gal)", "data": [3.822, 3.852, 3.931, 3.935, 4.048, 3.925, 4.144, 3.919, 4.043, 4.199, 4.192, 3.847, 3.77, 3.968, 3.856, 3.791, 3.765, 3.716, 3.536, 3.484, 3.405, 3.395, 3.394, 3.409, 3.397, 3.394, 3.409, 3.409, 3.403, 3.403], "borderColor": "#3b82f6", "borderDash": [5, 5], "borderWidth": 2, "fill": false, "spanGaps": true, "tension": 0.2}]
                     },
                     options: {
                         responsive: true,

@@ -27,11 +27,11 @@
   },
   "tax_structure": {
     "title": "CARB Environmental Tax & Regulatory Overhead",
-    "description": "California imposes $0.953/gal state environmental tax/fee burden ($0.596 excise + $0.234 Cap-and-Trade + $0.088 LCFS + $0.035 UST/fees), yielding $1.407/gal total statutory tax with Federal excise and sales tax.",
+    "description": "Historical FY 2024-25 California state-only tax and estimated CARB compliance subtotal of $0.953/gal ($0.596 statutory state excise + $0.234 est. Cap-and-Trade + $0.088 est. LCFS + $0.035 UST/fees), yielding $1.407/gal historical all-in with Federal excise ($0.184/gal) and local sales tax (illustrative FY 2026-27 CEC all-in breakdown: $1.403/gal). Already embedded in observed retail pump prices.",
     "state_tax_per_gal": 0.953,
     "federal_tax_per_gal": 0.184,
     "total_tax_per_gal": 1.407,
-    "notes": "Highest regulatory and environmental tax overhead in the nation"
+    "notes": "Highest regulatory and environmental compliance overhead in the nation; statutory taxes and market-priced compliance costs are already embedded in observed pump prices"
   },
   "infrastructure_delivery": {
     "title": "Physical Hazard & Delivery Hub Dynamics",
