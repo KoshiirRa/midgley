@@ -1,6 +1,6 @@
 {
   "status": "success",
-  "timestamp": "2026-12-12T09:21:03Z",
+  "timestamp": "2026-12-12T12:13:38Z",
   "locale": {
     "code": "national",
     "region_id": "National",
@@ -8,7 +8,7 @@
     "padd_region": "US National"
   },
   "live_lookup": {
-    "current_price_per_gal": 2.478,
+    "current_price_per_gal": 2.356,
     "source": "NYMEX RBOB Front-Month Futures",
     "provenance": {
       "source": "NYMEX RBOB Front-Month Futures",
@@ -19,60 +19,60 @@
       "served_granularity": "NATIONAL_WHOLESALE",
       "is_fallback_granularity": false,
       "data_source_provenance": "yfinance",
-      "timestamp": "2026-12-12T09:21:03Z"
+      "timestamp": "2026-12-12T12:13:38Z"
     },
     "carb_tax_regulatory_burden_per_gal": 0.0
   },
   "forecast": {
     "model_version": "v1.6 Ipatieff",
     "forecast_horizon_days": 5,
-    "target_date": "2026-12-17",
-    "current_base_price": 2.478,
-    "predicted_price_per_gal": 2.474,
-    "expected_change_dollars": -0.004,
-    "expected_change_percent": -0.16,
-    "projected_direction": "DOWN",
-    "prediction_lower_95ci": 2.143,
-    "prediction_upper_95ci": 2.805,
+    "target_date": "2026-12-18",
+    "current_base_price": 2.356,
+    "predicted_price_per_gal": 2.356,
+    "expected_change_dollars": 0.0,
+    "expected_change_percent": 0.0,
+    "projected_direction": "FLAT",
+    "prediction_lower_95ci": 2.025,
+    "prediction_upper_95ci": 2.687,
     "calibration_method": "conformal",
     "calibration_sample_size": 70,
     "directional_hit_rate_historical": 0.3846,
     "historical_mae_dollars": 0.1324,
     "evaluation_sample_size": 39,
-    "day_1_price": 2.477,
-    "day_2_price": 2.479,
-    "day_3_price": 2.477,
-    "day_4_price": 2.477,
-    "day_5_price": 2.474,
+    "day_1_price": 2.355,
+    "day_2_price": 2.357,
+    "day_3_price": 2.357,
+    "day_4_price": 2.356,
+    "day_5_price": 2.356,
     "feature_attributions": {
       "futures_commodity": {
         "name": "Futures & Commodity Benchmark",
         "category": "futures_commodity",
-        "delta_dollars": -0.002,
+        "delta_dollars": 0.0,
         "share_pct": 45.0,
-        "direction": "DOWN",
-        "description": "Softening NYMEX energy futures contract prices"
+        "direction": "FLAT",
+        "description": "Stable energy commodity baseline"
       },
       "refining_crack_margin": {
         "name": "Refining Yield & Crack Spread",
         "category": "refining_crack_margin",
-        "delta_dollars": -0.001,
+        "delta_dollars": 0.0,
         "share_pct": 25.0,
-        "direction": "DOWN",
-        "description": "Narrowing refining margins and elevated product yield"
+        "direction": "FLAT",
+        "description": "Steady refinery utilization"
       },
       "unstructured_sentiment": {
         "name": "Unstructured Intelligence & Sentiment",
         "category": "unstructured_sentiment",
-        "delta_dollars": -0.001,
+        "delta_dollars": 0.0,
         "share_pct": 15.0,
-        "direction": "DOWN",
-        "description": "OPEC price pressure talkdown & dovish geopolitical news"
+        "direction": "FLAT",
+        "description": "Neutral news sentiment"
       },
       "weather_environmental": {
         "name": "Weather & Environmental Signals",
         "category": "weather_environmental",
-        "delta_dollars": -0.0,
+        "delta_dollars": 0.0,
         "share_pct": 7.5,
         "direction": "FLAT",
         "description": "Neutral weather impact"
@@ -80,7 +80,7 @@
       "regional_logistics": {
         "name": "Regional Logistics & Hub Delivery",
         "category": "regional_logistics",
-        "delta_dollars": -0.0,
+        "delta_dollars": 0.0,
         "share_pct": 5.0,
         "direction": "FLAT",
         "description": "Unrestricted terminal dispatch"
@@ -95,45 +95,45 @@
       }
     },
     "driver_breakdown": {
-      "summary_text": "National forecast $-0.004/gal (-0.16%): Driven primarily by Futures & Commodity Benchmark ($-0.002/gal), Refining Yield & Crack Spread ($-0.001/gal).",
+      "summary_text": "National forecast stable ($0.000/gal): Balanced supply/demand indicators.",
       "key_drivers": [
         {
           "category": "Futures & Commodity Benchmark",
-          "description": "Softening NYMEX energy futures contract prices",
-          "impact_dollars": -0.002,
-          "impact_pct": -0.08,
+          "description": "Stable energy commodity baseline",
+          "impact_dollars": 0.0,
+          "impact_pct": 0.0,
           "share_pct": 45.0,
-          "direction": "DOWN"
+          "direction": "FLAT"
         },
         {
           "category": "Refining Yield & Crack Spread",
-          "description": "Narrowing refining margins and elevated product yield",
-          "impact_dollars": -0.001,
-          "impact_pct": -0.04,
+          "description": "Steady refinery utilization",
+          "impact_dollars": 0.0,
+          "impact_pct": 0.0,
           "share_pct": 25.0,
-          "direction": "DOWN"
+          "direction": "FLAT"
         },
         {
           "category": "Unstructured Intelligence & Sentiment",
-          "description": "OPEC price pressure talkdown & dovish geopolitical news",
-          "impact_dollars": -0.001,
-          "impact_pct": -0.04,
+          "description": "Neutral news sentiment",
+          "impact_dollars": 0.0,
+          "impact_pct": 0.0,
           "share_pct": 15.0,
-          "direction": "DOWN"
+          "direction": "FLAT"
         },
         {
           "category": "Weather & Environmental Signals",
           "description": "Neutral weather impact",
-          "impact_dollars": -0.0,
-          "impact_pct": -0.0,
+          "impact_dollars": 0.0,
+          "impact_pct": 0.0,
           "share_pct": 7.5,
           "direction": "FLAT"
         },
         {
           "category": "Regional Logistics & Hub Delivery",
           "description": "Unrestricted terminal dispatch",
-          "impact_dollars": -0.0,
-          "impact_pct": -0.0,
+          "impact_dollars": 0.0,
+          "impact_pct": 0.0,
           "share_pct": 5.0,
           "direction": "FLAT"
         },
@@ -151,41 +151,41 @@
   "key_drivers": [
     {
       "category": "Futures & Commodity Benchmark",
-      "description": "Softening NYMEX energy futures contract prices",
-      "impact_dollars": -0.002,
-      "impact_pct": -0.08,
+      "description": "Stable energy commodity baseline",
+      "impact_dollars": 0.0,
+      "impact_pct": 0.0,
       "share_pct": 45.0,
-      "direction": "DOWN"
+      "direction": "FLAT"
     },
     {
       "category": "Refining Yield & Crack Spread",
-      "description": "Narrowing refining margins and elevated product yield",
-      "impact_dollars": -0.001,
-      "impact_pct": -0.04,
+      "description": "Steady refinery utilization",
+      "impact_dollars": 0.0,
+      "impact_pct": 0.0,
       "share_pct": 25.0,
-      "direction": "DOWN"
+      "direction": "FLAT"
     },
     {
       "category": "Unstructured Intelligence & Sentiment",
-      "description": "OPEC price pressure talkdown & dovish geopolitical news",
-      "impact_dollars": -0.001,
-      "impact_pct": -0.04,
+      "description": "Neutral news sentiment",
+      "impact_dollars": 0.0,
+      "impact_pct": 0.0,
       "share_pct": 15.0,
-      "direction": "DOWN"
+      "direction": "FLAT"
     },
     {
       "category": "Weather & Environmental Signals",
       "description": "Neutral weather impact",
-      "impact_dollars": -0.0,
-      "impact_pct": -0.0,
+      "impact_dollars": 0.0,
+      "impact_pct": 0.0,
       "share_pct": 7.5,
       "direction": "FLAT"
     },
     {
       "category": "Regional Logistics & Hub Delivery",
       "description": "Unrestricted terminal dispatch",
-      "impact_dollars": -0.0,
-      "impact_pct": -0.0,
+      "impact_dollars": 0.0,
+      "impact_pct": 0.0,
       "share_pct": 5.0,
       "direction": "FLAT"
     },
@@ -199,36 +199,36 @@
     }
   ],
   "driver_breakdown": {
-    "summary_text": "National forecast $-0.004/gal (-0.16%): Driven primarily by Futures & Commodity Benchmark ($-0.002/gal), Refining Yield & Crack Spread ($-0.001/gal).",
+    "summary_text": "National forecast stable ($0.000/gal): Balanced supply/demand indicators.",
     "components": {
       "futures_commodity": {
         "name": "Futures & Commodity Benchmark",
         "category": "futures_commodity",
-        "delta_dollars": -0.002,
+        "delta_dollars": 0.0,
         "share_pct": 45.0,
-        "direction": "DOWN",
-        "description": "Softening NYMEX energy futures contract prices"
+        "direction": "FLAT",
+        "description": "Stable energy commodity baseline"
       },
       "refining_crack_margin": {
         "name": "Refining Yield & Crack Spread",
         "category": "refining_crack_margin",
-        "delta_dollars": -0.001,
+        "delta_dollars": 0.0,
         "share_pct": 25.0,
-        "direction": "DOWN",
-        "description": "Narrowing refining margins and elevated product yield"
+        "direction": "FLAT",
+        "description": "Steady refinery utilization"
       },
       "unstructured_sentiment": {
         "name": "Unstructured Intelligence & Sentiment",
         "category": "unstructured_sentiment",
-        "delta_dollars": -0.001,
+        "delta_dollars": 0.0,
         "share_pct": 15.0,
-        "direction": "DOWN",
-        "description": "OPEC price pressure talkdown & dovish geopolitical news"
+        "direction": "FLAT",
+        "description": "Neutral news sentiment"
       },
       "weather_environmental": {
         "name": "Weather & Environmental Signals",
         "category": "weather_environmental",
-        "delta_dollars": -0.0,
+        "delta_dollars": 0.0,
         "share_pct": 7.5,
         "direction": "FLAT",
         "description": "Neutral weather impact"
@@ -236,7 +236,7 @@
       "regional_logistics": {
         "name": "Regional Logistics & Hub Delivery",
         "category": "regional_logistics",
-        "delta_dollars": -0.0,
+        "delta_dollars": 0.0,
         "share_pct": 5.0,
         "direction": "FLAT",
         "description": "Unrestricted terminal dispatch"

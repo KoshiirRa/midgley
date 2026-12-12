@@ -1,6 +1,6 @@
 {
   "status": "success",
-  "timestamp": "2026-12-12T09:21:02.650553",
+  "timestamp": "2026-12-12T12:13:36.999546",
   "locale": {
     "code": "greenville",
     "region_id": "Greenville_NC",
@@ -9,16 +9,16 @@
   },
   "live_lookup": {
     "current_price_per_gal": 3.211,
-    "source": "AAA Web Scraper (State Average, NC)",
+    "source": "AAA State Daily CSV (NC)",
     "provenance": {
-      "source": "AAA Web Scraper (State Average, NC)",
+      "source": "AAA State Daily CSV (NC)",
       "region_id": "Greenville_NC",
       "padd": "PADD 2",
       "requested_granularity": "METRO",
       "served_granularity": "STATE",
       "is_fallback_granularity": true,
       "cache_status": "HIT_FRESH",
-      "timestamp": "2026-12-12T09:19:49Z"
+      "timestamp": "2026-12-12T12:13:23Z"
     },
     "cache_hit": false,
     "cache_age_seconds": 0.0,

@@ -1,6 +1,6 @@
 {
   "status": "success",
-  "timestamp": "2026-12-12T09:21:00.952940",
+  "timestamp": "2026-12-12T12:13:35.513549",
   "locale": {
     "code": "national",
     "region_id": "National",
@@ -8,17 +8,17 @@
     "padd_region": "US National"
   },
   "live_lookup": {
-    "current_price_per_gal": 3.434,
-    "source": "AAA Cloudflare Browser Run (US)",
+    "current_price_per_gal": 3.461,
+    "source": "AAA National Daily CSV (US Average)",
     "provenance": {
-      "source": "AAA Cloudflare Browser Run (US)",
+      "source": "AAA National Daily CSV (US Average)",
       "region_id": "National",
       "padd": "US National",
       "requested_granularity": "NATIONAL",
-      "served_granularity": "METRO",
-      "is_fallback_granularity": true,
+      "served_granularity": "NATIONAL",
+      "is_fallback_granularity": false,
       "cache_status": "HIT_FRESH",
-      "timestamp": "2026-12-12T09:21:00Z"
+      "timestamp": "2026-12-12T12:13:34Z"
     },
     "cache_hit": false,
     "cache_age_seconds": 0.0,
@@ -27,48 +27,48 @@
   "forecast": {
     "model_version": "v1.6 Ipatieff",
     "forecast_horizon_days": 5,
-    "target_date": "2026-12-17",
-    "current_base_price": 3.434,
-    "predicted_price_per_gal": 3.43,
-    "expected_change_dollars": -0.004,
-    "expected_change_percent": -0.12,
+    "target_date": "2026-12-18",
+    "current_base_price": 3.461,
+    "predicted_price_per_gal": 3.46,
+    "expected_change_dollars": -0.001,
+    "expected_change_percent": -0.03,
     "projected_direction": "DOWN",
-    "prediction_lower_95ci": 3.099,
-    "prediction_upper_95ci": 3.761,
+    "prediction_lower_95ci": 3.129,
+    "prediction_upper_95ci": 3.791,
     "calibration_method": "conformal",
     "calibration_sample_size": 70,
     "directional_hit_rate_historical": 0.3846,
     "historical_mae_dollars": 0.1324,
     "evaluation_sample_size": 39,
-    "day_1_price": 3.433,
-    "day_2_price": 3.434,
-    "day_3_price": 3.433,
-    "day_4_price": 3.433,
-    "day_5_price": 3.43,
+    "day_1_price": 3.46,
+    "day_2_price": 3.461,
+    "day_3_price": 3.461,
+    "day_4_price": 3.461,
+    "day_5_price": 3.46,
     "feature_attributions": {
       "futures_commodity": {
         "name": "Futures & Commodity Benchmark",
         "category": "futures_commodity",
-        "delta_dollars": -0.002,
+        "delta_dollars": -0.0,
         "share_pct": 45.0,
-        "direction": "DOWN",
-        "description": "Softening NYMEX energy futures contract prices"
+        "direction": "FLAT",
+        "description": "Stable energy commodity baseline"
       },
       "refining_crack_margin": {
         "name": "Refining Yield & Crack Spread",
         "category": "refining_crack_margin",
-        "delta_dollars": -0.001,
+        "delta_dollars": -0.0,
         "share_pct": 25.0,
-        "direction": "DOWN",
-        "description": "Narrowing refining margins and elevated product yield"
+        "direction": "FLAT",
+        "description": "Steady refinery utilization"
       },
       "unstructured_sentiment": {
         "name": "Unstructured Intelligence & Sentiment",
         "category": "unstructured_sentiment",
-        "delta_dollars": -0.001,
+        "delta_dollars": -0.0,
         "share_pct": 15.0,
-        "direction": "DOWN",
-        "description": "OPEC price pressure talkdown & dovish geopolitical news"
+        "direction": "FLAT",
+        "description": "Neutral news sentiment"
       },
       "weather_environmental": {
         "name": "Weather & Environmental Signals",
@@ -89,38 +89,46 @@
       "tax_regulatory": {
         "name": "Tax & Regulatory Overhead",
         "category": "tax_regulatory",
-        "delta_dollars": 0.0,
+        "delta_dollars": -0.001,
         "share_pct": 2.5,
-        "direction": "FLAT",
-        "description": "Fixed statutory tax overhead"
+        "direction": "DOWN",
+        "description": "Tax relief or off-peak RVP specification"
       }
     },
     "driver_breakdown": {
-      "summary_text": "National forecast $-0.004/gal (-0.12%): Driven primarily by Futures & Commodity Benchmark ($-0.002/gal), Refining Yield & Crack Spread ($-0.001/gal).",
+      "summary_text": "National forecast $-0.001/gal (-0.03%): Driven primarily by Tax & Regulatory Overhead ($-0.001/gal).",
       "key_drivers": [
         {
-          "category": "Futures & Commodity Benchmark",
-          "description": "Softening NYMEX energy futures contract prices",
-          "impact_dollars": -0.002,
-          "impact_pct": -0.06,
-          "share_pct": 45.0,
+          "category": "Tax & Regulatory Overhead",
+          "description": "Tax relief or off-peak RVP specification",
+          "impact_dollars": -0.001,
+          "impact_pct": -0.03,
+          "share_pct": 2.5,
           "direction": "DOWN"
+        },
+        {
+          "category": "Futures & Commodity Benchmark",
+          "description": "Stable energy commodity baseline",
+          "impact_dollars": -0.0,
+          "impact_pct": -0.0,
+          "share_pct": 45.0,
+          "direction": "FLAT"
         },
         {
           "category": "Refining Yield & Crack Spread",
-          "description": "Narrowing refining margins and elevated product yield",
-          "impact_dollars": -0.001,
-          "impact_pct": -0.03,
+          "description": "Steady refinery utilization",
+          "impact_dollars": -0.0,
+          "impact_pct": -0.0,
           "share_pct": 25.0,
-          "direction": "DOWN"
+          "direction": "FLAT"
         },
         {
           "category": "Unstructured Intelligence & Sentiment",
-          "description": "OPEC price pressure talkdown & dovish geopolitical news",
-          "impact_dollars": -0.001,
-          "impact_pct": -0.03,
+          "description": "Neutral news sentiment",
+          "impact_dollars": -0.0,
+          "impact_pct": -0.0,
           "share_pct": 15.0,
-          "direction": "DOWN"
+          "direction": "FLAT"
         },
         {
           "category": "Weather & Environmental Signals",
@@ -137,42 +145,42 @@
           "impact_pct": -0.0,
           "share_pct": 5.0,
           "direction": "FLAT"
-        },
-        {
-          "category": "Tax & Regulatory Overhead",
-          "description": "Fixed statutory tax overhead",
-          "impact_dollars": 0.0,
-          "impact_pct": 0.0,
-          "share_pct": 2.5,
-          "direction": "FLAT"
         }
       ]
     }
   },
   "key_drivers": [
     {
-      "category": "Futures & Commodity Benchmark",
-      "description": "Softening NYMEX energy futures contract prices",
-      "impact_dollars": -0.002,
-      "impact_pct": -0.06,
-      "share_pct": 45.0,
+      "category": "Tax & Regulatory Overhead",
+      "description": "Tax relief or off-peak RVP specification",
+      "impact_dollars": -0.001,
+      "impact_pct": -0.03,
+      "share_pct": 2.5,
       "direction": "DOWN"
+    },
+    {
+      "category": "Futures & Commodity Benchmark",
+      "description": "Stable energy commodity baseline",
+      "impact_dollars": -0.0,
+      "impact_pct": -0.0,
+      "share_pct": 45.0,
+      "direction": "FLAT"
     },
     {
       "category": "Refining Yield & Crack Spread",
-      "description": "Narrowing refining margins and elevated product yield",
-      "impact_dollars": -0.001,
-      "impact_pct": -0.03,
+      "description": "Steady refinery utilization",
+      "impact_dollars": -0.0,
+      "impact_pct": -0.0,
       "share_pct": 25.0,
-      "direction": "DOWN"
+      "direction": "FLAT"
     },
     {
       "category": "Unstructured Intelligence & Sentiment",
-      "description": "OPEC price pressure talkdown & dovish geopolitical news",
-      "impact_dollars": -0.001,
-      "impact_pct": -0.03,
+      "description": "Neutral news sentiment",
+      "impact_dollars": -0.0,
+      "impact_pct": -0.0,
       "share_pct": 15.0,
-      "direction": "DOWN"
+      "direction": "FLAT"
     },
     {
       "category": "Weather & Environmental Signals",
@@ -189,42 +197,34 @@
       "impact_pct": -0.0,
       "share_pct": 5.0,
       "direction": "FLAT"
-    },
-    {
-      "category": "Tax & Regulatory Overhead",
-      "description": "Fixed statutory tax overhead",
-      "impact_dollars": 0.0,
-      "impact_pct": 0.0,
-      "share_pct": 2.5,
-      "direction": "FLAT"
     }
   ],
   "driver_breakdown": {
-    "summary_text": "National forecast $-0.004/gal (-0.12%): Driven primarily by Futures & Commodity Benchmark ($-0.002/gal), Refining Yield & Crack Spread ($-0.001/gal).",
+    "summary_text": "National forecast $-0.001/gal (-0.03%): Driven primarily by Tax & Regulatory Overhead ($-0.001/gal).",
     "components": {
       "futures_commodity": {
         "name": "Futures & Commodity Benchmark",
         "category": "futures_commodity",
-        "delta_dollars": -0.002,
+        "delta_dollars": -0.0,
         "share_pct": 45.0,
-        "direction": "DOWN",
-        "description": "Softening NYMEX energy futures contract prices"
+        "direction": "FLAT",
+        "description": "Stable energy commodity baseline"
       },
       "refining_crack_margin": {
         "name": "Refining Yield & Crack Spread",
         "category": "refining_crack_margin",
-        "delta_dollars": -0.001,
+        "delta_dollars": -0.0,
         "share_pct": 25.0,
-        "direction": "DOWN",
-        "description": "Narrowing refining margins and elevated product yield"
+        "direction": "FLAT",
+        "description": "Steady refinery utilization"
       },
       "unstructured_sentiment": {
         "name": "Unstructured Intelligence & Sentiment",
         "category": "unstructured_sentiment",
-        "delta_dollars": -0.001,
+        "delta_dollars": -0.0,
         "share_pct": 15.0,
-        "direction": "DOWN",
-        "description": "OPEC price pressure talkdown & dovish geopolitical news"
+        "direction": "FLAT",
+        "description": "Neutral news sentiment"
       },
       "weather_environmental": {
         "name": "Weather & Environmental Signals",
@@ -245,10 +245,10 @@
       "tax_regulatory": {
         "name": "Tax & Regulatory Overhead",
         "category": "tax_regulatory",
-        "delta_dollars": 0.0,
+        "delta_dollars": -0.001,
         "share_pct": 2.5,
-        "direction": "FLAT",
-        "description": "Fixed statutory tax overhead"
+        "direction": "DOWN",
+        "description": "Tax relief or off-peak RVP specification"
       }
     }
   }
