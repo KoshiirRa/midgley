@@ -1,6 +1,6 @@
 {
   "status": "success",
-  "timestamp": "2026-12-11T11:56:40.145713",
+  "timestamp": "2026-12-12T09:21:03.058188",
   "locale": {
     "code": "charlotte",
     "region_id": "Charlotte_NC",
@@ -8,17 +8,17 @@
     "padd_region": "PADD 1C South Atlantic"
   },
   "live_lookup": {
-    "current_price_per_gal": 3.192,
-    "source": "AAA Metro Daily CSV (Charlotte-Gastonia-Rock Hill (NC only), NC)",
+    "current_price_per_gal": 3.23,
+    "source": "AAA Cloudflare Browser Run (Charlotte, NC)",
     "provenance": {
-      "source": "AAA Metro Daily CSV (Charlotte-Gastonia-Rock Hill (NC only), NC)",
+      "source": "AAA Cloudflare Browser Run (Charlotte, NC)",
       "region_id": "Charlotte_NC",
       "padd": "PADD 2",
       "requested_granularity": "METRO",
       "served_granularity": "METRO",
       "is_fallback_granularity": false,
       "cache_status": "HIT_FRESH",
-      "timestamp": "2026-12-11T11:56:25Z"
+      "timestamp": "2026-12-12T09:19:50Z"
     },
     "cache_hit": false,
     "cache_age_seconds": 0.0,
@@ -28,23 +28,23 @@
     "model_version": "v1.6 Ipatieff",
     "forecast_horizon_days": 5,
     "target_date": "2026-12-17",
-    "current_base_price": 3.192,
-    "predicted_price_per_gal": 3.182,
+    "current_base_price": 3.23,
+    "predicted_price_per_gal": 3.22,
     "expected_change_dollars": -0.01,
     "expected_change_percent": -0.31,
     "projected_direction": "DOWN",
-    "prediction_lower_95ci": 2.723,
-    "prediction_upper_95ci": 3.641,
+    "prediction_lower_95ci": 2.761,
+    "prediction_upper_95ci": 3.679,
     "calibration_method": "conformal",
     "calibration_sample_size": 70,
     "directional_hit_rate_historical": 0.6667,
     "historical_mae_dollars": 0.1964,
     "evaluation_sample_size": 39,
-    "day_1_price": 3.19,
-    "day_2_price": 3.188,
-    "day_3_price": 3.187,
-    "day_4_price": 3.185,
-    "day_5_price": 3.182,
+    "day_1_price": 3.228,
+    "day_2_price": 3.226,
+    "day_3_price": 3.225,
+    "day_4_price": 3.223,
+    "day_5_price": 3.22,
     "feature_attributions": {
       "regional_logistics": {
         "name": "Regional Logistics & Hub Delivery",
@@ -102,7 +102,7 @@
           "category": "Regional Logistics & Hub Delivery",
           "description": "Ecodeveloped pipeline loading flows",
           "impact_dollars": -0.004,
-          "impact_pct": -0.13,
+          "impact_pct": -0.12,
           "share_pct": 40.0,
           "direction": "DOWN"
         },
@@ -154,7 +154,7 @@
       "category": "Regional Logistics & Hub Delivery",
       "description": "Ecodeveloped pipeline loading flows",
       "impact_dollars": -0.004,
-      "impact_pct": -0.13,
+      "impact_pct": -0.12,
       "share_pct": 40.0,
       "direction": "DOWN"
     },

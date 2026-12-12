@@ -1,6 +1,6 @@
 {
   "status": "success",
-  "timestamp": "2026-12-11T11:56:38.338350",
+  "timestamp": "2026-12-12T09:21:01.342182",
   "locale": {
     "code": "tulsa",
     "region_id": "Tulsa_OK",
@@ -8,17 +8,17 @@
     "padd_region": "PADD 2 Midwest"
   },
   "live_lookup": {
-    "current_price_per_gal": 2.867,
-    "source": "AAA Metro Daily CSV (Tulsa, OK)",
+    "current_price_per_gal": 2.655,
+    "source": "AAA Cloudflare Browser Run (Tulsa, OK)",
     "provenance": {
-      "source": "AAA Metro Daily CSV (Tulsa, OK)",
+      "source": "AAA Cloudflare Browser Run (Tulsa, OK)",
       "region_id": "Tulsa_OK",
       "padd": "PADD 2",
       "requested_granularity": "METRO",
       "served_granularity": "METRO",
       "is_fallback_granularity": false,
       "cache_status": "HIT_FRESH",
-      "timestamp": "2026-12-11T11:56:25Z"
+      "timestamp": "2026-12-12T09:19:36Z"
     },
     "cache_hit": false,
     "cache_age_seconds": 0.0,
@@ -28,23 +28,23 @@
     "model_version": "v1.6 Ipatieff",
     "forecast_horizon_days": 5,
     "target_date": "2026-12-17",
-    "current_base_price": 2.867,
-    "predicted_price_per_gal": 2.926,
+    "current_base_price": 2.655,
+    "predicted_price_per_gal": 2.714,
     "expected_change_dollars": 0.059,
-    "expected_change_percent": 2.06,
+    "expected_change_percent": 2.22,
     "projected_direction": "UP",
-    "prediction_lower_95ci": 2.381,
-    "prediction_upper_95ci": 3.471,
+    "prediction_lower_95ci": 2.169,
+    "prediction_upper_95ci": 3.259,
     "calibration_method": "conformal",
     "calibration_sample_size": 70,
     "directional_hit_rate_historical": 0.3333,
     "historical_mae_dollars": 0.267,
     "evaluation_sample_size": 39,
-    "day_1_price": 2.879,
-    "day_2_price": 2.9,
-    "day_3_price": 2.911,
-    "day_4_price": 2.92,
-    "day_5_price": 2.926,
+    "day_1_price": 2.667,
+    "day_2_price": 2.688,
+    "day_3_price": 2.699,
+    "day_4_price": 2.708,
+    "day_5_price": 2.714,
     "feature_attributions": {
       "regional_logistics": {
         "name": "Regional Logistics & Hub Delivery",
@@ -96,13 +96,13 @@
       }
     },
     "driver_breakdown": {
-      "summary_text": "Tulsa OK forecast +$0.059/gal (+2.06%): Driven primarily by Regional Logistics & Hub Delivery (+$0.018/gal), Refining Yield & Crack Spread (+$0.018/gal).",
+      "summary_text": "Tulsa OK forecast +$0.059/gal (+2.22%): Driven primarily by Regional Logistics & Hub Delivery (+$0.018/gal), Refining Yield & Crack Spread (+$0.018/gal).",
       "key_drivers": [
         {
           "category": "Regional Logistics & Hub Delivery",
           "description": "Delivery hub rack margin expansion & pipeline/barge throughput constraints",
           "impact_dollars": 0.018,
-          "impact_pct": 0.63,
+          "impact_pct": 0.68,
           "share_pct": 30.0,
           "direction": "UP"
         },
@@ -110,7 +110,7 @@
           "category": "Refining Yield & Crack Spread",
           "description": "3-2-1 refining crack margin expansion & regional plant utilization tightness",
           "impact_dollars": 0.018,
-          "impact_pct": 0.63,
+          "impact_pct": 0.68,
           "share_pct": 30.0,
           "direction": "UP"
         },
@@ -118,7 +118,7 @@
           "category": "Futures & Commodity Benchmark",
           "description": "NYMEX RBOB futures momentum and Cushing WTI crude benchmark gains",
           "impact_dollars": 0.015,
-          "impact_pct": 0.52,
+          "impact_pct": 0.56,
           "share_pct": 25.0,
           "direction": "UP"
         },
@@ -126,7 +126,7 @@
           "category": "Weather & Environmental Signals",
           "description": "NOAA severe weather risks, convective alerts & freeze warnings",
           "impact_dollars": 0.006,
-          "impact_pct": 0.21,
+          "impact_pct": 0.23,
           "share_pct": 10.0,
           "direction": "UP"
         },
@@ -134,7 +134,7 @@
           "category": "Unstructured Intelligence & Sentiment",
           "description": "Geopolitical supply risk news & executive social media hawkish posts",
           "impact_dollars": 0.002,
-          "impact_pct": 0.07,
+          "impact_pct": 0.08,
           "share_pct": 3.0,
           "direction": "UP"
         },
@@ -154,7 +154,7 @@
       "category": "Regional Logistics & Hub Delivery",
       "description": "Delivery hub rack margin expansion & pipeline/barge throughput constraints",
       "impact_dollars": 0.018,
-      "impact_pct": 0.63,
+      "impact_pct": 0.68,
       "share_pct": 30.0,
       "direction": "UP"
     },
@@ -162,7 +162,7 @@
       "category": "Refining Yield & Crack Spread",
       "description": "3-2-1 refining crack margin expansion & regional plant utilization tightness",
       "impact_dollars": 0.018,
-      "impact_pct": 0.63,
+      "impact_pct": 0.68,
       "share_pct": 30.0,
       "direction": "UP"
     },
@@ -170,7 +170,7 @@
       "category": "Futures & Commodity Benchmark",
       "description": "NYMEX RBOB futures momentum and Cushing WTI crude benchmark gains",
       "impact_dollars": 0.015,
-      "impact_pct": 0.52,
+      "impact_pct": 0.56,
       "share_pct": 25.0,
       "direction": "UP"
     },
@@ -178,7 +178,7 @@
       "category": "Weather & Environmental Signals",
       "description": "NOAA severe weather risks, convective alerts & freeze warnings",
       "impact_dollars": 0.006,
-      "impact_pct": 0.21,
+      "impact_pct": 0.23,
       "share_pct": 10.0,
       "direction": "UP"
     },
@@ -186,7 +186,7 @@
       "category": "Unstructured Intelligence & Sentiment",
       "description": "Geopolitical supply risk news & executive social media hawkish posts",
       "impact_dollars": 0.002,
-      "impact_pct": 0.07,
+      "impact_pct": 0.08,
       "share_pct": 3.0,
       "direction": "UP"
     },
@@ -200,7 +200,7 @@
     }
   ],
   "driver_breakdown": {
-    "summary_text": "Tulsa OK forecast +$0.059/gal (+2.06%): Driven primarily by Regional Logistics & Hub Delivery (+$0.018/gal), Refining Yield & Crack Spread (+$0.018/gal).",
+    "summary_text": "Tulsa OK forecast +$0.059/gal (+2.22%): Driven primarily by Regional Logistics & Hub Delivery (+$0.018/gal), Refining Yield & Crack Spread (+$0.018/gal).",
     "components": {
       "regional_logistics": {
         "name": "Regional Logistics & Hub Delivery",

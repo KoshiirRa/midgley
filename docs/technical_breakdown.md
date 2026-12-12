@@ -65,7 +65,7 @@ Numeric Retention Schedule for This Run ($M_0 = 0.1000$):
 - **New York, NY Retail**: $P = \$3.844 + (-\$0.014) = \$3.770\text{/gal}$ (Delta: -\$0.014/gal, -0.35\%)
 - **Oakland, CA Retail**: $P = \$5.353 + (-\$0.017) = \$5.274\text{/gal}$ (Delta: -\$0.017/gal, -0.32\%) *(includes CA statutory CARB excise, Cap-and-Trade & LCFS fee overhead of $0.953/gal)*
 - **SF Bay Area Region**: $P = \$5.481 + (-\$0.017) = \$5.402\text{/gal}$ (Delta: -\$0.017/gal, -0.31\%) *(includes CA statutory CARB excise, Cap-and-Trade & LCFS fee overhead of $0.953/gal)*
-- **ULSD Distillate Crack Engine (WIP)**: $P_{\text{ULSD}} = \$2.850\text{/gal}$, Distillate Crack Spread = $\$0.742\text{/gal}$, 3-2-1 Crack Margin = $\$0.685\text{/gal}$ *(Experimental Work-In-Progress undergoing multi-week feedback loop empirical evaluation)*
+- **ULSD Distillate Crack Engine (WIP)**: Illustrative $P_{\text{RBOB}} = \$2.450\text{/gal}$, $P_{\text{ULSD}} = \$2.850\text{/gal}$, $P_{\text{WTI}} = \$75.00\text{/bbl}$, Distillate Crack Spread = $\$1.064\text{/gal}$, 3-2-1 Crack Margin = $\$0.798\text{/gal}$ *(Experimental Work-In-Progress undergoing multi-week feedback loop empirical evaluation)*
 
 
 ---
@@ -79,7 +79,7 @@ SUMMARY FOR RUN [2026-12-11 11:56:22]: Baseline daily batch market conditions pr
 TECHNICAL DISCUSSION & MARKET DYNAMICS FOR THIS RUN:
 
 1. Qualitative Shock Integration & Decay Dynamics:
-During execution 2026-12-11 11:56:22 (Mode: LIVE_PROSPECTIVE), primary event trigger 'Daily Forecast Batch Execution (2026-12-11 11:56:22)' was processed by the extraction engine. Inspiration stream ingested 3 headline bulletins from sources (Bloomberg Market Wire, NOAA NWS Storm Alert, CME Group / NYMEX). Ingested factor vector: Supply Disruption S=0.10, Price Pressure ΔP=+0.02, Geopolitical Risk G=0.15. Exponential decay constant λ = ln(2)/5.0 = 0.13863 day⁻¹ dictates daily retention factor γ ≈ 0.87055. Initial shock retention schedule for this specific execution:
+During execution 2026-12-11 11:56:22 (Mode: LIVE_PROSPECTIVE), primary event trigger 'Daily Forecast Batch Execution (2026-12-11 11:56:22)' was processed by the extraction engine. Inspiration stream ingested 3 headline bulletins from sources (NOAA NWS Storm Alert, Bloomberg Market Wire, CME Group / NYMEX). Ingested factor vector: Supply Disruption S=0.10, Price Pressure ΔP=+0.02, Geopolitical Risk G=0.15. Exponential decay constant λ = ln(2)/5.0 = 0.13863 day⁻¹ dictates daily retention factor γ ≈ 0.87055. Initial shock retention schedule for this specific execution:
   - Day 0: M₀ = 0.1000
   - Day 1: M₁ = 0.0871
   - Day 5: M₅ = 0.0500 (50.0% residual memory acting on Day-5 target horizon).

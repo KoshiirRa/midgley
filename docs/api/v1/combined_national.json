@@ -1,6 +1,6 @@
 {
   "status": "success",
-  "timestamp": "2026-12-11T11:56:37.917404",
+  "timestamp": "2026-12-12T09:21:00.952940",
   "locale": {
     "code": "national",
     "region_id": "National",
@@ -8,17 +8,17 @@
     "padd_region": "US National"
   },
   "live_lookup": {
-    "current_price_per_gal": 3.53,
-    "source": "AAA National Daily CSV (US Average)",
+    "current_price_per_gal": 3.434,
+    "source": "AAA Cloudflare Browser Run (US)",
     "provenance": {
-      "source": "AAA National Daily CSV (US Average)",
+      "source": "AAA Cloudflare Browser Run (US)",
       "region_id": "National",
       "padd": "US National",
       "requested_granularity": "NATIONAL",
-      "served_granularity": "NATIONAL",
-      "is_fallback_granularity": false,
+      "served_granularity": "METRO",
+      "is_fallback_granularity": true,
       "cache_status": "HIT_FRESH",
-      "timestamp": "2026-12-11T11:56:37Z"
+      "timestamp": "2026-12-12T09:21:00Z"
     },
     "cache_hit": false,
     "cache_age_seconds": 0.0,
@@ -28,23 +28,23 @@
     "model_version": "v1.6 Ipatieff",
     "forecast_horizon_days": 5,
     "target_date": "2026-12-17",
-    "current_base_price": 3.53,
-    "predicted_price_per_gal": 3.526,
+    "current_base_price": 3.434,
+    "predicted_price_per_gal": 3.43,
     "expected_change_dollars": -0.004,
-    "expected_change_percent": -0.11,
+    "expected_change_percent": -0.12,
     "projected_direction": "DOWN",
-    "prediction_lower_95ci": 3.195,
-    "prediction_upper_95ci": 3.857,
+    "prediction_lower_95ci": 3.099,
+    "prediction_upper_95ci": 3.761,
     "calibration_method": "conformal",
     "calibration_sample_size": 70,
     "directional_hit_rate_historical": 0.3846,
     "historical_mae_dollars": 0.1324,
     "evaluation_sample_size": 39,
-    "day_1_price": 3.529,
-    "day_2_price": 3.53,
-    "day_3_price": 3.529,
-    "day_4_price": 3.529,
-    "day_5_price": 3.526,
+    "day_1_price": 3.433,
+    "day_2_price": 3.434,
+    "day_3_price": 3.433,
+    "day_4_price": 3.433,
+    "day_5_price": 3.43,
     "feature_attributions": {
       "futures_commodity": {
         "name": "Futures & Commodity Benchmark",
@@ -96,7 +96,7 @@
       }
     },
     "driver_breakdown": {
-      "summary_text": "National forecast $-0.004/gal (-0.11%): Driven primarily by Futures & Commodity Benchmark ($-0.002/gal), Refining Yield & Crack Spread ($-0.001/gal).",
+      "summary_text": "National forecast $-0.004/gal (-0.12%): Driven primarily by Futures & Commodity Benchmark ($-0.002/gal), Refining Yield & Crack Spread ($-0.001/gal).",
       "key_drivers": [
         {
           "category": "Futures & Commodity Benchmark",
@@ -200,7 +200,7 @@
     }
   ],
   "driver_breakdown": {
-    "summary_text": "National forecast $-0.004/gal (-0.11%): Driven primarily by Futures & Commodity Benchmark ($-0.002/gal), Refining Yield & Crack Spread ($-0.001/gal).",
+    "summary_text": "National forecast $-0.004/gal (-0.12%): Driven primarily by Futures & Commodity Benchmark ($-0.002/gal), Refining Yield & Crack Spread ($-0.001/gal).",
     "components": {
       "futures_commodity": {
         "name": "Futures & Commodity Benchmark",

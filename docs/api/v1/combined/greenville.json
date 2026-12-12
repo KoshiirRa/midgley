@@ -1,6 +1,6 @@
 {
   "status": "success",
-  "timestamp": "2026-12-11T11:56:39.730623",
+  "timestamp": "2026-12-12T09:21:02.650553",
   "locale": {
     "code": "greenville",
     "region_id": "Greenville_NC",
@@ -8,17 +8,17 @@
     "padd_region": "PADD 1C South Atlantic"
   },
   "live_lookup": {
-    "current_price_per_gal": 3.208,
-    "source": "AAA State Daily CSV (NC)",
+    "current_price_per_gal": 3.211,
+    "source": "AAA Web Scraper (State Average, NC)",
     "provenance": {
-      "source": "AAA State Daily CSV (NC)",
+      "source": "AAA Web Scraper (State Average, NC)",
       "region_id": "Greenville_NC",
       "padd": "PADD 2",
       "requested_granularity": "METRO",
       "served_granularity": "STATE",
       "is_fallback_granularity": true,
       "cache_status": "HIT_FRESH",
-      "timestamp": "2026-12-11T11:56:25Z"
+      "timestamp": "2026-12-12T09:19:49Z"
     },
     "cache_hit": false,
     "cache_age_seconds": 0.0,
@@ -27,24 +27,24 @@
   "forecast": {
     "model_version": "v1.6 Ipatieff",
     "forecast_horizon_days": 5,
-    "target_date": "2026-12-16",
-    "current_base_price": 3.208,
-    "predicted_price_per_gal": 3.208,
+    "target_date": "2026-12-17",
+    "current_base_price": 3.211,
+    "predicted_price_per_gal": 3.211,
     "expected_change_dollars": 0.0,
     "expected_change_percent": 0.0,
     "projected_direction": "FLAT",
-    "prediction_lower_95ci": 2.8693,
-    "prediction_upper_95ci": 3.5467,
+    "prediction_lower_95ci": 2.8723,
+    "prediction_upper_95ci": 3.5497,
     "calibration_method": "conformal",
     "calibration_sample_size": 24,
     "directional_hit_rate_historical": 0.3333,
     "historical_mae_dollars": 0.1737,
     "evaluation_sample_size": 24,
-    "day_1_price": 3.208,
-    "day_2_price": 3.208,
-    "day_3_price": 3.208,
-    "day_4_price": 3.208,
-    "day_5_price": 3.208,
+    "day_1_price": 3.211,
+    "day_2_price": 3.211,
+    "day_3_price": 3.211,
+    "day_4_price": 3.211,
+    "day_5_price": 3.211,
     "feature_attributions": {
       "regional_logistics": {
         "name": "Regional Logistics & Hub Delivery",
