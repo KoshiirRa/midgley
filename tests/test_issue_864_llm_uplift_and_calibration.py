@@ -37,6 +37,9 @@ from src.event_analyzer import (
     _try_anthropic_single,
     _try_openai_single,
     clamp_llm_temperature,
+    _LLM_SCORE_CACHE,
+    extract_batch_event_features_llm,
+    extract_event_features_llm,
     extract_event_features_rule_based,
     sanitize_event_scores,
 )
@@ -180,6 +183,45 @@ def test_rule_based_deescalation_and_word_boundary_safety():
     esc = extract_event_features_rule_based("Houthi missile attack halts tanker traffic in Strait of Hormuz")
     assert esc["geopolitical_risk"] >= 0.8
     assert esc["overall_price_pressure"] > 0.0
+
+    # Compound de-escalation + explicit physical plant damage must still capture physical outage
+    compound = extract_event_features_rule_based(
+        "Ceasefire talks stall after Gulf Coast refinery explosion"
+    )
+    assert compound["supply_disruption"] >= 0.8
+
+
+def test_global_cache_reads_sanitize_legacy_out_of_domain_scores():
+    """
+    Legacy 30-day global_cache entries containing out-of-domain scores (e.g., negative
+    supply_disruption or NaN) must be sanitized on cache read in both single and batch paths.
+    """
+    h_single = "Legacy cached headline single test #864"
+    h_batch = "Legacy cached headline batch test #864"
+    legacy_payload = {
+        "geopolitical_risk": 1.6,
+        "supply_disruption": -0.7,
+        "upstream_offshore_shutin": float("nan"),
+        "downstream_refinery_damage": -0.2,
+        "demand_sentiment": -1.5,
+        "opec_action": -0.4,
+        "overall_price_pressure": 2.2,
+    }
+    for key in (h_single, f"{h_single}|", h_batch, f"{h_batch}|"):
+        _LLM_SCORE_CACHE.pop(key, None)
+
+    with patch("src.event_analyzer.global_cache.get", return_value=legacy_payload):
+        res_single = extract_event_features_llm(h_single)
+        res_batch = extract_batch_event_features_llm([h_batch])[0]
+
+    for res in (res_single, res_batch):
+        assert res["geopolitical_risk"] == 1.0
+        assert res["supply_disruption"] == 0.0
+        assert res["upstream_offshore_shutin"] == 0.0
+        assert res["downstream_refinery_damage"] == 0.0
+        assert res["demand_sentiment"] == -1.0
+        assert res["opec_action"] == -0.4
+        assert res["overall_price_pressure"] == 1.0
 
 
 def test_feature_engineering_preserves_signed_geopolitical_and_opec_shocks():

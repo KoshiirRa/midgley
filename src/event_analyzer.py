@@ -283,8 +283,9 @@ def extract_event_features_llm(headline: str, api_key: str = None, tier: str = "
     sha_key = f"llm_score:{_get_headline_sha256(headline, spectral_context)}"
     cached = global_cache.get(sha_key)
     if cached:
-        _LLM_SCORE_CACHE[cache_key] = cached
-        return cached
+        sanitized_cached = sanitize_event_scores(cached, headline=headline)
+        _LLM_SCORE_CACHE[cache_key] = sanitized_cached
+        return sanitized_cached
 
     # Build GraphRAG Context
     matched_ents = kg_engine.resolve_entities_in_text(headline)
@@ -419,7 +420,7 @@ def extract_batch_event_features_llm(headlines: list, api_key: str = None, spect
         sha_key = f"llm_score:{_get_headline_sha256(h, spectral_context)}"
         cached = global_cache.get(sha_key)
         if cached:
-            _LLM_SCORE_CACHE[cache_key] = cached
+            _LLM_SCORE_CACHE[cache_key] = sanitize_event_scores(cached, headline=h)
         else:
             uncached.append(h)
     
@@ -562,12 +563,21 @@ def extract_event_features_rule_based(headline: str) -> dict:
     else:
         geo_score = 0.0
 
+    explicit_physical_damage_patterns = [
+        "explosion", "refinery fire", "pipeline leak", "pipeline rupture",
+        "force majeure", "unit shutdown", "hurricane", "tornado", "spill", "leak"
+    ]
     supply_score = 0.0
     has_supply_word = bool(supply_word_boundary_re.search(text))
-    if not is_geo_deescalation and (
-        any(p in text for p in supply_cut_patterns)
-        or has_supply_word
+    has_explicit_physical_damage = (
+        any(p in text for p in explicit_physical_damage_patterns)
         or any(p in text for p in weather_patterns)
+    )
+    if has_explicit_physical_damage or (
+        not is_geo_deescalation and (
+            any(p in text for p in supply_cut_patterns)
+            or has_supply_word
+        )
     ):
         supply_score = 0.8 if (
             "hurricane" in text or "explosion" in text or "tornado" in text
