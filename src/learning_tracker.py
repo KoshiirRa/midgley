@@ -35,13 +35,23 @@ def is_testing_environment() -> bool:
 def load_prediction_dataset(
     csv_path: Optional[str] = None,
     include_retroactive: bool = False,
+    as_of_date: Optional[str] = None,
 ) -> pd.DataFrame:
-    """Loads and preprocesses evaluated prospective prediction history dataframe."""
+    """
+    Loads and preprocesses evaluated prospective prediction history dataframe.
+    Enforces regional price-scale plausibility, isolated-basis PADD-contamination
+    hygiene, Test_* exclusion, and optional PIT `as_of_date` maturity gating (Issues #781, #783, #866).
+    """
     path = csv_path or PREDICTION_HISTORY_CSV
     if not os.path.exists(path):
         return pd.DataFrame()
     try:
-        from src.prediction_logger import read_prediction_history, _is_test_region_identifier
+        from src.prediction_logger import (
+            _detect_isolated_basis_padd_contamination_mask,
+            _is_test_region_identifier,
+            read_prediction_history,
+            vectorized_record_scale_plausibility_mask,
+        )
         df = read_prediction_history(path)
         if 'actual_5d_price' in df.columns:
             df = df.dropna(subset=['actual_5d_price']).copy()
@@ -54,14 +64,31 @@ def load_prediction_dataset(
             if 'run_type' in df.columns:
                 rt_mask = df['run_type'].astype(str).str.upper().str.contains('BACKTEST|RETRO', na=False)
                 df = df[~rt_mask].copy()
+        if not df.empty and 'region' in df.columns:
+            plaus_mask = vectorized_record_scale_plausibility_mask(df)
+            if not plaus_mask.all():
+                df = df[plaus_mask].copy()
+        if not df.empty and 'region' in df.columns:
+            padd_mask = _detect_isolated_basis_padd_contamination_mask(df)
+            if padd_mask.any():
+                df = df[~padd_mask].copy()
         if not df.empty:
             # Parse dates
             if 'forecast_target_date' in df.columns:
-                df['target_date_dt'] = pd.to_datetime(df['forecast_target_date'], errors='coerce')
+                df['target_date_dt'] = pd.to_datetime(
+                    df['forecast_target_date'].astype(str).str.slice(0, 10),
+                    errors='coerce',
+                )
             elif 'log_timestamp' in df.columns:
                 df['target_date_dt'] = pd.to_datetime(df['log_timestamp'], errors='coerce')
             else:
                 df['target_date_dt'] = pd.Timestamp.now()
+            if as_of_date is not None:
+                cutoff_ts = pd.to_datetime(as_of_date, errors='coerce')
+                if pd.notna(cutoff_ts):
+                    if getattr(cutoff_ts, 'tzinfo', None) is not None:
+                        cutoff_ts = cutoff_ts.tz_localize(None)
+                    df = df[df['target_date_dt'] <= cutoff_ts.normalize()].copy()
             df = df.sort_values(by='target_date_dt')
         return df
     except Exception as e:
@@ -179,16 +206,23 @@ def calculate_longitudinal_learning_curves(
     }
 
 
-def get_multi_window_performance_summary(df: Optional[pd.DataFrame] = None) -> List[Dict[str, Any]]:
+def get_multi_window_performance_summary(
+    df: Optional[pd.DataFrame] = None,
+    as_of_date: Optional[str] = None,
+) -> List[Dict[str, Any]]:
     """
     Computes performance summary across standard longitudinal windows: 7d, 14d, 30d, 90d, All-Time.
+    Anchors rolling windows to `as_of_date` when supplied for cross-branch consistency.
     """
     if df is None:
-        df = load_prediction_dataset()
+        df = load_prediction_dataset(as_of_date=as_of_date)
     df = df.copy()
     if 'target_date_dt' not in df.columns:
         if 'forecast_target_date' in df.columns:
-            df['target_date_dt'] = pd.to_datetime(df['forecast_target_date'], errors='coerce')
+            df['target_date_dt'] = pd.to_datetime(
+                df['forecast_target_date'].astype(str).str.slice(0, 10),
+                errors='coerce',
+            )
         elif 'log_timestamp' in df.columns:
             df['target_date_dt'] = pd.to_datetime(df['log_timestamp'], errors='coerce')
         else:
@@ -209,10 +243,22 @@ def get_multi_window_performance_summary(df: Optional[pd.DataFrame] = None) -> L
         df['llm_won'] = np.nan
 
     clean_df = df.dropna(subset=['actual', 'pred', 'base', 'target_date_dt']).sort_values('target_date_dt')
+    if as_of_date is not None and not clean_df.empty:
+        as_of_ts = pd.to_datetime(as_of_date, errors='coerce')
+        if pd.notna(as_of_ts):
+            if getattr(as_of_ts, 'tzinfo', None) is not None:
+                as_of_ts = as_of_ts.tz_localize(None)
+            clean_df = clean_df[clean_df['target_date_dt'] <= as_of_ts.normalize()]
     if clean_df.empty:
         return []
 
-    max_dt = pd.Timestamp(clean_df['target_date_dt'].max())
+    anchor_ts = pd.to_datetime(as_of_date, errors='coerce') if as_of_date is not None else pd.NaT
+    if pd.notna(anchor_ts):
+        if getattr(anchor_ts, 'tzinfo', None) is not None:
+            anchor_ts = anchor_ts.tz_localize(None)
+        max_dt = anchor_ts.normalize()
+    else:
+        max_dt = pd.Timestamp(clean_df['target_date_dt'].max())
     windows = [
         ("7-Day Window", 7),
         ("14-Day Window", 14),
