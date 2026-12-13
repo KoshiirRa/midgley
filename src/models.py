@@ -575,6 +575,68 @@ class StandardizedFeatureClipper(BaseEstimator, TransformerMixin):
         arr = np.nan_to_num(arr, nan=0.0, posinf=self.clip_value, neginf=-self.clip_value)
         return np.clip(arr, -self.clip_value, self.clip_value)
 
+
+# Anisotropic LLM Event-Vector Weighting & Non-Degradation Skill Gating (Issue #864)
+# Scaling standardized event_* features by w_e = 0.25 applies 1 / w_e^2 = 16x stronger
+# L2 Tikhonov regularization to noisy unstructured text vectors relative to physical/market features.
+LLM_EVENT_VECTOR_WEIGHT: float = 0.25
+LLM_GATING_MAX_MAE_DEGRADATION_RATIO: float = 0.02
+LLM_GATING_WIN_RATE_FULL_PCT: float = 50.0
+LLM_GATING_WIN_RATE_ZERO_PCT: float = 40.0
+LLM_MICRO_DELTA_DEADBAND_DOLLARS: float = 0.0005
+
+
+class EventVectorWeightScaler(BaseEstimator, TransformerMixin):
+    """
+    Stateless, point-in-time-safe anisotropic feature weight scaler for unstructured LLM
+    event vectors (Issue #864).
+
+    Applied immediately after StandardizedFeatureClipper inside hybrid Ridge pipelines.
+    Scaling standardized ``event_*`` columns by ``event_weight`` (default 0.25) is
+    mathematically equivalent to applying a ``1 / event_weight**2`` (16x) stronger L2
+    penalty to noisy LLM text embeddings relative to quantitative market features,
+    preventing sparse or drifted headline scores from degrading out-of-sample MAE.
+    """
+
+    def __init__(
+        self,
+        event_indices: Tuple[int, ...] = (),
+        event_weight: float = LLM_EVENT_VECTOR_WEIGHT,
+    ):
+        self.event_indices = event_indices
+        self.event_weight = event_weight
+
+    def fit(self, X, y=None):
+        arr = np.asarray(X)
+        if arr.ndim == 2:
+            self.n_features_in_ = arr.shape[1]
+        self.is_fitted_ = True
+        return self
+
+    def transform(self, X):
+        arr = np.array(X, dtype=float, copy=True)
+        if arr.ndim == 2 and self.event_indices:
+            weight = float(np.clip(float(self.event_weight), 0.0, 1.0))
+            valid_idx = [int(idx) for idx in self.event_indices if 0 <= int(idx) < arr.shape[1]]
+            if valid_idx:
+                arr[:, valid_idx] *= weight
+        return arr
+
+
+def _has_active_live_event_signal(X_live_hybrid: Optional[pd.DataFrame]) -> Optional[bool]:
+    """
+    Checks whether a live hybrid inference frame contains any non-zero ``event_*`` feature signal.
+    Returns ``None`` when no ``event_*`` columns exist in the frame, ``True`` when at least one
+    event feature has ``|value| > 1e-6``, and ``False`` when all live event features are zero.
+    """
+    if X_live_hybrid is None or not hasattr(X_live_hybrid, "columns") or len(X_live_hybrid) == 0:
+        return None
+    event_cols = [c for c in X_live_hybrid.columns if str(c).startswith("event_")]
+    if not event_cols:
+        return None
+    vals = X_live_hybrid[event_cols].apply(pd.to_numeric, errors="coerce").fillna(0.0).to_numpy(dtype=float)
+    return bool(np.any(np.abs(vals) > 1e-6))
+
 def build_stacking_ensemble_pipeline(cv: Optional[Any] = None):
     """
     Builds a Stacking Ensemble Regressor combining Ridge, ElasticNet, RandomForest, and XGBoost base estimators (Issue #170, #354).
@@ -677,12 +739,13 @@ def apply_validation_performance_gating(
 ) -> Tuple[float, Dict[str, Any]]:
     """
     Point-in-time validation-gated shrinkage preventing degraded hybrid/event models from
-    amplifying out-of-sample error over pure quantitative or persistence baselines (Issues #732, #789).
+    amplifying out-of-sample error over pure quantitative or persistence baselines (Issues #732, #789, #864).
 
     Uses ONLY chronological out-of-time validation metrics (zero future leakage):
     1. Hybrid-vs-Quant Skill Shrinkage: If hybrid validation MAE exceeds quant validation MAE
-       or active-delta validation win rate falls below 45%, linearly shrinks the event augmentation
-       delta (hybrid - quant) toward 0 (reaching 0 at >=5% MAE degradation or <=35% active win rate).
+       or active-delta validation win rate falls below 50%, linearly shrinks the event augmentation
+       delta (hybrid - quant) toward 0 (reaching 0 at >=2% MAE degradation or <=40% active win rate),
+       and snaps sub-mill jitter (<= $0.0005/gal) cleanly to pure quant.
     2. Persistence Degradation Guardrail: If effective model validation MAE exceeds naive persistence MAE,
        blends BOTH the forecast and the matched pure-quant comparison baseline conservatively toward
        base_price (floor model weight = 0.25) so persistence shrinkage never contaminates the recorded
@@ -695,14 +758,20 @@ def apply_validation_performance_gating(
     mae_event_weight = 1.0
     if quant_val_mae > 0 and hybrid_val_mae > quant_val_mae:
         deg_ratio = (hybrid_val_mae - quant_val_mae) / quant_val_mae
-        mae_event_weight = float(max(0.0, 1.0 - (deg_ratio / 0.05)))
+        mae_event_weight = float(max(0.0, 1.0 - (deg_ratio / LLM_GATING_MAX_MAE_DEGRADATION_RATIO)))
 
     win_event_weight = 1.0
-    if hybrid_val_win_rate_pct is not None and float(hybrid_val_win_rate_pct) < 45.0:
-        win_event_weight = float(max(0.0, (float(hybrid_val_win_rate_pct) - 35.0) / 10.0))
+    if hybrid_val_win_rate_pct is not None and float(hybrid_val_win_rate_pct) < LLM_GATING_WIN_RATE_FULL_PCT:
+        win_span = max(1e-6, LLM_GATING_WIN_RATE_FULL_PCT - LLM_GATING_WIN_RATE_ZERO_PCT)
+        win_event_weight = float(
+            max(0.0, (float(hybrid_val_win_rate_pct) - LLM_GATING_WIN_RATE_ZERO_PCT) / win_span)
+        )
 
     event_weight = min(mae_event_weight, win_event_weight)
-    blended_price = q_p + event_weight * (hyb_p - q_p)
+    event_delta = event_weight * (hyb_p - q_p)
+    if abs(event_delta) <= LLM_MICRO_DELTA_DEADBAND_DOLLARS:
+        event_delta = 0.0
+    blended_price = q_p + event_delta
 
     eff_val_mae = min(hybrid_val_mae, quant_val_mae) if event_weight < 1.0 else hybrid_val_mae
     model_weight = 1.0
@@ -817,15 +886,16 @@ def apply_live_skill_guardrail(
     guardrail_alpha: float = 0.5
 ) -> Tuple[float, Dict[str, Any]]:
     """
-    Closed-loop two-stage live skill guardrail using strictly matured prospective evaluations (Issues #778, #789).
+    Closed-loop two-stage live skill guardrail using strictly matured prospective evaluations (Issues #778, #789, #864).
 
     Stage 1 — Live LLM-vs-Quant Skill Shrinkage:
         When live prospective history (n >= min_evaluations) shows LLM augmentation is degrading pure
-        quantitative accuracy (live_hybrid_mae > live_quant_mae or active-delta LLM win rate < 45%,
+        quantitative accuracy (live_hybrid_mae > live_quant_mae or active-delta LLM win rate < 50%,
         preferring tie-free `llm_active_win_rate_pct` when `llm_active_evaluations >= min_evaluations`
         so zero-delta ties cannot mask harmful LLM shocks), smoothly shrinks the LLM augmentation delta
-        (raw_hybrid_price - raw_quant_price) toward 0.0 (reaching pure quant at >=5% MAE degradation or
-        <=35% win rate). This restores the accurate quantitative signal before any persistence blending.
+        (raw_hybrid_price - raw_quant_price) toward 0.0 (reaching pure quant at >=2% MAE degradation or
+        <=40% win rate) and snaps sub-mill jitter (<= $0.0005/gal) to pure quant. This restores the
+        accurate quantitative signal before any persistence blending.
 
     Stage 2 — Live Persistence Degradation Guardrail:
         Evaluates the effective live MAE (using min(live_hybrid_mae, live_quant_mae) when Stage 1
@@ -864,18 +934,22 @@ def apply_live_skill_guardrail(
         raw_win_rate = live_scoreboard.get("llm_vs_quant_win_rate_pct")
         live_win_rate = float(raw_win_rate) if raw_win_rate is not None else None
 
-    # Stage 1: Shrink harmful LLM augmentation delta toward pure quant baseline
+    # Stage 1: Shrink harmful LLM augmentation delta toward pure quant baseline (Issues #778, #789, #864)
     mae_weight = 1.0
     if live_quant_mae > 0 and live_hyb_mae > live_quant_mae:
         deg_ratio = (live_hyb_mae - live_quant_mae) / live_quant_mae
-        mae_weight = float(max(0.0, 1.0 - (deg_ratio / 0.05)))
+        mae_weight = float(max(0.0, 1.0 - (deg_ratio / LLM_GATING_MAX_MAE_DEGRADATION_RATIO)))
 
     win_weight = 1.0
-    if live_win_rate is not None and live_win_rate < 45.0:
-        win_weight = float(max(0.0, (live_win_rate - 35.0) / 10.0))
+    if live_win_rate is not None and live_win_rate < LLM_GATING_WIN_RATE_FULL_PCT:
+        win_span = max(1e-6, LLM_GATING_WIN_RATE_FULL_PCT - LLM_GATING_WIN_RATE_ZERO_PCT)
+        win_weight = float(max(0.0, (live_win_rate - LLM_GATING_WIN_RATE_ZERO_PCT) / win_span))
 
     live_event_weight = min(mae_weight, win_weight)
-    stage1_price = q_p + live_event_weight * (hyb_p - q_p)
+    stage1_delta = live_event_weight * (hyb_p - q_p)
+    if abs(stage1_delta) <= LLM_MICRO_DELTA_DEADBAND_DOLLARS:
+        stage1_delta = 0.0
+    stage1_price = q_p + stage1_delta
 
     # Stage 2: Check effective live uplift vs naive persistence
     if live_event_weight < 1.0 and live_quant_mae > 0:
@@ -1019,11 +1093,20 @@ def train_and_compare_models(split_data: dict, model_type: str = "ridge", log_wa
         model_quant = RandomForestRegressor(n_estimators=100, max_depth=5, random_state=42)
         model_hybrid = RandomForestRegressor(n_estimators=100, max_depth=5, random_state=42)
     else:
-        # Standardized Ridge Pipeline with Z-Score Winsorization, MAE-Aligned Purged CV Tuning,
-        # and Persistence-Centered Zero-Drift Return Shrinkage (Issues #396, #397, #778, #848).
+        # Standardized Ridge Pipeline with Z-Score Winsorization, Anisotropic LLM Event-Vector
+        # Regularization, MAE-Aligned Purged CV Tuning, and Persistence-Centered Zero-Drift
+        # Return Shrinkage (Issues #396, #397, #778, #848, #864).
         # For return targets, fit_intercept=False centers the L2 prior at exact naive persistence
         # (E[r_{t+h}] = 0) so large alpha prevents stale training-window drift from degrading OOS MAE.
         ridge_fit_intercept = not is_return_target
+        hybrid_cols = (
+            list(X_train_hybrid.columns)
+            if hasattr(X_train_hybrid, "columns")
+            else list(split_data.get("hybrid_feature_names", []))
+        )
+        event_feature_indices = tuple(
+            idx for idx, col in enumerate(hybrid_cols) if str(col).startswith("event_")
+        )
         n_cv_splits = min(5, max(2, len(X_train_quant) // max(1, forecast_horizon * 3)))
         if n_cv_splits >= 2 and len(X_train_quant) >= (forecast_horizon * 6):
             purged_cv = PurgedGroupTimeSeriesSplit(
@@ -1045,6 +1128,10 @@ def train_and_compare_models(split_data: dict, model_type: str = "ridge", log_wa
             model_hybrid = make_pipeline(
                 StandardScaler(),
                 StandardizedFeatureClipper(clip_value=3.5),
+                EventVectorWeightScaler(
+                    event_indices=event_feature_indices,
+                    event_weight=LLM_EVENT_VECTOR_WEIGHT,
+                ),
                 RidgeCV(
                     alphas=RIDGE_CV_ALPHAS,
                     cv=purged_cv,
@@ -1061,6 +1148,10 @@ def train_and_compare_models(split_data: dict, model_type: str = "ridge", log_wa
             model_hybrid = make_pipeline(
                 StandardScaler(),
                 StandardizedFeatureClipper(clip_value=3.5),
+                EventVectorWeightScaler(
+                    event_indices=event_feature_indices,
+                    event_weight=LLM_EVENT_VECTOR_WEIGHT,
+                ),
                 Ridge(alpha=1000.0, fit_intercept=ridge_fit_intercept)
             )
         
@@ -1205,6 +1296,11 @@ def train_and_compare_models(split_data: dict, model_type: str = "ridge", log_wa
     else:
         raw_hybrid_price = raw_live_pred
         raw_quant_price = raw_live_pred_quant
+
+    # Zero-Event Collinearity Isolation (Issue #864): when all live event_* features are zero,
+    # any hybrid-vs-quant divergence is purely quant-weight collinearity drift rather than LLM signal.
+    if _has_active_live_event_signal(X_live_hybrid) is False:
+        raw_hybrid_price = raw_quant_price
 
     # Validation-Gated Skill & Persistence Shrinkage (Issues #732, #789, strictly PIT-safe OOS metrics)
     _val_active_mask = np.abs(pred_hybrid - pred_quant) > 1e-6
@@ -1397,6 +1493,10 @@ def train_multi_horizon_models(
         else:
             raw_hybrid_price = raw_live_pred
             raw_quant_price = raw_live_pred_quant
+
+        # Zero-Event Collinearity Isolation (Issue #864): zero live event vectors -> zero LLM delta
+        if _has_active_live_event_signal(last_row_hybrid) is False:
+            raw_hybrid_price = raw_quant_price
 
         # Validation-Gated Skill & Persistence Shrinkage (Issues #732, #789, strictly PIT-safe OOS metrics)
         val_gated_hybrid_price, val_gate_meta = apply_validation_performance_gating(

@@ -76,18 +76,98 @@ _LLM_SCORE_CACHE = {}
 
 from src.knowledge_graph import kg_engine
 
-# Single-Headline Prompt Contract (Fallback / Scenario Testing / CoSPOT arXiv:2609.02093 / Hindsight Episodic Memory / Issue #631)
+# Strict LLM Sampling Temperature Bounds (Issue #864)
+DEFAULT_LLM_TEMPERATURE: float = 0.0
+MAX_LLM_TEMPERATURE: float = 0.1
+
+# Statutory Score Domain Bounds per Event Factor (Issue #864)
+EVENT_SCORE_DOMAINS: Dict[str, Tuple[float, float]] = {
+    "geopolitical_risk": (-1.0, 1.0),
+    "supply_disruption": (0.0, 1.0),
+    "upstream_offshore_shutin": (0.0, 1.0),
+    "downstream_refinery_damage": (0.0, 1.0),
+    "demand_sentiment": (-1.0, 1.0),
+    "opec_action": (-1.0, 1.0),
+    "overall_price_pressure": (-1.0, 1.0),
+}
+
+
+def clamp_llm_temperature(temperature: Optional[float] = None) -> float:
+    """
+    Strictly clamps LLM sampling temperature into [0.0, MAX_LLM_TEMPERATURE] for
+    reproducible, low-variance numerical event extraction (Issue #864).
+    """
+    if temperature is None:
+        return DEFAULT_LLM_TEMPERATURE
+    try:
+        val = float(temperature)
+    except (TypeError, ValueError):
+        return DEFAULT_LLM_TEMPERATURE
+    if not np.isfinite(val):
+        return DEFAULT_LLM_TEMPERATURE
+    return float(np.clip(val, 0.0, MAX_LLM_TEMPERATURE))
+
+
+def _coerce_clamped_score(value: Any, low: float, high: float) -> float:
+    """Safely converts an LLM-emitted score to a finite float clamped to [low, high]."""
+    try:
+        val = float(value if value is not None else 0.0)
+    except (TypeError, ValueError):
+        return 0.0
+    if not np.isfinite(val):
+        return 0.0
+    return round(float(np.clip(val, low, high)), 4)
+
+
+def sanitize_event_scores(parsed: Dict[str, Any], headline: str = "") -> Dict[str, float]:
+    """
+    Normalizes, domain-clamps, and validates an LLM-extracted event score payload (Issue #864).
+    Prevents out-of-domain values (e.g., negative supply_disruption or NaN/Inf) from
+    introducing calibration drift into downstream feature fusion and Ridge regression.
+    """
+    if not isinstance(parsed, dict):
+        parsed = {}
+
+    sup_val = _coerce_clamped_score(parsed.get("supply_disruption", 0.0), 0.0, 1.0)
+    up_val = _coerce_clamped_score(parsed.get("upstream_offshore_shutin", 0.0), 0.0, 1.0)
+    down_val = _coerce_clamped_score(parsed.get("downstream_refinery_damage", 0.0), 0.0, 1.0)
+
+    if up_val == 0.0 and down_val == 0.0 and sup_val > 0.0 and headline:
+        rb = extract_event_features_rule_based(headline)
+        if rb.get("upstream_offshore_shutin", 0.0) > rb.get("downstream_refinery_damage", 0.0):
+            up_val = sup_val
+        else:
+            down_val = sup_val
+
+    return {
+        "geopolitical_risk": _coerce_clamped_score(parsed.get("geopolitical_risk", 0.0), -1.0, 1.0),
+        "supply_disruption": round(float(np.clip(max(sup_val, up_val, down_val), 0.0, 1.0)), 4),
+        "upstream_offshore_shutin": up_val,
+        "downstream_refinery_damage": down_val,
+        "demand_sentiment": _coerce_clamped_score(parsed.get("demand_sentiment", 0.0), -1.0, 1.0),
+        "opec_action": _coerce_clamped_score(parsed.get("opec_action", 0.0), -1.0, 1.0),
+        "overall_price_pressure": _coerce_clamped_score(parsed.get("overall_price_pressure", 0.0), -1.0, 1.0),
+    }
+
+
+# Single-Headline Prompt Contract (Fallback / Scenario Testing / CoSPOT arXiv:2609.02093 / Hindsight Episodic Memory / Issues #631, #864)
 LLM_SINGLE_PROMPT = """
 You are an expert energy market economist and oil commodities analyst.
-Analyze the following energy news headline/event description and extract structured numerical impact scores regarding unleaded gasoline and crude oil prices.
+Analyze the following energy news headline/event description and extract calibrated, directionally balanced numerical impact scores regarding unleaded gasoline and crude oil prices.
+
+Calibration Rules:
+- Default to 0.0 for routine, already-priced-in, speculative commentary, or non-energy headlines; do NOT inject upward noise on neutral news.
+- Apply symmetric directional scoring: assign negative scores for bearish catalysts (geopolitical de-escalation, strait reopenings, sanctions relief, refinery/pipeline restarts, OPEC+ output hikes, demand contraction) and positive scores only for verified tightening or physical disruptions.
+- Keep "supply_disruption", "upstream_offshore_shutin", and "downstream_refinery_damage" strictly within [0.0, +1.0] (use 0.0 plus negative "overall_price_pressure" for restarts or supply restoration).
+- Anchor "overall_price_pressure" to the net signed directional balance of the component factors.
 
 Headline/Event: "{headline}"
 {graph_context}
 {spectral_context}
 {hindsight_context}
 Return ONLY a raw JSON object with the following fields:
-- "geopolitical_risk": float between -1.0 (de-escalation/peace) and +1.0 (war/sanctions/conflict)
-- "supply_disruption": float between 0.0 (no disruption) and +1.0 (major refinery/pipeline/shipping/offshore shutdown)
+- "geopolitical_risk": float between -1.0 (de-escalation/peace/sanctions relief) and +1.0 (war/sanctions/conflict)
+- "supply_disruption": float between 0.0 (no disruption or restart) and +1.0 (major refinery/pipeline/shipping/offshore shutdown)
 - "upstream_offshore_shutin": float between 0.0 and +1.0 (precautionary offshore platform evacuations, BSEE wellhead shut-ins without structural refinery damage; decays fast t_1/2=3.5d)
 - "downstream_refinery_damage": float between 0.0 and +1.0 (structural refinery fire, explosion, flood/wind damage, coker/FCC outage, pipeline rupture; decays slow t_1/2=14.0d)
 - "demand_sentiment": float between -1.0 (severe economic slowdown/recession) and +1.0 (booming demand/driving season)
@@ -97,10 +177,16 @@ Return ONLY a raw JSON object with the following fields:
 JSON Output:
 """
 
-# Ultra-Fast Single-Batch System Prompt Contract (CoSPOT arXiv:2609.02093 / Issue #631)
+# Ultra-Fast Single-Batch System Prompt Contract (CoSPOT arXiv:2609.02093 / Issues #631, #864)
 LLM_BATCH_PROMPT = """
 You are an expert energy market economist and oil commodities analyst.
-Analyze the following JSON list of energy news headlines/event descriptions and extract structured numerical impact scores for each item.
+Analyze the following JSON list of energy news headlines/event descriptions and extract calibrated, directionally balanced numerical impact scores for each item.
+
+Calibration Rules:
+- Default to 0.0 across all fields for routine, already-priced-in, speculative commentary, or non-energy headlines; do NOT inject upward noise on neutral news.
+- Apply symmetric directional scoring: assign negative scores for bearish catalysts (de-escalation, strait reopenings, sanctions relief, refinery restarts, OPEC+ output hikes, demand contraction) and positive scores only for verified tightening or physical disruptions.
+- Keep "supply_disruption", "upstream_offshore_shutin", and "downstream_refinery_damage" strictly within [0.0, +1.0] (use 0.0 plus negative "overall_price_pressure" for restarts or supply restoration).
+- Anchor "overall_price_pressure" to the net signed directional balance of the component factors.
 {spectral_context}
 {hindsight_context}
 Input Headlines:
@@ -118,7 +204,7 @@ Return ONLY a raw JSON array of objects in the EXACT SAME ORDER, where each obje
 JSON Array Output:
 """
 
-def _try_openai_single(headline: str, graph_context: str = "", spectral_context: str = "", hindsight_context: str = "") -> dict:
+def _try_openai_single(headline: str, graph_context: str = "", spectral_context: str = "", hindsight_context: str = "", temperature: Optional[float] = None) -> dict:
     openai_key = os.environ.get("OPENAI_API_KEY")
     if not openai_key:
         return None
@@ -133,36 +219,19 @@ def _try_openai_single(headline: str, graph_context: str = "", spectral_context:
                 spectral_context=spectral_context,
                 hindsight_context=hindsight_context
             )}],
-            temperature=0.1,
+            temperature=clamp_llm_temperature(temperature),
             response_format={"type": "json_object"}
         )
         text = response.choices[0].message.content.strip()
         parsed = json.loads(text)
-        sup_val = float(parsed.get("supply_disruption") or 0.0)
-        up_val = float(parsed.get("upstream_offshore_shutin") or 0.0)
-        down_val = float(parsed.get("downstream_refinery_damage") or 0.0)
-        if up_val == 0.0 and down_val == 0.0 and sup_val > 0.0:
-            rb = extract_event_features_rule_based(headline)
-            if rb.get("upstream_offshore_shutin", 0.0) > rb.get("downstream_refinery_damage", 0.0):
-                up_val = sup_val
-            else:
-                down_val = sup_val
         token_tab_manager.record_usage("gpt-4o-mini", "event_extraction", 150, 80, status="success")
-        return {
-            "geopolitical_risk": float(parsed.get("geopolitical_risk", 0.0)),
-            "supply_disruption": max(sup_val, up_val, down_val),
-            "upstream_offshore_shutin": up_val,
-            "downstream_refinery_damage": down_val,
-            "demand_sentiment": float(parsed.get("demand_sentiment", 0.0)),
-            "opec_action": float(parsed.get("opec_action", 0.0)),
-            "overall_price_pressure": float(parsed.get("overall_price_pressure", 0.0))
-        }
+        return sanitize_event_scores(parsed, headline=headline)
     except Exception as e:
         logger.debug(f"OpenAI single fallback notice ({e}).")
         return None
 
 
-def _try_anthropic_single(headline: str, graph_context: str = "", spectral_context: str = "", hindsight_context: str = "") -> dict:
+def _try_anthropic_single(headline: str, graph_context: str = "", spectral_context: str = "", hindsight_context: str = "", temperature: Optional[float] = None) -> dict:
     anthropic_key = os.environ.get("ANTHROPIC_API_KEY")
     if not anthropic_key:
         return None
@@ -172,6 +241,7 @@ def _try_anthropic_single(headline: str, graph_context: str = "", spectral_conte
         response = client.messages.create(
             model="claude-3-5-haiku-20241022",
             max_tokens=300,
+            temperature=clamp_llm_temperature(temperature),
             messages=[{"role": "user", "content": LLM_SINGLE_PROMPT.format(
                 headline=headline,
                 graph_context=graph_context,
@@ -185,25 +255,8 @@ def _try_anthropic_single(headline: str, graph_context: str = "", spectral_conte
         elif "```" in text:
             text = text.split("```")[1].split("```")[0].strip()
         parsed = json.loads(text)
-        sup_val = float(parsed.get("supply_disruption") or 0.0)
-        up_val = float(parsed.get("upstream_offshore_shutin") or 0.0)
-        down_val = float(parsed.get("downstream_refinery_damage") or 0.0)
-        if up_val == 0.0 and down_val == 0.0 and sup_val > 0.0:
-            rb = extract_event_features_rule_based(headline)
-            if rb.get("upstream_offshore_shutin", 0.0) > rb.get("downstream_refinery_damage", 0.0):
-                up_val = sup_val
-            else:
-                down_val = sup_val
         token_tab_manager.record_usage("claude-3-5-haiku", "event_extraction", 150, 80, status="success")
-        return {
-            "geopolitical_risk": float(parsed.get("geopolitical_risk", 0.0)),
-            "supply_disruption": max(sup_val, up_val, down_val),
-            "upstream_offshore_shutin": up_val,
-            "downstream_refinery_damage": down_val,
-            "demand_sentiment": float(parsed.get("demand_sentiment", 0.0)),
-            "opec_action": float(parsed.get("opec_action", 0.0)),
-            "overall_price_pressure": float(parsed.get("overall_price_pressure", 0.0))
-        }
+        return sanitize_event_scores(parsed, headline=headline)
     except Exception as e:
         logger.debug(f"Anthropic single fallback notice ({e}).")
         return None
@@ -290,7 +343,10 @@ def extract_event_features_llm(headline: str, api_key: str = None, tier: str = "
                 import google.generativeai as genai_legacy
                 genai_legacy.configure(api_key=api_key)
                 model = genai_legacy.GenerativeModel('gemini-1.5-flash')
-                response = model.generate_content(prompt_str)
+                response = model.generate_content(
+                    prompt_str,
+                    generation_config={"temperature": clamp_llm_temperature()}
+                )
                 text = response.text.strip()
                 
             if "```json" in text:
@@ -299,24 +355,7 @@ def extract_event_features_llm(headline: str, api_key: str = None, tier: str = "
                 text = text.split("```")[1].split("```")[0].strip()
                 
             parsed = json.loads(text)
-            sup_val = float(parsed.get("supply_disruption", 0.0))
-            up_val = float(parsed.get("upstream_offshore_shutin", 0.0))
-            down_val = float(parsed.get("downstream_refinery_damage", 0.0))
-            if up_val == 0.0 and down_val == 0.0 and sup_val > 0.0:
-                rb = extract_event_features_rule_based(headline)
-                if rb.get("upstream_offshore_shutin", 0.0) > rb.get("downstream_refinery_damage", 0.0):
-                    up_val = sup_val
-                else:
-                    down_val = sup_val
-            scores = {
-                "geopolitical_risk": float(parsed.get("geopolitical_risk", 0.0)),
-                "supply_disruption": max(sup_val, up_val, down_val),
-                "upstream_offshore_shutin": up_val,
-                "downstream_refinery_damage": down_val,
-                "demand_sentiment": float(parsed.get("demand_sentiment", 0.0)),
-                "opec_action": float(parsed.get("opec_action", 0.0)),
-                "overall_price_pressure": float(parsed.get("overall_price_pressure", 0.0))
-            }
+            scores = sanitize_event_scores(parsed, headline=headline)
             provider_used = "gemini-3.8-flash"
             log_llm_usage("google", "gemini-3.8-flash", prompt_tokens=len(headline.split()) * 2 + 100, completion_tokens=80, is_fallback=False)
             token_tab_manager.record_usage("gemini-3.8-flash", "event_extraction", len(headline.split()) * 2 + 100, 80, status="success")
@@ -432,7 +471,10 @@ def extract_batch_event_features_llm(headlines: list, api_key: str = None, spect
                     import google.generativeai as genai_legacy
                     genai_legacy.configure(api_key=api_key)
                     model = genai_legacy.GenerativeModel('gemini-1.5-flash')
-                    response = model.generate_content(prompt)
+                    response = model.generate_content(
+                        prompt,
+                        generation_config={"temperature": clamp_llm_temperature()}
+                    )
                     text = response.text.strip()
                     
                 if "```json" in text:
@@ -444,24 +486,7 @@ def extract_batch_event_features_llm(headlines: list, api_key: str = None, spect
                 
                 if isinstance(parsed_list, list) and len(parsed_list) == len(uncached):
                     for h, parsed in zip(uncached, parsed_list):
-                        sup_val = float(parsed.get("supply_disruption", 0.0))
-                        up_val = float(parsed.get("upstream_offshore_shutin", 0.0))
-                        down_val = float(parsed.get("downstream_refinery_damage", 0.0))
-                        if up_val == 0.0 and down_val == 0.0 and sup_val > 0.0:
-                            rb = extract_event_features_rule_based(h)
-                            if rb.get("upstream_offshore_shutin", 0.0) > rb.get("downstream_refinery_damage", 0.0):
-                                up_val = sup_val
-                            else:
-                                down_val = sup_val
-                        scores = {
-                            "geopolitical_risk": float(parsed.get("geopolitical_risk", 0.0)),
-                            "supply_disruption": max(sup_val, up_val, down_val),
-                            "upstream_offshore_shutin": up_val,
-                            "downstream_refinery_damage": down_val,
-                            "demand_sentiment": float(parsed.get("demand_sentiment", 0.0)),
-                            "opec_action": float(parsed.get("opec_action", 0.0)),
-                            "overall_price_pressure": float(parsed.get("overall_price_pressure", 0.0))
-                        }
+                        scores = sanitize_event_scores(parsed, headline=h)
                         cache_key = f"{h}|{spectral_context}"
                         _LLM_SCORE_CACHE[cache_key] = scores
                         _LLM_SCORE_CACHE[h] = scores
@@ -513,19 +538,42 @@ def extract_event_features_rule_based(headline: str) -> dict:
     """
     text = headline.lower()
     
-    war_sanction_patterns = ["invad", "war", "conflict", "sanction", "missile", "airstrike", "attack", "hostilities", "houthi", "tariff", "retaliat", "trade war", "embargo", "strait of hormuz", "suez", "red sea", "tensions", "geopolitical", "threat", "blockade"]
-    supply_cut_patterns = ["cut", "outage", "disrupt", "explosion", "freeze", "shutdown", "evacuat", "hurricane", "reroute", "delay", "tornado", "halt", "strike", "damage", "spill", "leak", "tariff", "refinery fire", "pipeline leak", "force majeure", "unit shutdown", "catlettsburg", "delaware city", "richmond refinery", "west tulsa", "shut-in", "bsee", "gulf coast", "barge delay", "lock delay", "markland", "mcalpine"]
+    war_sanction_patterns = ["invad", "conflict", "sanction", "missile", "airstrike", "attack", "hostilities", "houthi", "tariff", "retaliat", "trade war", "embargo", "strait of hormuz", "suez", "red sea", "tensions", "geopolitical", "threat", "blockade"]
+    war_word_boundary_re = re.compile(r"\b(?:war|wars|wartime)\b")
+    geo_deescalation_patterns = [
+        "ceasefire", "de-escalat", "reopen strait", "reopen the strait", "lift blockade",
+        "lifts blockade", "ends blockade", "eases blockade", "sanctions relief", "sanctions stalled",
+        "peace deal", "truce", "rethink russian oil tariffs", "resumes normal", "prepares restart"
+    ]
+    supply_cut_patterns = ["outage", "disrupt", "explosion", "freeze", "shutdown", "evacuat", "hurricane", "reroute", "delay", "tornado", "strike", "damage", "spill", "leak", "tariff", "refinery fire", "pipeline leak", "force majeure", "unit shutdown", "catlettsburg", "delaware city", "richmond refinery", "west tulsa", "shut-in", "bsee", "gulf coast", "barge delay", "lock delay", "markland", "mcalpine"]
+    supply_word_boundary_re = re.compile(r"\b(?:cut|cuts|halt|halts|halted|ban|bans|banned)\b")
     demand_weak_patterns = ["recession", "rate hike", "slowdown", "cooling", "inflation fears", "sell-off", "weak demand", "gdp contraction", "jobless claims", "interest rate hike", "bearish", "inventory build", "crude stock build"]
     opec_cut_patterns = ["opec+ announces cut", "voluntary production cut", "output cut", "solo output cut", "extend voluntary", "opec+ cut", "saudi cut", "russia cut", "quota compliance", "production restraint"]
     opec_hike_patterns = ["phase out", "production surge", "increase output", "output increase", "opec+ increase", "saudi surge", "production hike", "quota increase"]
     social_trump_dovish = ["trump tweet", "trump post", "truth social", "lower gas prices", "opec lower prices", "dovish"]
     weather_patterns = ["spc high risk", "spc moderate risk", "tornado outbreak", "polar vortex", "deep freeze", "winter storm", "ice storm", "heat dome"]
 
-    geo_score = 0.8 if any(p in text for p in war_sanction_patterns) else 0.0
-    
+    is_geo_deescalation = any(p in text for p in geo_deescalation_patterns)
+    is_geo_escalation = any(p in text for p in war_sanction_patterns) or bool(war_word_boundary_re.search(text))
+    if is_geo_deescalation:
+        geo_score = -0.5
+    elif is_geo_escalation:
+        geo_score = 0.8
+    else:
+        geo_score = 0.0
+
     supply_score = 0.0
-    if any(p in text for p in supply_cut_patterns) or any(p in text for p in weather_patterns):
-        supply_score = 0.8 if ("hurricane" in text or "explosion" in text or "tornado" in text or "halt" in text or "shutdown" in text or "cut" in text or "ban" in text or "tariff" in text or "retaliat" in text or "spc high risk" in text) else 0.5
+    has_supply_word = bool(supply_word_boundary_re.search(text))
+    if not is_geo_deescalation and (
+        any(p in text for p in supply_cut_patterns)
+        or has_supply_word
+        or any(p in text for p in weather_patterns)
+    ):
+        supply_score = 0.8 if (
+            "hurricane" in text or "explosion" in text or "tornado" in text
+            or "shutdown" in text or "tariff" in text or "retaliat" in text
+            or "spc high risk" in text or has_supply_word
+        ) else 0.5
 
     # Issue #631: Bifurcate physical supply shock into upstream offshore shut-ins (t_1/2 = 3.5d)
     # vs downstream structural refinery/pipeline damage (t_1/2 = 14.0d)

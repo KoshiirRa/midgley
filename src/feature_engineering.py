@@ -1338,9 +1338,17 @@ def create_feature_matrix(
                 
                 # Aggregate multiple qualitative shocks occurring on the same trading session (Issue #355)
                 agg_events = events.groupby('date', as_index=False)[llm_feature_cols].sum()
-                # Bounding aggregated qualitative shock scores to their statutory domains
+                # Bounding aggregated qualitative shock scores to their statutory domains (Issue #864:
+                # preserve signed [-1.0, +1.0] domains for geopolitical_risk and opec_action so
+                # de-escalation and OPEC+ output hikes are not truncated to 0.0).
+                signed_event_cols = {
+                    'overall_price_pressure',
+                    'demand_sentiment',
+                    'geopolitical_risk',
+                    'opec_action',
+                }
                 for col in llm_feature_cols:
-                    if col in ['overall_price_pressure', 'demand_sentiment']:
+                    if col in signed_event_cols:
                         agg_events[col] = agg_events[col].clip(-1.0, 1.0)
                     else:
                         agg_events[col] = agg_events[col].clip(0.0, 1.0)
@@ -1379,6 +1387,12 @@ def create_feature_matrix(
         else:
             delta_days = np.ones(len(merged), dtype=float)
 
+        signed_event_cols = {
+            'overall_price_pressure',
+            'demand_sentiment',
+            'geopolitical_risk',
+            'opec_action',
+        }
         for col in llm_feature_cols:
             if col == 'supply_disruption':
                 continue
@@ -1394,7 +1408,7 @@ def create_feature_matrix(
                 decay_factor_i = np.exp(-lambda_decay_i * dt) if i > 0 else 1.0
                 new_shock = col_shocks[i] * fusion_weights[i]
                 current_val = current_val * decay_factor_i + new_shock
-                if col in ['overall_price_pressure', 'demand_sentiment']:
+                if col in signed_event_cols:
                     current_val = float(np.clip(current_val, -1.0, 1.0))
                 else:
                     current_val = float(np.clip(current_val, 0.0, 1.0))
