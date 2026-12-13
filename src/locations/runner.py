@@ -456,6 +456,7 @@ def run_regional_pipeline(
         if active_eval_ecm is not None:
             hist_pred_vals = []
             hist_quant_vals = []
+            hist_tax_vals = []
             for idx in range(len(h_test_dates)):
                 t_ret = float(hist_base.iloc[idx] if hasattr(hist_base, 'iloc') else hist_base[idx])
                 t_whl = float(rbob_hist.iloc[idx] if hasattr(rbob_hist, 'iloc') else rbob_hist[idx])
@@ -463,6 +464,7 @@ def run_regional_pipeline(
                 t_quant_whl = float(h_preds_quant.iloc[idx] if hasattr(h_preds_quant, 'iloc') else h_preds_quant[idx])
                 t_date = str(h_test_dates.iloc[idx] if hasattr(h_test_dates, 'iloc') else h_test_dates[idx])
                 t_tax = get_known_future_tax_deltas(region=logger_region_key, as_of_date=t_date, horizon_days=h)
+                hist_tax_vals.append(float(t_tax))
                 
                 hp = active_eval_ecm.forecast_horizon(
                     current_retail=t_ret,
@@ -485,10 +487,14 @@ def run_regional_pipeline(
             hist_pred = pd.Series(hist_pred_vals, index=h_test_dates.index)
             hist_quant = pd.Series(hist_quant_vals, index=h_test_dates.index)
             if eval_ecm_model and eval_ecm_model.is_fitted:
+                prop_hist_pred_with_tax = pd.Series(
+                    np.asarray(prop_hist_pred, dtype=float) + np.asarray(hist_tax_vals, dtype=float),
+                    index=h_test_dates.index,
+                )
                 oos_ecm_maes = _compute_oos_retail_validation_maes(
                     base_s=hist_base,
                     ecm_pred_s=hist_pred,
-                    prop_pred_s=prop_hist_pred,
+                    prop_pred_s=prop_hist_pred_with_tax,
                     horizon_days=h,
                 )
         else:
@@ -672,6 +678,7 @@ def run_regional_pipeline(
                 if active_sec_eval_ecm is not None:
                     sec_hist_pred_vals = []
                     sec_hist_quant_vals = []
+                    sec_hist_tax_vals = []
                     for idx in range(len(h_test_dates)):
                         t_ret = float(sec_hist_base.iloc[idx] if hasattr(sec_hist_base, 'iloc') else sec_hist_base[idx])
                         t_whl = float(rbob_hist.iloc[idx] if hasattr(rbob_hist, 'iloc') else rbob_hist[idx])
@@ -679,6 +686,7 @@ def run_regional_pipeline(
                         t_quant_whl = float(h_preds_quant.iloc[idx] if hasattr(h_preds_quant, 'iloc') else h_preds_quant[idx])
                         t_date = str(h_test_dates.iloc[idx] if hasattr(h_test_dates, 'iloc') else h_test_dates[idx])
                         t_tax = get_known_future_tax_deltas(region=sec_key, as_of_date=t_date, horizon_days=h)
+                        sec_hist_tax_vals.append(float(t_tax))
                         sec_hist_pred_vals.append(active_sec_eval_ecm.forecast_horizon(
                             current_retail=t_ret,
                             current_wholesale=t_whl,
@@ -698,10 +706,14 @@ def run_regional_pipeline(
                     sec_hist_pred = pd.Series(sec_hist_pred_vals, index=h_test_dates.index)
                     sec_hist_quant = pd.Series(sec_hist_quant_vals, index=h_test_dates.index)
                     if sec_eval_ecm and sec_eval_ecm.is_fitted:
+                        sec_prop_hist_pred_with_tax = pd.Series(
+                            np.asarray(sec_prop_hist_pred, dtype=float) + np.asarray(sec_hist_tax_vals, dtype=float),
+                            index=h_test_dates.index,
+                        )
                         sec_oos_maes = _compute_oos_retail_validation_maes(
                             base_s=sec_hist_base,
                             ecm_pred_s=sec_hist_pred,
-                            prop_pred_s=sec_prop_hist_pred,
+                            prop_pred_s=sec_prop_hist_pred_with_tax,
                             horizon_days=h,
                         )
                 else:

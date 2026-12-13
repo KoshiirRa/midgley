@@ -3,8 +3,7 @@ Regression tests for Issue #862: San Juan PR and Regional Retail Model Hit-Rate 
 
 Verifies:
 1. AsymmetricECM stability safeguards:
-   - Non-cointegrated retail-wholesale pairs disable level error-correction (zero spurious snap-back).
-   - Misestimated positive (explosive) alpha coefficients are clamped to <= 0.
+   - Misestimated positive (explosive) alpha coefficients are clamped to <= 0 (both in predict_step_ahead and export_edge_coefficients).
    - Extreme structural margin-shift disequilibrium z is Winsorized at +/- 2*sigma_z.
 2. PIT-safe Stage-2 regional ECM validation gating (`apply_regional_ecm_validation_gating`):
    - Preserves healthy cointegrated ECM pass-through when OOS MAE beats proportional pass-through & persistence.
@@ -74,6 +73,11 @@ def test_asymmetric_ecm_clamps_explosive_alpha_and_winsorizes_extreme_disequilib
         expected_wholesale_deltas=[0.0] * 5,
     )
     assert preds_clamped_pos[-1] == pytest.approx(3.85, abs=1e-4)
+
+    # Edge-exported coefficients must also clamp positive (explosive) alphas to <= 0
+    exported = ecm.export_edge_coefficients(hub_key="cincinnati_oh")
+    assert exported["alpha_pos"] == 0.0
+    assert exported["alpha_neg"] == 0.0
 
     # Case 3: Stabilizing alpha_neg = -0.15 and extreme z = -0.90 vs -0.30 (2*z_std=0.30)
     # Winsorization caps extreme regime-shift z at -2*z_std so -0.90 cannot triple the snap-back
