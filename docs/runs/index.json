@@ -1,5 +1,47 @@
 [
   {
+    "run_id": "2026-12-13_15-46-07",
+    "timestamp": "2026-12-13 09:54:25",
+    "run_type": "LIVE_PROSPECTIVE",
+    "trigger": "Daily Forecast Batch Execution (2026-12-13 09:54:25)"
+  },
+  {
+    "run_id": "2026-12-13_09-54-28",
+    "timestamp": "2026-12-13 09:54:25",
+    "run_type": "LIVE_PROSPECTIVE",
+    "trigger": "Daily Forecast Batch Execution (2026-12-13 09:54:25)"
+  },
+  {
+    "run_id": "2026-12-13_05-28-11",
+    "timestamp": "2026-12-13 05:26:20",
+    "run_type": "LIVE_PROSPECTIVE",
+    "trigger": "Daily Forecast Batch Execution (2026-12-13 05:26:20)"
+  },
+  {
+    "run_id": "2026-12-13_05-26-23",
+    "timestamp": "2026-12-13 05:26:20",
+    "run_type": "LIVE_PROSPECTIVE",
+    "trigger": "Daily Forecast Batch Execution (2026-12-13 05:26:20)"
+  },
+  {
+    "run_id": "2026-12-13_01-54-01",
+    "timestamp": "2026-12-12 12:13:22",
+    "run_type": "LIVE_PROSPECTIVE",
+    "trigger": "Daily Forecast Batch Execution (2026-12-12 12:13:22)"
+  },
+  {
+    "run_id": "2026-12-12_12-13-26",
+    "timestamp": "2026-12-12 12:13:22",
+    "run_type": "LIVE_PROSPECTIVE",
+    "trigger": "Daily Forecast Batch Execution (2026-12-12 12:13:22)"
+  },
+  {
+    "run_id": "2026-12-12_09-20-44",
+    "timestamp": "2026-12-11 11:56:22",
+    "run_type": "LIVE_PROSPECTIVE",
+    "trigger": "Daily Forecast Batch Execution (2026-12-11 11:56:22)"
+  },
+  {
     "run_id": "2026-12-11_11-56-27",
     "timestamp": "2026-12-11 11:56:22",
     "run_type": "LIVE_PROSPECTIVE",
@@ -556,47 +598,5 @@
     "timestamp": "2026-11-10 04:26:40",
     "run_type": "LIVE_PROSPECTIVE",
     "trigger": "Daily Forecast Batch Execution (2026-11-10 04:26:40)"
-  },
-  {
-    "run_id": "2026-11-10_00-01-20",
-    "timestamp": "2026-11-09 02:07:09",
-    "run_type": "LIVE_PROSPECTIVE",
-    "trigger": "Daily Forecast Batch Execution (2026-11-09 02:07:09)"
-  },
-  {
-    "run_id": "2026-11-09_05-20-06",
-    "timestamp": "2026-11-09 02:07:09",
-    "run_type": "LIVE_PROSPECTIVE",
-    "trigger": "Daily Forecast Batch Execution (2026-11-09 02:07:09)"
-  },
-  {
-    "run_id": "2026-11-09_02-07-14",
-    "timestamp": "2026-11-09 02:07:09",
-    "run_type": "LIVE_PROSPECTIVE",
-    "trigger": "Daily Forecast Batch Execution (2026-11-09 02:07:09)"
-  },
-  {
-    "run_id": "2026-11-08_18-43-08",
-    "timestamp": "2026-11-08 03:32:31",
-    "run_type": "LIVE_PROSPECTIVE",
-    "trigger": "Daily Forecast Batch Execution (2026-11-08 03:32:31)"
-  },
-  {
-    "run_id": "2026-11-08_05-08-22",
-    "timestamp": "2026-11-08 03:32:31",
-    "run_type": "LIVE_PROSPECTIVE",
-    "trigger": "Daily Forecast Batch Execution (2026-11-08 03:32:31)"
-  },
-  {
-    "run_id": "2026-11-08_03-32-33",
-    "timestamp": "2026-11-08 03:32:31",
-    "run_type": "LIVE_PROSPECTIVE",
-    "trigger": "Daily Forecast Batch Execution (2026-11-08 03:32:31)"
-  },
-  {
-    "run_id": "2026-11-07_23-31-08",
-    "timestamp": "2026-11-07 18:16:05",
-    "run_type": "LIVE_PROSPECTIVE",
-    "trigger": "Daily Forecast Batch Execution (2026-11-07 18:16:05)"
   }
 ]

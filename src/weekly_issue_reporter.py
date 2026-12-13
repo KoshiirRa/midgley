@@ -2227,6 +2227,8 @@ def generate_weekly_markdown_report(
             if reg in degraded_map:
                 uplift_pct = degraded_map[reg].get("model_uplift_mae_pct", 0.0)
                 status_str = f"🚨 Degraded ({uplift_pct:+.1f}% vs Naive)"
+            elif n_obs >= 10 and hit_rate < 40.0:
+                status_str = "⚠️ Calibrating (Low Hit Rate)"
             elif mae < (0.25 if reg == "National" else 0.70):
                 status_str = "🟢 Optimal"
             else:

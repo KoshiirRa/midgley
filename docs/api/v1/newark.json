@@ -1,6 +1,6 @@
 {
   "status": "success",
-  "timestamp": "2026-12-11T11:56:39.172509",
+  "timestamp": "2026-12-13T15:46:20.060794",
   "locale": {
     "code": "newark",
     "region_id": "Newark_DE",
@@ -8,7 +8,7 @@
     "padd_region": "PADD 1B Central Atlantic"
   },
   "live_lookup": {
-    "current_price_per_gal": 3.44,
+    "current_price_per_gal": 3.309,
     "source": "AAA Metro Daily CSV (Wilmington-Newark (DE only), DE)",
     "provenance": {
       "source": "AAA Metro Daily CSV (Wilmington-Newark (DE only), DE)",
@@ -18,7 +18,7 @@
       "served_granularity": "METRO",
       "is_fallback_granularity": false,
       "cache_status": "HIT_FRESH",
-      "timestamp": "2026-12-11T11:56:25Z"
+      "timestamp": "2026-12-13T15:45:49Z"
     },
     "cache_hit": false,
     "cache_age_seconds": 0.0,
@@ -27,29 +27,29 @@
   "forecast": {
     "model_version": "v1.6 Ipatieff",
     "forecast_horizon_days": 5,
-    "target_date": "2026-12-17",
-    "current_base_price": 3.44,
-    "predicted_price_per_gal": 3.402,
-    "expected_change_dollars": -0.038,
-    "expected_change_percent": -1.1,
+    "target_date": "2026-12-18",
+    "current_base_price": 3.309,
+    "predicted_price_per_gal": 3.266,
+    "expected_change_dollars": -0.043,
+    "expected_change_percent": -1.3,
     "projected_direction": "DOWN",
-    "prediction_lower_95ci": 2.908,
-    "prediction_upper_95ci": 3.896,
+    "prediction_lower_95ci": 2.772,
+    "prediction_upper_95ci": 3.76,
     "calibration_method": "conformal",
     "calibration_sample_size": 70,
     "directional_hit_rate_historical": 0.4872,
     "historical_mae_dollars": 0.2267,
     "evaluation_sample_size": 39,
-    "day_1_price": 3.432,
-    "day_2_price": 3.423,
-    "day_3_price": 3.416,
-    "day_4_price": 3.409,
-    "day_5_price": 3.402,
+    "day_1_price": 3.302,
+    "day_2_price": 3.292,
+    "day_3_price": 3.286,
+    "day_4_price": 3.275,
+    "day_5_price": 3.266,
     "feature_attributions": {
       "refining_crack_margin": {
         "name": "Refining Yield & Crack Spread",
         "category": "refining_crack_margin",
-        "delta_dollars": -0.013,
+        "delta_dollars": -0.015,
         "share_pct": 35.0,
         "direction": "DOWN",
         "description": "Narrowing refining margins and elevated product yield"
@@ -57,7 +57,7 @@
       "regional_logistics": {
         "name": "Regional Logistics & Hub Delivery",
         "category": "regional_logistics",
-        "delta_dollars": -0.009,
+        "delta_dollars": -0.011,
         "share_pct": 25.0,
         "direction": "DOWN",
         "description": "Ecodeveloped pipeline loading flows"
@@ -65,7 +65,7 @@
       "futures_commodity": {
         "name": "Futures & Commodity Benchmark",
         "category": "futures_commodity",
-        "delta_dollars": -0.008,
+        "delta_dollars": -0.009,
         "share_pct": 20.0,
         "direction": "DOWN",
         "description": "Softening NYMEX energy futures contract prices"
@@ -96,29 +96,29 @@
       }
     },
     "driver_breakdown": {
-      "summary_text": "Newark DE forecast $-0.038/gal (-1.10%): Driven primarily by Refining Yield & Crack Spread ($-0.013/gal), Regional Logistics & Hub Delivery ($-0.009/gal).",
+      "summary_text": "Newark DE forecast $-0.043/gal (-1.30%): Driven primarily by Refining Yield & Crack Spread ($-0.015/gal), Regional Logistics & Hub Delivery ($-0.011/gal).",
       "key_drivers": [
         {
           "category": "Refining Yield & Crack Spread",
           "description": "Narrowing refining margins and elevated product yield",
-          "impact_dollars": -0.013,
-          "impact_pct": -0.38,
+          "impact_dollars": -0.015,
+          "impact_pct": -0.45,
           "share_pct": 35.0,
           "direction": "DOWN"
         },
         {
           "category": "Regional Logistics & Hub Delivery",
           "description": "Ecodeveloped pipeline loading flows",
-          "impact_dollars": -0.009,
-          "impact_pct": -0.26,
+          "impact_dollars": -0.011,
+          "impact_pct": -0.33,
           "share_pct": 25.0,
           "direction": "DOWN"
         },
         {
           "category": "Futures & Commodity Benchmark",
           "description": "Softening NYMEX energy futures contract prices",
-          "impact_dollars": -0.008,
-          "impact_pct": -0.23,
+          "impact_dollars": -0.009,
+          "impact_pct": -0.27,
           "share_pct": 20.0,
           "direction": "DOWN"
         },
@@ -153,24 +153,24 @@
     {
       "category": "Refining Yield & Crack Spread",
       "description": "Narrowing refining margins and elevated product yield",
-      "impact_dollars": -0.013,
-      "impact_pct": -0.38,
+      "impact_dollars": -0.015,
+      "impact_pct": -0.45,
       "share_pct": 35.0,
       "direction": "DOWN"
     },
     {
       "category": "Regional Logistics & Hub Delivery",
       "description": "Ecodeveloped pipeline loading flows",
-      "impact_dollars": -0.009,
-      "impact_pct": -0.26,
+      "impact_dollars": -0.011,
+      "impact_pct": -0.33,
       "share_pct": 25.0,
       "direction": "DOWN"
     },
     {
       "category": "Futures & Commodity Benchmark",
       "description": "Softening NYMEX energy futures contract prices",
-      "impact_dollars": -0.008,
-      "impact_pct": -0.23,
+      "impact_dollars": -0.009,
+      "impact_pct": -0.27,
       "share_pct": 20.0,
       "direction": "DOWN"
     },
@@ -200,12 +200,12 @@
     }
   ],
   "driver_breakdown": {
-    "summary_text": "Newark DE forecast $-0.038/gal (-1.10%): Driven primarily by Refining Yield & Crack Spread ($-0.013/gal), Regional Logistics & Hub Delivery ($-0.009/gal).",
+    "summary_text": "Newark DE forecast $-0.043/gal (-1.30%): Driven primarily by Refining Yield & Crack Spread ($-0.015/gal), Regional Logistics & Hub Delivery ($-0.011/gal).",
     "components": {
       "refining_crack_margin": {
         "name": "Refining Yield & Crack Spread",
         "category": "refining_crack_margin",
-        "delta_dollars": -0.013,
+        "delta_dollars": -0.015,
         "share_pct": 35.0,
         "direction": "DOWN",
         "description": "Narrowing refining margins and elevated product yield"
@@ -213,7 +213,7 @@
       "regional_logistics": {
         "name": "Regional Logistics & Hub Delivery",
         "category": "regional_logistics",
-        "delta_dollars": -0.009,
+        "delta_dollars": -0.011,
         "share_pct": 25.0,
         "direction": "DOWN",
         "description": "Ecodeveloped pipeline loading flows"
@@ -221,7 +221,7 @@
       "futures_commodity": {
         "name": "Futures & Commodity Benchmark",
         "category": "futures_commodity",
-        "delta_dollars": -0.008,
+        "delta_dollars": -0.009,
         "share_pct": 20.0,
         "direction": "DOWN",
         "description": "Softening NYMEX energy futures contract prices"

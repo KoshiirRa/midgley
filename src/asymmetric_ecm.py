@@ -67,6 +67,7 @@ class AsymmetricECM:
         self.last_retail_price: float = 3.50
         self.last_wholesale_price: float = 2.85
         self.last_residual: float = 0.0
+        self.z_std: float = 0.0
         self.last_d_wholesale_lags: List[float] = [0.0] * self.n_lags_wholesale
         self.last_d_retail_lags: List[float] = [0.0] * self.n_lags_retail
 
@@ -128,6 +129,7 @@ class AsymmetricECM:
 
         # Engle-Granger Cointegration Residual Test (ADF without drift on residuals)
         z_vals = df["z"].values
+        self.z_std = float(np.std(z_vals, ddof=1)) if len(z_vals) > 1 else 0.0
         dz_vals = np.diff(z_vals)
         z_lag = z_vals[:-1]
         p_lags = min(2, max(1, len(dz_vals) // 50))
@@ -304,6 +306,18 @@ class AsymmetricECM:
 
         forecasts = []
 
+        # Econometric stability safeguards (Issue #862):
+        # 1. Enforce stabilizing error-correction adjustment speeds (alpha <= 0) so
+        #    misestimated positive coefficients cannot cause explosive divergence away
+        #    from equilibrium.
+        # 2. Winsorize disequilibrium z at +/- 2*sigma_z so extreme structural margin
+        #    regime shifts cannot explode multi-step recursive forecasts.
+        # Note: Cointegration gating against proportional pass-through is enforced at
+        # Stage-2 orchestration (`apply_regional_ecm_validation_gating` in src/models.py).
+        eff_alpha_pos = min(0.0, float(self.alpha_pos))
+        eff_alpha_neg = min(0.0, float(self.alpha_neg))
+        z_cap = 2.0 * float(self.z_std) if float(self.z_std) > 1e-6 else None
+
         for step in range(total_steps):
             d_w = expected_wholesale_deltas[step]
             d_w_pos = max(0.0, d_w)
@@ -312,8 +326,11 @@ class AsymmetricECM:
             d_whl_pos_hist[0] = d_w_pos
             d_whl_neg_hist[0] = d_w_neg
             
-            # Prior-period cointegration disequilibrium z_{t-1}
+            # Prior-period cointegration disequilibrium z_{t-1}, Winsorized at +/-2sigma
+            # to prevent structural margin regime shifts from exploding recursive drift
             z = ret_price - (self.beta * whl_price + self.equilibrium_margin_c)
+            if z_cap is not None:
+                z = float(np.clip(z, -z_cap, z_cap))
             z_pos = max(0.0, z)
             z_neg = min(0.0, z)
             
@@ -324,8 +341,8 @@ class AsymmetricECM:
 
             d_retail_pred = (
                 self.intercept_dynamic +
-                (self.alpha_pos * z_pos) +
-                (self.alpha_neg * z_neg) +
+                (eff_alpha_pos * z_pos) +
+                (eff_alpha_neg * z_neg) +
                 sr_pos +
                 sr_neg +
                 ar_ret
@@ -366,8 +383,8 @@ class AsymmetricECM:
             "model_version": str(model_version),
             "beta": round(float(self.beta), 6),
             "equilibrium_margin_c": round(float(self.equilibrium_margin_c), 6),
-            "alpha_pos": round(float(self.alpha_pos), 6),
-            "alpha_neg": round(float(self.alpha_neg), 6),
+            "alpha_pos": round(min(0.0, float(self.alpha_pos)), 6),
+            "alpha_neg": round(min(0.0, float(self.alpha_neg)), 6),
             "gamma_pos_coefs": [round(float(x), 6) for x in self.gamma_pos_coefs],
             "gamma_neg_coefs": [round(float(x), 6) for x in self.gamma_neg_coefs],
             "delta_coefs": [round(float(x), 6) for x in self.delta_coefs],

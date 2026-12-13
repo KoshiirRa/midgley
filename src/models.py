@@ -722,6 +722,91 @@ def apply_validation_performance_gating(
     }
 
 
+def apply_regional_ecm_validation_gating(
+    ecm_hybrid_price: float,
+    ecm_quant_price: float,
+    prop_hybrid_price: float,
+    prop_quant_price: float,
+    base_price: float,
+    ecm_val_mae: Optional[float] = None,
+    prop_val_mae: Optional[float] = None,
+    persistence_val_mae: Optional[float] = None,
+    ecm_is_cointegrated: bool = True,
+    ecm_recent_val_mae: Optional[float] = None,
+    prop_recent_val_mae: Optional[float] = None,
+    persistence_recent_val_mae: Optional[float] = None,
+) -> Tuple[float, float, Dict[str, Any]]:
+    """
+    Point-in-time out-of-sample validation gate for Stage-2 Regional Asymmetric ECM
+    pass-through forecasts (Issue #862).
+
+    Prevents non-cointegrated ECM fits or stale long-run rack-margin equilibrium snap-back
+    (e.g., during winter-blend / Edgeworth margin compression regimes) from overriding
+    well-calibrated wholesale RBOB pass-through and degrading regional MAE/hit rate:
+
+    Stage 1 — ECM vs. Proportional Wholesale Pass-Through Shrinkage:
+        - If Engle-Granger cointegration fails (`ecm_is_cointegrated=False`), sets
+          `ecm_weight = 0.0` (cleanly reverting to proportional wholesale pass-through).
+        - Otherwise evaluates full and recent trailing chronological OOS retail MAEs
+          strictly from a train-split-only ECM. If `ecm_val_mae > prop_val_mae`, linearly
+          shrinks `ecm_weight` toward 0.0 (reaching 0.0 at >=5% MAE degradation).
+        - Applies identical `ecm_weight` symmetrically to hybrid and quant forecasts so
+          recorded LLM augmentation deltas remain uncontaminated.
+
+    Stage 2 — Regional Retail Persistence Guardrail:
+        - Computes effective Stage-1 OOS retail MAE and, if it exceeds naive retail
+          persistence MAE, symmetrically blends both hybrid and quant forecasts toward
+          `base_price` (floor model weight = 0.15).
+    """
+    ecm_h = float(ecm_hybrid_price)
+    ecm_q = float(ecm_quant_price)
+    prop_h = float(prop_hybrid_price)
+    prop_q = float(prop_quant_price)
+    b_p = float(base_price)
+
+    ecm_weight = 1.0 if ecm_is_cointegrated else 0.0
+    if ecm_weight > 0.0:
+        for e_mae, p_mae in ((ecm_val_mae, prop_val_mae), (ecm_recent_val_mae, prop_recent_val_mae)):
+            if e_mae is not None and p_mae is not None and p_mae > 0 and e_mae > p_mae:
+                deg_ratio = (float(e_mae) - float(p_mae)) / float(p_mae)
+                pair_w = float(max(0.0, 1.0 - (deg_ratio / 0.05)))
+                ecm_weight = min(ecm_weight, pair_w)
+
+    stage1_hybrid = prop_h + ecm_weight * (ecm_h - prop_h)
+    stage1_quant = prop_q + ecm_weight * (ecm_q - prop_q)
+
+    model_weight = 1.0
+    for e_mae, p_mae, pers_mae in (
+        (ecm_val_mae, prop_val_mae, persistence_val_mae),
+        (ecm_recent_val_mae, prop_recent_val_mae, persistence_recent_val_mae),
+    ):
+        if pers_mae is None or pers_mae <= 0:
+            continue
+        if e_mae is not None and p_mae is not None:
+            eff_mae = (ecm_weight * float(e_mae)) + ((1.0 - ecm_weight) * float(p_mae))
+        elif p_mae is not None and ecm_weight == 0.0:
+            eff_mae = float(p_mae)
+        elif e_mae is not None:
+            eff_mae = float(e_mae)
+        else:
+            continue
+        if eff_mae > float(pers_mae):
+            pers_deg = (eff_mae - float(pers_mae)) / float(pers_mae)
+            w_pers = float(max(0.15, 1.0 - min(0.85, pers_deg * 3.0)))
+            model_weight = min(model_weight, w_pers)
+
+    final_hybrid = b_p + model_weight * (stage1_hybrid - b_p)
+    final_quant = b_p + model_weight * (stage1_quant - b_p)
+    gated = (ecm_weight < 1.0) or (model_weight < 1.0)
+
+    return round(float(final_hybrid), 4), round(float(final_quant), 4), {
+        "ecm_validation_gated": gated,
+        "ecm_weight": round(float(ecm_weight), 4),
+        "retail_model_weight": round(float(model_weight), 4),
+        "ecm_is_cointegrated": bool(ecm_is_cointegrated),
+    }
+
+
 def apply_live_skill_guardrail(
     raw_hybrid_price: float,
     raw_quant_price: float,

@@ -1,12 +1,14 @@
 {
   "created_at": "2026-09-05 04:38:50",
-  "last_updated": "2026-12-05 21:31:59",
-  "total_alerts_logged": 27,
+  "last_updated": "2026-12-13 05:27:13",
+  "total_alerts_logged": 28,
   "active_degraded_regions": [
     "BayArea_CA",
     "Cincinnati_KY",
     "Cincinnati_OH",
     "National",
+    "Newark_DE",
+    "Phoenix_AZ",
     "Port_St_Lucie_FL",
     "Tulsa_OK"
   ],
@@ -1092,6 +1094,86 @@
           "model_uplift_mae_pct": -14.97,
           "status": "DEGRADED",
           "evaluated_days": 21
+        }
+      ],
+      "github_issue_url": null,
+      "webhook_sent": false
+    },
+    {
+      "timestamp": "2026-12-13 05:27:13",
+      "is_degraded": true,
+      "degraded_regions": [
+        {
+          "region": "BayArea_CA",
+          "evaluations": 180,
+          "model_mae": 0.3572,
+          "naive_mae": 0.333,
+          "model_uplift_mae_pct": -7.25,
+          "status": "DEGRADED",
+          "evaluated_days": 20
+        },
+        {
+          "region": "Cincinnati_KY",
+          "evaluations": 180,
+          "model_mae": 0.1068,
+          "naive_mae": 0.0955,
+          "model_uplift_mae_pct": -11.9,
+          "status": "DEGRADED",
+          "evaluated_days": 20
+        },
+        {
+          "region": "Cincinnati_OH",
+          "evaluations": 180,
+          "model_mae": 0.155,
+          "naive_mae": 0.1106,
+          "model_uplift_mae_pct": -40.23,
+          "status": "DEGRADED",
+          "evaluated_days": 20
+        },
+        {
+          "region": "National",
+          "evaluations": 180,
+          "model_mae": 0.0905,
+          "naive_mae": 0.0691,
+          "model_uplift_mae_pct": -30.96,
+          "status": "DEGRADED",
+          "evaluated_days": 20
+        },
+        {
+          "region": "Newark_DE",
+          "evaluations": 180,
+          "model_mae": 0.2697,
+          "naive_mae": 0.2684,
+          "model_uplift_mae_pct": -0.48,
+          "status": "DEGRADED",
+          "evaluated_days": 20
+        },
+        {
+          "region": "Phoenix_AZ",
+          "evaluations": 10,
+          "model_mae": 0.0465,
+          "naive_mae": 0.0255,
+          "model_uplift_mae_pct": -82.24,
+          "status": "DEGRADED",
+          "evaluated_days": 1
+        },
+        {
+          "region": "Port_St_Lucie_FL",
+          "evaluations": 180,
+          "model_mae": 0.1063,
+          "naive_mae": 0.0827,
+          "model_uplift_mae_pct": -28.54,
+          "status": "DEGRADED",
+          "evaluated_days": 20
+        },
+        {
+          "region": "Tulsa_OK",
+          "evaluations": 180,
+          "model_mae": 0.2983,
+          "naive_mae": 0.2717,
+          "model_uplift_mae_pct": -9.78,
+          "status": "DEGRADED",
+          "evaluated_days": 20
         }
       ],
       "github_issue_url": null,
