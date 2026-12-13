@@ -1,6 +1,6 @@
 {
   "status": "success",
-  "timestamp": "2026-12-13T09:54:40.221841",
+  "timestamp": "2026-12-13T15:46:21.472512",
   "locale": {
     "code": "port_st_lucie",
     "region_id": "Port_St_Lucie_FL",
@@ -8,7 +8,7 @@
     "padd_region": "PADD 1C South Atlantic"
   },
   "live_lookup": {
-    "current_price_per_gal": 3.345,
+    "current_price_per_gal": 3.328,
     "source": "AAA Metro Daily CSV (Port St. Lucie, FL)",
     "provenance": {
       "source": "AAA Metro Daily CSV (Port St. Lucie, FL)",
@@ -18,7 +18,7 @@
       "served_granularity": "METRO",
       "is_fallback_granularity": false,
       "cache_status": "HIT_FRESH",
-      "timestamp": "2026-12-13T09:54:26Z"
+      "timestamp": "2026-12-13T15:45:53Z"
     },
     "cache_hit": false,
     "cache_age_seconds": 0.0,
@@ -28,23 +28,23 @@
     "model_version": "v1.6 Ipatieff",
     "forecast_horizon_days": 5,
     "target_date": "2026-12-18",
-    "current_base_price": 3.345,
-    "predicted_price_per_gal": 3.284,
+    "current_base_price": 3.328,
+    "predicted_price_per_gal": 3.267,
     "expected_change_dollars": -0.061,
-    "expected_change_percent": -1.82,
+    "expected_change_percent": -1.83,
     "projected_direction": "DOWN",
-    "prediction_lower_95ci": 2.916,
-    "prediction_upper_95ci": 3.652,
+    "prediction_lower_95ci": 2.899,
+    "prediction_upper_95ci": 3.635,
     "calibration_method": "conformal",
     "calibration_sample_size": 70,
     "directional_hit_rate_historical": 0.3333,
     "historical_mae_dollars": 0.1408,
     "evaluation_sample_size": 39,
-    "day_1_price": 3.339,
-    "day_2_price": 3.328,
-    "day_3_price": 3.321,
-    "day_4_price": 3.302,
-    "day_5_price": 3.284,
+    "day_1_price": 3.322,
+    "day_2_price": 3.311,
+    "day_3_price": 3.304,
+    "day_4_price": 3.285,
+    "day_5_price": 3.267,
     "feature_attributions": {
       "regional_logistics": {
         "name": "Regional Logistics & Hub Delivery",
@@ -96,7 +96,7 @@
       }
     },
     "driver_breakdown": {
-      "summary_text": "Port St Lucie FL forecast $-0.061/gal (-1.82%): Driven primarily by Regional Logistics & Hub Delivery ($-0.021/gal), Futures & Commodity Benchmark ($-0.015/gal).",
+      "summary_text": "Port St Lucie FL forecast $-0.061/gal (-1.83%): Driven primarily by Regional Logistics & Hub Delivery ($-0.021/gal), Futures & Commodity Benchmark ($-0.015/gal).",
       "key_drivers": [
         {
           "category": "Regional Logistics & Hub Delivery",
@@ -200,7 +200,7 @@
     }
   ],
   "driver_breakdown": {
-    "summary_text": "Port St Lucie FL forecast $-0.061/gal (-1.82%): Driven primarily by Regional Logistics & Hub Delivery ($-0.021/gal), Futures & Commodity Benchmark ($-0.015/gal).",
+    "summary_text": "Port St Lucie FL forecast $-0.061/gal (-1.83%): Driven primarily by Regional Logistics & Hub Delivery ($-0.021/gal), Futures & Commodity Benchmark ($-0.015/gal).",
     "components": {
       "regional_logistics": {
         "name": "Regional Logistics & Hub Delivery",

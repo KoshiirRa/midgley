@@ -1,35 +1,13 @@
 {
   "created_at": "2026-09-02 00:19:23",
   "llm_totals": {
-    "prompt_tokens": 147476,
-    "completion_tokens": 87060,
-    "total_tokens": 234536,
-    "estimated_cost_usd": 0.259778,
+    "prompt_tokens": 147728,
+    "completion_tokens": 87220,
+    "total_tokens": 234948,
+    "estimated_cost_usd": 0.260568,
     "fallback_activations": 530
   },
   "llm_events": [
-    {
-      "timestamp": "2026-10-01 18:10:08",
-      "environment": "prod",
-      "vendor": "google",
-      "model": "gemini-2.5-flash",
-      "prompt_tokens": 114,
-      "completion_tokens": 80,
-      "total_tokens": 194,
-      "estimated_cost_usd": 3.3e-05,
-      "is_fallback": false
-    },
-    {
-      "timestamp": "2026-10-01 18:10:14",
-      "environment": "prod",
-      "vendor": "google",
-      "model": "gemini-2.5-flash",
-      "prompt_tokens": 128,
-      "completion_tokens": 80,
-      "total_tokens": 208,
-      "estimated_cost_usd": 3.4e-05,
-      "is_fallback": false
-    },
     {
       "timestamp": "2026-10-01 18:10:20",
       "environment": "prod",
@@ -11006,6 +10984,28 @@
       "completion_tokens": 80,
       "total_tokens": 212,
       "estimated_cost_usd": 0.000399,
+      "is_fallback": false
+    },
+    {
+      "timestamp": "2026-12-13 15:45:17",
+      "environment": "prod",
+      "vendor": "google",
+      "model": "gemini-3.8-flash",
+      "prompt_tokens": 122,
+      "completion_tokens": 80,
+      "total_tokens": 202,
+      "estimated_cost_usd": 0.000392,
+      "is_fallback": false
+    },
+    {
+      "timestamp": "2026-12-13 15:45:31",
+      "environment": "prod",
+      "vendor": "google",
+      "model": "gemini-3.8-flash",
+      "prompt_tokens": 130,
+      "completion_tokens": 80,
+      "total_tokens": 210,
+      "estimated_cost_usd": 0.000398,
       "is_fallback": false
     }
   ],

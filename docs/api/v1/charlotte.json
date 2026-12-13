@@ -1,6 +1,6 @@
 {
   "status": "success",
-  "timestamp": "2026-12-13T09:54:39.790534",
+  "timestamp": "2026-12-13T15:46:21.014537",
   "locale": {
     "code": "charlotte",
     "region_id": "Charlotte_NC",
@@ -8,7 +8,7 @@
     "padd_region": "PADD 1C South Atlantic"
   },
   "live_lookup": {
-    "current_price_per_gal": 3.23,
+    "current_price_per_gal": 3.218,
     "source": "AAA Metro Daily CSV (Charlotte-Gastonia-Rock Hill (NC only), NC)",
     "provenance": {
       "source": "AAA Metro Daily CSV (Charlotte-Gastonia-Rock Hill (NC only), NC)",
@@ -18,7 +18,7 @@
       "served_granularity": "METRO",
       "is_fallback_granularity": false,
       "cache_status": "HIT_FRESH",
-      "timestamp": "2026-12-13T09:54:26Z"
+      "timestamp": "2026-12-13T15:45:52Z"
     },
     "cache_hit": false,
     "cache_age_seconds": 0.0,
@@ -28,23 +28,23 @@
     "model_version": "v1.6 Ipatieff",
     "forecast_horizon_days": 5,
     "target_date": "2026-12-18",
-    "current_base_price": 3.23,
-    "predicted_price_per_gal": 3.196,
+    "current_base_price": 3.218,
+    "predicted_price_per_gal": 3.184,
     "expected_change_dollars": -0.034,
-    "expected_change_percent": -1.05,
+    "expected_change_percent": -1.06,
     "projected_direction": "DOWN",
-    "prediction_lower_95ci": 2.737,
-    "prediction_upper_95ci": 3.655,
+    "prediction_lower_95ci": 2.725,
+    "prediction_upper_95ci": 3.643,
     "calibration_method": "conformal",
     "calibration_sample_size": 70,
     "directional_hit_rate_historical": 0.6667,
     "historical_mae_dollars": 0.1964,
     "evaluation_sample_size": 39,
-    "day_1_price": 3.23,
-    "day_2_price": 3.224,
-    "day_3_price": 3.222,
-    "day_4_price": 3.208,
-    "day_5_price": 3.196,
+    "day_1_price": 3.218,
+    "day_2_price": 3.212,
+    "day_3_price": 3.21,
+    "day_4_price": 3.196,
+    "day_5_price": 3.184,
     "feature_attributions": {
       "regional_logistics": {
         "name": "Regional Logistics & Hub Delivery",
@@ -96,13 +96,13 @@
       }
     },
     "driver_breakdown": {
-      "summary_text": "Charlotte NC forecast $-0.034/gal (-1.05%): Driven primarily by Regional Logistics & Hub Delivery ($-0.014/gal), Futures & Commodity Benchmark ($-0.009/gal).",
+      "summary_text": "Charlotte NC forecast $-0.034/gal (-1.06%): Driven primarily by Regional Logistics & Hub Delivery ($-0.014/gal), Futures & Commodity Benchmark ($-0.009/gal).",
       "key_drivers": [
         {
           "category": "Regional Logistics & Hub Delivery",
           "description": "Ecodeveloped pipeline loading flows",
           "impact_dollars": -0.014,
-          "impact_pct": -0.43,
+          "impact_pct": -0.44,
           "share_pct": 40.0,
           "direction": "DOWN"
         },
@@ -118,7 +118,7 @@
           "category": "Refining Yield & Crack Spread",
           "description": "Narrowing refining margins and elevated product yield",
           "impact_dollars": -0.005,
-          "impact_pct": -0.15,
+          "impact_pct": -0.16,
           "share_pct": 15.0,
           "direction": "DOWN"
         },
@@ -154,7 +154,7 @@
       "category": "Regional Logistics & Hub Delivery",
       "description": "Ecodeveloped pipeline loading flows",
       "impact_dollars": -0.014,
-      "impact_pct": -0.43,
+      "impact_pct": -0.44,
       "share_pct": 40.0,
       "direction": "DOWN"
     },
@@ -170,7 +170,7 @@
       "category": "Refining Yield & Crack Spread",
       "description": "Narrowing refining margins and elevated product yield",
       "impact_dollars": -0.005,
-      "impact_pct": -0.15,
+      "impact_pct": -0.16,
       "share_pct": 15.0,
       "direction": "DOWN"
     },
@@ -200,7 +200,7 @@
     }
   ],
   "driver_breakdown": {
-    "summary_text": "Charlotte NC forecast $-0.034/gal (-1.05%): Driven primarily by Regional Logistics & Hub Delivery ($-0.014/gal), Futures & Commodity Benchmark ($-0.009/gal).",
+    "summary_text": "Charlotte NC forecast $-0.034/gal (-1.06%): Driven primarily by Regional Logistics & Hub Delivery ($-0.014/gal), Futures & Commodity Benchmark ($-0.009/gal).",
     "components": {
       "regional_logistics": {
         "name": "Regional Logistics & Hub Delivery",

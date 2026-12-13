@@ -1,6 +1,6 @@
 {
   "status": "success",
-  "timestamp": "2026-12-13T09:54:38.331791",
+  "timestamp": "2026-12-13T15:46:19.647047",
   "locale": {
     "code": "oakland",
     "region_id": "Oakland_CA",
@@ -8,7 +8,7 @@
     "padd_region": "PADD 5 West Coast"
   },
   "live_lookup": {
-    "current_price_per_gal": 5.282,
+    "current_price_per_gal": 5.276,
     "source": "AAA Metro Daily CSV (Oakland, CA)",
     "provenance": {
       "source": "AAA Metro Daily CSV (Oakland, CA)",
@@ -18,7 +18,7 @@
       "served_granularity": "METRO",
       "is_fallback_granularity": false,
       "cache_status": "HIT_FRESH",
-      "timestamp": "2026-12-13T09:54:26Z"
+      "timestamp": "2026-12-13T15:45:56Z"
     },
     "cache_hit": false,
     "cache_age_seconds": 0.0,
@@ -28,23 +28,23 @@
     "model_version": "v1.6 Ipatieff",
     "forecast_horizon_days": 5,
     "target_date": "2026-12-18",
-    "current_base_price": 5.282,
-    "predicted_price_per_gal": 5.206,
+    "current_base_price": 5.276,
+    "predicted_price_per_gal": 5.2,
     "expected_change_dollars": -0.076,
     "expected_change_percent": -1.44,
     "projected_direction": "DOWN",
-    "prediction_lower_95ci": 4.754,
-    "prediction_upper_95ci": 5.658,
+    "prediction_lower_95ci": 4.748,
+    "prediction_upper_95ci": 5.652,
     "calibration_method": "conformal",
     "calibration_sample_size": 70,
     "directional_hit_rate_historical": 0.8974,
     "historical_mae_dollars": 0.2106,
     "evaluation_sample_size": 39,
-    "day_1_price": 5.274,
-    "day_2_price": 5.258,
-    "day_3_price": 5.245,
-    "day_4_price": 5.226,
-    "day_5_price": 5.206,
+    "day_1_price": 5.268,
+    "day_2_price": 5.252,
+    "day_3_price": 5.239,
+    "day_4_price": 5.22,
+    "day_5_price": 5.2,
     "feature_attributions": {
       "tax_regulatory": {
         "name": "Tax & Regulatory Overhead",

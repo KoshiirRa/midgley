@@ -1,6 +1,6 @@
 {
   "status": "success",
-  "timestamp": "2026-12-13T09:54:38.775136",
+  "timestamp": "2026-12-13T15:46:20.060794",
   "locale": {
     "code": "newark",
     "region_id": "Newark_DE",
@@ -8,7 +8,7 @@
     "padd_region": "PADD 1B Central Atlantic"
   },
   "live_lookup": {
-    "current_price_per_gal": 3.329,
+    "current_price_per_gal": 3.309,
     "source": "AAA Metro Daily CSV (Wilmington-Newark (DE only), DE)",
     "provenance": {
       "source": "AAA Metro Daily CSV (Wilmington-Newark (DE only), DE)",
@@ -18,7 +18,7 @@
       "served_granularity": "METRO",
       "is_fallback_granularity": false,
       "cache_status": "HIT_FRESH",
-      "timestamp": "2026-12-13T09:54:26Z"
+      "timestamp": "2026-12-13T15:45:49Z"
     },
     "cache_hit": false,
     "cache_age_seconds": 0.0,
@@ -28,23 +28,23 @@
     "model_version": "v1.6 Ipatieff",
     "forecast_horizon_days": 5,
     "target_date": "2026-12-18",
-    "current_base_price": 3.329,
-    "predicted_price_per_gal": 3.286,
+    "current_base_price": 3.309,
+    "predicted_price_per_gal": 3.266,
     "expected_change_dollars": -0.043,
-    "expected_change_percent": -1.29,
+    "expected_change_percent": -1.3,
     "projected_direction": "DOWN",
-    "prediction_lower_95ci": 2.792,
-    "prediction_upper_95ci": 3.78,
+    "prediction_lower_95ci": 2.772,
+    "prediction_upper_95ci": 3.76,
     "calibration_method": "conformal",
     "calibration_sample_size": 70,
     "directional_hit_rate_historical": 0.4872,
     "historical_mae_dollars": 0.2267,
     "evaluation_sample_size": 39,
-    "day_1_price": 3.322,
-    "day_2_price": 3.312,
-    "day_3_price": 3.306,
-    "day_4_price": 3.295,
-    "day_5_price": 3.286,
+    "day_1_price": 3.302,
+    "day_2_price": 3.292,
+    "day_3_price": 3.286,
+    "day_4_price": 3.275,
+    "day_5_price": 3.266,
     "feature_attributions": {
       "refining_crack_margin": {
         "name": "Refining Yield & Crack Spread",
@@ -96,7 +96,7 @@
       }
     },
     "driver_breakdown": {
-      "summary_text": "Newark DE forecast $-0.043/gal (-1.29%): Driven primarily by Refining Yield & Crack Spread ($-0.015/gal), Regional Logistics & Hub Delivery ($-0.011/gal).",
+      "summary_text": "Newark DE forecast $-0.043/gal (-1.30%): Driven primarily by Refining Yield & Crack Spread ($-0.015/gal), Regional Logistics & Hub Delivery ($-0.011/gal).",
       "key_drivers": [
         {
           "category": "Refining Yield & Crack Spread",
@@ -200,7 +200,7 @@
     }
   ],
   "driver_breakdown": {
-    "summary_text": "Newark DE forecast $-0.043/gal (-1.29%): Driven primarily by Refining Yield & Crack Spread ($-0.015/gal), Regional Logistics & Hub Delivery ($-0.011/gal).",
+    "summary_text": "Newark DE forecast $-0.043/gal (-1.30%): Driven primarily by Refining Yield & Crack Spread ($-0.015/gal), Regional Logistics & Hub Delivery ($-0.011/gal).",
     "components": {
       "refining_crack_margin": {
         "name": "Refining Yield & Crack Spread",
