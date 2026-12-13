@@ -964,6 +964,28 @@ def vectorized_price_plausibility_mask(prices: pd.Series, regions: pd.Series) ->
     return pd.Series(finite & (ok_nat | ok_ca | ok_other), index=prices.index)
 
 
+def vectorized_record_scale_plausibility_mask(df: pd.DataFrame) -> pd.Series:
+    """
+    Validates regional price-scale consistency across observed and predicted price columns
+    (`actual_5d_price`, `current_base_price`, `predicted_5d_price`) when present and non-null
+    (Issues #734, #866). Prevents unscaled wholesale/national prices (< $4.00/gal) leaked into
+    California retail rows or non-fuel coordinate corruption from distorting MAE scoreboards.
+    """
+    ok = pd.Series(True, index=df.index)
+    if df.empty or "region" not in df.columns:
+        return ok
+    regions = df["region"]
+    for col in ("actual_5d_price", "current_base_price", "predicted_5d_price"):
+        if col not in df.columns:
+            continue
+        col_num = pd.to_numeric(df[col], errors="coerce")
+        has_val = col_num.notna()
+        if has_val.any():
+            plaus = vectorized_price_plausibility_mask(col_num, regions)
+            ok = ok & (~has_val | plaus)
+    return ok
+
+
 def _detect_isolated_basis_padd_contamination_mask(
     df: pd.DataFrame,
     eia_feed: Optional[Any] = None,
@@ -1220,12 +1242,13 @@ def cleanse_prediction_history(
             cleansed_df = df[valid_mask].copy()
             purged = initial_len - len(cleansed_df)
 
-            # 2. Reset implausible actual prices across ALL regions (CA < $4.00, retail outside [$1, $10],
-            #    National wholesale outside [$0.50, $7.00], or non-fuel corruption like $275k) (Issues #591, #734, #781)
+            # 2. Reset implausible actual/base/predicted scale mismatches across ALL regions
+            #    (CA < $4.00, retail outside [$1, $10], National wholesale outside [$0.50, $7.00],
+            #    or non-fuel corruption like $275k) (Issues #591, #734, #781, #866)
             if 'region' in cleansed_df.columns and 'actual_5d_price' in cleansed_df.columns:
                 act_num = pd.to_numeric(cleansed_df['actual_5d_price'], errors='coerce')
                 has_act = act_num.notna()
-                implausible_mask = has_act & ~vectorized_price_plausibility_mask(act_num, cleansed_df['region'])
+                implausible_mask = has_act & ~vectorized_record_scale_plausibility_mask(cleansed_df)
 
                 # 2b. Reset legacy PADD-fallback-contaminated actuals on isolated-basis markets (Issues #774, #781)
                 padd_contaminated_mask = _detect_isolated_basis_padd_contamination_mask(cleansed_df, eia_feed=eia_feed)
@@ -1909,9 +1932,10 @@ def filter_evaluated_history_by_window(
     if eval_df.empty:
         return eval_df
 
-    # Exclude implausible non-fuel / corrupted actual prices (e.g., $275k FRED retail sales or CA < $4.00)
+    # Exclude implausible non-fuel / corrupted actual, base, or predicted price scales
+    # (e.g., $275k FRED retail sales or unscaled wholesale/national prices < $4.00 in CA) (Issues #734, #781, #866)
     if 'region' in eval_df.columns:
-        plausible_mask = vectorized_price_plausibility_mask(eval_df['actual_5d_price'], eval_df['region'])
+        plausible_mask = vectorized_record_scale_plausibility_mask(eval_df)
         if not plausible_mask.all():
             eval_df = eval_df[plausible_mask]
 

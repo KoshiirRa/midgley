@@ -15,6 +15,7 @@ import csv
 import io
 import threading
 import urllib.request
+import urllib.error
 import urllib.parse
 import pandas as pd
 import logging
@@ -153,7 +154,16 @@ REGION_METADATA = {
         "state": "CA",
         "static_anchor": 6.160,
         "name": "SF Bay Area 9-County Avg",
-        "aaa_keywords": ["San Francisco", "Oakland", "San Jose"]
+        "aaa_keywords": [
+            "San Francisco",
+            "Oakland",
+            "San Jose",
+            "San Rafael",
+            "Santa Rosa",
+            "Vallejo-Fairfield",
+            "Napa",
+        ],
+        "aggregate_metros": True,
     },
     "SanFrancisco_CA": {
         "zip": "94102",
@@ -369,6 +379,41 @@ _AAA_CSV_FETCH_LOCK = threading.Lock()
 _AAA_CSV_PARSED_ROWS_CACHE: Dict[Tuple[str, str, int], List[Dict[str, str]]] = {}
 
 
+def _get_parsed_aaa_csv_rows(cache_key: str, as_of_date: str, csv_text: str) -> List[Dict[str, str]]:
+    """Parses AAA CSV text with bounded in-memory row caching."""
+    parse_key = (cache_key, str(as_of_date or ""), hash(csv_text))
+    rows = _AAA_CSV_PARSED_ROWS_CACHE.get(parse_key)
+    if rows is None:
+        rows = list(csv.DictReader(io.StringIO(csv_text)))
+        if len(_AAA_CSV_PARSED_ROWS_CACHE) >= 16:
+            _AAA_CSV_PARSED_ROWS_CACHE.clear()
+        _AAA_CSV_PARSED_ROWS_CACHE[parse_key] = rows
+    return rows
+
+
+def _extract_aaa_metro_matches(
+    state_rows: List[Dict[str, str]],
+    keywords: List[str],
+    aggregate_metros: bool = False,
+) -> List[Dict[str, str]]:
+    """Matches metro rows for a region; returns all distinct matched metros when aggregate_metros=True."""
+    matched: List[Dict[str, str]] = []
+    seen_metros = set()
+    for kw in keywords:
+        kw_clean = kw.lower().replace(" metro", "").replace(" retail", "").strip()
+        if not kw_clean:
+            continue
+        for r in state_rows:
+            metro_raw = r.get("Metro-Name", "")
+            metro_name = metro_raw.lower()
+            if kw_clean in metro_name and metro_raw not in seen_metros:
+                seen_metros.add(metro_raw)
+                matched.append(r)
+                if not aggregate_metros:
+                    return matched
+    return matched
+
+
 def fetch_aaa_csv_prices(region_or_state: str, is_state: bool = False) -> Optional[dict]:
     """
     Fetches daily AAA retail fuel prices from the lykmapipo/US-Gas-Prices repository.
@@ -377,7 +422,8 @@ def fetch_aaa_csv_prices(region_or_state: str, is_state: bool = False) -> Option
     fetches via a singleflight lock.
     Supports all 4 fuel products: regular, midgrade, premium, and diesel.
     """
-    cache_key = "aaa_csv_state_table" if (is_state or len(region_or_state) == 2) else "aaa_csv_metro_table"
+    is_state_table = is_state or len(region_or_state) == 2
+    cache_key = "aaa_csv_state_table" if is_state_table else "aaa_csv_metro_table"
     cached_data = global_cache.get(cache_key)
     csv_text = None
     as_of_date = None
@@ -393,7 +439,8 @@ def fetch_aaa_csv_prices(region_or_state: str, is_state: bool = False) -> Option
                 as_of_date = cached_data.get("date")
             else:
                 # Fetch from GitHub with date auto-discovery across the last 7 days
-                url_template = LYKMAPIPO_STATE_CSV_URL if (is_state or len(region_or_state) == 2) else LYKMAPIPO_METRO_CSV_URL
+                url_template = LYKMAPIPO_STATE_CSV_URL if is_state_table else LYKMAPIPO_METRO_CSV_URL
+                hist_prefix = "aaa_state_csv" if is_state_table else "aaa_daily_csv"
                 headers = {
                     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
                 }
@@ -409,10 +456,17 @@ def fetch_aaa_csv_prices(region_or_state: str, is_state: bool = False) -> Option
                                 raw_bytes = response.read()
                                 csv_text = raw_bytes.decode('utf-8', errors='ignore')
                                 as_of_date = cand_date
+                                payload = {"date": as_of_date, "csv_text": csv_text}
                                 global_cache.set(
                                     cache_key,
-                                    {"date": as_of_date, "csv_text": csv_text},
+                                    payload,
                                     ttl_seconds=CACHE_TTL_AAA_CSV
+                                )
+                                # Also seed immutable date-keyed historical snapshot for PIT ground-truth evaluation
+                                global_cache.set(
+                                    f"{hist_prefix}_table_{as_of_date}",
+                                    payload,
+                                    ttl_seconds=CACHE_TTL_AAA_HISTORICAL_CSV
                                 )
                                 logger.info(f"Loaded AAA daily CSV from lykmapipo ({cache_key}, date: {as_of_date})")
                                 break
@@ -424,14 +478,7 @@ def fetch_aaa_csv_prices(region_or_state: str, is_state: bool = False) -> Option
         return None
 
     try:
-        parse_key = (cache_key, str(as_of_date or ""), hash(csv_text))
-        rows = _AAA_CSV_PARSED_ROWS_CACHE.get(parse_key)
-        if rows is None:
-            reader = csv.DictReader(io.StringIO(csv_text))
-            rows = list(reader)
-            if len(_AAA_CSV_PARSED_ROWS_CACHE) >= 8:
-                _AAA_CSV_PARSED_ROWS_CACHE.clear()
-            _AAA_CSV_PARSED_ROWS_CACHE[parse_key] = rows
+        rows = _get_parsed_aaa_csv_rows(cache_key, str(as_of_date or ""), csv_text)
         if not rows:
             return None
 
@@ -499,30 +546,55 @@ def fetch_aaa_csv_prices(region_or_state: str, is_state: bool = False) -> Option
         meta = REGION_METADATA.get(region_or_state, {})
         target_state = meta.get("state", "US")
         keywords = meta.get("aaa_keywords", [region_or_state.split("_")[0]])
+        aggregate_metros = bool(meta.get("aggregate_metros", False))
 
         state_rows = [r for r in rows if r.get("State-Abbreviation", "").strip().upper() == target_state] if target_state != "US" else rows
 
-        for kw in keywords:
-            kw_clean = kw.lower().replace(" metro", "").replace(" retail", "").strip()
-            for r in state_rows:
-                metro_name = r.get("Metro-Name", "").lower()
-                if kw_clean in metro_name:
-                    reg = float(r["Regular"])
-                    mid = float(r.get("Mid-Grade", reg + 0.35))
-                    prem = float(r.get("Premium", reg + 0.70))
-                    dsl = float(r.get("Diesel", reg + 0.50))
-                    return {
-                        "average_price": round(reg, 3),
-                        "grades": {
-                            "regular": round(reg, 3),
-                            "midgrade": round(mid, 3),
-                            "premium": round(prem, 3),
-                            "diesel": round(dsl, 3)
-                        },
-                        "source": f"AAA Metro Daily CSV ({r.get('Metro-Name')}, {target_state})",
-                        "as_of_date": r.get("Date", as_of_date or ""),
-                        "granularity": "METRO"
-                    }
+        matched_rows = _extract_aaa_metro_matches(state_rows, keywords, aggregate_metros=aggregate_metros)
+        if matched_rows:
+            if len(matched_rows) == 1:
+                r = matched_rows[0]
+                reg = float(r["Regular"])
+                mid = float(r.get("Mid-Grade", reg + 0.35))
+                prem = float(r.get("Premium", reg + 0.70))
+                dsl = float(r.get("Diesel", reg + 0.50))
+                src_label = f"AAA Metro Daily CSV ({r.get('Metro-Name')}, {target_state})"
+                row_date = r.get("Date", as_of_date or "")
+            else:
+                regs, mids, prems, dsls = [], [], [], []
+                for r in matched_rows:
+                    try:
+                        rv = float(r["Regular"])
+                        if 1.00 <= rv <= 15.00:
+                            regs.append(rv)
+                            mids.append(float(r.get("Mid-Grade", rv + 0.35)))
+                            prems.append(float(r.get("Premium", rv + 0.70)))
+                            dsls.append(float(r.get("Diesel", rv + 0.50)))
+                    except (ValueError, TypeError):
+                        continue
+                if regs:
+                    reg = sum(regs) / len(regs)
+                    mid = sum(mids) / len(mids)
+                    prem = sum(prems) / len(prems)
+                    dsl = sum(dsls) / len(dsls)
+                    src_label = f"AAA Metro Daily CSV ({meta.get('name', region_or_state)} [{len(regs)} metros], {target_state})"
+                    row_date = matched_rows[0].get("Date", as_of_date or "")
+                else:
+                    matched_rows = []
+
+            if matched_rows:
+                return {
+                    "average_price": round(reg, 3),
+                    "grades": {
+                        "regular": round(reg, 3),
+                        "midgrade": round(mid, 3),
+                        "premium": round(prem, 3),
+                        "diesel": round(dsl, 3)
+                    },
+                    "source": src_label,
+                    "as_of_date": row_date,
+                    "granularity": "METRO"
+                }
 
         # If metro search yields no match, fallback to state table
         if target_state and target_state != "US":
@@ -546,10 +618,15 @@ AAA_DAILY_GROUND_TRUTH_REGIONS = frozenset({
 CACHE_TTL_AAA_HISTORICAL_CSV = 2592000  # 30 days (immutable daily historical snapshots)
 
 
-def _parse_aaa_regular_from_csv(csv_text: str, region: str, is_state: bool = False) -> Optional[float]:
-    """Parses Regular unleaded price for a metro region or 2-letter state from AAA CSV text."""
+def _parse_aaa_regular_from_csv(
+    csv_text: str,
+    region: str,
+    is_state: bool = False,
+    cache_key: str = "aaa_hist_parse",
+) -> Optional[float]:
+    """Parses Regular unleaded price for a metro region (or multi-metro aggregate) or 2-letter state from AAA CSV text."""
     try:
-        rows = list(csv.DictReader(io.StringIO(csv_text)))
+        rows = _get_parsed_aaa_csv_rows(cache_key, "", csv_text)
         if not rows:
             return None
         meta = REGION_METADATA.get(region, {})
@@ -564,19 +641,23 @@ def _parse_aaa_regular_from_csv(csv_text: str, region: str, is_state: bool = Fal
             return None
 
         keywords = meta.get("aaa_keywords", [region.split("_")[0]])
+        aggregate_metros = bool(meta.get("aggregate_metros", False))
         state_rows = (
             [r for r in rows if r.get("State-Abbreviation", "").strip().upper() == target_state]
             if target_state and target_state != "US"
             else rows
         )
-        for kw in keywords:
-            kw_clean = kw.lower().replace(" metro", "").replace(" retail", "").strip()
-            for r in state_rows:
-                metro_name = r.get("Metro-Name", "").lower()
-                if kw_clean in metro_name:
-                    val = float(r["Regular"])
-                    if 1.00 <= val <= 15.00:
-                        return round(val, 3)
+        matched_rows = _extract_aaa_metro_matches(state_rows, keywords, aggregate_metros=aggregate_metros)
+        vals = []
+        for r in matched_rows:
+            try:
+                val = float(r["Regular"])
+                if 1.00 <= val <= 15.00:
+                    vals.append(val)
+            except (ValueError, TypeError):
+                continue
+        if vals:
+            return round(sum(vals) / len(vals), 3)
     except Exception as parse_err:
         logger.debug(f"Error parsing historical AAA CSV for {region}: {parse_err}")
     return None
@@ -585,15 +666,17 @@ def _parse_aaa_regular_from_csv(csv_text: str, region: str, is_state: bool = Fal
 def fetch_aaa_csv_price_for_date(
     region: str,
     target_date: str,
-    max_lookback_days: int = 2,
+    max_lookback_days: int = 7,
 ) -> Optional[Tuple[float, str]]:
     """
     Point-in-time-safe ground-truth lookup for a specific target_date (YYYY-MM-DD)
     from lykmapipo/US-Gas-Prices daily AAA CSV archives.
 
-    Strictly searches `cand_date <= target_date` (up to `max_lookback_days` prior for
-    weekend/holiday publishing gaps) and never looks forward. Suppresses live network
-    requests when `TESTING=1`. Returns `(price, provenance_string)` or `None`.
+    Strictly searches `cand_date <= target_date` (up to `max_lookback_days` prior, default 7d
+    to align with EIA weekly survey cadence and bridge weekend/holiday/upstream publishing gaps)
+    and never looks forward. Reuses live cached tables when dates match, caches negative sentinels
+    only on HTTP 404, and suppresses live network requests when `TESTING=1`.
+    Returns `(price, provenance_string)` or `None`.
     """
     if not target_date:
         return None
@@ -609,12 +692,18 @@ def fetch_aaa_csv_price_for_date(
         "User-Agent": "MidgleyAgent/1.0 (+https://midgley.starfleetengineers.com/)"
     }
 
-    for is_state_mode, url_template, prefix in (
-        (False, LYKMAPIPO_METRO_CSV_URL, "aaa_daily_csv"),
-        (True, LYKMAPIPO_STATE_CSV_URL, "aaa_state_csv"),
+    for is_state_mode, url_template, prefix, live_cache_key in (
+        (False, LYKMAPIPO_METRO_CSV_URL, "aaa_daily_csv", "aaa_csv_metro_table"),
+        (True, LYKMAPIPO_STATE_CSV_URL, "aaa_state_csv", "aaa_csv_state_table"),
     ):
         if is_state_mode and not state_code:
             continue
+        live_cached = global_cache.get(live_cache_key)
+        live_cached_date = (
+            str(live_cached.get("date", ""))[:10]
+            if isinstance(live_cached, dict) and live_cached.get("csv_text")
+            else ""
+        )
         for days_back in range(max_lookback_days + 1):
             cand_date = (base_dt - timedelta(days=days_back)).strftime("%Y-%m-%d")
             cache_key = f"{prefix}_table_{cand_date}"
@@ -625,6 +714,8 @@ def fetch_aaa_csv_price_for_date(
                 if cached.get("missing"):
                     continue
                 csv_text = cached.get("csv_text")
+            elif live_cached_date == cand_date and isinstance(live_cached, dict):
+                csv_text = live_cached.get("csv_text")
             elif not is_testing:
                 url = url_template.format(date=cand_date)
                 try:
@@ -637,15 +728,24 @@ def fetch_aaa_csv_price_for_date(
                                 {"date": cand_date, "csv_text": csv_text},
                                 ttl_seconds=CACHE_TTL_AAA_HISTORICAL_CSV,
                             )
+                except urllib.error.HTTPError as e:
+                    logger.debug(f"Historical AAA CSV HTTP {e.code} ({cache_key}): {e}")
+                    if e.code == 404:
+                        global_cache.set(cache_key, {"missing": True}, ttl_seconds=CACHE_TTL_AAA_CSV)
+                    continue
                 except Exception as e:
-                    logger.debug(f"Historical AAA CSV miss ({cache_key}): {e}")
-                    global_cache.set(cache_key, {"missing": True}, ttl_seconds=CACHE_TTL_AAA_CSV)
+                    logger.debug(f"Historical AAA CSV transient miss ({cache_key}): {e}")
                     continue
 
             if not csv_text:
                 continue
 
-            price = _parse_aaa_regular_from_csv(csv_text, region, is_state=is_state_mode)
+            price = _parse_aaa_regular_from_csv(
+                csv_text,
+                region,
+                is_state=is_state_mode,
+                cache_key=cache_key,
+            )
             if price is not None:
                 prov_label = f"{prefix}:{state_code if is_state_mode else region}:{cand_date}"
                 return (price, prov_label)
