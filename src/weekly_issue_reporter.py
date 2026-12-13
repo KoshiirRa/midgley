@@ -40,10 +40,11 @@ except ImportError:
 
 logger = logging.getLogger(__name__)
 
+from src.prediction_logger import STANDARD_EVALUATION_WINDOW_DAYS
+
 HISTORY_CSV = os.path.join("data", "prediction_history.csv")
 TELEMETRY_ALERTS_PATH = os.path.join("data", "telemetry_alerts.json")
 FEATURE_AUDIT_PATH = os.path.join("data", "feature_audit_report.json")
-STANDARD_EVALUATION_WINDOW_DAYS = 30
 REPORT_ASYNC_TIMEOUT_SECONDS = float(os.environ.get("MIDGLEY_REPORT_TASK_TIMEOUT_SECONDS", "7.5"))
 
 
@@ -921,7 +922,7 @@ JSON Output:
 def get_current_git_branch() -> str:
     """
     Detects current git branch name via env var or git command.
-    Defaults to 'dev' if detection fails.
+    Defaults to 'main' if detection fails.
     """
     branch = os.environ.get("GITHUB_REF_NAME") or os.environ.get("GIT_BRANCH")
     if not branch:
@@ -930,8 +931,8 @@ def get_current_git_branch() -> str:
             res = subprocess.run(cmd, capture_output=True, text=True, check=True)
             branch = res.stdout.strip()
         except Exception:
-            branch = "dev"
-    return branch or "dev"
+            branch = "main"
+    return branch or "main"
 
 
 REGION_METADATA = {
@@ -1808,14 +1809,11 @@ def _sanitize_prediction_records(
 
     if not cleaned.empty and 'region' in cleaned.columns and 'actual_5d_price' in cleaned.columns:
         from src.prediction_logger import (
-            vectorized_price_plausibility_mask,
+            vectorized_record_scale_plausibility_mask,
             _detect_isolated_basis_padd_contamination_mask,
         )
         has_actual = cleaned['actual_5d_price'].notna()
-        invalid_eval_mask = has_actual & ~vectorized_price_plausibility_mask(
-            cleaned['actual_5d_price'],
-            cleaned['region'],
-        )
+        invalid_eval_mask = has_actual & ~vectorized_record_scale_plausibility_mask(cleaned)
         padd_contaminated_mask = _detect_isolated_basis_padd_contamination_mask(cleaned)
         premature_future_mask = pd.Series(False, index=cleaned.index)
         if as_of_date is not None and 'forecast_target_date' in cleaned.columns:
@@ -1830,18 +1828,18 @@ def _sanitize_prediction_records(
                 if c in cleaned.columns:
                     cleaned.loc[drop_eval_mask, c] = np.nan
 
-        # Backfill missing error_dollars for valid evaluated rows so they are not dropped as Pending
+        # Recompute missing or scale-drifted error_dollars for valid evaluated rows (Issues #781, #866)
         if 'predicted_5d_price' in cleaned.columns:
             if 'error_dollars' not in cleaned.columns:
                 cleaned['error_dollars'] = np.nan
             act_s = pd.to_numeric(cleaned['actual_5d_price'], errors='coerce')
             pred_s = pd.to_numeric(cleaned['predicted_5d_price'], errors='coerce')
             err_s = pd.to_numeric(cleaned['error_dollars'], errors='coerce')
-            missing_err_mask = act_s.notna() & pred_s.notna() & err_s.isna()
-            if missing_err_mask.any():
-                cleaned.loc[missing_err_mask, 'error_dollars'] = (
-                    (act_s[missing_err_mask] - pred_s[missing_err_mask]).abs().round(4)
-                )
+            recalc_err = (act_s - pred_s).abs().round(4)
+            valid_pair = act_s.notna() & pred_s.notna()
+            fix_err_mask = valid_pair & (err_s.isna() | ((err_s - recalc_err).abs() > 1e-3))
+            if fix_err_mask.any():
+                cleaned.loc[fix_err_mask, 'error_dollars'] = recalc_err[fix_err_mask]
 
     cleaned.attrs["_midgley_sanitized_as_of"] = str(as_of_date)[:10] if as_of_date is not None else "__none__"
     return cleaned
