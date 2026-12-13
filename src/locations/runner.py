@@ -243,7 +243,77 @@ def run_regional_pipeline(
         s = s[s.index.notna()]
         return s[~s.index.duplicated(keep="last")]
 
-    # Resolve primary regional retail series ONCE per run and fit Asymmetric Pass-Through ECM (Issues #443, #607, #608, #732, #785)
+    def _fit_train_only_ecm(
+        dates_col: pd.Series,
+        ret_s: pd.Series,
+        whl_s: pd.Series,
+        cutoff_dt: Optional[pd.Timestamp],
+    ) -> Optional[AsymmetricECM]:
+        """Fits a strictly chronological train-split-only ECM (date < cutoff_dt) for PIT-safe OOS validation (Issue #862)."""
+        if cutoff_dt is None or pd.isna(cutoff_dt):
+            return None
+        try:
+            dt_series = pd.to_datetime(dates_col, errors="coerce")
+            train_mask = (dt_series < cutoff_dt).fillna(False).to_numpy(dtype=bool)
+            if int(train_mask.sum()) < 30:
+                return None
+            r_tr = pd.Series(np.asarray(ret_s, dtype=float)[train_mask])
+            w_tr = pd.Series(np.asarray(whl_s, dtype=float)[train_mask])
+            tr_ecm = AsymmetricECM(wholesale_lags=3, retail_lags=2)
+            tr_ecm.fit(retail_data=r_tr, wholesale_series=w_tr)
+            return tr_ecm
+        except Exception as exc:
+            logger.debug(f"Train-split-only AsymmetricECM fitting skipped: {exc}")
+            return None
+
+    def _compute_oos_retail_validation_maes(
+        base_s: pd.Series,
+        ecm_pred_s: pd.Series,
+        prop_pred_s: pd.Series,
+        horizon_days: int,
+    ) -> Dict[str, Optional[float]]:
+        """Computes strictly matured chronological OOS retail MAEs (full + recent 30d tail) for ECM validation gating."""
+        out: Dict[str, Optional[float]] = {
+            "ecm_val_mae": None,
+            "prop_val_mae": None,
+            "persistence_val_mae": None,
+            "ecm_recent_val_mae": None,
+            "prop_recent_val_mae": None,
+            "persistence_recent_val_mae": None,
+        }
+        try:
+            b_vals = pd.to_numeric(pd.Series(base_s).reset_index(drop=True), errors="coerce")
+            e_vals = pd.to_numeric(pd.Series(ecm_pred_s).reset_index(drop=True), errors="coerce")
+            p_vals = pd.to_numeric(pd.Series(prop_pred_s).reset_index(drop=True), errors="coerce")
+            y_true = b_vals.shift(-int(horizon_days))
+            valid = y_true.notna() & b_vals.notna() & e_vals.notna() & p_vals.notna()
+            n_valid = int(valid.sum())
+            if n_valid < 5:
+                return out
+            err_ecm = np.abs(e_vals[valid].to_numpy(dtype=float) - y_true[valid].to_numpy(dtype=float))
+            err_prop = np.abs(p_vals[valid].to_numpy(dtype=float) - y_true[valid].to_numpy(dtype=float))
+            err_pers = np.abs(b_vals[valid].to_numpy(dtype=float) - y_true[valid].to_numpy(dtype=float))
+            out["ecm_val_mae"] = float(np.mean(err_ecm))
+            out["prop_val_mae"] = float(np.mean(err_prop))
+            out["persistence_val_mae"] = float(np.mean(err_pers))
+            if n_valid >= 15:
+                tail_n = min(30, n_valid)
+                out["ecm_recent_val_mae"] = float(np.mean(err_ecm[-tail_n:]))
+                out["prop_recent_val_mae"] = float(np.mean(err_prop[-tail_n:]))
+                out["persistence_recent_val_mae"] = float(np.mean(err_pers[-tail_n:]))
+        except Exception as exc:
+            logger.debug(f"OOS retail validation MAE calculation skipped (h={horizon_days}): {exc}")
+        return out
+
+    test_start_dt: Optional[pd.Timestamp] = None
+    try:
+        test_dates_ref = splits.get('test_df', pd.DataFrame()).get('date')
+        if test_dates_ref is not None and len(test_dates_ref) > 0:
+            test_start_dt = pd.to_datetime(test_dates_ref.iloc[0], errors="coerce")
+    except Exception:
+        test_start_dt = None
+
+    # Resolve primary regional retail series ONCE per run and fit Asymmetric Pass-Through ECM (Issues #443, #607, #608, #732, #785, #862)
     candidate_reg_cols = _candidate_retail_columns(reg_clean, logger_region_key)
     wholesale_series = market_df['gasoline_rbob']
     retail_series = None
@@ -267,6 +337,8 @@ def run_regional_pipeline(
         ecm_model.fit(retail_data=retail_series, wholesale_series=wholesale_series)
     except Exception as e:
         logger.debug(f"AsymmetricECM fitting skipped for {logger_region_key}: {e}")
+
+    eval_ecm_model = _fit_train_only_ecm(market_df['date'], retail_series, wholesale_series, test_start_dt)
 
     # Dynamic model version tag distinguishing active ECM pipeline from legacy models (Issue #607, T-2)
     pipeline_tag = "ECM" if (ecm_model and ecm_model.is_fitted) else None
@@ -302,6 +374,7 @@ def run_regional_pipeline(
     }
     sec_cached_prices: Dict[str, float] = {}
     sec_ecm_models: Dict[str, Optional[AsymmetricECM]] = {}
+    sec_eval_ecm_models: Dict[str, Optional[AsymmetricECM]] = {}
     sec_retail_by_date: Dict[str, pd.Series] = {}
     if logger_region_key in dual_anchor_map:
         wholesale_series_sec = market_df['gasoline_rbob']
@@ -333,6 +406,9 @@ def run_regional_pipeline(
             except Exception as e:
                 logger.debug(f"Dedicated AsymmetricECM fitting skipped for secondary {sec_key}: {e}")
             sec_ecm_models[sec_key] = sec_ecm
+            sec_eval_ecm_models[sec_key] = _fit_train_only_ecm(
+                market_df['date'], sec_retail_series, wholesale_series_sec, test_start_dt
+            )
 
     reg_ca_check = f"{reg_clean}_{logger_region_key.lower()}"
     is_ca = bool(
@@ -366,11 +442,21 @@ def run_regional_pipeline(
         rbob_hist = h_splits['test_df']['gasoline_rbob']
         pred_ret_hybrid = (h_preds_hybrid - rbob_hist) / rbob_hist
         pred_ret_quant = (h_preds_quant - rbob_hist) / rbob_hist
+        prop_hist_pred = hist_base * (1.0 + pred_ret_hybrid)
+        prop_hist_quant = hist_base * (1.0 + pred_ret_quant)
 
-        # Backtest full deployed pipeline with ECM and forward tax adjustments (Issue #607, T-2)
-        if ecm_model and ecm_model.is_fitted:
+        # Backtest full deployed pipeline using strictly train-split-only ECM when available
+        # to eliminate test-period leakage and compute PIT-safe OOS ECM validation MAEs (Issues #607, #862)
+        active_eval_ecm = (
+            eval_ecm_model
+            if (eval_ecm_model and eval_ecm_model.is_fitted)
+            else (ecm_model if (ecm_model and ecm_model.is_fitted) else None)
+        )
+        oos_ecm_maes: Dict[str, Optional[float]] = {}
+        if active_eval_ecm is not None:
             hist_pred_vals = []
             hist_quant_vals = []
+            hist_tax_vals = []
             for idx in range(len(h_test_dates)):
                 t_ret = float(hist_base.iloc[idx] if hasattr(hist_base, 'iloc') else hist_base[idx])
                 t_whl = float(rbob_hist.iloc[idx] if hasattr(rbob_hist, 'iloc') else rbob_hist[idx])
@@ -378,8 +464,9 @@ def run_regional_pipeline(
                 t_quant_whl = float(h_preds_quant.iloc[idx] if hasattr(h_preds_quant, 'iloc') else h_preds_quant[idx])
                 t_date = str(h_test_dates.iloc[idx] if hasattr(h_test_dates, 'iloc') else h_test_dates[idx])
                 t_tax = get_known_future_tax_deltas(region=logger_region_key, as_of_date=t_date, horizon_days=h)
+                hist_tax_vals.append(float(t_tax))
                 
-                hp = ecm_model.forecast_horizon(
+                hp = active_eval_ecm.forecast_horizon(
                     current_retail=t_ret,
                     current_wholesale=t_whl,
                     future_wholesale_deltas=[t_pred_whl - t_whl],
@@ -387,7 +474,7 @@ def run_regional_pipeline(
                     forward_tax_delta=t_tax,
                     is_california=is_ca
                 )
-                hq = ecm_model.forecast_horizon(
+                hq = active_eval_ecm.forecast_horizon(
                     current_retail=t_ret,
                     current_wholesale=t_whl,
                     future_wholesale_deltas=[t_quant_whl - t_whl],
@@ -399,9 +486,20 @@ def run_regional_pipeline(
                 hist_quant_vals.append(hq)
             hist_pred = pd.Series(hist_pred_vals, index=h_test_dates.index)
             hist_quant = pd.Series(hist_quant_vals, index=h_test_dates.index)
+            if eval_ecm_model and eval_ecm_model.is_fitted:
+                prop_hist_pred_with_tax = pd.Series(
+                    np.asarray(prop_hist_pred, dtype=float) + np.asarray(hist_tax_vals, dtype=float),
+                    index=h_test_dates.index,
+                )
+                oos_ecm_maes = _compute_oos_retail_validation_maes(
+                    base_s=hist_base,
+                    ecm_pred_s=hist_pred,
+                    prop_pred_s=prop_hist_pred_with_tax,
+                    horizon_days=h,
+                )
         else:
-            hist_pred = hist_base * (1.0 + pred_ret_hybrid)
-            hist_quant = hist_base * (1.0 + pred_ret_quant)
+            hist_pred = prop_hist_pred
+            hist_quant = prop_hist_quant
 
         x_test_hybrid = h_splits.get('X_test_hybrid')
         hist_llm_press = (
@@ -457,8 +555,10 @@ def run_regional_pipeline(
 
         # Forward regulatory/tax deltas (Issue #451)
         tax_delta_h = get_known_future_tax_deltas(region=logger_region_key, as_of_date=str(last_date), horizon_days=h)
+        prop_forecast_h = round(h_forecast + tax_delta_h, 4)
+        prop_quant_h = round(h_quant + tax_delta_h, 4)
 
-        # Calibrate with Asymmetric ECM pass-through (Issue #443)
+        # Calibrate with Asymmetric ECM pass-through & PIT-safe OOS ECM validation gate (Issues #443, #862)
         if ecm_model and ecm_model.is_fitted:
             ecm_forecast_h = ecm_model.forecast_horizon(
                 current_retail=live_pump_price,
@@ -468,7 +568,6 @@ def run_regional_pipeline(
                 forward_tax_delta=tax_delta_h,
                 is_california=is_ca
             )
-            h_forecast = round(ecm_forecast_h, 4)
             ecm_quant_h = ecm_model.forecast_horizon(
                 current_retail=live_pump_price,
                 current_wholesale=latest_rbob,
@@ -477,10 +576,31 @@ def run_regional_pipeline(
                 forward_tax_delta=tax_delta_h,
                 is_california=is_ca
             )
-            h_quant = round(ecm_quant_h, 4)
+            from src.models import apply_regional_ecm_validation_gating
+            h_forecast, h_quant, _ecm_gate = apply_regional_ecm_validation_gating(
+                ecm_hybrid_price=ecm_forecast_h,
+                ecm_quant_price=ecm_quant_h,
+                prop_hybrid_price=prop_forecast_h,
+                prop_quant_price=prop_quant_h,
+                base_price=live_pump_price,
+                ecm_val_mae=oos_ecm_maes.get("ecm_val_mae"),
+                prop_val_mae=oos_ecm_maes.get("prop_val_mae"),
+                persistence_val_mae=oos_ecm_maes.get("persistence_val_mae"),
+                ecm_is_cointegrated=bool(getattr(ecm_model, "is_cointegrated", True)),
+                ecm_recent_val_mae=oos_ecm_maes.get("ecm_recent_val_mae"),
+                prop_recent_val_mae=oos_ecm_maes.get("prop_recent_val_mae"),
+                persistence_recent_val_mae=oos_ecm_maes.get("persistence_recent_val_mae"),
+            )
+            if _ecm_gate["ecm_validation_gated"] and h == 5:
+                logger.info(
+                    f"Regional ECM validation gate active for {logger_region_key} "
+                    f"(ecm_w={_ecm_gate['ecm_weight']:.2f}, "
+                    f"retail_model_w={_ecm_gate['retail_model_weight']:.2f}, "
+                    f"cointegrated={_ecm_gate['ecm_is_cointegrated']})"
+                )
         else:
-            h_forecast = round(h_forecast + tax_delta_h, 4)
-            h_quant = round(h_quant + tax_delta_h, 4)
+            h_forecast = prop_forecast_h
+            h_quant = prop_quant_h
 
         if primary_scoreboard:
             from src.models import apply_live_skill_guardrail
@@ -546,9 +666,19 @@ def run_regional_pipeline(
                         from src.eia_retail_feed import get_regional_retail_history
                         sec_hist_base = get_regional_retail_history(sec_key, h_test_dates, sec_base_price)
 
-                if sec_ecm and sec_ecm.is_fitted:
+                sec_prop_hist_pred = sec_hist_base * (1.0 + pred_ret_hybrid)
+                sec_prop_hist_quant = sec_hist_base * (1.0 + pred_ret_quant)
+                sec_eval_ecm = sec_eval_ecm_models.get(sec_key)
+                active_sec_eval_ecm = (
+                    sec_eval_ecm
+                    if (sec_eval_ecm and sec_eval_ecm.is_fitted)
+                    else (sec_ecm if (sec_ecm and sec_ecm.is_fitted) else None)
+                )
+                sec_oos_maes: Dict[str, Optional[float]] = {}
+                if active_sec_eval_ecm is not None:
                     sec_hist_pred_vals = []
                     sec_hist_quant_vals = []
+                    sec_hist_tax_vals = []
                     for idx in range(len(h_test_dates)):
                         t_ret = float(sec_hist_base.iloc[idx] if hasattr(sec_hist_base, 'iloc') else sec_hist_base[idx])
                         t_whl = float(rbob_hist.iloc[idx] if hasattr(rbob_hist, 'iloc') else rbob_hist[idx])
@@ -556,7 +686,8 @@ def run_regional_pipeline(
                         t_quant_whl = float(h_preds_quant.iloc[idx] if hasattr(h_preds_quant, 'iloc') else h_preds_quant[idx])
                         t_date = str(h_test_dates.iloc[idx] if hasattr(h_test_dates, 'iloc') else h_test_dates[idx])
                         t_tax = get_known_future_tax_deltas(region=sec_key, as_of_date=t_date, horizon_days=h)
-                        sec_hist_pred_vals.append(sec_ecm.forecast_horizon(
+                        sec_hist_tax_vals.append(float(t_tax))
+                        sec_hist_pred_vals.append(active_sec_eval_ecm.forecast_horizon(
                             current_retail=t_ret,
                             current_wholesale=t_whl,
                             future_wholesale_deltas=[t_pred_whl - t_whl],
@@ -564,7 +695,7 @@ def run_regional_pipeline(
                             forward_tax_delta=t_tax,
                             is_california=sec_is_ca
                         ))
-                        sec_hist_quant_vals.append(sec_ecm.forecast_horizon(
+                        sec_hist_quant_vals.append(active_sec_eval_ecm.forecast_horizon(
                             current_retail=t_ret,
                             current_wholesale=t_whl,
                             future_wholesale_deltas=[t_quant_whl - t_whl],
@@ -574,9 +705,20 @@ def run_regional_pipeline(
                         ))
                     sec_hist_pred = pd.Series(sec_hist_pred_vals, index=h_test_dates.index)
                     sec_hist_quant = pd.Series(sec_hist_quant_vals, index=h_test_dates.index)
+                    if sec_eval_ecm and sec_eval_ecm.is_fitted:
+                        sec_prop_hist_pred_with_tax = pd.Series(
+                            np.asarray(sec_prop_hist_pred, dtype=float) + np.asarray(sec_hist_tax_vals, dtype=float),
+                            index=h_test_dates.index,
+                        )
+                        sec_oos_maes = _compute_oos_retail_validation_maes(
+                            base_s=sec_hist_base,
+                            ecm_pred_s=sec_hist_pred,
+                            prop_pred_s=sec_prop_hist_pred_with_tax,
+                            horizon_days=h,
+                        )
                 else:
-                    sec_hist_pred = sec_hist_base * (1.0 + pred_ret_hybrid)
-                    sec_hist_quant = sec_hist_base * (1.0 + pred_ret_quant)
+                    sec_hist_pred = sec_prop_hist_pred
+                    sec_hist_quant = sec_prop_hist_quant
 
                 try:
                     backfill_new_region_history(
@@ -594,26 +736,43 @@ def run_regional_pipeline(
                     logger.debug(f"Secondary regional backfill skipped for {sec_key}: {e}")
 
                 sec_tax_delta_h = get_known_future_tax_deltas(region=sec_key, as_of_date=str(last_date), horizon_days=h)
+                sec_prop_forecast = round(sec_base_price * (1.0 + baseline_return_h) + sec_tax_delta_h, 4)
+                sec_prop_quant = round(sec_base_price * (1.0 + quant_return_h) + sec_tax_delta_h, 4)
                 if sec_ecm and sec_ecm.is_fitted:
-                    sec_forecast = round(sec_ecm.forecast_horizon(
+                    sec_ecm_forecast = sec_ecm.forecast_horizon(
                         current_retail=sec_base_price,
                         current_wholesale=latest_rbob,
                         future_wholesale_deltas=[raw_pred_h - latest_rbob],
                         horizon_days=h,
                         forward_tax_delta=sec_tax_delta_h,
                         is_california=sec_is_ca
-                    ), 4)
-                    sec_quant = round(sec_ecm.forecast_horizon(
+                    )
+                    sec_ecm_quant = sec_ecm.forecast_horizon(
                         current_retail=sec_base_price,
                         current_wholesale=latest_rbob,
                         future_wholesale_deltas=[raw_quant_h - latest_rbob],
                         horizon_days=h,
                         forward_tax_delta=sec_tax_delta_h,
                         is_california=sec_is_ca
-                    ), 4)
+                    )
+                    from src.models import apply_regional_ecm_validation_gating
+                    sec_forecast, sec_quant, _ = apply_regional_ecm_validation_gating(
+                        ecm_hybrid_price=sec_ecm_forecast,
+                        ecm_quant_price=sec_ecm_quant,
+                        prop_hybrid_price=sec_prop_forecast,
+                        prop_quant_price=sec_prop_quant,
+                        base_price=sec_base_price,
+                        ecm_val_mae=sec_oos_maes.get("ecm_val_mae"),
+                        prop_val_mae=sec_oos_maes.get("prop_val_mae"),
+                        persistence_val_mae=sec_oos_maes.get("persistence_val_mae"),
+                        ecm_is_cointegrated=bool(getattr(sec_ecm, "is_cointegrated", True)),
+                        ecm_recent_val_mae=sec_oos_maes.get("ecm_recent_val_mae"),
+                        prop_recent_val_mae=sec_oos_maes.get("prop_recent_val_mae"),
+                        persistence_recent_val_mae=sec_oos_maes.get("persistence_recent_val_mae"),
+                    )
                 else:
-                    sec_forecast = round(sec_base_price * (1.0 + baseline_return_h) + sec_tax_delta_h, 4)
-                    sec_quant = round(sec_base_price * (1.0 + quant_return_h) + sec_tax_delta_h, 4)
+                    sec_forecast = sec_prop_forecast
+                    sec_quant = sec_prop_quant
 
                 if sec_scoreboards.get(sec_key):
                     from src.models import apply_live_skill_guardrail

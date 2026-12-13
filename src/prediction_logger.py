@@ -1168,22 +1168,23 @@ def _detect_isolated_basis_padd_contamination_mask(
             if not unmatched.any():
                 continue
 
+            if (
+                primary_sid in NON_EIA_WEEKLY_SURVEY_SERIES
+                and primary_parsed[0].size == 0
+            ):
+                # EIA weekly retail surveys do not publish AZ, AK, HI, GU, or PR series.
+                # When zero genuine local primary observations exist, any eia_retail_feed:<region>
+                # actual on an isolated-basis market is provably legacy PADD-fallback contamination,
+                # even when a cached PADD series was later revised or differs slightly (Issues #785, #862).
+                mask.loc[grp_idx[unmatched]] = True
+                continue
+
             padd_parsed = _get_offline_parsed_series(padd_sid)
             if padd_parsed[0].size > 0:
                 padd_found, padd_vals = _vectorized_lookup_window_prices(padd_parsed, grp_days[unmatched])
                 matched_padd = padd_found & (np.abs(grp_acts[unmatched] - padd_vals) <= 1e-3)
                 if matched_padd.any():
                     mask.loc[grp_idx[unmatched][matched_padd]] = True
-            elif (
-                eia_feed is None
-                and primary_sid in NON_EIA_WEEKLY_SURVEY_SERIES
-                and primary_parsed[0].size == 0
-            ):
-                # Offline cache miss (e.g., expired 24h TTL on GASREGWGC / GASREGW5XCA):
-                # EIA weekly retail surveys do not publish AZ, AK, HI, GU, or PR series, so
-                # legacy eia_retail_feed:<region> rows with zero local history came from the
-                # pre-#774 PADD fallback (Issue #785).
-                mask.loc[grp_idx[unmatched]] = True
 
     return mask
 
