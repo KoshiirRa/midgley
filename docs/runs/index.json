@@ -1,5 +1,17 @@
 [
   {
+    "run_id": "2026-12-13_05-28-11",
+    "timestamp": "2026-12-13 05:26:20",
+    "run_type": "LIVE_PROSPECTIVE",
+    "trigger": "Daily Forecast Batch Execution (2026-12-13 05:26:20)"
+  },
+  {
+    "run_id": "2026-12-13_05-26-23",
+    "timestamp": "2026-12-13 05:26:20",
+    "run_type": "LIVE_PROSPECTIVE",
+    "trigger": "Daily Forecast Batch Execution (2026-12-13 05:26:20)"
+  },
+  {
     "run_id": "2026-12-13_01-54-01",
     "timestamp": "2026-12-12 12:13:22",
     "run_type": "LIVE_PROSPECTIVE",
@@ -586,17 +598,5 @@
     "timestamp": "2026-11-09 02:07:09",
     "run_type": "LIVE_PROSPECTIVE",
     "trigger": "Daily Forecast Batch Execution (2026-11-09 02:07:09)"
-  },
-  {
-    "run_id": "2026-11-09_02-07-14",
-    "timestamp": "2026-11-09 02:07:09",
-    "run_type": "LIVE_PROSPECTIVE",
-    "trigger": "Daily Forecast Batch Execution (2026-11-09 02:07:09)"
-  },
-  {
-    "run_id": "2026-11-08_18-43-08",
-    "timestamp": "2026-11-08 03:32:31",
-    "run_type": "LIVE_PROSPECTIVE",
-    "trigger": "Daily Forecast Batch Execution (2026-11-08 03:32:31)"
   }
 ]

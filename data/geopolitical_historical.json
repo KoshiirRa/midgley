@@ -1,7 +1,7 @@
 {
   "benchmark_key": "geopolitical",
-  "last_refreshed_utc": "2026-12-12 12:03:19",
-  "records_count": 1366,
+  "last_refreshed_utc": "2026-12-13 05:27:12",
+  "records_count": 1378,
   "data": [
     {
       "date": "2023-04-27 00:00:00",
@@ -9564,6 +9564,90 @@
       "category": "Geopolitical_Suez_Bab_el_Mandeb",
       "chokepoint": "Suez_Bab_el_Mandeb",
       "url": "https://news.google.com/rss/articles/CBMicEFVX3lxTE4yYXpTTVZwR2s3dEVBMEhIMHhET3hsazEyRUxpNVo1WjBJU1pMRmgteE9JRkk5RnUyTTROQXZ2YlZoMERGNEtzWFN3M1p4ZkFrcnBXek1NZFhKU3JNOWZGT2wtTTlxUndqOHZFWW9HVVU?oc=5"
+    },
+    {
+      "date": "2026-12-13",
+      "headline": "US Wants More Oil Tankers Through Strait Of Hormuz",
+      "category": "Geopolitical_Strait_of_Hormuz",
+      "chokepoint": "Strait_of_Hormuz",
+      "url": "https://news.google.com/rss/articles/CBMifEFVX3lxTE5vdE4wdkJfUkdDSUNnOXczMzQzVldNckRjZ3QyQXlya3ZtU2t5NncweTdHRmlldmFvR1NzcFM1bEI1RFpJZnVPZklVa0tSaHEyRFcwcUR6Mnh4dVhZUkJVTHF0cDBjMjUxYjVhVDNQMVI2UEh1NHltOFBhajI?oc=5"
+    },
+    {
+      "date": "2026-12-13",
+      "headline": "\"Violating\" supertanker explodes after hitting mines in Hormuz Strait: Iran's IRGC",
+      "category": "Geopolitical_Strait_of_Hormuz",
+      "chokepoint": "Strait_of_Hormuz",
+      "url": "https://news.google.com/rss/articles/CBMiygFBVV95cUxQU1dJR3FRRnZzZEJLUEZnRHFScjJJbDNvQkhjd1VsWnVVeUVFTGs4anF6Zy1XcUo5M1B2RXk5U3c1STlCTHNXaHhxN3N3azkyQnRSVl8tR1V5Y2NfTlU4T0w2bVMzTXZCU3o4SkYzUGI2RlJvRXB5UVlXODF5WEZNQ1Y3TXp4MXN5dGZkeDc0ZXVvVW9jTHRQczlxRmU0WVdpc09wZ1ZiVjh2RzdtNXZRYVBDVlJFQkJ5VjZrTV85N1dZSGlkSDMtR09n?oc=5"
+    },
+    {
+      "date": "2026-12-12",
+      "headline": "Iran Update: December 12, 2026",
+      "category": "Geopolitical_Strait_of_Hormuz",
+      "chokepoint": "Strait_of_Hormuz",
+      "url": "https://news.google.com/rss/articles/CBMieEFVX3lxTFB3Y256ZkFRaHNlbG85UmlIWm56b2VsZjlOWGRtY0VmaWN1dnpma0xmMTJQMzJYNTVnVU80a1dUcDdBd1RjQ3k4dmwtcmxNeVotS0g5Rl9CMmpUTFNSR2FVTXVUSlRQRUI4X1dnY3VJTFlkOUQ4Y3daZA?oc=5"
+    },
+    {
+      "date": "2026-12-12",
+      "headline": "Ecopetrol Seeks Venezuelan Gas and a Role in Reviving Oil Fields",
+      "category": "Geopolitical_Venezuela_Orinoco",
+      "chokepoint": "Venezuela_Orinoco",
+      "url": "https://news.google.com/rss/articles/CBMilgFBVV95cUxOa1kxMmNBOFdqREN5VEZaeFFoQjRvRzJMQUlldGdyQkJDRHFNRGtET1l4TERkZmxneTh4Q2tHTjlDLWFwdlM1UmNCNnV4NElfcjVCMFVrbGFaSktZZGVoSko4bzFJUk9wWjhoM1ltcll6bjViYWZsVnVobUxOUHQtUlRUbm5aaS1sQ3c4NDV5NHNkUnhxWHc?oc=5"
+    },
+    {
+      "date": "2026-12-12",
+      "headline": "Yemeni authorities say four killed in Houthi strike on Aden coast guards",
+      "category": "Iran_Hormuz",
+      "chokepoint": "Strait_of_Hormuz",
+      "url": ""
+    },
+    {
+      "date": "2026-12-12",
+      "headline": "Houthi-run media says 55 killed in Saudi strikes on Yemen's Saada",
+      "category": "Suez_RedSea",
+      "chokepoint": "Suez_Bab_el_Mandeb",
+      "url": ""
+    },
+    {
+      "date": "2026-12-12",
+      "headline": "Four killed in drone attack on coastguard HQ in Yemen\u2019s Aden: Authorities",
+      "category": "Suez_RedSea",
+      "chokepoint": "Suez_Bab_el_Mandeb",
+      "url": ""
+    },
+    {
+      "date": "2026-12-12",
+      "headline": "What Is Behind Cardinal Energy (TSX:CJ) Stock's Latest Move?",
+      "category": "Venezuela",
+      "chokepoint": "Venezuela_Orinoco",
+      "url": ""
+    },
+    {
+      "date": "2026-12-12",
+      "headline": "Houthis say 55 killed in prison strike",
+      "category": "Iran_Hormuz",
+      "chokepoint": "Strait_of_Hormuz",
+      "url": ""
+    },
+    {
+      "date": "2026-12-12",
+      "headline": "Iran expands attacks to throttle Gulf oil exports",
+      "category": "Iran_Hormuz",
+      "chokepoint": "Strait_of_Hormuz",
+      "url": ""
+    },
+    {
+      "date": "2026-12-12",
+      "headline": "Tehran hits back after US taunts Iran over energy shortages and blackouts",
+      "category": "Iran_Hormuz",
+      "chokepoint": "Strait_of_Hormuz",
+      "url": ""
+    },
+    {
+      "date": "2026-12-12",
+      "headline": "Death toll from strike on Houthi-run prison climbs to 41, and more Mideast news",
+      "category": "Suez_RedSea",
+      "chokepoint": "Suez_Bab_el_Mandeb",
+      "url": ""
     }
   ]
 }

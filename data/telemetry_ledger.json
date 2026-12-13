@@ -11013,19 +11013,11 @@
   "memory_totals": {
     "retain_count": 26487,
     "recall_count": 10,
-    "reflect_count": 20,
+    "reflect_count": 21,
     "cloud_calls": 11223,
-    "local_fallback_calls": 15276
+    "local_fallback_calls": 15277
   },
   "memory_events": [
-    {
-      "timestamp": "2026-09-30 19:56:37",
-      "environment": "prod",
-      "operation": "retain",
-      "backend": "hindsight_cloud",
-      "status": "success",
-      "latency_ms": 0.0
-    },
     {
       "timestamp": "2026-09-30 19:56:39",
       "environment": "prod",
@@ -19015,6 +19007,14 @@
       "environment": "prod",
       "operation": "retain",
       "backend": "hindsight_cloud",
+      "status": "success",
+      "latency_ms": 0.0
+    },
+    {
+      "timestamp": "2026-12-13 05:27:13",
+      "environment": "prod",
+      "operation": "reflect",
+      "backend": "sqlite_fts5",
       "status": "success",
       "latency_ms": 0.0
     }

@@ -1,6 +1,6 @@
 {
   "status": "success",
-  "timestamp": "2026-12-13T01:54:15.883929",
+  "timestamp": "2026-12-13T05:28:16.392742",
   "locale": {
     "code": "oakland",
     "region_id": "Oakland_CA",
@@ -18,7 +18,7 @@
       "served_granularity": "METRO",
       "is_fallback_granularity": false,
       "cache_status": "HIT_FRESH",
-      "timestamp": "2026-12-13T01:53:51Z"
+      "timestamp": "2026-12-13T05:26:21Z"
     },
     "cache_hit": false,
     "cache_age_seconds": 0.0,
@@ -29,12 +29,12 @@
     "forecast_horizon_days": 5,
     "target_date": "2026-12-18",
     "current_base_price": 5.282,
-    "predicted_price_per_gal": 5.207,
-    "expected_change_dollars": -0.075,
-    "expected_change_percent": -1.42,
+    "predicted_price_per_gal": 5.206,
+    "expected_change_dollars": -0.076,
+    "expected_change_percent": -1.44,
     "projected_direction": "DOWN",
-    "prediction_lower_95ci": 4.755,
-    "prediction_upper_95ci": 5.659,
+    "prediction_lower_95ci": 4.754,
+    "prediction_upper_95ci": 5.658,
     "calibration_method": "conformal",
     "calibration_sample_size": 70,
     "directional_hit_rate_historical": 0.8974,
@@ -44,12 +44,12 @@
     "day_2_price": 5.258,
     "day_3_price": 5.245,
     "day_4_price": 5.226,
-    "day_5_price": 5.207,
+    "day_5_price": 5.206,
     "feature_attributions": {
       "tax_regulatory": {
         "name": "Tax & Regulatory Overhead",
         "category": "tax_regulatory",
-        "delta_dollars": -0.026,
+        "delta_dollars": -0.027,
         "share_pct": 35.0,
         "direction": "DOWN",
         "description": "Tax relief or off-peak RVP specification"
@@ -73,7 +73,7 @@
       "unstructured_sentiment": {
         "name": "Unstructured Intelligence & Sentiment",
         "category": "unstructured_sentiment",
-        "delta_dollars": -0.007,
+        "delta_dollars": -0.008,
         "share_pct": 10.0,
         "direction": "DOWN",
         "description": "OPEC price pressure talkdown & dovish geopolitical news"
@@ -89,20 +89,20 @@
       "regional_logistics": {
         "name": "Regional Logistics & Hub Delivery",
         "category": "regional_logistics",
-        "delta_dollars": -0.004,
+        "delta_dollars": -0.003,
         "share_pct": 5.0,
         "direction": "DOWN",
         "description": "Ecodeveloped pipeline loading flows"
       }
     },
     "driver_breakdown": {
-      "summary_text": "Oakland CA forecast $-0.075/gal (-1.42%): Driven primarily by Tax & Regulatory Overhead ($-0.026/gal), Refining Yield & Crack Spread ($-0.019/gal).",
+      "summary_text": "Oakland CA forecast $-0.076/gal (-1.44%): Driven primarily by Tax & Regulatory Overhead ($-0.027/gal), Refining Yield & Crack Spread ($-0.019/gal).",
       "key_drivers": [
         {
           "category": "Tax & Regulatory Overhead",
           "description": "Tax relief or off-peak RVP specification",
-          "impact_dollars": -0.026,
-          "impact_pct": -0.49,
+          "impact_dollars": -0.027,
+          "impact_pct": -0.51,
           "share_pct": 35.0,
           "direction": "DOWN"
         },
@@ -125,8 +125,8 @@
         {
           "category": "Unstructured Intelligence & Sentiment",
           "description": "OPEC price pressure talkdown & dovish geopolitical news",
-          "impact_dollars": -0.007,
-          "impact_pct": -0.13,
+          "impact_dollars": -0.008,
+          "impact_pct": -0.15,
           "share_pct": 10.0,
           "direction": "DOWN"
         },
@@ -141,8 +141,8 @@
         {
           "category": "Regional Logistics & Hub Delivery",
           "description": "Ecodeveloped pipeline loading flows",
-          "impact_dollars": -0.004,
-          "impact_pct": -0.08,
+          "impact_dollars": -0.003,
+          "impact_pct": -0.06,
           "share_pct": 5.0,
           "direction": "DOWN"
         }
@@ -153,8 +153,8 @@
     {
       "category": "Tax & Regulatory Overhead",
       "description": "Tax relief or off-peak RVP specification",
-      "impact_dollars": -0.026,
-      "impact_pct": -0.49,
+      "impact_dollars": -0.027,
+      "impact_pct": -0.51,
       "share_pct": 35.0,
       "direction": "DOWN"
     },
@@ -177,8 +177,8 @@
     {
       "category": "Unstructured Intelligence & Sentiment",
       "description": "OPEC price pressure talkdown & dovish geopolitical news",
-      "impact_dollars": -0.007,
-      "impact_pct": -0.13,
+      "impact_dollars": -0.008,
+      "impact_pct": -0.15,
       "share_pct": 10.0,
       "direction": "DOWN"
     },
@@ -193,19 +193,19 @@
     {
       "category": "Regional Logistics & Hub Delivery",
       "description": "Ecodeveloped pipeline loading flows",
-      "impact_dollars": -0.004,
-      "impact_pct": -0.08,
+      "impact_dollars": -0.003,
+      "impact_pct": -0.06,
       "share_pct": 5.0,
       "direction": "DOWN"
     }
   ],
   "driver_breakdown": {
-    "summary_text": "Oakland CA forecast $-0.075/gal (-1.42%): Driven primarily by Tax & Regulatory Overhead ($-0.026/gal), Refining Yield & Crack Spread ($-0.019/gal).",
+    "summary_text": "Oakland CA forecast $-0.076/gal (-1.44%): Driven primarily by Tax & Regulatory Overhead ($-0.027/gal), Refining Yield & Crack Spread ($-0.019/gal).",
     "components": {
       "tax_regulatory": {
         "name": "Tax & Regulatory Overhead",
         "category": "tax_regulatory",
-        "delta_dollars": -0.026,
+        "delta_dollars": -0.027,
         "share_pct": 35.0,
         "direction": "DOWN",
         "description": "Tax relief or off-peak RVP specification"
@@ -229,7 +229,7 @@
       "unstructured_sentiment": {
         "name": "Unstructured Intelligence & Sentiment",
         "category": "unstructured_sentiment",
-        "delta_dollars": -0.007,
+        "delta_dollars": -0.008,
         "share_pct": 10.0,
         "direction": "DOWN",
         "description": "OPEC price pressure talkdown & dovish geopolitical news"
@@ -245,7 +245,7 @@
       "regional_logistics": {
         "name": "Regional Logistics & Hub Delivery",
         "category": "regional_logistics",
-        "delta_dollars": -0.004,
+        "delta_dollars": -0.003,
         "share_pct": 5.0,
         "direction": "DOWN",
         "description": "Ecodeveloped pipeline loading flows"

@@ -1,6 +1,6 @@
 {
   "status": "success",
-  "timestamp": "2026-12-13T01:54:16.368545",
+  "timestamp": "2026-12-13T05:28:16.750196",
   "locale": {
     "code": "newark",
     "region_id": "Newark_DE",
@@ -18,7 +18,7 @@
       "served_granularity": "METRO",
       "is_fallback_granularity": false,
       "cache_status": "HIT_FRESH",
-      "timestamp": "2026-12-13T01:53:46Z"
+      "timestamp": "2026-12-13T05:26:21Z"
     },
     "cache_hit": false,
     "cache_age_seconds": 0.0,
@@ -29,12 +29,12 @@
     "forecast_horizon_days": 5,
     "target_date": "2026-12-18",
     "current_base_price": 3.329,
-    "predicted_price_per_gal": 3.285,
-    "expected_change_dollars": -0.044,
-    "expected_change_percent": -1.32,
+    "predicted_price_per_gal": 3.286,
+    "expected_change_dollars": -0.043,
+    "expected_change_percent": -1.29,
     "projected_direction": "DOWN",
-    "prediction_lower_95ci": 2.791,
-    "prediction_upper_95ci": 3.779,
+    "prediction_lower_95ci": 2.792,
+    "prediction_upper_95ci": 3.78,
     "calibration_method": "conformal",
     "calibration_sample_size": 70,
     "directional_hit_rate_historical": 0.4872,
@@ -44,7 +44,7 @@
     "day_2_price": 3.312,
     "day_3_price": 3.306,
     "day_4_price": 3.295,
-    "day_5_price": 3.285,
+    "day_5_price": 3.286,
     "feature_attributions": {
       "refining_crack_margin": {
         "name": "Refining Yield & Crack Spread",
@@ -89,14 +89,14 @@
       "weather_environmental": {
         "name": "Weather & Environmental Signals",
         "category": "weather_environmental",
-        "delta_dollars": -0.003,
+        "delta_dollars": -0.002,
         "share_pct": 5.0,
         "direction": "DOWN",
         "description": "Favorable multi-basin weather conditions"
       }
     },
     "driver_breakdown": {
-      "summary_text": "Newark DE forecast $-0.044/gal (-1.32%): Driven primarily by Refining Yield & Crack Spread ($-0.015/gal), Regional Logistics & Hub Delivery ($-0.011/gal).",
+      "summary_text": "Newark DE forecast $-0.043/gal (-1.29%): Driven primarily by Refining Yield & Crack Spread ($-0.015/gal), Regional Logistics & Hub Delivery ($-0.011/gal).",
       "key_drivers": [
         {
           "category": "Refining Yield & Crack Spread",
@@ -131,16 +131,16 @@
           "direction": "DOWN"
         },
         {
-          "category": "Weather & Environmental Signals",
-          "description": "Favorable multi-basin weather conditions",
-          "impact_dollars": -0.003,
-          "impact_pct": -0.09,
+          "category": "Tax & Regulatory Overhead",
+          "description": "Tax relief or off-peak RVP specification",
+          "impact_dollars": -0.002,
+          "impact_pct": -0.06,
           "share_pct": 5.0,
           "direction": "DOWN"
         },
         {
-          "category": "Tax & Regulatory Overhead",
-          "description": "Tax relief or off-peak RVP specification",
+          "category": "Weather & Environmental Signals",
+          "description": "Favorable multi-basin weather conditions",
           "impact_dollars": -0.002,
           "impact_pct": -0.06,
           "share_pct": 5.0,
@@ -183,16 +183,16 @@
       "direction": "DOWN"
     },
     {
-      "category": "Weather & Environmental Signals",
-      "description": "Favorable multi-basin weather conditions",
-      "impact_dollars": -0.003,
-      "impact_pct": -0.09,
+      "category": "Tax & Regulatory Overhead",
+      "description": "Tax relief or off-peak RVP specification",
+      "impact_dollars": -0.002,
+      "impact_pct": -0.06,
       "share_pct": 5.0,
       "direction": "DOWN"
     },
     {
-      "category": "Tax & Regulatory Overhead",
-      "description": "Tax relief or off-peak RVP specification",
+      "category": "Weather & Environmental Signals",
+      "description": "Favorable multi-basin weather conditions",
       "impact_dollars": -0.002,
       "impact_pct": -0.06,
       "share_pct": 5.0,
@@ -200,7 +200,7 @@
     }
   ],
   "driver_breakdown": {
-    "summary_text": "Newark DE forecast $-0.044/gal (-1.32%): Driven primarily by Refining Yield & Crack Spread ($-0.015/gal), Regional Logistics & Hub Delivery ($-0.011/gal).",
+    "summary_text": "Newark DE forecast $-0.043/gal (-1.29%): Driven primarily by Refining Yield & Crack Spread ($-0.015/gal), Regional Logistics & Hub Delivery ($-0.011/gal).",
     "components": {
       "refining_crack_margin": {
         "name": "Refining Yield & Crack Spread",
@@ -245,7 +245,7 @@
       "weather_environmental": {
         "name": "Weather & Environmental Signals",
         "category": "weather_environmental",
-        "delta_dollars": -0.003,
+        "delta_dollars": -0.002,
         "share_pct": 5.0,
         "direction": "DOWN",
         "description": "Favorable multi-basin weather conditions"

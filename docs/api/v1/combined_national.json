@@ -1,6 +1,6 @@
 {
   "status": "success",
-  "timestamp": "2026-12-13T01:54:14.920735",
+  "timestamp": "2026-12-13T05:28:15.642809",
   "locale": {
     "code": "national",
     "region_id": "National",
@@ -18,7 +18,7 @@
       "served_granularity": "NATIONAL",
       "is_fallback_granularity": false,
       "cache_status": "HIT_FRESH",
-      "timestamp": "2026-12-13T01:54:14Z"
+      "timestamp": "2026-12-13T05:26:30Z"
     },
     "cache_hit": false,
     "cache_age_seconds": 0.0,
@@ -40,7 +40,7 @@
     "directional_hit_rate_historical": 0.3846,
     "historical_mae_dollars": 0.1324,
     "evaluation_sample_size": 39,
-    "day_1_price": 3.46,
+    "day_1_price": 3.459,
     "day_2_price": 3.461,
     "day_3_price": 3.461,
     "day_4_price": 3.461,
