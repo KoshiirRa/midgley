@@ -1,7 +1,7 @@
 {
   "benchmark_key": "geopolitical",
-  "last_refreshed_utc": "2026-12-13 05:27:12",
-  "records_count": 1378,
+  "last_refreshed_utc": "2026-12-13 09:40:42",
+  "records_count": 1384,
   "data": [
     {
       "date": "2023-04-27 00:00:00",
@@ -9645,6 +9645,48 @@
     {
       "date": "2026-12-12",
       "headline": "Death toll from strike on Houthi-run prison climbs to 41, and more Mideast news",
+      "category": "Suez_RedSea",
+      "chokepoint": "Suez_Bab_el_Mandeb",
+      "url": ""
+    },
+    {
+      "date": "2026-12-13",
+      "headline": "Iran says three tankers hit naval mines in Strait of Hormuz",
+      "category": "Geopolitical_Strait_of_Hormuz",
+      "chokepoint": "Strait_of_Hormuz",
+      "url": "https://news.google.com/rss/articles/CBMiXEFVX3lxTE92dUxKc205czZhSUVaQl84blZPdVFzOV9vc1A1Z29yNVlaUWVZXzkwWE14MUQ3aTZINS0wX0czdDd6NF9SWXQycGJvNm1LOElTblNEYWltcDNCRnBF?oc=5"
+    },
+    {
+      "date": "2026-12-13",
+      "headline": "Iran says three tankers struck mines, caught fire in Strait of Hormuz",
+      "category": "Geopolitical_Strait_of_Hormuz",
+      "chokepoint": "Strait_of_Hormuz",
+      "url": "https://news.google.com/rss/articles/CBMixAFBVV95cUxNcmdzc214Z1FiejZsMnc0RkNOUzl4VUZENGNNd1dBdVBfbWlYSUJjclFyNHZRODBuWUFuSEQtUk5tMVhYbDNGenhqQ01PX0o0TUxFTGpZYUpCMUtKQU5BSEFubUNYTG1FS2JhcktlRGNHd0ZuWGpidThSdThwa3NUMDVfaGtLNU1KU3BmYUZlVFA5eTNEc1RCVkZEMWhHeXhzaVhmT2hWdzY0T1AtS3dwbTNqRmZkcnhPTU5xNG1wWWRPbTkw?oc=5"
+    },
+    {
+      "date": "2026-12-13",
+      "headline": "Iran says 3 tankers hit naval mines in Strait of Hormuz, US military drone \u2018lost\u2019",
+      "category": "Geopolitical_Strait_of_Hormuz",
+      "chokepoint": "Strait_of_Hormuz",
+      "url": "https://news.google.com/rss/articles/CBMiwgFBVV95cUxPZDcyb2J0TXpqSlctc3JYM0tld1A1SDZUdTFFa0VjcUc4M1NtekdQaHlpcEVtMDhzNm1HTzVwQTZrazB0dkxhZk1wdWVERWhLM3RWdnduRzRFajdyQmVpV2R6VUJlX1U0SEZ6cEFqQmlWYm55c0lsS0JTV2dkTjQ5cVN4TloxVlB4M3RFS0dVU0RUQ2hxRnVJSHQzMTdRcDRkVlA1R2pMYzFBblJrUGU4N0dsbm10d1lYSlZ5enUyTkgxdw?oc=5"
+    },
+    {
+      "date": "2026-12-13",
+      "headline": "Iran says 3 oil tankers caught fire after hitting naval mines in Strait of Hormuz",
+      "category": "Geopolitical_Strait_of_Hormuz",
+      "chokepoint": "Strait_of_Hormuz",
+      "url": "https://news.google.com/rss/articles/CBMixAFBVV95cUxOUEgxc2ZZXzlqQ1BreHRTeC1pWmk4OGhpX2pLM1JTUVUwSFVFbUVhRE5XTzBwT2E5bE54aXgyNnk2Y1FCZjhBaF9IZWVFa0h4VXFJUFRQdWsyelZKNE9qMFVLeklfNGxnZnZxVlpLMG4zV1RTWjRMQmpNNU8wdDkxVFJsR3djb1hpWmp5RF9icnozSTNpRTVhTlFIcFYyWHRNeG1yN0FHYU5HbTdqdm8wb0ZuYV9lZmRUbkh3V2hsa0ctcHhQ?oc=5"
+    },
+    {
+      "date": "2026-12-13",
+      "headline": "Ecopetrol, PDVSA Sign MoU to Assess Production Potential at 10 Venezuelan Oil Fields",
+      "category": "Geopolitical_Venezuela_Orinoco",
+      "chokepoint": "Venezuela_Orinoco",
+      "url": "https://news.google.com/rss/articles/CBMitAFBVV95cUxNazUzUnhPYTZMQm9kVmZadkJzSV82dkFULU1ib0lmaXpQQ2NXU2MxZk9BNUdzbHQ1dTI0dEV0a184OXBSUUdtRHozNldvUDZ4U1ZlOVlka1FjMmRMbm5iQWRzUUZ2SS02YVdORFBTZHo0cFNoNXhtOTFrOE9LaXgtT2dlUVgwQktLMGpfLUlWWUNnYWJadkd4dHdmQVlCa284YTlwcHByZ0hxN2dlS0h6TzdJT0I?oc=5"
+    },
+    {
+      "date": "2026-12-12",
+      "headline": "Yemen's Houthis claim attacks on Jeddah port, Saudi oil pipeline",
       "category": "Suez_RedSea",
       "chokepoint": "Suez_Bab_el_Mandeb",
       "url": ""
