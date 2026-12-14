@@ -1,6 +1,6 @@
 {
   "status": "success",
-  "timestamp": "2026-12-13T15:46:18.814420",
+  "timestamp": "2026-12-14T10:20:00.773909",
   "locale": {
     "code": "national",
     "region_id": "National",
@@ -18,7 +18,7 @@
       "served_granularity": "NATIONAL",
       "is_fallback_granularity": false,
       "cache_status": "HIT_FRESH",
-      "timestamp": "2026-12-13T15:46:17Z"
+      "timestamp": "2026-12-14T10:20:00Z"
     },
     "cache_hit": false,
     "cache_age_seconds": 0.0,
@@ -33,17 +33,17 @@
     "expected_change_dollars": -0.001,
     "expected_change_percent": -0.03,
     "projected_direction": "DOWN",
-    "prediction_lower_95ci": 3.115,
-    "prediction_upper_95ci": 3.777,
+    "prediction_lower_95ci": 3.14,
+    "prediction_upper_95ci": 3.752,
     "calibration_method": "conformal",
-    "calibration_sample_size": 70,
-    "directional_hit_rate_historical": 0.3846,
-    "historical_mae_dollars": 0.1324,
-    "evaluation_sample_size": 39,
-    "day_1_price": 3.445,
+    "calibration_sample_size": 71,
+    "directional_hit_rate_historical": 0.4286,
+    "historical_mae_dollars": 0.1164,
+    "evaluation_sample_size": 35,
+    "day_1_price": 3.447,
     "day_2_price": 3.447,
     "day_3_price": 3.447,
-    "day_4_price": 3.447,
+    "day_4_price": 3.446,
     "day_5_price": 3.446,
     "feature_attributions": {
       "futures_commodity": {

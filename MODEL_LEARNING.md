@@ -1,6 +1,6 @@
 # 🧠 Model Learning, Adaptation & Longitudinal Evolution Journal
 
-> **Last Evaluated & Synced:** `2026-12-13 15:46 UTC` | **Repository Architecture:** `v1.6 Ipatieff`
+> **Last Evaluated & Synced:** `2026-12-14 10:20 UTC` | **Repository Architecture:** `v1.6 Ipatieff`
 
 This journal tracks and documents how Midgley's multi-agent quantitative and LLM system learns, recalibrates, and adapts over time through **Rolling Ridge Re-weighting**, **Episodic Outlier Reflection (Retain-Recall-Reflect)**, and **Sapient PRAXIST Autonomous Hypothesis Testing**.
 
@@ -10,11 +10,11 @@ This journal tracks and documents how Midgley's multi-agent quantitative and LLM
 
 | Time Window | Evaluations | Model MAE | Naive Baseline MAE | Model Uplift vs. Naive | Directional Hit Rate | LLM Win Rate | Status |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **7-Day Window** | 1038 | `$0.1346/gal` | `$0.1413/gal` | **`+4.75%`** | **`65.41%`** | `86.9%` | 🟢 Optimal |
-| **14-Day Window** | 1758 | `$0.1415/gal` | `$0.1510/gal` | **`+6.26%`** | **`64.68%`** | `73.8%` | 🟢 Optimal |
-| **30-Day Window** | 3182 | `$0.1607/gal` | `$0.1695/gal` | **`+5.20%`** | **`62.85%`** | `62.0%` | 🟢 Optimal |
-| **90-Day Window** | 6399 | `$0.1669/gal` | `$0.1656/gal` | `-0.79%` | **`49.82%`** | `64.0%` | ⚠️ Calibration Active |
-| **All-Time Window** | 6399 | `$0.1669/gal` | `$0.1656/gal` | `-0.79%` | **`49.82%`** | `64.0%` | ⚠️ Calibration Active |
+| **7-Day Window** | 1197 | `$0.1173/gal` | `$0.1223/gal` | **`+4.03%`** | **`67.17%`** | `89.3%` | 🟢 Optimal |
+| **14-Day Window** | 1979 | `$0.1285/gal` | `$0.1355/gal` | **`+5.18%`** | **`65.39%`** | `78.5%` | 🟢 Optimal |
+| **30-Day Window** | 3131 | `$0.1455/gal` | `$0.1537/gal` | **`+5.37%`** | **`65.03%`** | `65.3%` | 🟢 Optimal |
+| **90-Day Window** | 6726 | `$0.1610/gal` | `$0.1598/gal` | `-0.76%` | **`51.04%`** | `65.1%` | ⚠️ Calibration Active |
+| **All-Time Window** | 6726 | `$0.1610/gal` | `$0.1598/gal` | `-0.76%` | **`51.04%`** | `65.1%` | ⚠️ Calibration Active |
 
 ---
 
@@ -59,7 +59,7 @@ This journal tracks and documents how Midgley's multi-agent quantitative and LLM
 
 ## 🧠 Episodic Qualitative Failure Modes & Reflection Archive
 
-Total indexed episodic memories in local store: **`0`** | Total synthesized reflections: **`0`**
+Total indexed episodic memories in local store: **`123`** | Total synthesized reflections: **`7`**
 
 ### 📂 Categorized Anomaly Case Studies
 
@@ -75,8 +75,21 @@ _No anomalies logged in this category._
 #### 🏷️ Geopolitical & OPEC Shock (0 case studies)
 _No anomalies logged in this category._
 
-#### 🏷️ Price Discrepancy & General Outliers (0 case studies)
-_No anomalies logged in this category._
+#### 🏷️ Price Discrepancy & General Outliers (7 case studies)
+- **BayArea_CA Price Discrepancy ($+0.8597/gal)** (`BayArea_CA` | `2026-12-13`)
+  - **Root Cause:** Model overestimated 5-day price by +$0.8597/gal. Qualitative news shock or supply disruption premium decayed slower than physical market clearing capacity. Associated context: 'Historical shock record on 2026-11-20 (BayArea_CA)'.
+  - **Historical Analogy:** Similar to historical BayArea_CA turnaround shocks where market pricing normalized post-event.
+  - **Calibration Suggestion:** `Recommend shortening news decay half-life from t1/2 = 4.5d to 3.0d for transient outages.`
+
+- **BayArea_CA Price Discrepancy ($+0.8641/gal)** (`BayArea_CA` | `2026-12-13`)
+  - **Root Cause:** Model overestimated 5-day price by +$0.8641/gal. Qualitative news shock or supply disruption premium decayed slower than physical market clearing capacity. Associated context: 'Historical shock record on 2026-11-19 (BayArea_CA)'.
+  - **Historical Analogy:** Similar to historical BayArea_CA turnaround shocks where market pricing normalized post-event.
+  - **Calibration Suggestion:** `Recommend shortening news decay half-life from t1/2 = 4.5d to 3.0d for transient outages.`
+
+- **BayArea_CA Price Discrepancy ($+0.8653/gal)** (`BayArea_CA` | `2026-12-13`)
+  - **Root Cause:** Model overestimated 5-day price by +$0.8653/gal. Qualitative news shock or supply disruption premium decayed slower than physical market clearing capacity. Associated context: 'Historical shock record on 2026-11-18 (BayArea_CA)'.
+  - **Historical Analogy:** Similar to historical BayArea_CA turnaround shocks where market pricing normalized post-event.
+  - **Calibration Suggestion:** `Recommend shortening news decay half-life from t1/2 = 4.5d to 3.0d for transient outages.`
 
 ---
 

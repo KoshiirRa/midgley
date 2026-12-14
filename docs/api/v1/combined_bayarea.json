@@ -1,6 +1,6 @@
 {
   "status": "success",
-  "timestamp": "2026-12-13T15:46:21.928760",
+  "timestamp": "2026-12-14T10:20:03.979665",
   "locale": {
     "code": "bayarea",
     "region_id": "BayArea_CA",
@@ -8,17 +8,17 @@
     "padd_region": "PADD 5 West Coast"
   },
   "live_lookup": {
-    "current_price_per_gal": 5.391,
-    "source": "AAA Metro Daily CSV (San Francisco, CA)",
+    "current_price_per_gal": 5.307,
+    "source": "AAA Metro Daily CSV (SF Bay Area 9-County Avg [7 metros], CA)",
     "provenance": {
-      "source": "AAA Metro Daily CSV (San Francisco, CA)",
+      "source": "AAA Metro Daily CSV (SF Bay Area 9-County Avg [7 metros], CA)",
       "region_id": "BayArea_CA",
       "padd": "PADD 2",
       "requested_granularity": "METRO",
       "served_granularity": "METRO",
       "is_fallback_granularity": false,
       "cache_status": "HIT_FRESH",
-      "timestamp": "2026-12-13T15:45:56Z"
+      "timestamp": "2026-12-14T10:19:48Z"
     },
     "cache_hit": false,
     "cache_age_seconds": 0.0,
@@ -28,23 +28,23 @@
     "model_version": "v1.6 Ipatieff",
     "forecast_horizon_days": 5,
     "target_date": "2026-12-18",
-    "current_base_price": 5.391,
-    "predicted_price_per_gal": 5.316,
+    "current_base_price": 5.307,
+    "predicted_price_per_gal": 5.232,
     "expected_change_dollars": -0.075,
-    "expected_change_percent": -1.39,
+    "expected_change_percent": -1.41,
     "projected_direction": "DOWN",
-    "prediction_lower_95ci": 4.413,
-    "prediction_upper_95ci": 6.219,
+    "prediction_lower_95ci": 4.36,
+    "prediction_upper_95ci": 6.104,
     "calibration_method": "conformal",
-    "calibration_sample_size": 70,
-    "directional_hit_rate_historical": 0.5128,
-    "historical_mae_dollars": 0.4204,
-    "evaluation_sample_size": 39,
-    "day_1_price": 5.383,
-    "day_2_price": 5.367,
-    "day_3_price": 5.354,
-    "day_4_price": 5.335,
-    "day_5_price": 5.316,
+    "calibration_sample_size": 71,
+    "directional_hit_rate_historical": 0.5714,
+    "historical_mae_dollars": 0.4001,
+    "evaluation_sample_size": 35,
+    "day_1_price": 5.292,
+    "day_2_price": 5.3,
+    "day_3_price": 5.294,
+    "day_4_price": 5.262,
+    "day_5_price": 5.232,
     "feature_attributions": {
       "tax_regulatory": {
         "name": "Tax & Regulatory Overhead",
@@ -96,13 +96,13 @@
       }
     },
     "driver_breakdown": {
-      "summary_text": "BayArea CA forecast $-0.075/gal (-1.39%): Driven primarily by Tax & Regulatory Overhead ($-0.026/gal), Refining Yield & Crack Spread ($-0.019/gal).",
+      "summary_text": "BayArea CA forecast $-0.075/gal (-1.41%): Driven primarily by Tax & Regulatory Overhead ($-0.026/gal), Refining Yield & Crack Spread ($-0.019/gal).",
       "key_drivers": [
         {
           "category": "Tax & Regulatory Overhead",
           "description": "Tax relief or off-peak RVP specification",
           "impact_dollars": -0.026,
-          "impact_pct": -0.48,
+          "impact_pct": -0.49,
           "share_pct": 35.0,
           "direction": "DOWN"
         },
@@ -110,7 +110,7 @@
           "category": "Refining Yield & Crack Spread",
           "description": "Narrowing refining margins and elevated product yield",
           "impact_dollars": -0.019,
-          "impact_pct": -0.35,
+          "impact_pct": -0.36,
           "share_pct": 25.0,
           "direction": "DOWN"
         },
@@ -134,7 +134,7 @@
           "category": "Weather & Environmental Signals",
           "description": "Favorable multi-basin weather conditions",
           "impact_dollars": -0.004,
-          "impact_pct": -0.07,
+          "impact_pct": -0.08,
           "share_pct": 5.0,
           "direction": "DOWN"
         },
@@ -142,7 +142,7 @@
           "category": "Regional Logistics & Hub Delivery",
           "description": "Ecodeveloped pipeline loading flows",
           "impact_dollars": -0.004,
-          "impact_pct": -0.07,
+          "impact_pct": -0.08,
           "share_pct": 5.0,
           "direction": "DOWN"
         }
@@ -154,7 +154,7 @@
       "category": "Tax & Regulatory Overhead",
       "description": "Tax relief or off-peak RVP specification",
       "impact_dollars": -0.026,
-      "impact_pct": -0.48,
+      "impact_pct": -0.49,
       "share_pct": 35.0,
       "direction": "DOWN"
     },
@@ -162,7 +162,7 @@
       "category": "Refining Yield & Crack Spread",
       "description": "Narrowing refining margins and elevated product yield",
       "impact_dollars": -0.019,
-      "impact_pct": -0.35,
+      "impact_pct": -0.36,
       "share_pct": 25.0,
       "direction": "DOWN"
     },
@@ -186,7 +186,7 @@
       "category": "Weather & Environmental Signals",
       "description": "Favorable multi-basin weather conditions",
       "impact_dollars": -0.004,
-      "impact_pct": -0.07,
+      "impact_pct": -0.08,
       "share_pct": 5.0,
       "direction": "DOWN"
     },
@@ -194,13 +194,13 @@
       "category": "Regional Logistics & Hub Delivery",
       "description": "Ecodeveloped pipeline loading flows",
       "impact_dollars": -0.004,
-      "impact_pct": -0.07,
+      "impact_pct": -0.08,
       "share_pct": 5.0,
       "direction": "DOWN"
     }
   ],
   "driver_breakdown": {
-    "summary_text": "BayArea CA forecast $-0.075/gal (-1.39%): Driven primarily by Tax & Regulatory Overhead ($-0.026/gal), Refining Yield & Crack Spread ($-0.019/gal).",
+    "summary_text": "BayArea CA forecast $-0.075/gal (-1.41%): Driven primarily by Tax & Regulatory Overhead ($-0.026/gal), Refining Yield & Crack Spread ($-0.019/gal).",
     "components": {
       "tax_regulatory": {
         "name": "Tax & Regulatory Overhead",

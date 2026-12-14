@@ -1,8 +1,8 @@
 {
-  "run_id": "2026-12-13_15-46-07",
-  "log_timestamp": "2026-12-13 09:54:25",
+  "run_id": "2026-12-14_10-19-50",
+  "log_timestamp": "2026-12-14 10:19:44",
   "run_type": "LIVE_PROSPECTIVE",
-  "primary_trigger": "Daily Forecast Batch Execution (2026-12-13 09:54:25)",
+  "primary_trigger": "Daily Forecast Batch Execution (2026-12-14 10:19:44)",
   "headline_items": [
     {
       "headline": "NYMEX RBOB Futures & WTI Crude Spot Energy Commodity Benchmark Refresh",
@@ -42,34 +42,34 @@
     {
       "key": "National",
       "name": "National Wholesale",
-      "base_price": 2.3574,
-      "predicted_price": 2.3559,
-      "delta": -0.001100000000000101,
-      "pct_change": -0.046661576312891355
+      "base_price": 2.3563,
+      "predicted_price": 2.3558,
+      "delta": 0.0002999999999997449,
+      "pct_change": 0.012731825319345792
     },
     {
       "key": "Tulsa_OK",
       "name": "Tulsa, OK Retail",
-      "base_price": 2.656,
-      "predicted_price": 2.673,
-      "delta": -0.0017000000000000348,
-      "pct_change": -0.06400602409638685
+      "base_price": 2.657,
+      "predicted_price": 2.6729,
+      "delta": -0.002200000000000202,
+      "pct_change": -0.08280015054573586
     },
     {
       "key": "Newark_DE",
       "name": "Newark, DE Retail",
-      "base_price": 3.33,
-      "predicted_price": 3.2865,
-      "delta": -0.009799999999999809,
-      "pct_change": -0.29429429429428855
+      "base_price": 3.31,
+      "predicted_price": 3.2664,
+      "delta": -0.00990000000000002,
+      "pct_change": -0.29909365558912443
     },
     {
       "key": "Cincinnati_OH",
       "name": "Cincinnati, OH/KY",
-      "base_price": 2.831,
-      "predicted_price": 2.9499,
-      "delta": 0.012599999999999945,
-      "pct_change": 0.44507241257505986
+      "base_price": 2.797,
+      "predicted_price": 2.9155,
+      "delta": 0.11880000000000024,
+      "pct_change": 4.247407937075446
     },
     {
       "key": "Greenville_NC",
@@ -82,79 +82,79 @@
     {
       "key": "Charlotte_NC",
       "name": "Charlotte, NC Retail",
-      "base_price": 3.231,
-      "predicted_price": 3.1967,
-      "delta": -0.012399999999999967,
-      "pct_change": -0.3837821108016084
+      "base_price": 3.219,
+      "predicted_price": 3.2173,
+      "delta": 0.005999999999999783,
+      "pct_change": 0.18639328984155898
     },
     {
       "key": "Port_St_Lucie_FL",
       "name": "Port St. Lucie, FL Retail",
-      "base_price": 3.346,
-      "predicted_price": 3.285,
-      "delta": -0.01770000000000005,
-      "pct_change": -0.528989838613271
+      "base_price": 3.329,
+      "predicted_price": 3.2678,
+      "delta": -0.017900000000000027,
+      "pct_change": -0.5376990087113255
     },
     {
       "key": "Chicago_IL",
       "name": "Chicago, IL/IN Retail",
-      "base_price": 3.742,
-      "predicted_price": 3.7188,
-      "delta": -0.005800000000000249,
-      "pct_change": -0.15499732763228888
+      "base_price": 3.726,
+      "predicted_price": 3.7027,
+      "delta": -0.005599999999999827,
+      "pct_change": -0.15029522275898624
     },
     {
       "key": "Houston_TX",
       "name": "Houston, TX Retail",
-      "base_price": 2.96,
-      "predicted_price": 2.9184,
-      "delta": -0.011499999999999844,
-      "pct_change": -0.38851351351350827
+      "base_price": 2.951,
+      "predicted_price": 2.9093,
+      "delta": -0.011600000000000055,
+      "pct_change": -0.39308708912233326
     },
     {
       "key": "Los_Angeles_CA",
       "name": "Los Angeles, CA Retail",
-      "base_price": 5.281,
-      "predicted_price": 5.1989,
-      "delta": -0.01949999999999985,
-      "pct_change": -0.369248248437793
+      "base_price": 5.274,
+      "predicted_price": 5.1919,
+      "delta": -0.022199999999999775,
+      "pct_change": -0.4209328782707579
     },
     {
       "key": "Denver_CO",
       "name": "Denver, CO Retail",
-      "base_price": 2.979,
-      "predicted_price": 2.9887,
-      "delta": 0.000700000000000145,
-      "pct_change": 0.02349781805975646
+      "base_price": 2.962,
+      "predicted_price": 2.9716,
+      "delta": 0.009700000000000042,
+      "pct_change": 0.3274814314652276
     },
     {
       "key": "New_York_NY",
       "name": "New York, NY Retail",
-      "base_price": 3.7,
-      "predicted_price": 3.6121,
-      "delta": -0.019300000000000317,
-      "pct_change": -0.5216216216216302
+      "base_price": 3.688,
+      "predicted_price": 3.6,
+      "delta": -0.019400000000000084,
+      "pct_change": -0.5260303687635597
     },
     {
       "key": "Oakland_CA",
       "name": "Oakland, CA Retail",
-      "base_price": 5.283,
-      "predicted_price": 5.2075,
-      "delta": -0.019100000000000783,
-      "pct_change": -0.3615370054893201
+      "base_price": 5.277,
+      "predicted_price": 5.2016,
+      "delta": -0.030300000000000438,
+      "pct_change": -0.5741898806139935
     },
     {
       "key": "BayArea_CA",
       "name": "SF Bay Area Region",
-      "base_price": 5.399,
-      "predicted_price": 5.3235,
-      "delta": -0.019099999999999895,
-      "pct_change": -0.3537692165215761
+      "base_price": 5.307,
+      "predicted_price": 5.2316,
+      "delta": -0.03029999999999955,
+      "pct_change": -0.5709440361786234
     }
   ],
   "spc_synopsis": {
-    "summary": "SUMMARY FOR RUN [2026-12-13 09:54:25]: Baseline daily batch market conditions prevail with minimal exogenous shocks. Ingested supply disruption S=0.10 and geopolitical risk G=0.15 yield a price pressure vector of \u0394P=+0.02/gal. Primary trigger: 'Daily Forecast Batch Execution (2026-12-13 09:54:25)'. The standardized Ridge model calculates stable wholesale futures re-anchoring, with Day-5 residual event memory decaying from M\u2080=0.1000 down to M\u2085=0.0500.",
-    "technical_discussion": "TECHNICAL DISCUSSION & MARKET DYNAMICS FOR THIS RUN:\n\n1. Qualitative Shock Integration & Decay Dynamics:\nDuring execution 2026-12-13 09:54:25 (Mode: LIVE_PROSPECTIVE), primary event trigger 'Daily Forecast Batch Execution (2026-12-13 09:54:25)' was processed by the extraction engine. Inspiration stream ingested 3 headline bulletins from sources (Bloomberg Market Wire, NOAA NWS Storm Alert, CME Group / NYMEX). Ingested factor vector: Supply Disruption S=0.10, Price Pressure \u0394P=+0.02, Geopolitical Risk G=0.15. Exponential decay constant \u03bb = ln(2)/5.0 = 0.13863 day\u207b\u00b9 dictates daily retention factor \u03b3 \u2248 0.87055. Initial shock retention schedule for this specific execution:\n  - Day 0: M\u2080 = 0.1000\n  - Day 1: M\u2081 = 0.0871\n  - Day 5: M\u2085 = 0.0500 (50.0% residual memory acting on Day-5 target horizon).\n\n2. Substituted Regional Metro Price Calibrations:\nThe base commodity forecast was calibrated across all 8 modeled metro locales for this run:\n  \u2022 National Wholesale: $2.356/gal ($-0.001/gal, -0.05%)\n  \u2022 Tulsa, OK Retail: $2.673/gal ($-0.002/gal, -0.06%)\n  \u2022 Newark, DE Retail: $3.287/gal ($-0.010/gal, -0.29%)\n  \u2022 Cincinnati, OH/KY: $2.950/gal (+$0.013/gal, +0.45%)\n  \u2022 Greenville, NC Retail: $3.642/gal (+$0.023/gal, +0.63%)\n  \u2022 Charlotte, NC Retail: $3.197/gal ($-0.012/gal, -0.38%)\n  \u2022 Port St. Lucie, FL Retail: $3.285/gal ($-0.018/gal, -0.53%)\n  \u2022 Chicago, IL/IN Retail: $3.719/gal ($-0.006/gal, -0.15%)\n  \u2022 Houston, TX Retail: $2.918/gal ($-0.011/gal, -0.39%)\n  \u2022 Los Angeles, CA Retail: $5.199/gal ($-0.019/gal, -0.37%)\n  \u2022 Denver, CO Retail: $2.989/gal (+$0.001/gal, +0.02%)\n  \u2022 New York, NY Retail: $3.612/gal ($-0.019/gal, -0.52%)\n  \u2022 Oakland, CA Retail: $5.207/gal ($-0.019/gal, -0.36%)\n  \u2022 SF Bay Area Region: $5.324/gal ($-0.019/gal, -0.35%)\n\nLargest upward shift for this run: Greenville, NC Retail at $3.642/gal (+0.023/gal). Largest downward shift for this run: Los Angeles, CA Retail at $5.199/gal (-0.019/gal). California locations (Oakland & SF Bay Area) incorporate statutory $0.953/gal CARB excise, Cap-and-Trade, and LCFS fee overhead on top of the base commodity calibration.",
-    "risks_scenarios": "FORECAST UNCERTAINTY & CATALYST SCENARIOS FOR THIS RUN:\n\nEvaluated tail-risk catalysts specific to execution [2026-12-13 09:54:25]:\n\u2022 Execution Context: Run type 'LIVE_PROSPECTIVE' triggered by 'Daily Forecast Batch Execution (2026-12-13 09:54:25)'. Overall price pressure vector sits at \u0394P=+0.02/gal.\n\u2022 Weather & Convective Risk: SPC convective outlook and NOAA zip-code alerts for Tulsa (74101), Newark (19711), Cincinnati (45202), Carolinas (27834/28202), and Oakland (94612) map zero active severe tornado trips for this forecast run.\n\u2022 Maritime & Geopolitical Exposure: Geopolitical risk score G=0.15. Counterfactual Strait of Hormuz blockade would inject +$0.109/gal (+2.88%) to current baseline.\n\u2022 Executive Social Media Gap Analysis: If weekend executive social media posts emerge while commodity exchanges are closed, Monday morning open price gap volatility is projected at 1.42x normal intraday range.\n\u2022 Climatological Plausibility Horizon: [SEASONALLY_PLAUSIBLE] Santa Ana Red Flag Wildfire & SCE/LADWP Grid PSPS Curtailment; [SEASONALLY_PLAUSIBLE] Carquinez Strait Atmospheric River Runoff & Tanker Berthing Halt; [SEASONALLY_PLAUSIBLE] Lower Mississippi & Ohio River Low-Water Barge Bottleneck; [SEASONALLY_PLAUSIBLE] Polar Vortex Arctic Blast & Gulf Coast Refining Freeze-Off Shock"
+    "summary": "SUMMARY FOR RUN [2026-12-14 10:19:44]: Baseline daily batch market conditions prevail with minimal exogenous shocks. Ingested supply disruption S=0.10 and geopolitical risk G=0.15 yield a price pressure vector of \u0394P=+0.02/gal. Primary trigger: 'Daily Forecast Batch Execution (2026-12-14 10:19:44)'. The standardized Ridge model calculates stable wholesale futures re-anchoring, with Day-5 residual event memory decaying from M\u2080=0.1000 down to M\u2085=0.0500.",
+    "technical_discussion": "TECHNICAL DISCUSSION & MARKET DYNAMICS FOR THIS RUN:\n\n1. Qualitative Shock Integration & Decay Dynamics:\nDuring execution 2026-12-14 10:19:44 (Mode: LIVE_PROSPECTIVE), primary event trigger 'Daily Forecast Batch Execution (2026-12-14 10:19:44)' was processed by the extraction engine. Inspiration stream ingested 3 headline bulletins from sources (CME Group / NYMEX, Bloomberg Market Wire, NOAA NWS Storm Alert). Ingested factor vector: Supply Disruption S=0.10, Price Pressure \u0394P=+0.02, Geopolitical Risk G=0.15. Exponential decay constant \u03bb = ln(2)/5.0 = 0.13863 day\u207b\u00b9 dictates daily retention factor \u03b3 \u2248 0.87055. Initial shock retention schedule for this specific execution:\n  - Day 0: M\u2080 = 0.1000\n  - Day 1: M\u2081 = 0.0871\n  - Day 5: M\u2085 = 0.0500 (50.0% residual memory acting on Day-5 target horizon).\n\n2. Substituted Regional Metro Price Calibrations:\nThe base commodity forecast was calibrated across all 8 modeled metro locales for this run:\n  \u2022 National Wholesale: $2.356/gal (+$0.000/gal, +0.01%)\n  \u2022 Tulsa, OK Retail: $2.673/gal ($-0.002/gal, -0.08%)\n  \u2022 Newark, DE Retail: $3.266/gal ($-0.010/gal, -0.30%)\n  \u2022 Cincinnati, OH/KY: $2.916/gal (+$0.119/gal, +4.25%)\n  \u2022 Greenville, NC Retail: $3.642/gal (+$0.023/gal, +0.63%)\n  \u2022 Charlotte, NC Retail: $3.217/gal (+$0.006/gal, +0.19%)\n  \u2022 Port St. Lucie, FL Retail: $3.268/gal ($-0.018/gal, -0.54%)\n  \u2022 Chicago, IL/IN Retail: $3.703/gal ($-0.006/gal, -0.15%)\n  \u2022 Houston, TX Retail: $2.909/gal ($-0.012/gal, -0.39%)\n  \u2022 Los Angeles, CA Retail: $5.192/gal ($-0.022/gal, -0.42%)\n  \u2022 Denver, CO Retail: $2.972/gal (+$0.010/gal, +0.33%)\n  \u2022 New York, NY Retail: $3.600/gal ($-0.019/gal, -0.53%)\n  \u2022 Oakland, CA Retail: $5.202/gal ($-0.030/gal, -0.57%)\n  \u2022 SF Bay Area Region: $5.232/gal ($-0.030/gal, -0.57%)\n\nLargest upward shift for this run: Cincinnati, OH/KY at $2.916/gal (+0.119/gal). Largest downward shift for this run: Oakland, CA Retail at $5.202/gal (-0.030/gal). California locations (Oakland & SF Bay Area) incorporate statutory $0.953/gal CARB excise, Cap-and-Trade, and LCFS fee overhead on top of the base commodity calibration.",
+    "risks_scenarios": "FORECAST UNCERTAINTY & CATALYST SCENARIOS FOR THIS RUN:\n\nEvaluated tail-risk catalysts specific to execution [2026-12-14 10:19:44]:\n\u2022 Execution Context: Run type 'LIVE_PROSPECTIVE' triggered by 'Daily Forecast Batch Execution (2026-12-14 10:19:44)'. Overall price pressure vector sits at \u0394P=+0.02/gal.\n\u2022 Weather & Convective Risk: SPC convective outlook and NOAA zip-code alerts for Tulsa (74101), Newark (19711), Cincinnati (45202), Carolinas (27834/28202), and Oakland (94612) map zero active severe tornado trips for this forecast run.\n\u2022 Maritime & Geopolitical Exposure: Geopolitical risk score G=0.15. Counterfactual Strait of Hormuz blockade would inject +$0.109/gal (+2.88%) to current baseline.\n\u2022 Executive Social Media Gap Analysis: If weekend executive social media posts emerge while commodity exchanges are closed, Monday morning open price gap volatility is projected at 1.42x normal intraday range.\n\u2022 Climatological Plausibility Horizon: [SEASONALLY_PLAUSIBLE] Santa Ana Red Flag Wildfire & SCE/LADWP Grid PSPS Curtailment; [SEASONALLY_PLAUSIBLE] Carquinez Strait Atmospheric River Runoff & Tanker Berthing Halt; [SEASONALLY_PLAUSIBLE] Lower Mississippi & Ohio River Low-Water Barge Bottleneck; [SEASONALLY_PLAUSIBLE] Polar Vortex Arctic Blast & Gulf Coast Refining Freeze-Off Shock"
   }
 }
