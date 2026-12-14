@@ -301,6 +301,36 @@ class TestIntradayEventMonitor(unittest.TestCase):
         is_anomaly_next, _ = self.monitor.evaluate_headline_anomaly(h_next)
         self.assertFalse(is_anomaly_next)
 
+    def test_evaluate_headline_analytical_commentary_filtering_issue_854(self):
+        """Verifies Issue #854 non-breaking think-pieces and speculative subtitles are filtered while breaking events still trigger."""
+        h_854 = "Thinking Beyond the Strait of Hormuz: How Iran Could Widen the Theater of War"
+        is_anomaly, scores = self.monitor.evaluate_headline_anomaly(h_854)
+        self.assertFalse(is_anomaly, f"Analytical commentary should be filtered: {h_854}")
+        self.assertEqual(scores["overall_price_pressure"], 0.0)
+
+        h_attributed = "Thinking Beyond the Strait of Hormuz: How Iran Could Widen the Theater of War - Foreign Affairs"
+        is_anomaly_attr, _ = self.monitor.evaluate_headline_anomaly(h_attributed)
+        self.assertFalse(is_anomaly_attr)
+
+        h_looking = "Looking Beyond OPEC Cuts: Why Global Inventories Might Rebalance"
+        is_anomaly_look, _ = self.monitor.evaluate_headline_anomaly(h_looking)
+        self.assertFalse(is_anomaly_look)
+
+        h_subtitle = "Strait of Hormuz: How Iran Could Widen Regional Conflict"
+        is_anomaly_sub, _ = self.monitor.evaluate_headline_anomaly(h_subtitle)
+        self.assertFalse(is_anomaly_sub)
+
+        # Positive control: genuine breaking Strait of Hormuz disruption must still pass Stage 1
+        h_breaking = "Strait of Hormuz: Iran seizes oil tanker carrying crude"
+        with patch(
+            "src.intraday_event_monitor.extract_event_features_llm",
+            return_value={"overall_price_pressure": 0.65, "supply_disruption": 0.70},
+        ) as mock_llm:
+            is_anomaly_break, break_scores = self.monitor.evaluate_headline_anomaly(h_breaking)
+            mock_llm.assert_called_once()
+            self.assertTrue(is_anomaly_break)
+            self.assertGreaterEqual(abs(break_scores["overall_price_pressure"]), 0.40)
+
     def test_evaluate_headline_energy_tariff_inclusion(self):
         # Energy-specific tariff headlines must still trigger Stage 1 evaluation
         h1 = "Trump threatens 25% tariff on Canadian crude oil imports"

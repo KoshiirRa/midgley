@@ -87,11 +87,14 @@ RETROSPECTIVE_RECAP_PATTERNS = [
     r"\bquarterly\s+(recap|roundup|summary|review|report)\b",
 ]
 
-# Speculative / Rhetorical Explainer Questions to Filter Non-Breaking Commentary (Issues #741, #791)
+# Speculative / Rhetorical Explainer Questions & Analytical Commentary (Issues #741, #791, #854)
 SPECULATIVE_QUESTION_PATTERNS = [
     r"^\s*(could|would|can|will|should|might|may|what\s+if)\b.*\?\s*$",
     r"^\s*(why|how)\s+(are|is|do|does|did|have|has|were|was|could|would|might|will)\b.*\?\s*$",
     r"\bwhat(?:'s|’s|\s+is|\s+comes)\s+next\?\s*$",
+    # Non-breaking think-piece / strategic commentary framing without trailing '?' (Issue #854)
+    r"^\s*(thinking|looking)\s+beyond\b",
+    r":\s*(how|why)\s+\S+(?:\s+\S+){0,4}\s+(could|would|might|may)\b",
 ]
 
 # Supply-Continuity / Resilience Headlines (Not Active Disruptions) (Issue #697)
