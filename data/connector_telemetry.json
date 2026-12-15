@@ -1,7 +1,7 @@
 {
   "created_at": "2026-11-28 17:59:05",
-  "last_updated": "2026-12-14 10:20:30",
-  "total_events": 451,
+  "last_updated": "2026-12-15 04:41:03",
+  "total_events": 452,
   "events": [
     {
       "timestamp": "2026-11-28 17:59:05",
@@ -4512,6 +4512,16 @@
       "data_age_hours": 0.0,
       "is_stale": false,
       "details": "Failed to obtain OAuth2 bearer token"
+    },
+    {
+      "timestamp": "2026-12-15 04:41:03",
+      "connector_name": "Reachability_EXECUTIVE_SOCIAL",
+      "target": "Trump energy oil gasoline tariffs OPEC",
+      "status": "SUCCESS",
+      "latency_ms": 257.6,
+      "data_age_hours": 0.0,
+      "is_stale": false,
+      "details": "Resolved via rss_syndication (5 items)"
     }
   ]
 }
