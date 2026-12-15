@@ -1,6 +1,6 @@
 {
   "status": "success",
-  "timestamp": "2026-12-14T10:20:00.773909",
+  "timestamp": "2026-12-15T16:34:00.479695",
   "locale": {
     "code": "national",
     "region_id": "National",
@@ -8,7 +8,7 @@
     "padd_region": "US National"
   },
   "live_lookup": {
-    "current_price_per_gal": 3.447,
+    "current_price_per_gal": 3.42,
     "source": "AAA National Daily CSV (US Average)",
     "provenance": {
       "source": "AAA National Daily CSV (US Average)",
@@ -18,7 +18,7 @@
       "served_granularity": "NATIONAL",
       "is_fallback_granularity": false,
       "cache_status": "HIT_FRESH",
-      "timestamp": "2026-12-14T10:20:00Z"
+      "timestamp": "2026-12-15T16:33:59Z"
     },
     "cache_hit": false,
     "cache_age_seconds": 0.0,
@@ -27,29 +27,29 @@
   "forecast": {
     "model_version": "v1.6 Ipatieff",
     "forecast_horizon_days": 5,
-    "target_date": "2026-12-18",
-    "current_base_price": 3.447,
-    "predicted_price_per_gal": 3.446,
-    "expected_change_dollars": -0.001,
-    "expected_change_percent": -0.03,
-    "projected_direction": "DOWN",
-    "prediction_lower_95ci": 3.14,
-    "prediction_upper_95ci": 3.752,
+    "target_date": "2026-12-21",
+    "current_base_price": 3.42,
+    "predicted_price_per_gal": 3.42,
+    "expected_change_dollars": 0.0,
+    "expected_change_percent": 0.0,
+    "projected_direction": "FLAT",
+    "prediction_lower_95ci": 3.112,
+    "prediction_upper_95ci": 3.728,
     "calibration_method": "conformal",
-    "calibration_sample_size": 71,
-    "directional_hit_rate_historical": 0.4286,
-    "historical_mae_dollars": 0.1164,
-    "evaluation_sample_size": 35,
-    "day_1_price": 3.447,
-    "day_2_price": 3.447,
-    "day_3_price": 3.447,
-    "day_4_price": 3.446,
-    "day_5_price": 3.446,
+    "calibration_sample_size": 73,
+    "directional_hit_rate_historical": 0.4595,
+    "historical_mae_dollars": 0.1195,
+    "evaluation_sample_size": 37,
+    "day_1_price": 3.42,
+    "day_2_price": 3.42,
+    "day_3_price": 3.42,
+    "day_4_price": 3.419,
+    "day_5_price": 3.42,
     "feature_attributions": {
       "futures_commodity": {
         "name": "Futures & Commodity Benchmark",
         "category": "futures_commodity",
-        "delta_dollars": -0.0,
+        "delta_dollars": 0.0,
         "share_pct": 45.0,
         "direction": "FLAT",
         "description": "Stable energy commodity baseline"
@@ -57,7 +57,7 @@
       "refining_crack_margin": {
         "name": "Refining Yield & Crack Spread",
         "category": "refining_crack_margin",
-        "delta_dollars": -0.0,
+        "delta_dollars": 0.0,
         "share_pct": 25.0,
         "direction": "FLAT",
         "description": "Steady refinery utilization"
@@ -65,7 +65,7 @@
       "unstructured_sentiment": {
         "name": "Unstructured Intelligence & Sentiment",
         "category": "unstructured_sentiment",
-        "delta_dollars": -0.0,
+        "delta_dollars": 0.0,
         "share_pct": 15.0,
         "direction": "FLAT",
         "description": "Neutral news sentiment"
@@ -73,7 +73,7 @@
       "weather_environmental": {
         "name": "Weather & Environmental Signals",
         "category": "weather_environmental",
-        "delta_dollars": -0.0,
+        "delta_dollars": 0.0,
         "share_pct": 7.5,
         "direction": "FLAT",
         "description": "Neutral weather impact"
@@ -81,7 +81,7 @@
       "regional_logistics": {
         "name": "Regional Logistics & Hub Delivery",
         "category": "regional_logistics",
-        "delta_dollars": -0.0,
+        "delta_dollars": 0.0,
         "share_pct": 5.0,
         "direction": "FLAT",
         "description": "Unrestricted terminal dispatch"
@@ -89,61 +89,61 @@
       "tax_regulatory": {
         "name": "Tax & Regulatory Overhead",
         "category": "tax_regulatory",
-        "delta_dollars": -0.001,
+        "delta_dollars": 0.0,
         "share_pct": 2.5,
-        "direction": "DOWN",
-        "description": "Tax relief or off-peak RVP specification"
+        "direction": "FLAT",
+        "description": "Fixed statutory tax overhead"
       }
     },
     "driver_breakdown": {
-      "summary_text": "National forecast $-0.001/gal (-0.03%): Driven primarily by Tax & Regulatory Overhead ($-0.001/gal).",
+      "summary_text": "National forecast stable ($0.000/gal): Balanced supply/demand indicators.",
       "key_drivers": [
-        {
-          "category": "Tax & Regulatory Overhead",
-          "description": "Tax relief or off-peak RVP specification",
-          "impact_dollars": -0.001,
-          "impact_pct": -0.03,
-          "share_pct": 2.5,
-          "direction": "DOWN"
-        },
         {
           "category": "Futures & Commodity Benchmark",
           "description": "Stable energy commodity baseline",
-          "impact_dollars": -0.0,
-          "impact_pct": -0.0,
+          "impact_dollars": 0.0,
+          "impact_pct": 0.0,
           "share_pct": 45.0,
           "direction": "FLAT"
         },
         {
           "category": "Refining Yield & Crack Spread",
           "description": "Steady refinery utilization",
-          "impact_dollars": -0.0,
-          "impact_pct": -0.0,
+          "impact_dollars": 0.0,
+          "impact_pct": 0.0,
           "share_pct": 25.0,
           "direction": "FLAT"
         },
         {
           "category": "Unstructured Intelligence & Sentiment",
           "description": "Neutral news sentiment",
-          "impact_dollars": -0.0,
-          "impact_pct": -0.0,
+          "impact_dollars": 0.0,
+          "impact_pct": 0.0,
           "share_pct": 15.0,
           "direction": "FLAT"
         },
         {
           "category": "Weather & Environmental Signals",
           "description": "Neutral weather impact",
-          "impact_dollars": -0.0,
-          "impact_pct": -0.0,
+          "impact_dollars": 0.0,
+          "impact_pct": 0.0,
           "share_pct": 7.5,
           "direction": "FLAT"
         },
         {
           "category": "Regional Logistics & Hub Delivery",
           "description": "Unrestricted terminal dispatch",
-          "impact_dollars": -0.0,
-          "impact_pct": -0.0,
+          "impact_dollars": 0.0,
+          "impact_pct": 0.0,
           "share_pct": 5.0,
+          "direction": "FLAT"
+        },
+        {
+          "category": "Tax & Regulatory Overhead",
+          "description": "Fixed statutory tax overhead",
+          "impact_dollars": 0.0,
+          "impact_pct": 0.0,
+          "share_pct": 2.5,
           "direction": "FLAT"
         }
       ]
@@ -151,61 +151,61 @@
   },
   "key_drivers": [
     {
-      "category": "Tax & Regulatory Overhead",
-      "description": "Tax relief or off-peak RVP specification",
-      "impact_dollars": -0.001,
-      "impact_pct": -0.03,
-      "share_pct": 2.5,
-      "direction": "DOWN"
-    },
-    {
       "category": "Futures & Commodity Benchmark",
       "description": "Stable energy commodity baseline",
-      "impact_dollars": -0.0,
-      "impact_pct": -0.0,
+      "impact_dollars": 0.0,
+      "impact_pct": 0.0,
       "share_pct": 45.0,
       "direction": "FLAT"
     },
     {
       "category": "Refining Yield & Crack Spread",
       "description": "Steady refinery utilization",
-      "impact_dollars": -0.0,
-      "impact_pct": -0.0,
+      "impact_dollars": 0.0,
+      "impact_pct": 0.0,
       "share_pct": 25.0,
       "direction": "FLAT"
     },
     {
       "category": "Unstructured Intelligence & Sentiment",
       "description": "Neutral news sentiment",
-      "impact_dollars": -0.0,
-      "impact_pct": -0.0,
+      "impact_dollars": 0.0,
+      "impact_pct": 0.0,
       "share_pct": 15.0,
       "direction": "FLAT"
     },
     {
       "category": "Weather & Environmental Signals",
       "description": "Neutral weather impact",
-      "impact_dollars": -0.0,
-      "impact_pct": -0.0,
+      "impact_dollars": 0.0,
+      "impact_pct": 0.0,
       "share_pct": 7.5,
       "direction": "FLAT"
     },
     {
       "category": "Regional Logistics & Hub Delivery",
       "description": "Unrestricted terminal dispatch",
-      "impact_dollars": -0.0,
-      "impact_pct": -0.0,
+      "impact_dollars": 0.0,
+      "impact_pct": 0.0,
       "share_pct": 5.0,
+      "direction": "FLAT"
+    },
+    {
+      "category": "Tax & Regulatory Overhead",
+      "description": "Fixed statutory tax overhead",
+      "impact_dollars": 0.0,
+      "impact_pct": 0.0,
+      "share_pct": 2.5,
       "direction": "FLAT"
     }
   ],
   "driver_breakdown": {
-    "summary_text": "National forecast $-0.001/gal (-0.03%): Driven primarily by Tax & Regulatory Overhead ($-0.001/gal).",
+    "summary_text": "National forecast stable ($0.000/gal): Balanced supply/demand indicators.",
     "components": {
       "futures_commodity": {
         "name": "Futures & Commodity Benchmark",
         "category": "futures_commodity",
-        "delta_dollars": -0.0,
+        "delta_dollars": 0.0,
         "share_pct": 45.0,
         "direction": "FLAT",
         "description": "Stable energy commodity baseline"
@@ -213,7 +213,7 @@
       "refining_crack_margin": {
         "name": "Refining Yield & Crack Spread",
         "category": "refining_crack_margin",
-        "delta_dollars": -0.0,
+        "delta_dollars": 0.0,
         "share_pct": 25.0,
         "direction": "FLAT",
         "description": "Steady refinery utilization"
@@ -221,7 +221,7 @@
       "unstructured_sentiment": {
         "name": "Unstructured Intelligence & Sentiment",
         "category": "unstructured_sentiment",
-        "delta_dollars": -0.0,
+        "delta_dollars": 0.0,
         "share_pct": 15.0,
         "direction": "FLAT",
         "description": "Neutral news sentiment"
@@ -229,7 +229,7 @@
       "weather_environmental": {
         "name": "Weather & Environmental Signals",
         "category": "weather_environmental",
-        "delta_dollars": -0.0,
+        "delta_dollars": 0.0,
         "share_pct": 7.5,
         "direction": "FLAT",
         "description": "Neutral weather impact"
@@ -237,7 +237,7 @@
       "regional_logistics": {
         "name": "Regional Logistics & Hub Delivery",
         "category": "regional_logistics",
-        "delta_dollars": -0.0,
+        "delta_dollars": 0.0,
         "share_pct": 5.0,
         "direction": "FLAT",
         "description": "Unrestricted terminal dispatch"
@@ -245,10 +245,10 @@
       "tax_regulatory": {
         "name": "Tax & Regulatory Overhead",
         "category": "tax_regulatory",
-        "delta_dollars": -0.001,
+        "delta_dollars": 0.0,
         "share_pct": 2.5,
-        "direction": "DOWN",
-        "description": "Tax relief or off-peak RVP specification"
+        "direction": "FLAT",
+        "description": "Fixed statutory tax overhead"
       }
     }
   }

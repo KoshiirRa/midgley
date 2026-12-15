@@ -6,8 +6,8 @@
     <!-- Open Graph / Discord Social Embed Metadata -->
     <meta property="og:site_name" content="Midgley Gas Price Prediction AI">
     <meta property="og:type" content="website">
-    <meta property="og:title" content="Denver CO Retail Gas Forecast ($2.961 → $2.971 | +0.34%) - Midgley AI">
-    <meta property="og:description" content="5-day retail gas price forecast for Denver Front Range CO metro and PADD 4. Baseline $2.961/gal, projected target $2.971/gal. Suncor Commerce City 103 kbpd refinery and Colorado Front Range 7.8 psi summer RVP logistics.">
+    <meta property="og:title" content="Denver CO Retail Gas Forecast ($2.891 → $2.901 | +0.35%) - Midgley AI">
+    <meta property="og:description" content="5-day retail gas price forecast for Denver Front Range CO metro and PADD 4. Baseline $2.891/gal, projected target $2.901/gal. Suncor Commerce City 103 kbpd refinery and Colorado Front Range 7.8 psi summer RVP logistics.">
     <meta property="og:url" content="https://midgley.starfleetengineers.com/denver/index.html">
     <meta property="og:image" content="https://midgley.starfleetengineers.com/assets/embeds/denver.png">
     <meta property="og:image:width" content="1200">
@@ -16,8 +16,8 @@
 
     <!-- Twitter Card Metadata -->
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Denver CO Retail Gas Forecast ($2.961 → $2.971 | +0.34%) - Midgley AI">
-    <meta name="twitter:description" content="5-day retail gas price forecast for Denver Front Range CO metro and PADD 4. Baseline $2.961/gal, projected target $2.971/gal. Suncor Commerce City 103 kbpd refinery and Colorado Front Range 7.8 psi summer RVP logistics.">
+    <meta name="twitter:title" content="Denver CO Retail Gas Forecast ($2.891 → $2.901 | +0.35%) - Midgley AI">
+    <meta name="twitter:description" content="5-day retail gas price forecast for Denver Front Range CO metro and PADD 4. Baseline $2.891/gal, projected target $2.901/gal. Suncor Commerce City 103 kbpd refinery and Colorado Front Range 7.8 psi summer RVP logistics.">
     <meta name="twitter:image" content="https://midgley.starfleetengineers.com/assets/embeds/denver.png">
 
     <!-- Discord Theme Accent Color -->
@@ -189,22 +189,22 @@
         <div class="p-6 rounded-2xl bg-slate-900 border border-slate-800 grid grid-cols-1 md:grid-cols-4 gap-6">
             <div class="space-y-1">
                 <span class="text-xs text-slate-400">Current Live Pump Base</span>
-                <p class="text-3xl font-extrabold text-white">$2.961<span class="text-xs text-slate-400 font-normal">/gal</span></p>
+                <p class="text-3xl font-extrabold text-white">$2.891<span class="text-xs text-slate-400 font-normal">/gal</span></p>
                 <p class="text-xs text-slate-500">Live Pump Calibration Anchor</p>
             </div>
             <div class="space-y-1">
                 <span class="text-xs text-slate-400">5-Day Projected Forecast</span>
-                <p class="text-3xl font-extrabold text-emerald-400">$2.971<span class="text-xs text-slate-400 font-normal">/gal</span></p>
+                <p class="text-3xl font-extrabold text-emerald-400">$2.901<span class="text-xs text-slate-400 font-normal">/gal</span></p>
                 <p class="text-xs text-rose-300 font-semibold">+0.3% Projected Trend</p>
             </div>
             <div class="space-y-1">
                 <span class="text-xs text-slate-400">Out-of-Time Error (MAE)</span>
-                <p class="text-3xl font-extrabold text-emerald-400">$0.1027<span class="text-xs text-slate-400 font-normal">/gal</span></p>
-                <p class="text-xs text-slate-500">MAPE: 2.88% | RMSE: $0.1356</p>
+                <p class="text-3xl font-extrabold text-emerald-400">$0.1024<span class="text-xs text-slate-400 font-normal">/gal</span></p>
+                <p class="text-xs text-slate-500">MAPE: 2.89% | RMSE: $0.1347</p>
             </div>
             <div class="space-y-1">
                 <span class="text-xs text-slate-400">Directional Accuracy</span>
-                <p class="text-3xl font-extrabold text-emerald-400">48.49%</p>
+                <p class="text-3xl font-extrabold text-emerald-400">47.21%</p>
                 <p class="text-xs text-slate-500">Out-of-Time Test Hit Rate</p>
             </div>
         </div>
@@ -226,13 +226,13 @@
             window.addEventListener('DOMContentLoaded', () => {
                 const canvasEl = document.getElementById('denverChart');
                 if (!canvasEl || typeof Chart === 'undefined') return;
-                const chartLabels = ["2026-11-04", "2026-11-05", "2026-11-06", "2026-11-11", "2026-11-12", "2026-11-13", "2026-11-16", "2026-11-17", "2026-11-18", "2026-11-19", "2026-11-20", "2026-11-23", "2026-11-24", "2026-11-25", "2026-11-27", "2026-11-30", "2026-12-01", "2026-12-02", "2026-12-03", "2026-12-04", "2026-12-07", "2026-12-08", "2026-12-09", "2026-12-10", "2026-12-11", "2026-12-14", "2026-12-15", "2026-12-16", "2026-12-17", "2026-12-18"];
+                const chartLabels = ["2026-11-05", "2026-11-06", "2026-11-11", "2026-11-12", "2026-11-13", "2026-11-16", "2026-11-17", "2026-11-18", "2026-11-19", "2026-11-20", "2026-11-23", "2026-11-24", "2026-11-25", "2026-11-27", "2026-11-30", "2026-12-01", "2026-12-02", "2026-12-03", "2026-12-04", "2026-12-07", "2026-12-08", "2026-12-09", "2026-12-10", "2026-12-11", "2026-12-14", "2026-12-15", "2026-12-16", "2026-12-17", "2026-12-18", "2026-12-21"];
                 if (!chartLabels.length) return;
                 new Chart(canvasEl.getContext('2d'), {
                     type: 'line',
                     data: {
                         labels: chartLabels,
-                        datasets: [{"label": "Denver CO Retail Actual ($/gal)", "data": [4.016, 4.016, 4.016, 3.642, 3.642, 3.642, 3.642, 3.344, 3.344, 3.344, 3.344, 3.344, 3.117, 3.117, 3.117, 3.117, 2.968, 2.968, 2.968, 2.968, 2.968, 2.986, 2.986, 2.986, 2.986, 2.986, null, null, null, null], "borderColor": "#8b5cf6", "backgroundColor": "rgba(139, 92, 246, 0.1)", "borderWidth": 2.5, "fill": true, "spanGaps": true, "tension": 0.2}, {"label": "5-Day Model Forecast ($/gal)", "data": [4.361, 4.292, 4.231, 3.971, 3.9, 3.675, 3.655, 3.692, 3.563, 3.517, 3.44, 3.366, 3.487, 3.462, 3.277, 3.188, 3.156, 3.159, 3.14, 3.027, 3.02, 3.038, 3.025, 2.994, 3.055, 3.033, 3.051, 3.05, 3.022, 2.972], "borderColor": "#3b82f6", "borderDash": [5, 5], "borderWidth": 2, "fill": false, "spanGaps": true, "tension": 0.2}]
+                        datasets: [{"label": "Denver CO Retail Actual ($/gal)", "data": [4.016, 4.016, 3.642, 3.642, 3.642, 3.642, 3.344, 3.344, 3.344, 3.344, 3.344, 3.117, 3.117, 3.117, 3.117, 2.968, 2.968, 2.968, 2.968, 2.968, 2.986, 2.986, 2.986, 2.986, 2.986, 2.912, null, null, null, null], "borderColor": "#8b5cf6", "backgroundColor": "rgba(139, 92, 246, 0.1)", "borderWidth": 2.5, "fill": true, "spanGaps": true, "tension": 0.2}, {"label": "5-Day Model Forecast ($/gal)", "data": [4.292, 4.231, 3.971, 3.9, 3.675, 3.655, 3.692, 3.563, 3.517, 3.44, 3.366, 3.487, 3.462, 3.277, 3.188, 3.156, 3.159, 3.14, 3.027, 3.02, 3.038, 3.025, 2.994, 3.055, 3.033, 3.051, 3.05, 3.022, 2.972, 2.901], "borderColor": "#3b82f6", "borderDash": [5, 5], "borderWidth": 2, "fill": false, "spanGaps": true, "tension": 0.2}]
                     },
                     options: {
                         responsive: true,
@@ -281,7 +281,7 @@
                 </span>
             </div>
             <p class="text-xs text-slate-300 bg-slate-950 p-3.5 rounded-xl border border-slate-800/90 leading-relaxed">
-                <strong class="text-blue-400 font-semibold">Executive Model Attribution Summary:</strong> Denver CO forecast +$0.010/gal (+0.34%): Driven primarily by Refining Yield & Crack Spread (+$0.003/gal), Regional Logistics & Hub Delivery (+$0.003/gal).
+                <strong class="text-blue-400 font-semibold">Executive Model Attribution Summary:</strong> Denver CO forecast +$0.010/gal (+0.35%): Driven primarily by Refining Yield & Crack Spread (+$0.003/gal), Regional Logistics & Hub Delivery (+$0.003/gal).
             </p>
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5 pt-1">
                 

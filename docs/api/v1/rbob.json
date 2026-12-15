@@ -1,6 +1,6 @@
 {
   "status": "success",
-  "timestamp": "2026-12-14T10:20:03Z",
+  "timestamp": "2026-12-15T16:34:03Z",
   "locale": {
     "code": "national",
     "region_id": "National",
@@ -8,7 +8,7 @@
     "padd_region": "US National"
   },
   "live_lookup": {
-    "current_price_per_gal": 2.356,
+    "current_price_per_gal": 2.337,
     "source": "NYMEX RBOB Front-Month Futures",
     "provenance": {
       "source": "NYMEX RBOB Front-Month Futures",
@@ -19,31 +19,31 @@
       "served_granularity": "NATIONAL_WHOLESALE",
       "is_fallback_granularity": false,
       "data_source_provenance": "yfinance",
-      "timestamp": "2026-12-14T10:20:03Z"
+      "timestamp": "2026-12-15T16:34:03Z"
     },
     "carb_tax_regulatory_burden_per_gal": 0.0
   },
   "forecast": {
     "model_version": "v1.6 Ipatieff",
     "forecast_horizon_days": 5,
-    "target_date": "2026-12-18",
-    "current_base_price": 2.356,
-    "predicted_price_per_gal": 2.356,
+    "target_date": "2026-12-21",
+    "current_base_price": 2.337,
+    "predicted_price_per_gal": 2.337,
     "expected_change_dollars": 0.0,
     "expected_change_percent": 0.0,
     "projected_direction": "FLAT",
-    "prediction_lower_95ci": 2.05,
-    "prediction_upper_95ci": 2.662,
+    "prediction_lower_95ci": 2.029,
+    "prediction_upper_95ci": 2.645,
     "calibration_method": "conformal",
-    "calibration_sample_size": 71,
-    "directional_hit_rate_historical": 0.4286,
-    "historical_mae_dollars": 0.1164,
-    "evaluation_sample_size": 35,
-    "day_1_price": 2.355,
-    "day_2_price": 2.357,
-    "day_3_price": 2.357,
-    "day_4_price": 2.356,
-    "day_5_price": 2.356,
+    "calibration_sample_size": 73,
+    "directional_hit_rate_historical": 0.4595,
+    "historical_mae_dollars": 0.1195,
+    "evaluation_sample_size": 37,
+    "day_1_price": 2.336,
+    "day_2_price": 2.338,
+    "day_3_price": 2.337,
+    "day_4_price": 2.337,
+    "day_5_price": 2.337,
     "feature_attributions": {
       "futures_commodity": {
         "name": "Futures & Commodity Benchmark",

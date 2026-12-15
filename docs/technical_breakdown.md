@@ -1,14 +1,14 @@
 # Midgley LLM Energy Price Forecasting Engine — Technical Breakdown & Math Audit
 
-**Log Timestamp:** `2026-12-14 10:19:44`  
+**Log Timestamp:** `2026-12-15 16:33:43`  
 **Run Mode:** `LIVE_PROSPECTIVE`  
-**Primary Event Trigger:** Daily Forecast Batch Execution (2026-12-14 10:19:44)  
+**Primary Event Trigger:** Daily Forecast Batch Execution (2026-12-15 16:33:43)  
 
 ---
 
 ## 1. Execution Audit & Trigger Headline Context
 
-- **Headline Trigger:** Daily Forecast Batch Execution (2026-12-14 10:19:44)
+- **Headline Trigger:** Daily Forecast Batch Execution (2026-12-15 16:33:43)
 - **Active Ingested News Links:**
 - [NYMEX RBOB Futures & WTI Crude Spot Energy Commodity Benchmark Refresh](https://www.cmegroup.com/markets/energy/refined-products/rbob-gasoline.html) (CME Group / NYMEX)
 - [NOAA National Weather Service Multi-Basin Severe Weather & Freeze Warning Ingestion](https://www.weather.gov) (NOAA NWS Storm Alert)
@@ -51,20 +51,20 @@ Numeric Retention Schedule for This Run ($M_0 = 0.1000$):
 
 ## 4. Regional Metro Calibration Equations (Substituted Run Values)
 
-- **National Wholesale**: $P = \$2.356 + (+\$0.000) = \$2.356\text{/gal}$ (Delta: +\$0.000/gal, +0.01\%)
-- **Tulsa, OK Retail**: $P = \$2.657 + (-\$0.002) = \$2.673\text{/gal}$ (Delta: -\$0.002/gal, -0.08\%)
-- **Newark, DE Retail**: $P = \$3.310 + (-\$0.010) = \$3.266\text{/gal}$ (Delta: -\$0.010/gal, -0.30\%)
-- **Cincinnati, OH/KY**: $P = \$2.797 + (+\$0.119) = \$2.916\text{/gal}$ (Delta: +\$0.119/gal, +4.25\%)
+- **National Wholesale**: $P = \$2.337 + (+\$0.000) = \$2.337\text{/gal}$ (Delta: +\$0.000/gal, +0.01\%)
+- **Tulsa, OK Retail**: $P = \$2.622 + (-\$0.000) = \$2.645\text{/gal}$ (Delta: -\$0.000/gal, -0.01\%)
+- **Newark, DE Retail**: $P = \$3.295 + (-\$0.008) = \$3.265\text{/gal}$ (Delta: -\$0.008/gal, -0.23\%)
+- **Cincinnati, OH/KY**: $P = \$2.734 + (+\$0.107) = \$2.841\text{/gal}$ (Delta: +\$0.107/gal, +3.92\%)
 - **Greenville, NC Retail**: $P = \$3.705 + (+\$0.023) = \$3.642\text{/gal}$ (Delta: +\$0.023/gal, +0.63\%)
-- **Charlotte, NC Retail**: $P = \$3.219 + (+\$0.006) = \$3.217\text{/gal}$ (Delta: +\$0.006/gal, +0.19\%)
-- **Port St. Lucie, FL Retail**: $P = \$3.329 + (-\$0.018) = \$3.268\text{/gal}$ (Delta: -\$0.018/gal, -0.54\%)
-- **Chicago, IL/IN Retail**: $P = \$3.726 + (-\$0.006) = \$3.703\text{/gal}$ (Delta: -\$0.006/gal, -0.15\%)
-- **Houston, TX Retail**: $P = \$2.951 + (-\$0.012) = \$2.909\text{/gal}$ (Delta: -\$0.012/gal, -0.39\%)
-- **Los Angeles, CA Retail**: $P = \$5.274 + (-\$0.022) = \$5.192\text{/gal}$ (Delta: -\$0.022/gal, -0.42\%)
-- **Denver, CO Retail**: $P = \$2.962 + (+\$0.010) = \$2.972\text{/gal}$ (Delta: +\$0.010/gal, +0.33\%)
-- **New York, NY Retail**: $P = \$3.688 + (-\$0.019) = \$3.600\text{/gal}$ (Delta: -\$0.019/gal, -0.53\%)
-- **Oakland, CA Retail**: $P = \$5.277 + (-\$0.030) = \$5.202\text{/gal}$ (Delta: -\$0.030/gal, -0.57\%) *(includes CA statutory CARB excise, Cap-and-Trade & LCFS fee overhead of $0.953/gal)*
-- **SF Bay Area Region**: $P = \$5.307 + (-\$0.030) = \$5.232\text{/gal}$ (Delta: -\$0.030/gal, -0.57\%) *(includes CA statutory CARB excise, Cap-and-Trade & LCFS fee overhead of $0.953/gal)*
+- **Charlotte, NC Retail**: $P = \$3.193 + (-\$0.009) = \$3.171\text{/gal}$ (Delta: -\$0.009/gal, -0.28\%)
+- **Port St. Lucie, FL Retail**: $P = \$3.328 + (-\$0.011) = \$3.293\text{/gal}$ (Delta: -\$0.011/gal, -0.33\%)
+- **Chicago, IL/IN Retail**: $P = \$3.692 + (-\$0.007) = \$3.655\text{/gal}$ (Delta: -\$0.007/gal, -0.19\%)
+- **Houston, TX Retail**: $P = \$2.933 + (-\$0.009) = \$2.903\text{/gal}$ (Delta: -\$0.009/gal, -0.32\%)
+- **Los Angeles, CA Retail**: $P = \$5.256 + (-\$0.023) = \$5.175\text{/gal}$ (Delta: -\$0.023/gal, -0.44\%)
+- **Denver, CO Retail**: $P = \$2.892 + (+\$0.010) = \$2.901\text{/gal}$ (Delta: +\$0.010/gal, +0.33\%)
+- **New York, NY Retail**: $P = \$3.661 + (-\$0.015) = \$3.606\text{/gal}$ (Delta: -\$0.015/gal, -0.40\%)
+- **Oakland, CA Retail**: $P = \$5.259 + (-\$0.030) = \$5.182\text{/gal}$ (Delta: -\$0.030/gal, -0.57\%) *(includes CA statutory CARB excise, Cap-and-Trade & LCFS fee overhead of $0.953/gal)*
+- **SF Bay Area Region**: $P = \$5.280 + (-\$0.030) = \$5.203\text{/gal}$ (Delta: -\$0.030/gal, -0.57\%) *(includes CA statutory CARB excise, Cap-and-Trade & LCFS fee overhead of $0.953/gal)*
 - **ULSD Distillate Crack Engine (WIP)**: Illustrative $P_{\text{RBOB}} = \$2.450\text{/gal}$, $P_{\text{ULSD}} = \$2.850\text{/gal}$, $P_{\text{WTI}} = \$75.00\text{/bbl}$, Distillate Crack Spread = $\$1.064\text{/gal}$, 3-2-1 Crack Margin = $\$0.798\text{/gal}$ *(Experimental Work-In-Progress undergoing multi-week feedback loop empirical evaluation)*
 
 
@@ -73,41 +73,41 @@ Numeric Retention Schedule for This Run ($M_0 = 0.1000$):
 ## 5. NOAA SPC-Style Technical Discussion & Narrative Synopsis
 
 ### Executive Forecast Summary
-SUMMARY FOR RUN [2026-12-14 10:19:44]: Baseline daily batch market conditions prevail with minimal exogenous shocks. Ingested supply disruption S=0.10 and geopolitical risk G=0.15 yield a price pressure vector of ΔP=+0.02/gal. Primary trigger: 'Daily Forecast Batch Execution (2026-12-14 10:19:44)'. The standardized Ridge model calculates stable wholesale futures re-anchoring, with Day-5 residual event memory decaying from M₀=0.1000 down to M₅=0.0500.
+SUMMARY FOR RUN [2026-12-15 16:33:43]: Baseline daily batch market conditions prevail with minimal exogenous shocks. Ingested supply disruption S=0.10 and geopolitical risk G=0.15 yield a price pressure vector of ΔP=+0.02/gal. Primary trigger: 'Daily Forecast Batch Execution (2026-12-15 16:33:43)'. The standardized Ridge model calculates stable wholesale futures re-anchoring, with Day-5 residual event memory decaying from M₀=0.1000 down to M₅=0.0500.
 
 ### Technical Discussion & Market Dynamics
 TECHNICAL DISCUSSION & MARKET DYNAMICS FOR THIS RUN:
 
 1. Qualitative Shock Integration & Decay Dynamics:
-During execution 2026-12-14 10:19:44 (Mode: LIVE_PROSPECTIVE), primary event trigger 'Daily Forecast Batch Execution (2026-12-14 10:19:44)' was processed by the extraction engine. Inspiration stream ingested 3 headline bulletins from sources (CME Group / NYMEX, Bloomberg Market Wire, NOAA NWS Storm Alert). Ingested factor vector: Supply Disruption S=0.10, Price Pressure ΔP=+0.02, Geopolitical Risk G=0.15. Exponential decay constant λ = ln(2)/5.0 = 0.13863 day⁻¹ dictates daily retention factor γ ≈ 0.87055. Initial shock retention schedule for this specific execution:
+During execution 2026-12-15 16:33:43 (Mode: LIVE_PROSPECTIVE), primary event trigger 'Daily Forecast Batch Execution (2026-12-15 16:33:43)' was processed by the extraction engine. Inspiration stream ingested 3 headline bulletins from sources (CME Group / NYMEX, Bloomberg Market Wire, NOAA NWS Storm Alert). Ingested factor vector: Supply Disruption S=0.10, Price Pressure ΔP=+0.02, Geopolitical Risk G=0.15. Exponential decay constant λ = ln(2)/5.0 = 0.13863 day⁻¹ dictates daily retention factor γ ≈ 0.87055. Initial shock retention schedule for this specific execution:
   - Day 0: M₀ = 0.1000
   - Day 1: M₁ = 0.0871
   - Day 5: M₅ = 0.0500 (50.0% residual memory acting on Day-5 target horizon).
 
 2. Substituted Regional Metro Price Calibrations:
 The base commodity forecast was calibrated across all 8 modeled metro locales for this run:
-  • National Wholesale: $2.356/gal (+$0.000/gal, +0.01%)
-  • Tulsa, OK Retail: $2.673/gal ($-0.002/gal, -0.08%)
-  • Newark, DE Retail: $3.266/gal ($-0.010/gal, -0.30%)
-  • Cincinnati, OH/KY: $2.916/gal (+$0.119/gal, +4.25%)
+  • National Wholesale: $2.337/gal (+$0.000/gal, +0.01%)
+  • Tulsa, OK Retail: $2.645/gal ($-0.000/gal, -0.01%)
+  • Newark, DE Retail: $3.265/gal ($-0.008/gal, -0.23%)
+  • Cincinnati, OH/KY: $2.841/gal (+$0.107/gal, +3.92%)
   • Greenville, NC Retail: $3.642/gal (+$0.023/gal, +0.63%)
-  • Charlotte, NC Retail: $3.217/gal (+$0.006/gal, +0.19%)
-  • Port St. Lucie, FL Retail: $3.268/gal ($-0.018/gal, -0.54%)
-  • Chicago, IL/IN Retail: $3.703/gal ($-0.006/gal, -0.15%)
-  • Houston, TX Retail: $2.909/gal ($-0.012/gal, -0.39%)
-  • Los Angeles, CA Retail: $5.192/gal ($-0.022/gal, -0.42%)
-  • Denver, CO Retail: $2.972/gal (+$0.010/gal, +0.33%)
-  • New York, NY Retail: $3.600/gal ($-0.019/gal, -0.53%)
-  • Oakland, CA Retail: $5.202/gal ($-0.030/gal, -0.57%)
-  • SF Bay Area Region: $5.232/gal ($-0.030/gal, -0.57%)
+  • Charlotte, NC Retail: $3.171/gal ($-0.009/gal, -0.28%)
+  • Port St. Lucie, FL Retail: $3.293/gal ($-0.011/gal, -0.33%)
+  • Chicago, IL/IN Retail: $3.655/gal ($-0.007/gal, -0.19%)
+  • Houston, TX Retail: $2.903/gal ($-0.009/gal, -0.32%)
+  • Los Angeles, CA Retail: $5.175/gal ($-0.023/gal, -0.44%)
+  • Denver, CO Retail: $2.901/gal (+$0.010/gal, +0.33%)
+  • New York, NY Retail: $3.606/gal ($-0.015/gal, -0.40%)
+  • Oakland, CA Retail: $5.182/gal ($-0.030/gal, -0.57%)
+  • SF Bay Area Region: $5.203/gal ($-0.030/gal, -0.57%)
 
-Largest upward shift for this run: Cincinnati, OH/KY at $2.916/gal (+0.119/gal). Largest downward shift for this run: Oakland, CA Retail at $5.202/gal (-0.030/gal). California locations (Oakland & SF Bay Area) incorporate statutory $0.953/gal CARB excise, Cap-and-Trade, and LCFS fee overhead on top of the base commodity calibration.
+Largest upward shift for this run: Cincinnati, OH/KY at $2.841/gal (+0.107/gal). Largest downward shift for this run: SF Bay Area Region at $5.203/gal (-0.030/gal). California locations (Oakland & SF Bay Area) incorporate statutory $0.953/gal CARB excise, Cap-and-Trade, and LCFS fee overhead on top of the base commodity calibration.
 
 ### Forecast Uncertainty & Counterfactual Catalysts
 FORECAST UNCERTAINTY & CATALYST SCENARIOS FOR THIS RUN:
 
-Evaluated tail-risk catalysts specific to execution [2026-12-14 10:19:44]:
-• Execution Context: Run type 'LIVE_PROSPECTIVE' triggered by 'Daily Forecast Batch Execution (2026-12-14 10:19:44)'. Overall price pressure vector sits at ΔP=+0.02/gal.
+Evaluated tail-risk catalysts specific to execution [2026-12-15 16:33:43]:
+• Execution Context: Run type 'LIVE_PROSPECTIVE' triggered by 'Daily Forecast Batch Execution (2026-12-15 16:33:43)'. Overall price pressure vector sits at ΔP=+0.02/gal.
 • Weather & Convective Risk: SPC convective outlook and NOAA zip-code alerts for Tulsa (74101), Newark (19711), Cincinnati (45202), Carolinas (27834/28202), and Oakland (94612) map zero active severe tornado trips for this forecast run.
 • Maritime & Geopolitical Exposure: Geopolitical risk score G=0.15. Counterfactual Strait of Hormuz blockade would inject +$0.109/gal (+2.88%) to current baseline.
 • Executive Social Media Gap Analysis: If weekend executive social media posts emerge while commodity exchanges are closed, Monday morning open price gap volatility is projected at 1.42x normal intraday range.
@@ -156,4 +156,4 @@ $$\text{MAE}_H = \frac{1}{N_H} \sum_{i=1}^{N_H} |\hat{y}_{i, H} - y_{i, H}|, \qu
 
 
 ---
-*Report generated automatically by Midgley Dashboard Generator Engine at 2026-12-14 10:19:44.*
+*Report generated automatically by Midgley Dashboard Generator Engine at 2026-12-15 16:33:43.*
