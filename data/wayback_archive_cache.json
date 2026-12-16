@@ -3664,14 +3664,13 @@
     "error": "HTTP Error 429: TOO MANY REQUESTS"
   },
   "https://news.google.com/rss/articles/CBMid0FVX3lxTFBhdGhlckZ3RVZhZG4wNXBfNHNRRTdMUGVWcS1MUVJEb2pkODVnckRxVFR3QkZJWVRnVHFseW5jVDByLWRsUW9TWUU5akhxLWJ0YzBzMGpzZ2lGdmtZbkk3SnhZVlF3aXR2d3BhRlIzMFNhMEM3Z1Z3?oc=5": {
-    "timestamp": "2026-12-03T18:01:34.128877+00:00",
+    "timestamp": "2026-12-16T22:57:45.593648+00:00",
     "status": "FALLBACK_PENDING",
-    "http_status": 520,
     "url": "https://news.google.com/rss/articles/CBMid0FVX3lxTFBhdGhlckZ3RVZhZG4wNXBfNHNRRTdMUGVWcS1MUVJEb2pkODVnckRxVFR3QkZJWVRnVHFseW5jVDByLWRsUW9TWUU5akhxLWJ0YzBzMGpzZ2lGdmtZbkk3SnhZVlF3aXR2d3BhRlIzMFNhMEM3Z1Z3?oc=5",
     "canonical_url": "https://news.google.com/rss/articles/CBMid0FVX3lxTFBhdGhlckZ3RVZhZG4wNXBfNHNRRTdMUGVWcS1MUVJEb2pkODVnckRxVFR3QkZJWVRnVHFseW5jVDByLWRsUW9TWUU5akhxLWJ0YzBzMGpzZ2lGdmtZbkk3SnhZVlF3aXR2d3BhRlIzMFNhMEM3Z1Z3?oc=5",
-    "headline": "Today’s Gas Prices By State: Average Price Of A Gallon Down $0.65 Month Over Month - Forbes",
+    "headline": "Today’s Gas Prices By State: Average Price Of A Gallon Down $0.43 Month Over Month - Forbes",
     "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMid0FVX3lxTFBhdGhlckZ3RVZhZG4wNXBfNHNRRTdMUGVWcS1MUVJEb2pkODVnckRxVFR3QkZJWVRnVHFseW5jVDByLWRsUW9TWUU5akhxLWJ0YzBzMGpzZ2lGdmtZbkk3SnhZVlF3aXR2d3BhRlIzMFNhMEM3Z1Z3?oc=5",
-    "error": "HTTP Error 520: UNKNOWN"
+    "error": "The read operation timed out"
   },
   "https://news.google.com/rss/articles/CBMirwFBVV95cUxOcG1SSWY2dzdlYXF1bEhTTklUeWpQLU9ZNzJBUllCUmN0SzhFUnhBVG1HN1Naa0sxUVEyYk1XRkFXUS1XQTA3Vm9YVEMyWEdsdWV0a2JnbGwzazFRODBCTmZIS2I3WW52Q0RodkJUd1JES2ctUHp4TmNBMV9PSzlyZXRXbGVNNkxlT0NvZHlZVUIwT2FHRFhiby10c2hvTjFiUk9zRFVxWWxwR3RGbEhV?oc=5": {
     "timestamp": "2026-09-18T10:48:41.416780",
@@ -30176,5 +30175,33 @@
     "headline": "Iran launch operations to break US naval blockade in Strait of Hormuz",
     "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMiakFVX3lxTE15cHowb1RHMS1hMktuWmNHRW05QmpuSHduS0VpeHU3SC1aOEFMS1l3dkNTeEt3S0psdldITTFWdmFKM2p0b3B4eUx3dWw2eTk1M3BjdHFSYnNJVHp0UmU3NEtBNUZDdUxOQWc?oc=5",
     "error": "<urlopen error timed out>"
+  },
+  "https://news.google.com/rss/articles/CBMi5gFBVV95cUxNekJESFh1Z3RQZTZ0bHF2elFUajlmZVdkcGlSc2ZYS3hYZlVhMlB3UDBRcWR3S1hZZVAxb1Ztd0hfb2RxM19icXNkRUxBLXIyRFo3LTZBTjU4d20zaTV3b3RZTGctVEdlR1dMYlN0YTgyTWhibzNISzBuVlhwVklsSDl5dXFrck1mSU8wVzlLLTBCRlZxTWllN2k5ckx5UjYtSU04dmZKMjVMUzhDTDBGSGhPZ0lOOC1BbzcxNVRBMWljazMtb0hTcWJKWktiZEk2ajY5Z05CR1VNbWJMQUpaM2R6a1JkZw?oc=5": {
+    "timestamp": "2026-12-16T22:57:31.056681+00:00",
+    "status": "FALLBACK_PENDING",
+    "url": "https://news.google.com/rss/articles/CBMi5gFBVV95cUxNekJESFh1Z3RQZTZ0bHF2elFUajlmZVdkcGlSc2ZYS3hYZlVhMlB3UDBRcWR3S1hZZVAxb1Ztd0hfb2RxM19icXNkRUxBLXIyRFo3LTZBTjU4d20zaTV3b3RZTGctVEdlR1dMYlN0YTgyTWhibzNISzBuVlhwVklsSDl5dXFrck1mSU8wVzlLLTBCRlZxTWllN2k5ckx5UjYtSU04dmZKMjVMUzhDTDBGSGhPZ0lOOC1BbzcxNVRBMWljazMtb0hTcWJKWktiZEk2ajY5Z05CR1VNbWJMQUpaM2R6a1JkZw?oc=5",
+    "canonical_url": "https://news.google.com/rss/articles/CBMi5gFBVV95cUxNekJESFh1Z3RQZTZ0bHF2elFUajlmZVdkcGlSc2ZYS3hYZlVhMlB3UDBRcWR3S1hZZVAxb1Ztd0hfb2RxM19icXNkRUxBLXIyRFo3LTZBTjU4d20zaTV3b3RZTGctVEdlR1dMYlN0YTgyTWhibzNISzBuVlhwVklsSDl5dXFrck1mSU8wVzlLLTBCRlZxTWllN2k5ckx5UjYtSU04dmZKMjVMUzhDTDBGSGhPZ0lOOC1BbzcxNVRBMWljazMtb0hTcWJKWktiZEk2ajY5Z05CR1VNbWJMQUpaM2R6a1JkZw?oc=5",
+    "headline": "Average regular unleaded gas prices fall below $3 in Iowa and Missouri - KTVO",
+    "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMi5gFBVV95cUxNekJESFh1Z3RQZTZ0bHF2elFUajlmZVdkcGlSc2ZYS3hYZlVhMlB3UDBRcWR3S1hZZVAxb1Ztd0hfb2RxM19icXNkRUxBLXIyRFo3LTZBTjU4d20zaTV3b3RZTGctVEdlR1dMYlN0YTgyTWhibzNISzBuVlhwVklsSDl5dXFrck1mSU8wVzlLLTBCRlZxTWllN2k5ckx5UjYtSU04dmZKMjVMUzhDTDBGSGhPZ0lOOC1BbzcxNVRBMWljazMtb0hTcWJKWktiZEk2ajY5Z05CR1VNbWJMQUpaM2R6a1JkZw?oc=5",
+    "error": "The read operation timed out"
+  },
+  "https://news.google.com/rss/articles/CBMivgFBVV95cUxPU0RnSE9qREhJMDR2MnJ5ZzhaN182NWRMeERkYUFhM3VhRlZaaERady1BWk9DcC1WOE5CUzhZV3FqTVI0WTE2RG5ncEFXdTBKbkdlREhBekdQSGJfdk5QRU1BU3RlcmNFRHNCWDl3VzhVQTRlSTliTnlxSExXbmotcGEzd2NFdGwySjFkaF9wekgyNGR5NjJMcEotY0NRUi1Majh1T3lJUHJremdDYjVMa0lScUU0WXFJeVgya25n0gHSAUFVX3lxTFA1dTREUzg4VkVHdTRaRmFwcW1nSDRkbWZWQjA2M0VZanB3WlpDbV9palExWS1BLXVEZVdqY0UtY2lXdkNZMmhYYWdPMU5ORWhUSnlCYmJiZVpfTUNPYWNia0lhNGx6U1Baa1Y0VmROUk94dHJRcGN1dUFZNGFEdnl5WWJ5Rjg3MjJhQ3RUQkNGUjdQb1k1T0ttQ2pXRXBIOWpGNXV1eDBIN1lBdDJ0RUhBT2N3NXVtbjRDbkNYX1hPMVZiNHVNVlRsSFpXc1N4X05GUQ?oc=5": {
+    "timestamp": "2026-12-16T22:57:38.488400+00:00",
+    "status": "FALLBACK_PENDING",
+    "url": "https://news.google.com/rss/articles/CBMivgFBVV95cUxPU0RnSE9qREhJMDR2MnJ5ZzhaN182NWRMeERkYUFhM3VhRlZaaERady1BWk9DcC1WOE5CUzhZV3FqTVI0WTE2RG5ncEFXdTBKbkdlREhBekdQSGJfdk5QRU1BU3RlcmNFRHNCWDl3VzhVQTRlSTliTnlxSExXbmotcGEzd2NFdGwySjFkaF9wekgyNGR5NjJMcEotY0NRUi1Majh1T3lJUHJremdDYjVMa0lScUU0WXFJeVgya25n0gHSAUFVX3lxTFA1dTREUzg4VkVHdTRaRmFwcW1nSDRkbWZWQjA2M0VZanB3WlpDbV9palExWS1BLXVEZVdqY0UtY2lXdkNZMmhYYWdPMU5ORWhUSnlCYmJiZVpfTUNPYWNia0lhNGx6U1Baa1Y0VmROUk94dHJRcGN1dUFZNGFEdnl5WWJ5Rjg3MjJhQ3RUQkNGUjdQb1k1T0ttQ2pXRXBIOWpGNXV1eDBIN1lBdDJ0RUhBT2N3NXVtbjRDbkNYX1hPMVZiNHVNVlRsSFpXc1N4X05GUQ?oc=5",
+    "canonical_url": "https://news.google.com/rss/articles/CBMivgFBVV95cUxPU0RnSE9qREhJMDR2MnJ5ZzhaN182NWRMeERkYUFhM3VhRlZaaERady1BWk9DcC1WOE5CUzhZV3FqTVI0WTE2RG5ncEFXdTBKbkdlREhBekdQSGJfdk5QRU1BU3RlcmNFRHNCWDl3VzhVQTRlSTliTnlxSExXbmotcGEzd2NFdGwySjFkaF9wekgyNGR5NjJMcEotY0NRUi1Majh1T3lJUHJremdDYjVMa0lScUU0WXFJeVgya25n0gHSAUFVX3lxTFA1dTREUzg4VkVHdTRaRmFwcW1nSDRkbWZWQjA2M0VZanB3WlpDbV9palExWS1BLXVEZVdqY0UtY2lXdkNZMmhYYWdPMU5ORWhUSnlCYmJiZVpfTUNPYWNia0lhNGx6U1Baa1Y0VmROUk94dHJRcGN1dUFZNGFEdnl5WWJ5Rjg3MjJhQ3RUQkNGUjdQb1k1T0ttQ2pXRXBIOWpGNXV1eDBIN1lBdDJ0RUhBT2N3NXVtbjRDbkNYX1hPMVZiNHVNVlRsSFpXc1N4X05GUQ?oc=5",
+    "headline": "Gas prices for 12/16/26: What are the least expensive and most expensive states for gas? - AL.com",
+    "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMivgFBVV95cUxPU0RnSE9qREhJMDR2MnJ5ZzhaN182NWRMeERkYUFhM3VhRlZaaERady1BWk9DcC1WOE5CUzhZV3FqTVI0WTE2RG5ncEFXdTBKbkdlREhBekdQSGJfdk5QRU1BU3RlcmNFRHNCWDl3VzhVQTRlSTliTnlxSExXbmotcGEzd2NFdGwySjFkaF9wekgyNGR5NjJMcEotY0NRUi1Majh1T3lJUHJremdDYjVMa0lScUU0WXFJeVgya25n0gHSAUFVX3lxTFA1dTREUzg4VkVHdTRaRmFwcW1nSDRkbWZWQjA2M0VZanB3WlpDbV9palExWS1BLXVEZVdqY0UtY2lXdkNZMmhYYWdPMU5ORWhUSnlCYmJiZVpfTUNPYWNia0lhNGx6U1Baa1Y0VmROUk94dHJRcGN1dUFZNGFEdnl5WWJ5Rjg3MjJhQ3RUQkNGUjdQb1k1T0ttQ2pXRXBIOWpGNXV1eDBIN1lBdDJ0RUhBT2N3NXVtbjRDbkNYX1hPMVZiNHVNVlRsSFpXc1N4X05GUQ?oc=5",
+    "error": "The read operation timed out"
+  },
+  "https://news.google.com/rss/articles/CBMigwFBVV95cUxNRlMzam8zdzFKM2ZNSTF5QUliSF9YZURIcUNnaTFWSEszT01lT1VOWTJ5SG4yaHNIMTcxeGVJSXlYVnNHRXZpUC1GS1haLThUNkxUb3hNekU4SE5JNHgwVmF1bHJvN1N3elp5QUxiUlp6aUJrUUdOejhuSEUxd21TaVdrbw?oc=5": {
+    "timestamp": "2026-12-16T22:57:50.576752+00:00",
+    "status": "FALLBACK_PENDING",
+    "http_status": 429,
+    "url": "https://news.google.com/rss/articles/CBMigwFBVV95cUxNRlMzam8zdzFKM2ZNSTF5QUliSF9YZURIcUNnaTFWSEszT01lT1VOWTJ5SG4yaHNIMTcxeGVJSXlYVnNHRXZpUC1GS1haLThUNkxUb3hNekU4SE5JNHgwVmF1bHJvN1N3elp5QUxiUlp6aUJrUUdOejhuSEUxd21TaVdrbw?oc=5",
+    "canonical_url": "https://news.google.com/rss/articles/CBMigwFBVV95cUxNRlMzam8zdzFKM2ZNSTF5QUliSF9YZURIcUNnaTFWSEszT01lT1VOWTJ5SG4yaHNIMTcxeGVJSXlYVnNHRXZpUC1GS1haLThUNkxUb3hNekU4SE5JNHgwVmF1bHJvN1N3elp5QUxiUlp6aUJrUUdOejhuSEUxd21TaVdrbw?oc=5",
+    "headline": "Minnesota drivers enjoy lower gas prices heading into Christmas - AOL.com",
+    "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMigwFBVV95cUxNRlMzam8zdzFKM2ZNSTF5QUliSF9YZURIcUNnaTFWSEszT01lT1VOWTJ5SG4yaHNIMTcxeGVJSXlYVnNHRXZpUC1GS1haLThUNkxUb3hNekU4SE5JNHgwVmF1bHJvN1N3elp5QUxiUlp6aUJrUUdOejhuSEUxd21TaVdrbw?oc=5",
+    "error": "HTTP Error 429: TOO MANY REQUESTS"
   }
 }
