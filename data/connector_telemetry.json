@@ -1,7 +1,7 @@
 {
   "created_at": "2026-11-28 17:59:05",
-  "last_updated": "2026-12-16 10:14:55",
-  "total_events": 488,
+  "last_updated": "2026-12-16 15:16:48",
+  "total_events": 494,
   "events": [
     {
       "timestamp": "2026-11-28 17:59:05",
@@ -4882,6 +4882,66 @@
       "data_age_hours": 0.0,
       "is_stale": false,
       "details": "Challenge aa59f5ba-75c5-4ca4-846a-40624b13876f already predicted (HTTP 400)"
+    },
+    {
+      "timestamp": "2026-12-16 15:10:53",
+      "connector_name": "Reachability_EXECUTIVE_SOCIAL",
+      "target": "Trump energy oil gasoline tariffs OPEC",
+      "status": "SUCCESS",
+      "latency_ms": 350.61,
+      "data_age_hours": 0.0,
+      "is_stale": false,
+      "details": "Resolved via rss_syndication (5 items)"
+    },
+    {
+      "timestamp": "2026-12-16 15:16:05",
+      "connector_name": "Cloudflare_Browser_Run",
+      "target": "https://gasprices.aaa.com/?state=GU",
+      "status": "SUCCESS",
+      "latency_ms": 0.0,
+      "data_age_hours": 0.0,
+      "is_stale": false,
+      "details": ""
+    },
+    {
+      "timestamp": "2026-12-16 15:16:09",
+      "connector_name": "Cloudflare_Browser_Run",
+      "target": "https://gasprices.aaa.com/?state=PR",
+      "status": "SUCCESS",
+      "latency_ms": 0.0,
+      "data_age_hours": 0.0,
+      "is_stale": false,
+      "details": ""
+    },
+    {
+      "timestamp": "2026-12-16 15:16:22",
+      "connector_name": "HindsightHosted",
+      "target": "Midgley",
+      "status": "SUCCESS",
+      "latency_ms": 2173.68,
+      "data_age_hours": 0.0,
+      "is_stale": false,
+      "details": "Stats: 610 docs, 525 obs, 0 refs"
+    },
+    {
+      "timestamp": "2026-12-16 15:16:40",
+      "connector_name": "HeadlineArena",
+      "target": "RB",
+      "status": "SKIPPED_NO_ACTIVE_CHALLENGE",
+      "latency_ms": 7969.56,
+      "data_age_hours": 0.0,
+      "is_stale": false,
+      "details": "No active challenge found for RB on Headline Arena."
+    },
+    {
+      "timestamp": "2026-12-16 15:16:48",
+      "connector_name": "HeadlineArena",
+      "target": "CL",
+      "status": "SKIPPED_NO_ACTIVE_CHALLENGE",
+      "latency_ms": 7848.93,
+      "data_age_hours": 0.0,
+      "is_stale": false,
+      "details": "No active challenge found for CL on Headline Arena."
     }
   ]
 }

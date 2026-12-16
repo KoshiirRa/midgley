@@ -1,6 +1,6 @@
 {
   "status": "success",
-  "timestamp": "2026-12-16T10:14:42.803577",
+  "timestamp": "2026-12-16T15:16:24.647317",
   "locale": {
     "code": "national",
     "region_id": "National",
@@ -18,7 +18,7 @@
       "served_granularity": "NATIONAL",
       "is_fallback_granularity": false,
       "cache_status": "HIT_FRESH",
-      "timestamp": "2026-12-16T10:14:42Z"
+      "timestamp": "2026-12-16T15:16:23Z"
     },
     "cache_hit": false,
     "cache_age_seconds": 0.0,
