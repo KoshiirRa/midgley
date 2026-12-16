@@ -111,7 +111,7 @@ Evaluated tail-risk catalysts specific to execution [2026-12-15 16:33:43]:
 • Weather & Convective Risk: SPC convective outlook and NOAA zip-code alerts for Tulsa (74101), Newark (19711), Cincinnati (45202), Carolinas (27834/28202), and Oakland (94612) map zero active severe tornado trips for this forecast run.
 • Maritime & Geopolitical Exposure: Geopolitical risk score G=0.15. Counterfactual Strait of Hormuz blockade would inject +$0.109/gal (+2.88%) to current baseline.
 • Executive Social Media Gap Analysis: If weekend executive social media posts emerge while commodity exchanges are closed, Monday morning open price gap volatility is projected at 1.42x normal intraday range.
-• Climatological Plausibility Horizon: [SEASONALLY_PLAUSIBLE] Santa Ana Red Flag Wildfire & SCE/LADWP Grid PSPS Curtailment; [SEASONALLY_PLAUSIBLE] Carquinez Strait Atmospheric River Runoff & Tanker Berthing Halt; [SEASONALLY_PLAUSIBLE] Lower Mississippi & Ohio River Low-Water Barge Bottleneck; [SEASONALLY_PLAUSIBLE] Polar Vortex Arctic Blast & Gulf Coast Refining Freeze-Off Shock
+• Climatological Plausibility Horizon: [SEASONALLY_PLAUSIBLE] Carquinez Strait Atmospheric River Runoff & Tanker Berthing Halt; [SEASONALLY_PLAUSIBLE] Polar Vortex Arctic Blast & Gulf Coast Refining Freeze-Off Shock; [EVERGREEN] Cushing Keystone Pipeline Rupture & Terminal Lock; [EVERGREEN] Strait of Hormuz Tanker Blockade (21M bpd)
 
 ---
 

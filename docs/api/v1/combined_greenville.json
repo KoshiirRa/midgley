@@ -1,6 +1,6 @@
 {
   "status": "success",
-  "timestamp": "2026-12-15T16:34:02.135867",
+  "timestamp": "2026-12-16T02:03:12.692632",
   "locale": {
     "code": "greenville",
     "region_id": "Greenville_NC",
@@ -18,7 +18,7 @@
       "served_granularity": "STATE",
       "is_fallback_granularity": true,
       "cache_status": "HIT_FRESH",
-      "timestamp": "2026-12-15T16:33:47Z"
+      "timestamp": "2026-12-16T02:02:48Z"
     },
     "cache_hit": false,
     "cache_age_seconds": 0.0,
@@ -27,7 +27,7 @@
   "forecast": {
     "model_version": "v1.6 Ipatieff",
     "forecast_horizon_days": 5,
-    "target_date": "2026-12-20",
+    "target_date": "2026-12-21",
     "current_base_price": 3.17,
     "predicted_price_per_gal": 3.17,
     "expected_change_dollars": 0.0,

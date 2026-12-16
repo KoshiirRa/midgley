@@ -11438,5 +11438,28 @@
     "matched_entity": "Strait Of Hormuz",
     "similarity": 0.33,
     "duplicate_review_notified": false
+  },
+  {
+    "timestamp": "2026-12-16T02:02:44.222274",
+    "headline": "Iran says Strait of Hormuz could reopen if US abides by Pakistan-brokered deal",
+    "source": "Geopolitical_Strait_of_Hormuz",
+    "url": "https://news.google.com/rss/articles/CBMiuAFBVV95cUxNZ0RaMVMweFdYNnJBYnhLN0hsOUV2QjZ0Z2NMTDVvZFg4RU9Hd2dzVHZrYnlFNDdmc0xaSWYzXzN5UXd5amhIQnR4Z2RPaUVuNU1wc0tOMlBKVTNSV0Z3VEc3Zm9CM05icG9hOWl1SWFXcWJadFdTaVBKdzBBQ3ZpQ0drTXlRVVBudFJ3c2taMG8tUXBQVDdGTmtZNEx2UHM3U2dtc0JuTXRDUFBIaWFHdmJTM3ZhYkhO0gG-AUFVX3lxTE5ENDliTW1tc29RZXN5S29QdERzY1o0S0V6aEFDcmhtc2MtalFaVWl2cUlNaEVlY0xVZWVWWUZqak5oNjZITGdCR2Jfd2oyZEEwc05MYTJRQWxRb3ZPXzg4LThkelB6ZUNfZ2RoSVdNZzdBSmlLM2ZuSGVWTWdTWnZ2cTcxX0ZmOEhPUDJ5dU5xUXFjM2ZaZ2Q1SXdvNDlNNUxONlFMWHU4RXBLMGwtMHVUbXplR1hRU040bl8taHc?oc=5",
+    "raw_url": "https://news.google.com/rss/articles/CBMiuAFBVV95cUxNZ0RaMVMweFdYNnJBYnhLN0hsOUV2QjZ0Z2NMTDVvZFg4RU9Hd2dzVHZrYnlFNDdmc0xaSWYzXzN5UXd5amhIQnR4Z2RPaUVuNU1wc0tOMlBKVTNSV0Z3VEc3Zm9CM05icG9hOWl1SWFXcWJadFdTaVBKdzBBQ3ZpQ0drTXlRVVBudFJ3c2taMG8tUXBQVDdGTmtZNEx2UHM3U2dtc0JuTXRDUFBIaWFHdmJTM3ZhYkhO0gG-AUFVX3lxTE5ENDliTW1tc29RZXN5S29QdERzY1o0S0V6aEFDcmhtc2MtalFaVWl2cUlNaEVlY0xVZWVWWUZqak5oNjZITGdCR2Jfd2oyZEEwc05MYTJRQWxRb3ZPXzg4LThkelB6ZUNfZ2RoSVdNZzdBSmlLM2ZuSGVWTWdTWnZ2cTcxX0ZmOEhPUDJ5dU5xUXFjM2ZaZ2Q1SXdvNDlNNUxONlFMWHU4RXBLMGwtMHVUbXplR1hRU040bl8taHc?oc=5",
+    "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMiuAFBVV95cUxNZ0RaMVMweFdYNnJBYnhLN0hsOUV2QjZ0Z2NMTDVvZFg4RU9Hd2dzVHZrYnlFNDdmc0xaSWYzXzN5UXd5amhIQnR4Z2RPaUVuNU1wc0tOMlBKVTNSV0Z3VEc3Zm9CM05icG9hOWl1SWFXcWJadFdTaVBKdzBBQ3ZpQ0drTXlRVVBudFJ3c2taMG8tUXBQVDdGTmtZNEx2UHM3U2dtc0JuTXRDUFBIaWFHdmJTM3ZhYkhO0gG-AUFVX3lxTE5ENDliTW1tc29RZXN5S29QdERzY1o0S0V6aEFDcmhtc2MtalFaVWl2cUlNaEVlY0xVZWVWWUZqak5oNjZITGdCR2Jfd2oyZEEwc05MYTJRQWxRb3ZPXzg4LThkelB6ZUNfZ2RoSVdNZzdBSmlLM2ZuSGVWTWdTWnZ2cTcxX0ZmOEhPUDJ5dU5xUXFjM2ZaZ2Q1SXdvNDlNNUxONlFMWHU4RXBLMGwtMHVUbXplR1hRU040bl8taHc?oc=5",
+    "is_anomaly": true,
+    "target_locales": [
+      "National"
+    ],
+    "discovered_sources": [],
+    "scores": {
+      "geopolitical_risk": -0.45,
+      "supply_disruption": 0.0,
+      "upstream_offshore_shutin": 0.0,
+      "downstream_refinery_damage": 0.0,
+      "demand_sentiment": 0.0,
+      "opec_action": 0.0,
+      "overall_price_pressure": -0.4
+    },
+    "discord_notified": true
   }
 ]

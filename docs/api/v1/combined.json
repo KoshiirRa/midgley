@@ -1,10 +1,10 @@
 {
   "status": "success",
-  "timestamp": "2026-12-15T16:34:04.071965",
+  "timestamp": "2026-12-16T02:03:14.005757",
   "locales": {
     "national": {
       "status": "success",
-      "timestamp": "2026-12-15T16:34:00.479695",
+      "timestamp": "2026-12-16T02:03:11.441448",
       "locale": {
         "code": "national",
         "region_id": "National",
@@ -22,7 +22,7 @@
           "served_granularity": "NATIONAL",
           "is_fallback_granularity": false,
           "cache_status": "HIT_FRESH",
-          "timestamp": "2026-12-15T16:33:59Z"
+          "timestamp": "2026-12-16T02:03:10Z"
         },
         "cache_hit": false,
         "cache_age_seconds": 0.0,
@@ -259,7 +259,7 @@
     },
     "tulsa": {
       "status": "success",
-      "timestamp": "2026-12-15T16:34:00.852099",
+      "timestamp": "2026-12-16T02:03:11.722351",
       "locale": {
         "code": "tulsa",
         "region_id": "Tulsa_OK",
@@ -277,7 +277,7 @@
           "served_granularity": "METRO",
           "is_fallback_granularity": false,
           "cache_status": "HIT_FRESH",
-          "timestamp": "2026-12-15T16:33:46Z"
+          "timestamp": "2026-12-16T02:02:47Z"
         },
         "cache_hit": false,
         "cache_age_seconds": 0.0,
@@ -300,7 +300,7 @@
         "historical_mae_dollars": 0.2654,
         "evaluation_sample_size": 37,
         "day_1_price": 2.626,
-        "day_2_price": 2.621,
+        "day_2_price": 2.63,
         "day_3_price": 2.643,
         "day_4_price": 2.644,
         "day_5_price": 2.644,
@@ -514,7 +514,7 @@
     },
     "oakland": {
       "status": "success",
-      "timestamp": "2026-12-15T16:34:01.228617",
+      "timestamp": "2026-12-16T02:03:12.005145",
       "locale": {
         "code": "oakland",
         "region_id": "Oakland_CA",
@@ -532,7 +532,7 @@
           "served_granularity": "METRO",
           "is_fallback_granularity": false,
           "cache_status": "HIT_FRESH",
-          "timestamp": "2026-12-15T16:33:47Z"
+          "timestamp": "2026-12-16T02:02:50Z"
         },
         "cache_hit": false,
         "cache_age_seconds": 0.0,
@@ -555,7 +555,7 @@
         "historical_mae_dollars": 0.1815,
         "evaluation_sample_size": 37,
         "day_1_price": 5.243,
-        "day_2_price": 5.256,
+        "day_2_price": 5.227,
         "day_3_price": 5.236,
         "day_4_price": 5.211,
         "day_5_price": 5.181,
@@ -769,7 +769,7 @@
     },
     "newark": {
       "status": "success",
-      "timestamp": "2026-12-15T16:34:01.614565",
+      "timestamp": "2026-12-16T02:03:12.291156",
       "locale": {
         "code": "newark",
         "region_id": "Newark_DE",
@@ -787,7 +787,7 @@
           "served_granularity": "METRO",
           "is_fallback_granularity": false,
           "cache_status": "HIT_FRESH",
-          "timestamp": "2026-12-15T16:33:46Z"
+          "timestamp": "2026-12-16T02:02:47Z"
         },
         "cache_hit": false,
         "cache_age_seconds": 0.0,
@@ -810,7 +810,7 @@
         "historical_mae_dollars": 0.239,
         "evaluation_sample_size": 37,
         "day_1_price": 3.288,
-        "day_2_price": 3.294,
+        "day_2_price": 3.282,
         "day_3_price": 3.281,
         "day_4_price": 3.272,
         "day_5_price": 3.264,
@@ -1024,7 +1024,7 @@
     },
     "cincinnati": {
       "status": "success",
-      "timestamp": "2026-12-15T16:34:02.005201",
+      "timestamp": "2026-12-16T02:03:12.578598",
       "locale": {
         "code": "cincinnati",
         "region_id": "Cincinnati_OH",
@@ -1042,7 +1042,7 @@
           "served_granularity": "METRO",
           "is_fallback_granularity": false,
           "cache_status": "HIT_FRESH",
-          "timestamp": "2026-12-15T16:33:46Z"
+          "timestamp": "2026-12-16T02:02:47Z"
         },
         "cache_hit": false,
         "cache_age_seconds": 0.0,
@@ -1065,7 +1065,7 @@
         "historical_mae_dollars": 0.19,
         "evaluation_sample_size": 37,
         "day_1_price": 2.754,
-        "day_2_price": 2.733,
+        "day_2_price": 2.776,
         "day_3_price": 2.733,
         "day_4_price": 2.733,
         "day_5_price": 2.84,
@@ -1279,7 +1279,7 @@
     },
     "greenville": {
       "status": "success",
-      "timestamp": "2026-12-15T16:34:02.135867",
+      "timestamp": "2026-12-16T02:03:12.692632",
       "locale": {
         "code": "greenville",
         "region_id": "Greenville_NC",
@@ -1297,7 +1297,7 @@
           "served_granularity": "STATE",
           "is_fallback_granularity": true,
           "cache_status": "HIT_FRESH",
-          "timestamp": "2026-12-15T16:33:47Z"
+          "timestamp": "2026-12-16T02:02:48Z"
         },
         "cache_hit": false,
         "cache_age_seconds": 0.0,
@@ -1306,7 +1306,7 @@
       "forecast": {
         "model_version": "v1.6 Ipatieff",
         "forecast_horizon_days": 5,
-        "target_date": "2026-12-20",
+        "target_date": "2026-12-21",
         "current_base_price": 3.17,
         "predicted_price_per_gal": 3.17,
         "expected_change_dollars": 0.0,
@@ -1534,7 +1534,7 @@
     },
     "charlotte": {
       "status": "success",
-      "timestamp": "2026-12-15T16:34:02.513733",
+      "timestamp": "2026-12-16T02:03:12.977823",
       "locale": {
         "code": "charlotte",
         "region_id": "Charlotte_NC",
@@ -1552,7 +1552,7 @@
           "served_granularity": "METRO",
           "is_fallback_granularity": false,
           "cache_status": "HIT_FRESH",
-          "timestamp": "2026-12-15T16:33:47Z"
+          "timestamp": "2026-12-16T02:02:48Z"
         },
         "cache_hit": false,
         "cache_age_seconds": 0.0,
@@ -1575,7 +1575,7 @@
         "historical_mae_dollars": 0.1724,
         "evaluation_sample_size": 37,
         "day_1_price": 3.188,
-        "day_2_price": 3.193,
+        "day_2_price": 3.183,
         "day_3_price": 3.19,
         "day_4_price": 3.179,
         "day_5_price": 3.17,
@@ -1789,7 +1789,7 @@
     },
     "port_st_lucie": {
       "status": "success",
-      "timestamp": "2026-12-15T16:34:02.899471",
+      "timestamp": "2026-12-16T02:03:13.261538",
       "locale": {
         "code": "port_st_lucie",
         "region_id": "Port_St_Lucie_FL",
@@ -1807,7 +1807,7 @@
           "served_granularity": "METRO",
           "is_fallback_granularity": false,
           "cache_status": "HIT_FRESH",
-          "timestamp": "2026-12-15T16:33:47Z"
+          "timestamp": "2026-12-16T02:02:49Z"
         },
         "cache_hit": false,
         "cache_age_seconds": 0.0,
@@ -1830,7 +1830,7 @@
         "historical_mae_dollars": 0.1442,
         "evaluation_sample_size": 37,
         "day_1_price": 3.32,
-        "day_2_price": 3.327,
+        "day_2_price": 3.313,
         "day_3_price": 3.316,
         "day_4_price": 3.303,
         "day_5_price": 3.292,
@@ -2044,7 +2044,7 @@
     },
     "bayarea": {
       "status": "success",
-      "timestamp": "2026-12-15T16:34:03.288724",
+      "timestamp": "2026-12-16T02:03:13.550892",
       "locale": {
         "code": "bayarea",
         "region_id": "BayArea_CA",
@@ -2062,7 +2062,7 @@
           "served_granularity": "METRO",
           "is_fallback_granularity": false,
           "cache_status": "HIT_FRESH",
-          "timestamp": "2026-12-15T16:33:47Z"
+          "timestamp": "2026-12-16T02:02:50Z"
         },
         "cache_hit": false,
         "cache_age_seconds": 0.0,
@@ -2085,7 +2085,7 @@
         "historical_mae_dollars": 0.3961,
         "evaluation_sample_size": 37,
         "day_1_price": 5.265,
-        "day_2_price": 5.278,
+        "day_2_price": 5.249,
         "day_3_price": 5.258,
         "day_4_price": 5.233,
         "day_5_price": 5.203,

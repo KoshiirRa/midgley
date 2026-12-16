@@ -1,6 +1,6 @@
 {
   "status": "success",
-  "timestamp": "2026-12-15T16:34:02.005201",
+  "timestamp": "2026-12-16T02:03:12.578598",
   "locale": {
     "code": "cincinnati",
     "region_id": "Cincinnati_OH",
@@ -18,7 +18,7 @@
       "served_granularity": "METRO",
       "is_fallback_granularity": false,
       "cache_status": "HIT_FRESH",
-      "timestamp": "2026-12-15T16:33:46Z"
+      "timestamp": "2026-12-16T02:02:47Z"
     },
     "cache_hit": false,
     "cache_age_seconds": 0.0,
@@ -41,7 +41,7 @@
     "historical_mae_dollars": 0.19,
     "evaluation_sample_size": 37,
     "day_1_price": 2.754,
-    "day_2_price": 2.733,
+    "day_2_price": 2.776,
     "day_3_price": 2.733,
     "day_4_price": 2.733,
     "day_5_price": 2.84,
