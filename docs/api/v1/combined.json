@@ -1,10 +1,10 @@
 {
   "status": "success",
-  "timestamp": "2026-12-17T12:39:13.301211",
+  "timestamp": "2026-12-17T18:54:33.572543",
   "locales": {
     "national": {
       "status": "success",
-      "timestamp": "2026-12-17T12:39:10.073013",
+      "timestamp": "2026-12-17T18:54:28.653587",
       "locale": {
         "code": "national",
         "region_id": "National",
@@ -22,7 +22,7 @@
           "served_granularity": "NATIONAL",
           "is_fallback_granularity": false,
           "cache_status": "HIT_FRESH",
-          "timestamp": "2026-12-17T12:39:09Z"
+          "timestamp": "2026-12-17T18:54:28Z"
         },
         "cache_hit": false,
         "cache_age_seconds": 0.0,
@@ -259,7 +259,7 @@
     },
     "tulsa": {
       "status": "success",
-      "timestamp": "2026-12-17T12:39:10.431955",
+      "timestamp": "2026-12-17T18:54:29.343809",
       "locale": {
         "code": "tulsa",
         "region_id": "Tulsa_OK",
@@ -277,7 +277,7 @@
           "served_granularity": "METRO",
           "is_fallback_granularity": false,
           "cache_status": "HIT_FRESH",
-          "timestamp": "2026-12-17T12:38:38Z"
+          "timestamp": "2026-12-17T18:53:59Z"
         },
         "cache_hit": false,
         "cache_age_seconds": 0.0,
@@ -514,7 +514,7 @@
     },
     "oakland": {
       "status": "success",
-      "timestamp": "2026-12-17T12:39:10.792360",
+      "timestamp": "2026-12-17T18:54:29.868748",
       "locale": {
         "code": "oakland",
         "region_id": "Oakland_CA",
@@ -532,7 +532,7 @@
           "served_granularity": "METRO",
           "is_fallback_granularity": false,
           "cache_status": "HIT_FRESH",
-          "timestamp": "2026-12-17T12:38:44Z"
+          "timestamp": "2026-12-17T18:54:03Z"
         },
         "cache_hit": false,
         "cache_age_seconds": 0.0,
@@ -769,7 +769,7 @@
     },
     "newark": {
       "status": "success",
-      "timestamp": "2026-12-17T12:39:11.145910",
+      "timestamp": "2026-12-17T18:54:30.403905",
       "locale": {
         "code": "newark",
         "region_id": "Newark_DE",
@@ -787,7 +787,7 @@
           "served_granularity": "METRO",
           "is_fallback_granularity": false,
           "cache_status": "HIT_FRESH",
-          "timestamp": "2026-12-17T12:38:39Z"
+          "timestamp": "2026-12-17T18:53:59Z"
         },
         "cache_hit": false,
         "cache_age_seconds": 0.0,
@@ -1024,7 +1024,7 @@
     },
     "cincinnati": {
       "status": "success",
-      "timestamp": "2026-12-17T12:39:11.504517",
+      "timestamp": "2026-12-17T18:54:30.936673",
       "locale": {
         "code": "cincinnati",
         "region_id": "Cincinnati_OH",
@@ -1042,7 +1042,7 @@
           "served_granularity": "METRO",
           "is_fallback_granularity": false,
           "cache_status": "HIT_FRESH",
-          "timestamp": "2026-12-17T12:38:39Z"
+          "timestamp": "2026-12-17T18:53:59Z"
         },
         "cache_hit": false,
         "cache_age_seconds": 0.0,
@@ -1279,7 +1279,7 @@
     },
     "greenville": {
       "status": "success",
-      "timestamp": "2026-12-17T12:39:11.628868",
+      "timestamp": "2026-12-17T18:54:31.129803",
       "locale": {
         "code": "greenville",
         "region_id": "Greenville_NC",
@@ -1297,7 +1297,7 @@
           "served_granularity": "STATE",
           "is_fallback_granularity": true,
           "cache_status": "HIT_FRESH",
-          "timestamp": "2026-12-17T12:38:41Z"
+          "timestamp": "2026-12-17T18:54:01Z"
         },
         "cache_hit": false,
         "cache_age_seconds": 0.0,
@@ -1534,7 +1534,7 @@
     },
     "charlotte": {
       "status": "success",
-      "timestamp": "2026-12-17T12:39:11.992514",
+      "timestamp": "2026-12-17T18:54:31.723529",
       "locale": {
         "code": "charlotte",
         "region_id": "Charlotte_NC",
@@ -1552,7 +1552,7 @@
           "served_granularity": "METRO",
           "is_fallback_granularity": false,
           "cache_status": "HIT_FRESH",
-          "timestamp": "2026-12-17T12:38:42Z"
+          "timestamp": "2026-12-17T18:54:01Z"
         },
         "cache_hit": false,
         "cache_age_seconds": 0.0,
@@ -1789,7 +1789,7 @@
     },
     "port_st_lucie": {
       "status": "success",
-      "timestamp": "2026-12-17T12:39:12.356348",
+      "timestamp": "2026-12-17T18:54:32.294091",
       "locale": {
         "code": "port_st_lucie",
         "region_id": "Port_St_Lucie_FL",
@@ -1807,7 +1807,7 @@
           "served_granularity": "METRO",
           "is_fallback_granularity": false,
           "cache_status": "HIT_FRESH",
-          "timestamp": "2026-12-17T12:38:42Z"
+          "timestamp": "2026-12-17T18:54:01Z"
         },
         "cache_hit": false,
         "cache_age_seconds": 0.0,
@@ -2044,7 +2044,7 @@
     },
     "bayarea": {
       "status": "success",
-      "timestamp": "2026-12-17T12:39:12.722912",
+      "timestamp": "2026-12-17T18:54:32.860978",
       "locale": {
         "code": "bayarea",
         "region_id": "BayArea_CA",
@@ -2062,7 +2062,7 @@
           "served_granularity": "METRO",
           "is_fallback_granularity": false,
           "cache_status": "HIT_FRESH",
-          "timestamp": "2026-12-17T12:38:45Z"
+          "timestamp": "2026-12-17T18:54:03Z"
         },
         "cache_hit": false,
         "cache_age_seconds": 0.0,
