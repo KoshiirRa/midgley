@@ -11534,5 +11534,28 @@
     "matched_entity": "Strait Of Hormuz",
     "similarity": 0.47,
     "duplicate_review_notified": false
+  },
+  {
+    "timestamp": "2026-12-17T12:38:31.744783",
+    "headline": "Iran\u2019s Revolutionary Guards Threaten Shipping in Strait of Hormuz as Domestic Crisis Deepens",
+    "source": "Geopolitical_Strait_of_Hormuz",
+    "url": "https://news.google.com/rss/articles/CBMirgFBVV95cUxOTnlsN2diODFlVEZkWWQ5T05scWMtYjNZZTdpRHctaUg5b1BhdXJIOEgybmVCazg0emVyeGdGamV3ai1IQlZlLW5GX0N4dkh6OWRYVUdaeWlpLTJnT0cydlc3VlZUOTR2NUw3b2dlZ25kakhCZnFLazRTWGRwM1hfZzFFM2E4amV4MEpSZGlXTm1QcTVTdHhPZGZ0QzRuYWJ3Q1RPTDRKcnQ0SjBoa2c?oc=5",
+    "raw_url": "https://news.google.com/rss/articles/CBMirgFBVV95cUxOTnlsN2diODFlVEZkWWQ5T05scWMtYjNZZTdpRHctaUg5b1BhdXJIOEgybmVCazg0emVyeGdGamV3ai1IQlZlLW5GX0N4dkh6OWRYVUdaeWlpLTJnT0cydlc3VlZUOTR2NUw3b2dlZ25kakhCZnFLazRTWGRwM1hfZzFFM2E4amV4MEpSZGlXTm1QcTVTdHhPZGZ0QzRuYWJ3Q1RPTDRKcnQ0SjBoa2c?oc=5",
+    "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMirgFBVV95cUxOTnlsN2diODFlVEZkWWQ5T05scWMtYjNZZTdpRHctaUg5b1BhdXJIOEgybmVCazg0emVyeGdGamV3ai1IQlZlLW5GX0N4dkh6OWRYVUdaeWlpLTJnT0cydlc3VlZUOTR2NUw3b2dlZ25kakhCZnFLazRTWGRwM1hfZzFFM2E4amV4MEpSZGlXTm1QcTVTdHhPZGZ0QzRuYWJ3Q1RPTDRKcnQ0SjBoa2c?oc=5",
+    "is_anomaly": true,
+    "target_locales": [
+      "National"
+    ],
+    "discovered_sources": [],
+    "scores": {
+      "geopolitical_risk": 0.65,
+      "supply_disruption": 0.15,
+      "upstream_offshore_shutin": 0.0,
+      "downstream_refinery_damage": 0.15,
+      "demand_sentiment": 0.0,
+      "opec_action": 0.0,
+      "overall_price_pressure": 0.45
+    },
+    "discord_notified": true
   }
 ]

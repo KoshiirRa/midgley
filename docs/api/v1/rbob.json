@@ -1,6 +1,6 @@
 {
   "status": "success",
-  "timestamp": "2026-12-17T02:43:48Z",
+  "timestamp": "2026-12-17T12:39:12Z",
   "locale": {
     "code": "national",
     "region_id": "National",
@@ -19,7 +19,7 @@
       "served_granularity": "NATIONAL_WHOLESALE",
       "is_fallback_granularity": false,
       "data_source_provenance": "yfinance",
-      "timestamp": "2026-12-17T02:43:48Z"
+      "timestamp": "2026-12-17T12:39:12Z"
     },
     "carb_tax_regulatory_burden_per_gal": 0.0
   },

@@ -1,6 +1,6 @@
 {
   "status": "success",
-  "timestamp": "2026-12-17T02:43:48.695344",
+  "timestamp": "2026-12-17T12:39:12.722912",
   "locale": {
     "code": "bayarea",
     "region_id": "BayArea_CA",
@@ -8,7 +8,7 @@
     "padd_region": "PADD 5 West Coast"
   },
   "live_lookup": {
-    "current_price_per_gal": 5.28,
+    "current_price_per_gal": 5.257,
     "source": "AAA Metro Daily CSV (SF Bay Area 9-County Avg [7 metros], CA)",
     "provenance": {
       "source": "AAA Metro Daily CSV (SF Bay Area 9-County Avg [7 metros], CA)",
@@ -18,7 +18,7 @@
       "served_granularity": "METRO",
       "is_fallback_granularity": false,
       "cache_status": "HIT_FRESH",
-      "timestamp": "2026-12-17T02:43:34Z"
+      "timestamp": "2026-12-17T12:38:45Z"
     },
     "cache_hit": false,
     "cache_age_seconds": 0.0,
@@ -28,23 +28,23 @@
     "model_version": "v1.6 Ipatieff",
     "forecast_horizon_days": 5,
     "target_date": "2026-12-23",
-    "current_base_price": 5.28,
-    "predicted_price_per_gal": 5.236,
+    "current_base_price": 5.257,
+    "predicted_price_per_gal": 5.213,
     "expected_change_dollars": -0.044,
-    "expected_change_percent": -0.83,
+    "expected_change_percent": -0.84,
     "projected_direction": "DOWN",
-    "prediction_lower_95ci": 4.382,
-    "prediction_upper_95ci": 6.09,
+    "prediction_lower_95ci": 4.359,
+    "prediction_upper_95ci": 6.067,
     "calibration_method": "conformal",
     "calibration_sample_size": 71,
     "directional_hit_rate_historical": 0.6316,
     "historical_mae_dollars": 0.3928,
     "evaluation_sample_size": 38,
-    "day_1_price": 5.271,
-    "day_2_price": 5.28,
-    "day_3_price": 5.276,
-    "day_4_price": 5.259,
-    "day_5_price": 5.236,
+    "day_1_price": 5.248,
+    "day_2_price": 5.257,
+    "day_3_price": 5.252,
+    "day_4_price": 5.236,
+    "day_5_price": 5.213,
     "feature_attributions": {
       "tax_regulatory": {
         "name": "Tax & Regulatory Overhead",
@@ -96,13 +96,13 @@
       }
     },
     "driver_breakdown": {
-      "summary_text": "BayArea CA forecast $-0.044/gal (-0.83%): Driven primarily by Tax & Regulatory Overhead ($-0.015/gal), Refining Yield & Crack Spread ($-0.011/gal).",
+      "summary_text": "BayArea CA forecast $-0.044/gal (-0.84%): Driven primarily by Tax & Regulatory Overhead ($-0.015/gal), Refining Yield & Crack Spread ($-0.011/gal).",
       "key_drivers": [
         {
           "category": "Tax & Regulatory Overhead",
           "description": "Tax relief or off-peak RVP specification",
           "impact_dollars": -0.015,
-          "impact_pct": -0.28,
+          "impact_pct": -0.29,
           "share_pct": 35.0,
           "direction": "DOWN"
         },
@@ -154,7 +154,7 @@
       "category": "Tax & Regulatory Overhead",
       "description": "Tax relief or off-peak RVP specification",
       "impact_dollars": -0.015,
-      "impact_pct": -0.28,
+      "impact_pct": -0.29,
       "share_pct": 35.0,
       "direction": "DOWN"
     },
@@ -200,7 +200,7 @@
     }
   ],
   "driver_breakdown": {
-    "summary_text": "BayArea CA forecast $-0.044/gal (-0.83%): Driven primarily by Tax & Regulatory Overhead ($-0.015/gal), Refining Yield & Crack Spread ($-0.011/gal).",
+    "summary_text": "BayArea CA forecast $-0.044/gal (-0.84%): Driven primarily by Tax & Regulatory Overhead ($-0.015/gal), Refining Yield & Crack Spread ($-0.011/gal).",
     "components": {
       "tax_regulatory": {
         "name": "Tax & Regulatory Overhead",
