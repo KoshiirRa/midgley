@@ -97,6 +97,13 @@ SPECULATIVE_QUESTION_PATTERNS = [
     r":\s*(how|why)\s+\S+(?:\s+\S+){0,4}\s+(could|would|might|may)\b",
 ]
 
+# Retrospective First-Hand Narrative / Feature Story Framing (Issue #885)
+# Anchored at the headline start and tied to "on/aboard/inside a ..." so that breaking
+# headlines which only mention an ordeal later, or a strike/closure after days of chaos, still pass.
+NARRATIVE_FEATURE_PATTERNS = [
+    r"^\s*(the\s+)?\d+\s+(minutes|hours|days)\s+of\s+(terror|horror|fear|hell)\s+(on|aboard|inside)\s+(a|an|one)\b",
+]
+
 # Supply-Continuity / Resilience Headlines (Not Active Disruptions) (Issue #697)
 SUPPLY_CONTINUITY_PATTERNS = [
     r"\bdefy\b.*\bkeep\s+(crude\s+oil|crude|oil|fuel|gasoline|petroleum|tankers?)\s+flowing\b",
@@ -312,6 +319,10 @@ class IntradayEventMonitor:
 
         # Filter speculative / rhetorical explainer questions (Issue #741)
         if any(re.search(pat, text_lower) for pat in SPECULATIVE_QUESTION_PATTERNS):
+            return False, {"overall_price_pressure": 0.0, "supply_disruption": 0.0}
+
+        # Filter retrospective narrative / feature coverage of an incident (Issue #885)
+        if any(re.search(pat, text_lower) for pat in NARRATIVE_FEATURE_PATTERNS):
             return False, {"overall_price_pressure": 0.0, "supply_disruption": 0.0}
 
         # Filter supply-continuity / resilience headlines that do not represent active outages (Issue #697)
