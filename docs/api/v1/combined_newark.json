@@ -1,6 +1,6 @@
 {
   "status": "success",
-  "timestamp": "2026-12-18T01:53:42.890630",
+  "timestamp": "2026-12-18T04:33:25.236206",
   "locale": {
     "code": "newark",
     "region_id": "Newark_DE",
@@ -8,7 +8,7 @@
     "padd_region": "PADD 1B Central Atlantic"
   },
   "live_lookup": {
-    "current_price_per_gal": 3.273,
+    "current_price_per_gal": 3.239,
     "source": "AAA Metro Daily CSV (Wilmington-Newark (DE only), DE)",
     "provenance": {
       "source": "AAA Metro Daily CSV (Wilmington-Newark (DE only), DE)",
@@ -18,7 +18,7 @@
       "served_granularity": "METRO",
       "is_fallback_granularity": false,
       "cache_status": "HIT_FRESH",
-      "timestamp": "2026-12-18T01:53:29Z"
+      "timestamp": "2026-12-18T04:32:48Z"
     },
     "cache_hit": false,
     "cache_age_seconds": 0.0,
@@ -28,23 +28,23 @@
     "model_version": "v1.6 Ipatieff",
     "forecast_horizon_days": 5,
     "target_date": "2026-12-24",
-    "current_base_price": 3.273,
-    "predicted_price_per_gal": 3.246,
+    "current_base_price": 3.239,
+    "predicted_price_per_gal": 3.212,
     "expected_change_dollars": -0.027,
-    "expected_change_percent": -0.82,
+    "expected_change_percent": -0.83,
     "projected_direction": "DOWN",
-    "prediction_lower_95ci": 2.719,
-    "prediction_upper_95ci": 3.773,
+    "prediction_lower_95ci": 2.685,
+    "prediction_upper_95ci": 3.739,
     "calibration_method": "conformal",
     "calibration_sample_size": 75,
     "directional_hit_rate_historical": 0.3171,
     "historical_mae_dollars": 0.2508,
     "evaluation_sample_size": 41,
-    "day_1_price": 3.268,
-    "day_2_price": 3.273,
-    "day_3_price": 3.257,
-    "day_4_price": 3.251,
-    "day_5_price": 3.246,
+    "day_1_price": 3.234,
+    "day_2_price": 3.239,
+    "day_3_price": 3.223,
+    "day_4_price": 3.217,
+    "day_5_price": 3.212,
     "feature_attributions": {
       "refining_crack_margin": {
         "name": "Refining Yield & Crack Spread",
@@ -96,13 +96,13 @@
       }
     },
     "driver_breakdown": {
-      "summary_text": "Newark DE forecast $-0.027/gal (-0.82%): Driven primarily by Refining Yield & Crack Spread ($-0.009/gal), Regional Logistics & Hub Delivery ($-0.007/gal).",
+      "summary_text": "Newark DE forecast $-0.027/gal (-0.83%): Driven primarily by Refining Yield & Crack Spread ($-0.009/gal), Regional Logistics & Hub Delivery ($-0.007/gal).",
       "key_drivers": [
         {
           "category": "Refining Yield & Crack Spread",
           "description": "Narrowing refining margins and elevated product yield",
           "impact_dollars": -0.009,
-          "impact_pct": -0.27,
+          "impact_pct": -0.28,
           "share_pct": 35.0,
           "direction": "DOWN"
         },
@@ -110,7 +110,7 @@
           "category": "Regional Logistics & Hub Delivery",
           "description": "Ecodeveloped pipeline loading flows",
           "impact_dollars": -0.007,
-          "impact_pct": -0.21,
+          "impact_pct": -0.22,
           "share_pct": 25.0,
           "direction": "DOWN"
         },
@@ -154,7 +154,7 @@
       "category": "Refining Yield & Crack Spread",
       "description": "Narrowing refining margins and elevated product yield",
       "impact_dollars": -0.009,
-      "impact_pct": -0.27,
+      "impact_pct": -0.28,
       "share_pct": 35.0,
       "direction": "DOWN"
     },
@@ -162,7 +162,7 @@
       "category": "Regional Logistics & Hub Delivery",
       "description": "Ecodeveloped pipeline loading flows",
       "impact_dollars": -0.007,
-      "impact_pct": -0.21,
+      "impact_pct": -0.22,
       "share_pct": 25.0,
       "direction": "DOWN"
     },
@@ -200,7 +200,7 @@
     }
   ],
   "driver_breakdown": {
-    "summary_text": "Newark DE forecast $-0.027/gal (-0.82%): Driven primarily by Refining Yield & Crack Spread ($-0.009/gal), Regional Logistics & Hub Delivery ($-0.007/gal).",
+    "summary_text": "Newark DE forecast $-0.027/gal (-0.83%): Driven primarily by Refining Yield & Crack Spread ($-0.009/gal), Regional Logistics & Hub Delivery ($-0.007/gal).",
     "components": {
       "refining_crack_margin": {
         "name": "Refining Yield & Crack Spread",

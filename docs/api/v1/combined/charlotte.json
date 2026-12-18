@@ -1,6 +1,6 @@
 {
   "status": "success",
-  "timestamp": "2026-12-18T01:53:43.677363",
+  "timestamp": "2026-12-18T04:33:26.178001",
   "locale": {
     "code": "charlotte",
     "region_id": "Charlotte_NC",
@@ -8,7 +8,7 @@
     "padd_region": "PADD 1C South Atlantic"
   },
   "live_lookup": {
-    "current_price_per_gal": 3.163,
+    "current_price_per_gal": 3.145,
     "source": "AAA Metro Daily CSV (Charlotte-Gastonia-Rock Hill (NC only), NC)",
     "provenance": {
       "source": "AAA Metro Daily CSV (Charlotte-Gastonia-Rock Hill (NC only), NC)",
@@ -18,7 +18,7 @@
       "served_granularity": "METRO",
       "is_fallback_granularity": false,
       "cache_status": "HIT_FRESH",
-      "timestamp": "2026-12-18T01:53:30Z"
+      "timestamp": "2026-12-18T04:32:51Z"
     },
     "cache_hit": false,
     "cache_age_seconds": 0.0,
@@ -28,23 +28,23 @@
     "model_version": "v1.6 Ipatieff",
     "forecast_horizon_days": 5,
     "target_date": "2026-12-24",
-    "current_base_price": 3.163,
-    "predicted_price_per_gal": 3.175,
+    "current_base_price": 3.145,
+    "predicted_price_per_gal": 3.157,
     "expected_change_dollars": 0.012,
     "expected_change_percent": 0.38,
     "projected_direction": "UP",
-    "prediction_lower_95ci": 2.777,
-    "prediction_upper_95ci": 3.573,
+    "prediction_lower_95ci": 2.759,
+    "prediction_upper_95ci": 3.555,
     "calibration_method": "conformal",
     "calibration_sample_size": 75,
     "directional_hit_rate_historical": 0.7561,
     "historical_mae_dollars": 0.1504,
     "evaluation_sample_size": 41,
-    "day_1_price": 3.165,
-    "day_2_price": 3.163,
-    "day_3_price": 3.168,
-    "day_4_price": 3.174,
-    "day_5_price": 3.175,
+    "day_1_price": 3.147,
+    "day_2_price": 3.145,
+    "day_3_price": 3.15,
+    "day_4_price": 3.156,
+    "day_5_price": 3.157,
     "feature_attributions": {
       "regional_logistics": {
         "name": "Regional Logistics & Hub Delivery",
@@ -110,7 +110,7 @@
           "category": "Futures & Commodity Benchmark",
           "description": "NYMEX RBOB futures momentum and Cushing WTI crude benchmark gains",
           "impact_dollars": 0.003,
-          "impact_pct": 0.09,
+          "impact_pct": 0.1,
           "share_pct": 25.0,
           "direction": "UP"
         },
@@ -162,7 +162,7 @@
       "category": "Futures & Commodity Benchmark",
       "description": "NYMEX RBOB futures momentum and Cushing WTI crude benchmark gains",
       "impact_dollars": 0.003,
-      "impact_pct": 0.09,
+      "impact_pct": 0.1,
       "share_pct": 25.0,
       "direction": "UP"
     },
