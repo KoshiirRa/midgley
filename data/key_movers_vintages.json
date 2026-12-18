@@ -96,6 +96,18 @@
     "valid_date": "2026-03-18"
   },
   {
+    "date": "2026-12-18",
+    "entity": "US_Energy_Secretary_DOE",
+    "person": "US Energy Secretary DOE",
+    "headline": "Midweek Oil Wrap: Brent Tumbles Below $85 On Supply Concerns, US Strategic Petroleum Reserve Hits 44-Year Low, Analyst Price Targets On Top Companies - Stocktwits",
+    "impact_category": "US_Energy_Secretary_DOE_Statement",
+    "category": "US_Energy_Secretary_DOE_Statement",
+    "source": "Key Movers Live RSS (US_Energy_Secretary_DOE)",
+    "market_reaction_pct": 0.0,
+    "as_of": "2026-12-18 18:41:56",
+    "valid_date": "2026-12-18"
+  },
+  {
     "date": "2026-03-18",
     "entity": "Jerome_Powell",
     "person": "Jerome Powell",
@@ -104,7 +116,7 @@
     "category": "Jerome_Powell_Statement",
     "source": "Key Movers Live RSS (Jerome_Powell)",
     "market_reaction_pct": 0.0,
-    "as_of": "2026-12-18 12:13:17",
+    "as_of": "2026-12-18 18:41:56",
     "valid_date": "2026-03-18"
   }
 ]
