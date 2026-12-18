@@ -7220,13 +7220,14 @@
     "error": "The read operation timed out"
   },
   "https://news.google.com/rss/articles/CBMiakFVX3lxTE54cWx5MGRYRE9TSmJwV3pJRW9MZEs5MlBOWE1WMUpoV0d4TkVPMDFfcmI2c3FPLWhxYzlVTTBOYjVQZFYzX2loSEpESGpHNmF1SUtPQTAzTnhiaFBnUmhoeF9ld1AyMFFrbmc?oc=5": {
-    "timestamp": "2026-10-11T18:43:12.278442+00:00",
+    "timestamp": "2026-12-18T18:42:32.960431+00:00",
     "status": "FALLBACK_PENDING",
+    "http_status": 429,
     "url": "https://news.google.com/rss/articles/CBMiakFVX3lxTE54cWx5MGRYRE9TSmJwV3pJRW9MZEs5MlBOWE1WMUpoV0d4TkVPMDFfcmI2c3FPLWhxYzlVTTBOYjVQZFYzX2loSEpESGpHNmF1SUtPQTAzTnhiaFBnUmhoeF9ld1AyMFFrbmc?oc=5",
     "canonical_url": "https://news.google.com/rss/articles/CBMiakFVX3lxTE54cWx5MGRYRE9TSmJwV3pJRW9MZEs5MlBOWE1WMUpoV0d4TkVPMDFfcmI2c3FPLWhxYzlVTTBOYjVQZFYzX2loSEpESGpHNmF1SUtPQTAzTnhiaFBnUmhoeF9ld1AyMFFrbmc?oc=5",
     "headline": "2026 Chrysler Pacifica – Trim Comparison - Critical Differences That Cost Thousands - driving.ca",
     "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMiakFVX3lxTE54cWx5MGRYRE9TSmJwV3pJRW9MZEs5MlBOWE1WMUpoV0d4TkVPMDFfcmI2c3FPLWhxYzlVTTBOYjVQZFYzX2loSEpESGpHNmF1SUtPQTAzTnhiaFBnUmhoeF9ld1AyMFFrbmc?oc=5",
-    "error": "The read operation timed out"
+    "error": "HTTP Error 429: TOO MANY REQUESTS"
   },
   "https://news.google.com/rss/articles/CBMif0FVX3lxTFBKVmVaR0xmdC1zRWxCZ0pHcHc3M1QwWmJUQmRGTy1DQ1VRRTZkNDVPdjJnTF92ajg4OGVmLTNzM254Vi13UTBNcGdqZ2d6eFo0d1Z1eUJOSnVCdGRZTWxqYVgzTDBMc1Z0YURVelcyM1g3ck9yc1p3Y3RiVzkyczA?oc=5": {
     "timestamp": "2026-09-27T19:01:41.912295",
@@ -30550,5 +30551,41 @@
     "headline": "U.S. Announces Reciprocal Trade Agreement with Colombia - Sandler, Travis & Rosenberg, P.A.",
     "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMixAFBVV95cUxOeS0tU2hQUW5uNDhzeGJWUmhadzNGWlJYb1lJU1lYQ0tsb2hpNWVkNEhFb1FDcnBGeHI3ZnhYS29ENF9YeWR3T3dnQllldUlwckduZlV3UmRUWm80WHZJdjJxLXZGcVNYaW5Ta1loeG1KWkd2WWZfa3FDY0kzWkQ0SFUyR3B4dTBtd1BoYzhJWVFTMXp5dGZPTlVyaUJ4MVlnbG5kZGVUQzZRQldpTHh1dnR6eFVzTEZCTDlSS2ttMWwxMzZI?oc=5",
     "error": "HTTP Error 429: TOO MANY REQUESTS"
+  },
+  "https://news.google.com/rss/articles/CBMipAFBVV95cUxPZUIyRXdnTVpkZnlVdUFFajVCNzRZenNUT2I0Q2pVOFBmLW1NTzA0M3BMeHVEUmFza3p6cG5QTTFXR0g0RTRkMUJSdFFoemVWWjNKVmlKRVBXM0xSdlVxNnAtdVQ5cHNsR2ZoMHFmWEJ0VVJlV0VqX3FqX2FRSXd1X0NWMG9YOFJOTUkwWElhWmVCLTNyUUlzQVZrOHdBVXByZEJBSw?oc=5": {
+    "timestamp": "2026-12-18T18:42:05.948372+00:00",
+    "status": "FALLBACK_PENDING",
+    "url": "https://news.google.com/rss/articles/CBMipAFBVV95cUxPZUIyRXdnTVpkZnlVdUFFajVCNzRZenNUT2I0Q2pVOFBmLW1NTzA0M3BMeHVEUmFza3p6cG5QTTFXR0g0RTRkMUJSdFFoemVWWjNKVmlKRVBXM0xSdlVxNnAtdVQ5cHNsR2ZoMHFmWEJ0VVJlV0VqX3FqX2FRSXd1X0NWMG9YOFJOTUkwWElhWmVCLTNyUUlzQVZrOHdBVXByZEJBSw?oc=5",
+    "canonical_url": "https://news.google.com/rss/articles/CBMipAFBVV95cUxPZUIyRXdnTVpkZnlVdUFFajVCNzRZenNUT2I0Q2pVOFBmLW1NTzA0M3BMeHVEUmFza3p6cG5QTTFXR0g0RTRkMUJSdFFoemVWWjNKVmlKRVBXM0xSdlVxNnAtdVQ5cHNsR2ZoMHFmWEJ0VVJlV0VqX3FqX2FRSXd1X0NWMG9YOFJOTUkwWElhWmVCLTNyUUlzQVZrOHdBVXByZEJBSw?oc=5",
+    "headline": "KRVN 880 – KRVN 93.1 – KAMI - Nebraska drivers cash in on lower gas prices ahead of holiday travel - Rural Radio Network",
+    "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMipAFBVV95cUxPZUIyRXdnTVpkZnlVdUFFajVCNzRZenNUT2I0Q2pVOFBmLW1NTzA0M3BMeHVEUmFza3p6cG5QTTFXR0g0RTRkMUJSdFFoemVWWjNKVmlKRVBXM0xSdlVxNnAtdVQ5cHNsR2ZoMHFmWEJ0VVJlV0VqX3FqX2FRSXd1X0NWMG9YOFJOTUkwWElhWmVCLTNyUUlzQVZrOHdBVXByZEJBSw?oc=5",
+    "error": "The read operation timed out"
+  },
+  "https://news.google.com/rss/articles/CBMilwFBVV95cUxPNHV0emhJN3F2MTdtZ2QtcDdsY2VpLUtmQVJaMDNIc1BDRkZtYnNmN1cxSi1ndTN6anpiRkIycVpQdW9VUHZ2SmlNMHN3eFdXTXpXdzdpN25nVlBVSU5RUWpqbHhYOFhHcDZucXdwcG5laUxQSnBicWQxRkdYbjlYWFBHZ2ZFcnJRNE5YSDNsMTdPeGhoeElJ?oc=5": {
+    "timestamp": "2026-12-18T18:42:12.635122+00:00",
+    "status": "FALLBACK_PENDING",
+    "url": "https://news.google.com/rss/articles/CBMilwFBVV95cUxPNHV0emhJN3F2MTdtZ2QtcDdsY2VpLUtmQVJaMDNIc1BDRkZtYnNmN1cxSi1ndTN6anpiRkIycVpQdW9VUHZ2SmlNMHN3eFdXTXpXdzdpN25nVlBVSU5RUWpqbHhYOFhHcDZucXdwcG5laUxQSnBicWQxRkdYbjlYWFBHZ2ZFcnJRNE5YSDNsMTdPeGhoeElJ?oc=5",
+    "canonical_url": "https://news.google.com/rss/articles/CBMilwFBVV95cUxPNHV0emhJN3F2MTdtZ2QtcDdsY2VpLUtmQVJaMDNIc1BDRkZtYnNmN1cxSi1ndTN6anpiRkIycVpQdW9VUHZ2SmlNMHN3eFdXTXpXdzdpN25nVlBVSU5RUWpqbHhYOFhHcDZucXdwcG5laUxQSnBicWQxRkdYbjlYWFBHZ2ZFcnJRNE5YSDNsMTdPeGhoeElJ?oc=5",
+    "headline": "December 17 recap: Siouxland news you may have missed today - Sioux City Journal",
+    "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMilwFBVV95cUxPNHV0emhJN3F2MTdtZ2QtcDdsY2VpLUtmQVJaMDNIc1BDRkZtYnNmN1cxSi1ndTN6anpiRkIycVpQdW9VUHZ2SmlNMHN3eFdXTXpXdzdpN25nVlBVSU5RUWpqbHhYOFhHcDZucXdwcG5laUxQSnBicWQxRkdYbjlYWFBHZ2ZFcnJRNE5YSDNsMTdPeGhoeElJ?oc=5",
+    "error": "The read operation timed out"
+  },
+  "https://news.google.com/rss/articles/CBMi6wJBVV95cUxPZDFqbWFHb0F4NUMxZlpKQjBLRWtyWkhNUTRXOVBQc2hhT1F1N09sam03NS1qY0tUMndwY2JkWUI0WUtXVUhzVmlrYWZrSmtpdGdydnVEZmZZS2pOV3JaYzhqVFQ3ZVVEU3lFaTZGYjRpcFJoVVJGeEZsbXJaTFZzeThTcjFzbGM3dHBQMnFSdlR5ZUJpb1NNZ3o3RW5VZGtfS1ZOSVZEX0NWQnpVMnVzN2Z1S1Y4cjFnRlJySkFwczJIbHNhdmVpTExXVUVlczlXRnYxQmprbmtUQXR4VGVkTTZDN2ltUTFLeG50aTBudkV2VGdseU5aV2lDV1hsTGdUd1VQODVYRzJYRHE1dXJRclFQRmJTbFFCTk9PcUxLblY4MEtNaU8wT19oalppTU1Cd0JZWml6cnVSM2Z5LW41RVNCS0dJVHpORTdROVplQXVEVGs0cXk4ekxhcXh2VmQySGFsTmZVOW9nNlU?oc=5": {
+    "timestamp": "2026-12-18T18:42:23.055054+00:00",
+    "status": "FALLBACK_PENDING",
+    "url": "https://news.google.com/rss/articles/CBMi6wJBVV95cUxPZDFqbWFHb0F4NUMxZlpKQjBLRWtyWkhNUTRXOVBQc2hhT1F1N09sam03NS1qY0tUMndwY2JkWUI0WUtXVUhzVmlrYWZrSmtpdGdydnVEZmZZS2pOV3JaYzhqVFQ3ZVVEU3lFaTZGYjRpcFJoVVJGeEZsbXJaTFZzeThTcjFzbGM3dHBQMnFSdlR5ZUJpb1NNZ3o3RW5VZGtfS1ZOSVZEX0NWQnpVMnVzN2Z1S1Y4cjFnRlJySkFwczJIbHNhdmVpTExXVUVlczlXRnYxQmprbmtUQXR4VGVkTTZDN2ltUTFLeG50aTBudkV2VGdseU5aV2lDV1hsTGdUd1VQODVYRzJYRHE1dXJRclFQRmJTbFFCTk9PcUxLblY4MEtNaU8wT19oalppTU1Cd0JZWml6cnVSM2Z5LW41RVNCS0dJVHpORTdROVplQXVEVGs0cXk4ekxhcXh2VmQySGFsTmZVOW9nNlU?oc=5",
+    "canonical_url": "https://news.google.com/rss/articles/CBMi6wJBVV95cUxPZDFqbWFHb0F4NUMxZlpKQjBLRWtyWkhNUTRXOVBQc2hhT1F1N09sam03NS1qY0tUMndwY2JkWUI0WUtXVUhzVmlrYWZrSmtpdGdydnVEZmZZS2pOV3JaYzhqVFQ3ZVVEU3lFaTZGYjRpcFJoVVJGeEZsbXJaTFZzeThTcjFzbGM3dHBQMnFSdlR5ZUJpb1NNZ3o3RW5VZGtfS1ZOSVZEX0NWQnpVMnVzN2Z1S1Y4cjFnRlJySkFwczJIbHNhdmVpTExXVUVlczlXRnYxQmprbmtUQXR4VGVkTTZDN2ltUTFLeG50aTBudkV2VGdseU5aV2lDV1hsTGdUd1VQODVYRzJYRHE1dXJRclFQRmJTbFFCTk9PcUxLblY4MEtNaU8wT19oalppTU1Cd0JZWml6cnVSM2Z5LW41RVNCS0dJVHpORTdROVplQXVEVGs0cXk4ekxhcXh2VmQySGFsTmZVOW9nNlU?oc=5",
+    "headline": "'Oh, God!': FBI launches probe after cop shocks 70-year-old woman with stun gun 3 times - KATU",
+    "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMi6wJBVV95cUxPZDFqbWFHb0F4NUMxZlpKQjBLRWtyWkhNUTRXOVBQc2hhT1F1N09sam03NS1qY0tUMndwY2JkWUI0WUtXVUhzVmlrYWZrSmtpdGdydnVEZmZZS2pOV3JaYzhqVFQ3ZVVEU3lFaTZGYjRpcFJoVVJGeEZsbXJaTFZzeThTcjFzbGM3dHBQMnFSdlR5ZUJpb1NNZ3o3RW5VZGtfS1ZOSVZEX0NWQnpVMnVzN2Z1S1Y4cjFnRlJySkFwczJIbHNhdmVpTExXVUVlczlXRnYxQmprbmtUQXR4VGVkTTZDN2ltUTFLeG50aTBudkV2VGdseU5aV2lDV1hsTGdUd1VQODVYRzJYRHE1dXJRclFQRmJTbFFCTk9PcUxLblY4MEtNaU8wT19oalppTU1Cd0JZWml6cnVSM2Z5LW41RVNCS0dJVHpORTdROVplQXVEVGs0cXk4ekxhcXh2VmQySGFsTmZVOW9nNlU?oc=5",
+    "error": "The read operation timed out"
+  },
+  "https://news.google.com/rss/articles/CBMiW0FVX3lxTE9vV0plQkY4MHAtRThvcUh6Ty1tRFFHT0lfelJ2dWRvTGVSeHhLRXRfLWJFSjdsNnRJb1dacGxOaV9HYkt3eWt5MWFyRUZpelkyUVdyUTdtV0MyTm8?oc=5": {
+    "timestamp": "2026-12-18T18:42:32.134445+00:00",
+    "status": "FALLBACK_PENDING",
+    "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE9vV0plQkY4MHAtRThvcUh6Ty1tRFFHT0lfelJ2dWRvTGVSeHhLRXRfLWJFSjdsNnRJb1dacGxOaV9HYkt3eWt5MWFyRUZpelkyUVdyUTdtV0MyTm8?oc=5",
+    "canonical_url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE9vV0plQkY4MHAtRThvcUh6Ty1tRFFHT0lfelJ2dWRvTGVSeHhLRXRfLWJFSjdsNnRJb1dacGxOaV9HYkt3eWt5MWFyRUZpelkyUVdyUTdtV0MyTm8?oc=5",
+    "headline": "St. Cloud Man Pleads Guilty to Knife Threat, Groping, Attempted Intercourse - WJON",
+    "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMiW0FVX3lxTE9vV0plQkY4MHAtRThvcUh6Ty1tRFFHT0lfelJ2dWRvTGVSeHhLRXRfLWJFSjdsNnRJb1dacGxOaV9HYkt3eWt5MWFyRUZpelkyUVdyUTdtV0MyTm8?oc=5",
+    "error": "The read operation timed out"
   }
 }

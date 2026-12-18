@@ -331,6 +331,33 @@ class TestIntradayEventMonitor(unittest.TestCase):
             self.assertTrue(is_anomaly_break)
             self.assertGreaterEqual(abs(break_scores["overall_price_pressure"]), 0.40)
 
+    def test_evaluate_headline_narrative_feature_filtering_issue_885(self):
+        """Verifies Issue #885 first-hand narrative coverage is filtered while breaking Hormuz events still trigger."""
+        h_885 = "The 12 Hours of Terror on a Tanker Struck in the Strait of Hormuz"
+        with patch("src.intraday_event_monitor.extract_event_features_llm") as mock_llm:
+            for headline in (h_885, f"{h_885} - The New York Times"):
+                is_anomaly, scores = self.monitor.evaluate_headline_anomaly(headline)
+                self.assertFalse(is_anomaly, f"Narrative feature should be filtered: {headline}")
+                self.assertEqual(scores["overall_price_pressure"], 0.0)
+                self.assertEqual(scores["supply_disruption"], 0.0)
+            mock_llm.assert_not_called()
+
+        breaking = [
+            "Oil tanker struck by missile in the Strait of Hormuz",
+            "Iran closes the Strait of Hormuz to all tanker traffic",
+            "After 2 days of chaos, Iran closes the Strait of Hormuz",
+            "Tanker struck in Strait of Hormuz, crew describes hours of terror on board",
+            "12 hours of fear as Iran blockades the Strait of Hormuz",
+        ]
+        with patch(
+            "src.intraday_event_monitor.extract_event_features_llm",
+            return_value={"overall_price_pressure": 0.65, "supply_disruption": 0.70},
+        ) as mock_llm:
+            for headline in breaking:
+                is_anomaly, _ = self.monitor.evaluate_headline_anomaly(headline)
+                self.assertTrue(is_anomaly, f"Breaking disruption must still pass: {headline}")
+            self.assertEqual(mock_llm.call_count, len(breaking))
+
     def test_evaluate_headline_energy_tariff_inclusion(self):
         # Energy-specific tariff headlines must still trigger Stage 1 evaluation
         h1 = "Trump threatens 25% tariff on Canadian crude oil imports"

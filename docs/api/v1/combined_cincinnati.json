@@ -1,6 +1,6 @@
 {
   "status": "success",
-  "timestamp": "2026-12-18T12:14:54.787508",
+  "timestamp": "2026-12-18T18:43:39.382872",
   "locale": {
     "code": "cincinnati",
     "region_id": "Cincinnati_OH",
@@ -18,7 +18,7 @@
       "served_granularity": "METRO",
       "is_fallback_granularity": false,
       "cache_status": "HIT_FRESH",
-      "timestamp": "2026-12-18T12:14:05Z"
+      "timestamp": "2026-12-18T18:43:03Z"
     },
     "cache_hit": false,
     "cache_age_seconds": 0.0,
