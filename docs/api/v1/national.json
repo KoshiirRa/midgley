@@ -1,6 +1,6 @@
 {
   "status": "success",
-  "timestamp": "2026-12-17T18:54:28.653587",
+  "timestamp": "2026-12-18T01:53:41.878542",
   "locale": {
     "code": "national",
     "region_id": "National",
@@ -18,7 +18,7 @@
       "served_granularity": "NATIONAL",
       "is_fallback_granularity": false,
       "cache_status": "HIT_FRESH",
-      "timestamp": "2026-12-17T18:54:28Z"
+      "timestamp": "2026-12-18T01:53:41Z"
     },
     "cache_hit": false,
     "cache_age_seconds": 0.0,
@@ -27,29 +27,29 @@
   "forecast": {
     "model_version": "v1.6 Ipatieff",
     "forecast_horizon_days": 5,
-    "target_date": "2026-12-23",
+    "target_date": "2026-12-24",
     "current_base_price": 3.405,
-    "predicted_price_per_gal": 3.396,
-    "expected_change_dollars": -0.009,
-    "expected_change_percent": -0.26,
+    "predicted_price_per_gal": 3.398,
+    "expected_change_dollars": -0.007,
+    "expected_change_percent": -0.21,
     "projected_direction": "DOWN",
-    "prediction_lower_95ci": 3.088,
-    "prediction_upper_95ci": 3.704,
+    "prediction_lower_95ci": 3.094,
+    "prediction_upper_95ci": 3.702,
     "calibration_method": "conformal",
-    "calibration_sample_size": 70,
-    "directional_hit_rate_historical": 0.4737,
-    "historical_mae_dollars": 0.1204,
+    "calibration_sample_size": 71,
+    "directional_hit_rate_historical": 0.5,
+    "historical_mae_dollars": 0.117,
     "evaluation_sample_size": 38,
-    "day_1_price": 3.403,
-    "day_2_price": 3.405,
-    "day_3_price": 3.403,
-    "day_4_price": 3.402,
-    "day_5_price": 3.396,
+    "day_1_price": 3.404,
+    "day_2_price": 3.406,
+    "day_3_price": 3.405,
+    "day_4_price": 3.404,
+    "day_5_price": 3.398,
     "feature_attributions": {
       "futures_commodity": {
         "name": "Futures & Commodity Benchmark",
         "category": "futures_commodity",
-        "delta_dollars": -0.004,
+        "delta_dollars": -0.003,
         "share_pct": 45.0,
         "direction": "DOWN",
         "description": "Softening NYMEX energy futures contract prices"
@@ -89,20 +89,20 @@
       "tax_regulatory": {
         "name": "Tax & Regulatory Overhead",
         "category": "tax_regulatory",
-        "delta_dollars": -0.001,
+        "delta_dollars": 0.0,
         "share_pct": 2.5,
-        "direction": "DOWN",
-        "description": "Tax relief or off-peak RVP specification"
+        "direction": "FLAT",
+        "description": "Fixed statutory tax overhead"
       }
     },
     "driver_breakdown": {
-      "summary_text": "National forecast $-0.009/gal (-0.26%): Driven primarily by Futures & Commodity Benchmark ($-0.004/gal), Refining Yield & Crack Spread ($-0.002/gal).",
+      "summary_text": "National forecast $-0.007/gal (-0.21%): Driven primarily by Futures & Commodity Benchmark ($-0.003/gal), Refining Yield & Crack Spread ($-0.002/gal).",
       "key_drivers": [
         {
           "category": "Futures & Commodity Benchmark",
           "description": "Softening NYMEX energy futures contract prices",
-          "impact_dollars": -0.004,
-          "impact_pct": -0.12,
+          "impact_dollars": -0.003,
+          "impact_pct": -0.09,
           "share_pct": 45.0,
           "direction": "DOWN"
         },
@@ -131,19 +131,19 @@
           "direction": "DOWN"
         },
         {
-          "category": "Tax & Regulatory Overhead",
-          "description": "Tax relief or off-peak RVP specification",
-          "impact_dollars": -0.001,
-          "impact_pct": -0.03,
-          "share_pct": 2.5,
-          "direction": "DOWN"
-        },
-        {
           "category": "Regional Logistics & Hub Delivery",
           "description": "Unrestricted terminal dispatch",
           "impact_dollars": -0.0,
           "impact_pct": -0.0,
           "share_pct": 5.0,
+          "direction": "FLAT"
+        },
+        {
+          "category": "Tax & Regulatory Overhead",
+          "description": "Fixed statutory tax overhead",
+          "impact_dollars": 0.0,
+          "impact_pct": 0.0,
+          "share_pct": 2.5,
           "direction": "FLAT"
         }
       ]
@@ -153,8 +153,8 @@
     {
       "category": "Futures & Commodity Benchmark",
       "description": "Softening NYMEX energy futures contract prices",
-      "impact_dollars": -0.004,
-      "impact_pct": -0.12,
+      "impact_dollars": -0.003,
+      "impact_pct": -0.09,
       "share_pct": 45.0,
       "direction": "DOWN"
     },
@@ -183,29 +183,29 @@
       "direction": "DOWN"
     },
     {
-      "category": "Tax & Regulatory Overhead",
-      "description": "Tax relief or off-peak RVP specification",
-      "impact_dollars": -0.001,
-      "impact_pct": -0.03,
-      "share_pct": 2.5,
-      "direction": "DOWN"
-    },
-    {
       "category": "Regional Logistics & Hub Delivery",
       "description": "Unrestricted terminal dispatch",
       "impact_dollars": -0.0,
       "impact_pct": -0.0,
       "share_pct": 5.0,
       "direction": "FLAT"
+    },
+    {
+      "category": "Tax & Regulatory Overhead",
+      "description": "Fixed statutory tax overhead",
+      "impact_dollars": 0.0,
+      "impact_pct": 0.0,
+      "share_pct": 2.5,
+      "direction": "FLAT"
     }
   ],
   "driver_breakdown": {
-    "summary_text": "National forecast $-0.009/gal (-0.26%): Driven primarily by Futures & Commodity Benchmark ($-0.004/gal), Refining Yield & Crack Spread ($-0.002/gal).",
+    "summary_text": "National forecast $-0.007/gal (-0.21%): Driven primarily by Futures & Commodity Benchmark ($-0.003/gal), Refining Yield & Crack Spread ($-0.002/gal).",
     "components": {
       "futures_commodity": {
         "name": "Futures & Commodity Benchmark",
         "category": "futures_commodity",
-        "delta_dollars": -0.004,
+        "delta_dollars": -0.003,
         "share_pct": 45.0,
         "direction": "DOWN",
         "description": "Softening NYMEX energy futures contract prices"
@@ -245,10 +245,10 @@
       "tax_regulatory": {
         "name": "Tax & Regulatory Overhead",
         "category": "tax_regulatory",
-        "delta_dollars": -0.001,
+        "delta_dollars": 0.0,
         "share_pct": 2.5,
-        "direction": "DOWN",
-        "description": "Tax relief or off-peak RVP specification"
+        "direction": "FLAT",
+        "description": "Fixed statutory tax overhead"
       }
     }
   }
