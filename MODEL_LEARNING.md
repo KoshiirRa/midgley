@@ -1,6 +1,6 @@
 # 🧠 Model Learning, Adaptation & Longitudinal Evolution Journal
 
-> **Last Evaluated & Synced:** `2026-12-13 15:46 UTC` | **Repository Architecture:** `v1.6 Ipatieff`
+> **Last Evaluated & Synced:** `2026-12-18 12:14 UTC` | **Repository Architecture:** `v1.6 Ipatieff`
 
 This journal tracks and documents how Midgley's multi-agent quantitative and LLM system learns, recalibrates, and adapts over time through **Rolling Ridge Re-weighting**, **Episodic Outlier Reflection (Retain-Recall-Reflect)**, and **Sapient PRAXIST Autonomous Hypothesis Testing**.
 
@@ -10,11 +10,11 @@ This journal tracks and documents how Midgley's multi-agent quantitative and LLM
 
 | Time Window | Evaluations | Model MAE | Naive Baseline MAE | Model Uplift vs. Naive | Directional Hit Rate | LLM Win Rate | Status |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **7-Day Window** | 1038 | `$0.1346/gal` | `$0.1413/gal` | **`+4.75%`** | **`65.41%`** | `86.9%` | 🟢 Optimal |
-| **14-Day Window** | 1758 | `$0.1415/gal` | `$0.1510/gal` | **`+6.26%`** | **`64.68%`** | `73.8%` | 🟢 Optimal |
-| **30-Day Window** | 3182 | `$0.1607/gal` | `$0.1695/gal` | **`+5.20%`** | **`62.85%`** | `62.0%` | 🟢 Optimal |
-| **90-Day Window** | 6399 | `$0.1669/gal` | `$0.1656/gal` | `-0.79%` | **`49.82%`** | `64.0%` | ⚠️ Calibration Active |
-| **All-Time Window** | 6399 | `$0.1669/gal` | `$0.1656/gal` | `-0.79%` | **`49.82%`** | `64.0%` | ⚠️ Calibration Active |
+| **7-Day Window** | 999 | `$0.1225/gal` | `$0.1317/gal` | **`+6.97%`** | **`67.37%`** | `92.4%` | 🟢 Optimal |
+| **14-Day Window** | 2006 | `$0.1210/gal` | `$0.1278/gal` | **`+5.27%`** | **`66.70%`** | `89.3%` | 🟢 Optimal |
+| **30-Day Window** | 3494 | `$0.1392/gal` | `$0.1481/gal` | **`+6.02%`** | **`65.66%`** | `72.2%` | 🟢 Optimal |
+| **90-Day Window** | 7345 | `$0.1582/gal` | `$0.1579/gal` | `-0.16%` | **`52.38%`** | `67.6%` | ⚠️ Calibration Active |
+| **All-Time Window** | 7345 | `$0.1582/gal` | `$0.1579/gal` | `-0.16%` | **`52.38%`** | `67.6%` | ⚠️ Calibration Active |
 
 ---
 
