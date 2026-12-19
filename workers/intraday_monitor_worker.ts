@@ -2446,7 +2446,11 @@ export async function sendDiscordDirectMessage(
 
     return { sent: true, dmChannelId };
   } catch (err: any) {
-    return { sent: false, dmChannelId, error: err?.message || String(err) };
+    // The error string is echoed into Discord interaction responses, so keep the
+    // exception detail server-side and return a generic message.
+    console.error(`[Discord DM Exception] ${err?.stack || err?.message || String(err)}`);
+    await captureSentryException(env, undefined, err, { component: "sendDiscordDirectMessage" });
+    return { sent: false, dmChannelId, error: "Unexpected error while sending Discord DM" };
   }
 }
 
@@ -4289,7 +4293,8 @@ export default {
           reqBody = {};
         }
         const result = await runSundayWeeklyReviewPlanner(env, ctx, {
-          force: reqBody?.force !== false
+          force: reqBody?.force !== false,
+          onError: (err, extra) => captureSentryException(env, ctx, err, { ...extra, pathname: url.pathname })
         });
         return new Response(JSON.stringify(result, null, 2), {
           status: result.status === "error" ? 500 : 200,
