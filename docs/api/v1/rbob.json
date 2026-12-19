@@ -1,6 +1,6 @@
 {
   "status": "success",
-  "timestamp": "2026-12-19T11:41:21Z",
+  "timestamp": "2026-12-19T18:03:24Z",
   "locale": {
     "code": "national",
     "region_id": "National",
@@ -8,7 +8,7 @@
     "padd_region": "US National"
   },
   "live_lookup": {
-    "current_price_per_gal": 2.464,
+    "current_price_per_gal": 2.453,
     "source": "NYMEX RBOB Front-Month Futures",
     "provenance": {
       "source": "NYMEX RBOB Front-Month Futures",
@@ -19,7 +19,7 @@
       "served_granularity": "NATIONAL_WHOLESALE",
       "is_fallback_granularity": false,
       "data_source_provenance": "yfinance",
-      "timestamp": "2026-12-19T11:41:21Z"
+      "timestamp": "2026-12-19T18:03:24Z"
     },
     "carb_tax_regulatory_burden_per_gal": 0.0
   },
@@ -27,23 +27,23 @@
     "model_version": "v1.6 Ipatieff",
     "forecast_horizon_days": 5,
     "target_date": "2026-12-28",
-    "current_base_price": 2.464,
-    "predicted_price_per_gal": 2.455,
+    "current_base_price": 2.453,
+    "predicted_price_per_gal": 2.444,
     "expected_change_dollars": -0.009,
     "expected_change_percent": -0.37,
     "projected_direction": "DOWN",
-    "prediction_lower_95ci": 2.16,
-    "prediction_upper_95ci": 2.75,
+    "prediction_lower_95ci": 2.149,
+    "prediction_upper_95ci": 2.739,
     "calibration_method": "conformal",
     "calibration_sample_size": 75,
     "directional_hit_rate_historical": 0.4634,
     "historical_mae_dollars": 0.1142,
     "evaluation_sample_size": 41,
-    "day_1_price": 2.461,
-    "day_2_price": 2.465,
-    "day_3_price": 2.462,
-    "day_4_price": 2.46,
-    "day_5_price": 2.455,
+    "day_1_price": 2.45,
+    "day_2_price": 2.453,
+    "day_3_price": 2.451,
+    "day_4_price": 2.448,
+    "day_5_price": 2.444,
     "feature_attributions": {
       "futures_commodity": {
         "name": "Futures & Commodity Benchmark",
