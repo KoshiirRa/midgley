@@ -1,10 +1,10 @@
 {
   "status": "success",
-  "timestamp": "2026-12-19T01:39:01.881817",
+  "timestamp": "2026-12-19T11:41:21.728498",
   "locales": {
     "national": {
       "status": "success",
-      "timestamp": "2026-12-19T01:38:57.410194",
+      "timestamp": "2026-12-19T11:41:18.124417",
       "locale": {
         "code": "national",
         "region_id": "National",
@@ -12,7 +12,7 @@
         "padd_region": "US National"
       },
       "live_lookup": {
-        "current_price_per_gal": 3.389,
+        "current_price_per_gal": 3.382,
         "source": "AAA National Daily CSV (US Average)",
         "provenance": {
           "source": "AAA National Daily CSV (US Average)",
@@ -22,7 +22,7 @@
           "served_granularity": "NATIONAL",
           "is_fallback_granularity": false,
           "cache_status": "HIT_FRESH",
-          "timestamp": "2026-12-19T01:38:56Z"
+          "timestamp": "2026-12-19T11:41:17Z"
         },
         "cache_hit": false,
         "cache_age_seconds": 0.0,
@@ -32,23 +32,23 @@
         "model_version": "v1.6 Ipatieff",
         "forecast_horizon_days": 5,
         "target_date": "2026-12-28",
-        "current_base_price": 3.389,
-        "predicted_price_per_gal": 3.38,
+        "current_base_price": 3.382,
+        "predicted_price_per_gal": 3.373,
         "expected_change_dollars": -0.009,
         "expected_change_percent": -0.27,
         "projected_direction": "DOWN",
-        "prediction_lower_95ci": 3.085,
-        "prediction_upper_95ci": 3.675,
+        "prediction_lower_95ci": 3.078,
+        "prediction_upper_95ci": 3.668,
         "calibration_method": "conformal",
         "calibration_sample_size": 75,
         "directional_hit_rate_historical": 0.4634,
         "historical_mae_dollars": 0.1142,
         "evaluation_sample_size": 41,
-        "day_1_price": 3.386,
-        "day_2_price": 3.39,
-        "day_3_price": 3.387,
-        "day_4_price": 3.385,
-        "day_5_price": 3.38,
+        "day_1_price": 3.379,
+        "day_2_price": 3.383,
+        "day_3_price": 3.38,
+        "day_4_price": 3.378,
+        "day_5_price": 3.373,
         "feature_attributions": {
           "futures_commodity": {
             "name": "Futures & Commodity Benchmark",
@@ -259,7 +259,7 @@
     },
     "tulsa": {
       "status": "success",
-      "timestamp": "2026-12-19T01:38:57.928474",
+      "timestamp": "2026-12-19T11:41:18.564402",
       "locale": {
         "code": "tulsa",
         "region_id": "Tulsa_OK",
@@ -267,7 +267,7 @@
         "padd_region": "PADD 2 Midwest"
       },
       "live_lookup": {
-        "current_price_per_gal": 2.617,
+        "current_price_per_gal": 2.603,
         "source": "AAA Metro Daily CSV (Tulsa, OK)",
         "provenance": {
           "source": "AAA Metro Daily CSV (Tulsa, OK)",
@@ -277,7 +277,7 @@
           "served_granularity": "METRO",
           "is_fallback_granularity": false,
           "cache_status": "HIT_FRESH",
-          "timestamp": "2026-12-19T01:38:45Z"
+          "timestamp": "2026-12-19T11:40:58Z"
         },
         "cache_hit": false,
         "cache_age_seconds": 0.0,
@@ -287,23 +287,23 @@
         "model_version": "v1.6 Ipatieff",
         "forecast_horizon_days": 5,
         "target_date": "2026-12-28",
-        "current_base_price": 2.617,
-        "predicted_price_per_gal": 2.608,
+        "current_base_price": 2.603,
+        "predicted_price_per_gal": 2.594,
         "expected_change_dollars": -0.009,
-        "expected_change_percent": -0.34,
+        "expected_change_percent": -0.35,
         "projected_direction": "DOWN",
-        "prediction_lower_95ci": 2.035,
-        "prediction_upper_95ci": 3.181,
+        "prediction_lower_95ci": 2.021,
+        "prediction_upper_95ci": 3.167,
         "calibration_method": "conformal",
         "calibration_sample_size": 75,
         "directional_hit_rate_historical": 0.4634,
         "historical_mae_dollars": 0.2802,
         "evaluation_sample_size": 41,
-        "day_1_price": 2.614,
-        "day_2_price": 2.618,
-        "day_3_price": 2.615,
-        "day_4_price": 2.613,
-        "day_5_price": 2.608,
+        "day_1_price": 2.6,
+        "day_2_price": 2.604,
+        "day_3_price": 2.601,
+        "day_4_price": 2.599,
+        "day_5_price": 2.594,
         "feature_attributions": {
           "regional_logistics": {
             "name": "Regional Logistics & Hub Delivery",
@@ -355,13 +355,13 @@
           }
         },
         "driver_breakdown": {
-          "summary_text": "Tulsa OK forecast $-0.009/gal (-0.34%): Driven primarily by Regional Logistics & Hub Delivery ($-0.003/gal), Refining Yield & Crack Spread ($-0.003/gal).",
+          "summary_text": "Tulsa OK forecast $-0.009/gal (-0.35%): Driven primarily by Regional Logistics & Hub Delivery ($-0.003/gal), Refining Yield & Crack Spread ($-0.003/gal).",
           "key_drivers": [
             {
               "category": "Regional Logistics & Hub Delivery",
               "description": "Ecodeveloped pipeline loading flows",
               "impact_dollars": -0.003,
-              "impact_pct": -0.11,
+              "impact_pct": -0.12,
               "share_pct": 30.0,
               "direction": "DOWN"
             },
@@ -369,7 +369,7 @@
               "category": "Refining Yield & Crack Spread",
               "description": "Narrowing refining margins and elevated product yield",
               "impact_dollars": -0.003,
-              "impact_pct": -0.11,
+              "impact_pct": -0.12,
               "share_pct": 30.0,
               "direction": "DOWN"
             },
@@ -413,7 +413,7 @@
           "category": "Regional Logistics & Hub Delivery",
           "description": "Ecodeveloped pipeline loading flows",
           "impact_dollars": -0.003,
-          "impact_pct": -0.11,
+          "impact_pct": -0.12,
           "share_pct": 30.0,
           "direction": "DOWN"
         },
@@ -421,7 +421,7 @@
           "category": "Refining Yield & Crack Spread",
           "description": "Narrowing refining margins and elevated product yield",
           "impact_dollars": -0.003,
-          "impact_pct": -0.11,
+          "impact_pct": -0.12,
           "share_pct": 30.0,
           "direction": "DOWN"
         },
@@ -459,7 +459,7 @@
         }
       ],
       "driver_breakdown": {
-        "summary_text": "Tulsa OK forecast $-0.009/gal (-0.34%): Driven primarily by Regional Logistics & Hub Delivery ($-0.003/gal), Refining Yield & Crack Spread ($-0.003/gal).",
+        "summary_text": "Tulsa OK forecast $-0.009/gal (-0.35%): Driven primarily by Regional Logistics & Hub Delivery ($-0.003/gal), Refining Yield & Crack Spread ($-0.003/gal).",
         "components": {
           "regional_logistics": {
             "name": "Regional Logistics & Hub Delivery",
@@ -514,7 +514,7 @@
     },
     "oakland": {
       "status": "success",
-      "timestamp": "2026-12-19T01:38:58.445408",
+      "timestamp": "2026-12-19T11:41:18.995451",
       "locale": {
         "code": "oakland",
         "region_id": "Oakland_CA",
@@ -522,7 +522,7 @@
         "padd_region": "PADD 5 West Coast"
       },
       "live_lookup": {
-        "current_price_per_gal": 5.214,
+        "current_price_per_gal": 5.205,
         "source": "AAA Metro Daily CSV (Oakland, CA)",
         "provenance": {
           "source": "AAA Metro Daily CSV (Oakland, CA)",
@@ -532,7 +532,7 @@
           "served_granularity": "METRO",
           "is_fallback_granularity": false,
           "cache_status": "HIT_FRESH",
-          "timestamp": "2026-12-19T01:38:46Z"
+          "timestamp": "2026-12-19T11:40:58Z"
         },
         "cache_hit": false,
         "cache_age_seconds": 0.0,
@@ -542,23 +542,23 @@
         "model_version": "v1.6 Ipatieff",
         "forecast_horizon_days": 5,
         "target_date": "2026-12-28",
-        "current_base_price": 5.214,
-        "predicted_price_per_gal": 5.196,
+        "current_base_price": 5.205,
+        "predicted_price_per_gal": 5.187,
         "expected_change_dollars": -0.018,
         "expected_change_percent": -0.35,
         "projected_direction": "DOWN",
-        "prediction_lower_95ci": 4.845,
-        "prediction_upper_95ci": 5.547,
+        "prediction_lower_95ci": 4.836,
+        "prediction_upper_95ci": 5.538,
         "calibration_method": "conformal",
         "calibration_sample_size": 75,
         "directional_hit_rate_historical": 1.0,
         "historical_mae_dollars": 0.1693,
         "evaluation_sample_size": 41,
-        "day_1_price": 5.208,
-        "day_2_price": 5.216,
-        "day_3_price": 5.21,
-        "day_4_price": 5.205,
-        "day_5_price": 5.196,
+        "day_1_price": 5.199,
+        "day_2_price": 5.207,
+        "day_3_price": 5.201,
+        "day_4_price": 5.196,
+        "day_5_price": 5.187,
         "feature_attributions": {
           "tax_regulatory": {
             "name": "Tax & Regulatory Overhead",
@@ -769,7 +769,7 @@
     },
     "newark": {
       "status": "success",
-      "timestamp": "2026-12-19T01:38:58.958852",
+      "timestamp": "2026-12-19T11:41:19.432032",
       "locale": {
         "code": "newark",
         "region_id": "Newark_DE",
@@ -777,7 +777,7 @@
         "padd_region": "PADD 1B Central Atlantic"
       },
       "live_lookup": {
-        "current_price_per_gal": 3.239,
+        "current_price_per_gal": 3.236,
         "source": "AAA Metro Daily CSV (Wilmington-Newark (DE only), DE)",
         "provenance": {
           "source": "AAA Metro Daily CSV (Wilmington-Newark (DE only), DE)",
@@ -787,7 +787,7 @@
           "served_granularity": "METRO",
           "is_fallback_granularity": false,
           "cache_status": "HIT_FRESH",
-          "timestamp": "2026-12-19T01:38:45Z"
+          "timestamp": "2026-12-19T11:40:58Z"
         },
         "cache_hit": false,
         "cache_age_seconds": 0.0,
@@ -797,23 +797,23 @@
         "model_version": "v1.6 Ipatieff",
         "forecast_horizon_days": 5,
         "target_date": "2026-12-28",
-        "current_base_price": 3.239,
-        "predicted_price_per_gal": 3.233,
+        "current_base_price": 3.236,
+        "predicted_price_per_gal": 3.23,
         "expected_change_dollars": -0.006,
         "expected_change_percent": -0.19,
         "projected_direction": "DOWN",
-        "prediction_lower_95ci": 2.706,
-        "prediction_upper_95ci": 3.76,
+        "prediction_lower_95ci": 2.703,
+        "prediction_upper_95ci": 3.757,
         "calibration_method": "conformal",
         "calibration_sample_size": 75,
         "directional_hit_rate_historical": 0.3171,
         "historical_mae_dollars": 0.2508,
         "evaluation_sample_size": 41,
-        "day_1_price": 3.237,
-        "day_2_price": 3.239,
-        "day_3_price": 3.238,
-        "day_4_price": 3.236,
-        "day_5_price": 3.233,
+        "day_1_price": 3.234,
+        "day_2_price": 3.236,
+        "day_3_price": 3.235,
+        "day_4_price": 3.233,
+        "day_5_price": 3.23,
         "feature_attributions": {
           "refining_crack_margin": {
             "name": "Refining Yield & Crack Spread",
@@ -1024,7 +1024,7 @@
     },
     "cincinnati": {
       "status": "success",
-      "timestamp": "2026-12-19T01:38:59.472293",
+      "timestamp": "2026-12-19T11:41:19.864446",
       "locale": {
         "code": "cincinnati",
         "region_id": "Cincinnati_OH",
@@ -1032,7 +1032,7 @@
         "padd_region": "PADD 2 Midwest"
       },
       "live_lookup": {
-        "current_price_per_gal": 2.644,
+        "current_price_per_gal": 2.617,
         "source": "AAA Metro Daily CSV (Cincinnati (OH only), OH)",
         "provenance": {
           "source": "AAA Metro Daily CSV (Cincinnati (OH only), OH)",
@@ -1042,7 +1042,7 @@
           "served_granularity": "METRO",
           "is_fallback_granularity": false,
           "cache_status": "HIT_FRESH",
-          "timestamp": "2026-12-19T01:38:45Z"
+          "timestamp": "2026-12-19T11:40:58Z"
         },
         "cache_hit": false,
         "cache_age_seconds": 0.0,
@@ -1052,23 +1052,23 @@
         "model_version": "v1.6 Ipatieff",
         "forecast_horizon_days": 5,
         "target_date": "2026-12-28",
-        "current_base_price": 2.644,
-        "predicted_price_per_gal": 2.639,
+        "current_base_price": 2.617,
+        "predicted_price_per_gal": 2.612,
         "expected_change_dollars": -0.005,
         "expected_change_percent": -0.19,
         "projected_direction": "DOWN",
-        "prediction_lower_95ci": 2.236,
-        "prediction_upper_95ci": 3.042,
+        "prediction_lower_95ci": 2.209,
+        "prediction_upper_95ci": 3.015,
         "calibration_method": "conformal",
         "calibration_sample_size": 75,
         "directional_hit_rate_historical": 0.3902,
         "historical_mae_dollars": 0.179,
         "evaluation_sample_size": 41,
-        "day_1_price": 2.643,
-        "day_2_price": 2.644,
-        "day_3_price": 2.643,
-        "day_4_price": 2.642,
-        "day_5_price": 2.639,
+        "day_1_price": 2.615,
+        "day_2_price": 2.617,
+        "day_3_price": 2.616,
+        "day_4_price": 2.615,
+        "day_5_price": 2.612,
         "feature_attributions": {
           "regional_logistics": {
             "name": "Regional Logistics & Hub Delivery",
@@ -1279,7 +1279,7 @@
     },
     "greenville": {
       "status": "success",
-      "timestamp": "2026-12-19T01:38:59.623541",
+      "timestamp": "2026-12-19T11:41:19.989876",
       "locale": {
         "code": "greenville",
         "region_id": "Greenville_NC",
@@ -1297,7 +1297,7 @@
           "served_granularity": "STATE",
           "is_fallback_granularity": true,
           "cache_status": "HIT_FRESH",
-          "timestamp": "2026-12-19T01:38:45Z"
+          "timestamp": "2026-12-19T11:40:58Z"
         },
         "cache_hit": false,
         "cache_age_seconds": 0.0,
@@ -1534,7 +1534,7 @@
     },
     "charlotte": {
       "status": "success",
-      "timestamp": "2026-12-19T01:39:00.143054",
+      "timestamp": "2026-12-19T11:41:20.422147",
       "locale": {
         "code": "charlotte",
         "region_id": "Charlotte_NC",
@@ -1542,7 +1542,7 @@
         "padd_region": "PADD 1C South Atlantic"
       },
       "live_lookup": {
-        "current_price_per_gal": 3.145,
+        "current_price_per_gal": 3.135,
         "source": "AAA Metro Daily CSV (Charlotte-Gastonia-Rock Hill (NC only), NC)",
         "provenance": {
           "source": "AAA Metro Daily CSV (Charlotte-Gastonia-Rock Hill (NC only), NC)",
@@ -1552,7 +1552,7 @@
           "served_granularity": "METRO",
           "is_fallback_granularity": false,
           "cache_status": "HIT_FRESH",
-          "timestamp": "2026-12-19T01:38:46Z"
+          "timestamp": "2026-12-19T11:40:58Z"
         },
         "cache_hit": false,
         "cache_age_seconds": 0.0,
@@ -1562,23 +1562,23 @@
         "model_version": "v1.6 Ipatieff",
         "forecast_horizon_days": 5,
         "target_date": "2026-12-28",
-        "current_base_price": 3.145,
-        "predicted_price_per_gal": 3.133,
+        "current_base_price": 3.135,
+        "predicted_price_per_gal": 3.123,
         "expected_change_dollars": -0.012,
         "expected_change_percent": -0.38,
         "projected_direction": "DOWN",
-        "prediction_lower_95ci": 2.735,
-        "prediction_upper_95ci": 3.531,
+        "prediction_lower_95ci": 2.725,
+        "prediction_upper_95ci": 3.521,
         "calibration_method": "conformal",
         "calibration_sample_size": 75,
         "directional_hit_rate_historical": 0.7561,
         "historical_mae_dollars": 0.1504,
         "evaluation_sample_size": 41,
-        "day_1_price": 3.141,
-        "day_2_price": 3.146,
-        "day_3_price": 3.143,
-        "day_4_price": 3.139,
-        "day_5_price": 3.133,
+        "day_1_price": 3.131,
+        "day_2_price": 3.136,
+        "day_3_price": 3.133,
+        "day_4_price": 3.129,
+        "day_5_price": 3.123,
         "feature_attributions": {
           "regional_logistics": {
             "name": "Regional Logistics & Hub Delivery",
@@ -1789,7 +1789,7 @@
     },
     "port_st_lucie": {
       "status": "success",
-      "timestamp": "2026-12-19T01:39:00.665781",
+      "timestamp": "2026-12-19T11:41:20.865519",
       "locale": {
         "code": "port_st_lucie",
         "region_id": "Port_St_Lucie_FL",
@@ -1797,7 +1797,7 @@
         "padd_region": "PADD 1C South Atlantic"
       },
       "live_lookup": {
-        "current_price_per_gal": 3.332,
+        "current_price_per_gal": 3.346,
         "source": "AAA Metro Daily CSV (Port St. Lucie, FL)",
         "provenance": {
           "source": "AAA Metro Daily CSV (Port St. Lucie, FL)",
@@ -1807,7 +1807,7 @@
           "served_granularity": "METRO",
           "is_fallback_granularity": false,
           "cache_status": "HIT_FRESH",
-          "timestamp": "2026-12-19T01:38:46Z"
+          "timestamp": "2026-12-19T11:40:58Z"
         },
         "cache_hit": false,
         "cache_age_seconds": 0.0,
@@ -1817,23 +1817,23 @@
         "model_version": "v1.6 Ipatieff",
         "forecast_horizon_days": 5,
         "target_date": "2026-12-28",
-        "current_base_price": 3.332,
-        "predicted_price_per_gal": 3.32,
+        "current_base_price": 3.346,
+        "predicted_price_per_gal": 3.334,
         "expected_change_dollars": -0.012,
         "expected_change_percent": -0.36,
         "projected_direction": "DOWN",
-        "prediction_lower_95ci": 2.976,
-        "prediction_upper_95ci": 3.664,
+        "prediction_lower_95ci": 2.99,
+        "prediction_upper_95ci": 3.678,
         "calibration_method": "conformal",
         "calibration_sample_size": 75,
         "directional_hit_rate_historical": 0.4634,
         "historical_mae_dollars": 0.1303,
         "evaluation_sample_size": 41,
-        "day_1_price": 3.328,
-        "day_2_price": 3.333,
-        "day_3_price": 3.33,
-        "day_4_price": 3.326,
-        "day_5_price": 3.32,
+        "day_1_price": 3.342,
+        "day_2_price": 3.347,
+        "day_3_price": 3.344,
+        "day_4_price": 3.34,
+        "day_5_price": 3.334,
         "feature_attributions": {
           "regional_logistics": {
             "name": "Regional Logistics & Hub Delivery",
@@ -2044,7 +2044,7 @@
     },
     "bayarea": {
       "status": "success",
-      "timestamp": "2026-12-19T01:39:01.196915",
+      "timestamp": "2026-12-19T11:41:21.295927",
       "locale": {
         "code": "bayarea",
         "region_id": "BayArea_CA",
@@ -2052,7 +2052,7 @@
         "padd_region": "PADD 5 West Coast"
       },
       "live_lookup": {
-        "current_price_per_gal": 5.239,
+        "current_price_per_gal": 5.231,
         "source": "AAA Metro Daily CSV (SF Bay Area 9-County Avg [7 metros], CA)",
         "provenance": {
           "source": "AAA Metro Daily CSV (SF Bay Area 9-County Avg [7 metros], CA)",
@@ -2062,7 +2062,7 @@
           "served_granularity": "METRO",
           "is_fallback_granularity": false,
           "cache_status": "HIT_FRESH",
-          "timestamp": "2026-12-19T01:38:46Z"
+          "timestamp": "2026-12-19T11:40:58Z"
         },
         "cache_hit": false,
         "cache_age_seconds": 0.0,
@@ -2072,23 +2072,23 @@
         "model_version": "v1.6 Ipatieff",
         "forecast_horizon_days": 5,
         "target_date": "2026-12-28",
-        "current_base_price": 5.239,
-        "predicted_price_per_gal": 5.221,
+        "current_base_price": 5.231,
+        "predicted_price_per_gal": 5.213,
         "expected_change_dollars": -0.018,
         "expected_change_percent": -0.34,
         "projected_direction": "DOWN",
-        "prediction_lower_95ci": 4.415,
-        "prediction_upper_95ci": 6.027,
+        "prediction_lower_95ci": 4.407,
+        "prediction_upper_95ci": 6.019,
         "calibration_method": "conformal",
         "calibration_sample_size": 75,
         "directional_hit_rate_historical": 0.6829,
         "historical_mae_dollars": 0.3683,
         "evaluation_sample_size": 41,
-        "day_1_price": 5.233,
-        "day_2_price": 5.24,
-        "day_3_price": 5.235,
-        "day_4_price": 5.23,
-        "day_5_price": 5.221,
+        "day_1_price": 5.225,
+        "day_2_price": 5.232,
+        "day_3_price": 5.227,
+        "day_4_price": 5.222,
+        "day_5_price": 5.213,
         "feature_attributions": {
           "tax_regulatory": {
             "name": "Tax & Regulatory Overhead",

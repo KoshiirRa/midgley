@@ -1,6 +1,6 @@
 {
   "status": "success",
-  "timestamp": "2026-12-19T01:38:57.928474",
+  "timestamp": "2026-12-19T11:41:18.564402",
   "locale": {
     "code": "tulsa",
     "region_id": "Tulsa_OK",
@@ -8,7 +8,7 @@
     "padd_region": "PADD 2 Midwest"
   },
   "live_lookup": {
-    "current_price_per_gal": 2.617,
+    "current_price_per_gal": 2.603,
     "source": "AAA Metro Daily CSV (Tulsa, OK)",
     "provenance": {
       "source": "AAA Metro Daily CSV (Tulsa, OK)",
@@ -18,7 +18,7 @@
       "served_granularity": "METRO",
       "is_fallback_granularity": false,
       "cache_status": "HIT_FRESH",
-      "timestamp": "2026-12-19T01:38:45Z"
+      "timestamp": "2026-12-19T11:40:58Z"
     },
     "cache_hit": false,
     "cache_age_seconds": 0.0,
@@ -28,23 +28,23 @@
     "model_version": "v1.6 Ipatieff",
     "forecast_horizon_days": 5,
     "target_date": "2026-12-28",
-    "current_base_price": 2.617,
-    "predicted_price_per_gal": 2.608,
+    "current_base_price": 2.603,
+    "predicted_price_per_gal": 2.594,
     "expected_change_dollars": -0.009,
-    "expected_change_percent": -0.34,
+    "expected_change_percent": -0.35,
     "projected_direction": "DOWN",
-    "prediction_lower_95ci": 2.035,
-    "prediction_upper_95ci": 3.181,
+    "prediction_lower_95ci": 2.021,
+    "prediction_upper_95ci": 3.167,
     "calibration_method": "conformal",
     "calibration_sample_size": 75,
     "directional_hit_rate_historical": 0.4634,
     "historical_mae_dollars": 0.2802,
     "evaluation_sample_size": 41,
-    "day_1_price": 2.614,
-    "day_2_price": 2.618,
-    "day_3_price": 2.615,
-    "day_4_price": 2.613,
-    "day_5_price": 2.608,
+    "day_1_price": 2.6,
+    "day_2_price": 2.604,
+    "day_3_price": 2.601,
+    "day_4_price": 2.599,
+    "day_5_price": 2.594,
     "feature_attributions": {
       "regional_logistics": {
         "name": "Regional Logistics & Hub Delivery",
@@ -96,13 +96,13 @@
       }
     },
     "driver_breakdown": {
-      "summary_text": "Tulsa OK forecast $-0.009/gal (-0.34%): Driven primarily by Regional Logistics & Hub Delivery ($-0.003/gal), Refining Yield & Crack Spread ($-0.003/gal).",
+      "summary_text": "Tulsa OK forecast $-0.009/gal (-0.35%): Driven primarily by Regional Logistics & Hub Delivery ($-0.003/gal), Refining Yield & Crack Spread ($-0.003/gal).",
       "key_drivers": [
         {
           "category": "Regional Logistics & Hub Delivery",
           "description": "Ecodeveloped pipeline loading flows",
           "impact_dollars": -0.003,
-          "impact_pct": -0.11,
+          "impact_pct": -0.12,
           "share_pct": 30.0,
           "direction": "DOWN"
         },
@@ -110,7 +110,7 @@
           "category": "Refining Yield & Crack Spread",
           "description": "Narrowing refining margins and elevated product yield",
           "impact_dollars": -0.003,
-          "impact_pct": -0.11,
+          "impact_pct": -0.12,
           "share_pct": 30.0,
           "direction": "DOWN"
         },
@@ -154,7 +154,7 @@
       "category": "Regional Logistics & Hub Delivery",
       "description": "Ecodeveloped pipeline loading flows",
       "impact_dollars": -0.003,
-      "impact_pct": -0.11,
+      "impact_pct": -0.12,
       "share_pct": 30.0,
       "direction": "DOWN"
     },
@@ -162,7 +162,7 @@
       "category": "Refining Yield & Crack Spread",
       "description": "Narrowing refining margins and elevated product yield",
       "impact_dollars": -0.003,
-      "impact_pct": -0.11,
+      "impact_pct": -0.12,
       "share_pct": 30.0,
       "direction": "DOWN"
     },
@@ -200,7 +200,7 @@
     }
   ],
   "driver_breakdown": {
-    "summary_text": "Tulsa OK forecast $-0.009/gal (-0.34%): Driven primarily by Regional Logistics & Hub Delivery ($-0.003/gal), Refining Yield & Crack Spread ($-0.003/gal).",
+    "summary_text": "Tulsa OK forecast $-0.009/gal (-0.35%): Driven primarily by Regional Logistics & Hub Delivery ($-0.003/gal), Refining Yield & Crack Spread ($-0.003/gal).",
     "components": {
       "regional_logistics": {
         "name": "Regional Logistics & Hub Delivery",
