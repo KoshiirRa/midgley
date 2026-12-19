@@ -1,6 +1,6 @@
 {
   "status": "success",
-  "timestamp": "2026-12-19T18:03:23.752003",
+  "timestamp": "2026-12-19T21:01:19.091366",
   "locale": {
     "code": "port_st_lucie",
     "region_id": "Port_St_Lucie_FL",
@@ -18,7 +18,7 @@
       "served_granularity": "METRO",
       "is_fallback_granularity": false,
       "cache_status": "HIT_FRESH",
-      "timestamp": "2026-12-19T18:02:04Z"
+      "timestamp": "2026-12-19T21:00:44Z"
     },
     "cache_hit": false,
     "cache_age_seconds": 0.0,
