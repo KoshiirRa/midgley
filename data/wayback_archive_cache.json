@@ -5581,7 +5581,7 @@
     "error": "The read operation timed out"
   },
   "https://news.google.com/rss/articles/CBMib0FVX3lxTE8wMUNkVnUzbEdLVkRSVThSZjVzaDg1bzRONUZJOGFNM0JwRmhOaGlZOTU1ZmRPbGpad2JydmhtdW1aMUt1YXE1VmNwY2JwOV92VjAxeHp5aFY0MWRrUC1wWnB0aUNWRF9MOWNvOFdxUQ?oc=5": {
-    "timestamp": "2026-09-24T14:43:17.223848",
+    "timestamp": "2026-12-20T00:35:24.350499+00:00",
     "status": "FALLBACK_PENDING",
     "url": "https://news.google.com/rss/articles/CBMib0FVX3lxTE8wMUNkVnUzbEdLVkRSVThSZjVzaDg1bzRONUZJOGFNM0JwRmhOaGlZOTU1ZmRPbGpad2JydmhtdW1aMUt1YXE1VmNwY2JwOV92VjAxeHp5aFY0MWRrUC1wWnB0aUNWRF9MOWNvOFdxUQ?oc=5",
     "canonical_url": "https://news.google.com/rss/articles/CBMib0FVX3lxTE8wMUNkVnUzbEdLVkRSVThSZjVzaDg1bzRONUZJOGFNM0JwRmhOaGlZOTU1ZmRPbGpad2JydmhtdW1aMUt1YXE1VmNwY2JwOV92VjAxeHp5aFY0MWRrUC1wWnB0aUNWRF9MOWNvOFdxUQ?oc=5",
@@ -30959,6 +30959,43 @@
     "canonical_url": "https://news.google.com/rss/articles/CBMiowFBVV95cUxOTGw5cDlabHQzNXlrYTFxWXo0ZFdnTzNGV2M1Rmp2UDVNaDEtWEw4M1hYLW9MRjdHVTZsUnZUT3Vncll5RjlqLVNMWHFWaUI1dlpkRmlZM0lTc0E4eWZqNUFQdVN6RHVFS3ZCNnBLZXM2OGlqQllON0tWdktfM0h2RHN2TkNFTVBRMzJJRG5ZUFZHMUxBbU5UWlBRRWo1elNuRng0?oc=5",
     "headline": "Canada nearing tariff reduction deal with U.S., Carney says - Yahoo Finance",
     "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMiowFBVV95cUxOTGw5cDlabHQzNXlrYTFxWXo0ZFdnTzNGV2M1Rmp2UDVNaDEtWEw4M1hYLW9MRjdHVTZsUnZUT3Vncll5RjlqLVNMWHFWaUI1dlpkRmlZM0lTc0E4eWZqNUFQdVN6RHVFS3ZCNnBLZXM2OGlqQllON0tWdktfM0h2RHN2TkNFTVBRMzJJRG5ZUFZHMUxBbU5UWlBRRWo1elNuRng0?oc=5",
+    "error": "HTTP Error 429: TOO MANY REQUESTS"
+  },
+  "https://news.google.com/rss/articles/CBMi7AFBVV95cUxNWlhlZG5WSFBNNjdpdTFGLVZ0TWZLYnpRb3F0c1lZUEdHSmdWR2EtR0lMOFZ5aWZSM3BheXdBckNrSW10a1MtTVFvTGtzc2xWaEM3Z3Y5bk44MVBNOW0wSTVLRGVtRGVRZk85Z20zN09reDNLR0tLWGRZVjg1ZVNIZUM3N2trX0g4cjU2RjJtelAzM2g0VVExVE9rMHYtdzU0VzItSzZlZWg2X2E1YTVyX0JhamVKdGJxbjd4WUl4M3RSZEc5bXlkSUY2OVdjY3Y2cTUzZEtzSzg2NFJsNVFuMmJGQ1VXdzQ1Zkd6OA?oc=5": {
+    "timestamp": "2026-12-20T00:34:59.781988+00:00",
+    "status": "FALLBACK_PENDING",
+    "url": "https://news.google.com/rss/articles/CBMi7AFBVV95cUxNWlhlZG5WSFBNNjdpdTFGLVZ0TWZLYnpRb3F0c1lZUEdHSmdWR2EtR0lMOFZ5aWZSM3BheXdBckNrSW10a1MtTVFvTGtzc2xWaEM3Z3Y5bk44MVBNOW0wSTVLRGVtRGVRZk85Z20zN09reDNLR0tLWGRZVjg1ZVNIZUM3N2trX0g4cjU2RjJtelAzM2g0VVExVE9rMHYtdzU0VzItSzZlZWg2X2E1YTVyX0JhamVKdGJxbjd4WUl4M3RSZEc5bXlkSUY2OVdjY3Y2cTUzZEtzSzg2NFJsNVFuMmJGQ1VXdzQ1Zkd6OA?oc=5",
+    "canonical_url": "https://news.google.com/rss/articles/CBMi7AFBVV95cUxNWlhlZG5WSFBNNjdpdTFGLVZ0TWZLYnpRb3F0c1lZUEdHSmdWR2EtR0lMOFZ5aWZSM3BheXdBckNrSW10a1MtTVFvTGtzc2xWaEM3Z3Y5bk44MVBNOW0wSTVLRGVtRGVRZk85Z20zN09reDNLR0tLWGRZVjg1ZVNIZUM3N2trX0g4cjU2RjJtelAzM2g0VVExVE9rMHYtdzU0VzItSzZlZWg2X2E1YTVyX0JhamVKdGJxbjd4WUl4M3RSZEc5bXlkSUY2OVdjY3Y2cTUzZEtzSzg2NFJsNVFuMmJGQ1VXdzQ1Zkd6OA?oc=5",
+    "headline": "Where to find the cheapest fuel in Clarence Valley - The Daily Telegraph",
+    "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMi7AFBVV95cUxNWlhlZG5WSFBNNjdpdTFGLVZ0TWZLYnpRb3F0c1lZUEdHSmdWR2EtR0lMOFZ5aWZSM3BheXdBckNrSW10a1MtTVFvTGtzc2xWaEM3Z3Y5bk44MVBNOW0wSTVLRGVtRGVRZk85Z20zN09reDNLR0tLWGRZVjg1ZVNIZUM3N2trX0g4cjU2RjJtelAzM2g0VVExVE9rMHYtdzU0VzItSzZlZWg2X2E1YTVyX0JhamVKdGJxbjd4WUl4M3RSZEc5bXlkSUY2OVdjY3Y2cTUzZEtzSzg2NFJsNVFuMmJGQ1VXdzQ1Zkd6OA?oc=5",
+    "error": "The read operation timed out"
+  },
+  "https://news.google.com/rss/articles/CBMi7AFBVV95cUxOcEZJckV2djNqbTgyeGlrREtBdElsaXBKVWpreER3RVVXU29xa0Q4TVRsbjR1MWxCbmZaOHFaTXFJUENwb0UxdjVadlpGaDI4Y3ctMkpTYmt1MF8wQ0NHY0UtdnZlUThCVVM2RW1QanRDYzNyR2tWbUx6Mm1oYTZ1TXVRR0RyT1pGSHA2WUtHeXNvUS1Gbm82VkdDTzJUTTVlTTlfUTQ1eGk1SEtRV05NT2RPMktrS3ZtM3NyUTBqVHNzWXpUazlzQ0RUU1RNNE1xeU9lbXROcHFkWHBIWFRFclpnZ3dHNVdVZmdfNg?oc=5": {
+    "timestamp": "2026-12-20T00:35:06.960334+00:00",
+    "status": "FALLBACK_PENDING",
+    "url": "https://news.google.com/rss/articles/CBMi7AFBVV95cUxOcEZJckV2djNqbTgyeGlrREtBdElsaXBKVWpreER3RVVXU29xa0Q4TVRsbjR1MWxCbmZaOHFaTXFJUENwb0UxdjVadlpGaDI4Y3ctMkpTYmt1MF8wQ0NHY0UtdnZlUThCVVM2RW1QanRDYzNyR2tWbUx6Mm1oYTZ1TXVRR0RyT1pGSHA2WUtHeXNvUS1Gbm82VkdDTzJUTTVlTTlfUTQ1eGk1SEtRV05NT2RPMktrS3ZtM3NyUTBqVHNzWXpUazlzQ0RUU1RNNE1xeU9lbXROcHFkWHBIWFRFclpnZ3dHNVdVZmdfNg?oc=5",
+    "canonical_url": "https://news.google.com/rss/articles/CBMi7AFBVV95cUxOcEZJckV2djNqbTgyeGlrREtBdElsaXBKVWpreER3RVVXU29xa0Q4TVRsbjR1MWxCbmZaOHFaTXFJUENwb0UxdjVadlpGaDI4Y3ctMkpTYmt1MF8wQ0NHY0UtdnZlUThCVVM2RW1QanRDYzNyR2tWbUx6Mm1oYTZ1TXVRR0RyT1pGSHA2WUtHeXNvUS1Gbm82VkdDTzJUTTVlTTlfUTQ1eGk1SEtRV05NT2RPMktrS3ZtM3NyUTBqVHNzWXpUazlzQ0RUU1RNNE1xeU9lbXROcHFkWHBIWFRFclpnZ3dHNVdVZmdfNg?oc=5",
+    "headline": "Gas prices continue to fall as Christmas weekend approaches - Havasu News",
+    "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMi7AFBVV95cUxOcEZJckV2djNqbTgyeGlrREtBdElsaXBKVWpreER3RVVXU29xa0Q4TVRsbjR1MWxCbmZaOHFaTXFJUENwb0UxdjVadlpGaDI4Y3ctMkpTYmt1MF8wQ0NHY0UtdnZlUThCVVM2RW1QanRDYzNyR2tWbUx6Mm1oYTZ1TXVRR0RyT1pGSHA2WUtHeXNvUS1Gbm82VkdDTzJUTTVlTTlfUTQ1eGk1SEtRV05NT2RPMktrS3ZtM3NyUTBqVHNzWXpUazlzQ0RUU1RNNE1xeU9lbXROcHFkWHBIWFRFclpnZ3dHNVdVZmdfNg?oc=5",
+    "error": "The read operation timed out"
+  },
+  "https://news.google.com/rss/articles/CBMi6wFBVV95cUxQQktpZlN1cFduekhtNWtCR1V1djQ2a3JIaFBkZDRSS0g4QmtRRlpMWmVBVGFZZmE5SGZMUTc0NkgyUXY5bnlRbzlLS0d3ZVZtVGI0NTlfbGR6QkxaQzFseHVUNWJZb1RIZTVHNkZnSzk0ZDBqLTc5VmxTSnRfWUY2M09qcVZiLXQ5eFFTb1U1TWFkVFJFeUJJU3JDVzExTDcwbG9pc2Q2ekdiLWZicnpJa0JDSWNoX21HNjRXUlRwMi1tcG1nTHA3VVFrcEtvMnFnTE1JSGZKNlJUc1VyblZ2bUFfZTVlMmdobFRz?oc=5": {
+    "timestamp": "2026-12-20T00:35:16.881606+00:00",
+    "status": "FALLBACK_PENDING",
+    "url": "https://news.google.com/rss/articles/CBMi6wFBVV95cUxQQktpZlN1cFduekhtNWtCR1V1djQ2a3JIaFBkZDRSS0g4QmtRRlpMWmVBVGFZZmE5SGZMUTc0NkgyUXY5bnlRbzlLS0d3ZVZtVGI0NTlfbGR6QkxaQzFseHVUNWJZb1RIZTVHNkZnSzk0ZDBqLTc5VmxTSnRfWUY2M09qcVZiLXQ5eFFTb1U1TWFkVFJFeUJJU3JDVzExTDcwbG9pc2Q2ekdiLWZicnpJa0JDSWNoX21HNjRXUlRwMi1tcG1nTHA3VVFrcEtvMnFnTE1JSGZKNlJUc1VyblZ2bUFfZTVlMmdobFRz?oc=5",
+    "canonical_url": "https://news.google.com/rss/articles/CBMi6wFBVV95cUxQQktpZlN1cFduekhtNWtCR1V1djQ2a3JIaFBkZDRSS0g4QmtRRlpMWmVBVGFZZmE5SGZMUTc0NkgyUXY5bnlRbzlLS0d3ZVZtVGI0NTlfbGR6QkxaQzFseHVUNWJZb1RIZTVHNkZnSzk0ZDBqLTc5VmxTSnRfWUY2M09qcVZiLXQ5eFFTb1U1TWFkVFJFeUJJU3JDVzExTDcwbG9pc2Q2ekdiLWZicnpJa0JDSWNoX21HNjRXUlRwMi1tcG1nTHA3VVFrcEtvMnFnTE1JSGZKNlJUc1VyblZ2bUFfZTVlMmdobFRz?oc=5",
+    "headline": "Where to find the cheapest fuel in Penrith - The Daily Telegraph",
+    "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMi6wFBVV95cUxQQktpZlN1cFduekhtNWtCR1V1djQ2a3JIaFBkZDRSS0g4QmtRRlpMWmVBVGFZZmE5SGZMUTc0NkgyUXY5bnlRbzlLS0d3ZVZtVGI0NTlfbGR6QkxaQzFseHVUNWJZb1RIZTVHNkZnSzk0ZDBqLTc5VmxTSnRfWUY2M09qcVZiLXQ5eFFTb1U1TWFkVFJFeUJJU3JDVzExTDcwbG9pc2Q2ekdiLWZicnpJa0JDSWNoX21HNjRXUlRwMi1tcG1nTHA3VVFrcEtvMnFnTE1JSGZKNlJUc1VyblZ2bUFfZTVlMmdobFRz?oc=5",
+    "error": "The read operation timed out"
+  },
+  "https://news.google.com/rss/articles/CBMimAFBVV95cUxPbUh4YWhual9lbjhhRXJ3V1ltc0o2Z2xqdHY1M2dPcnV6NjZ2SW0xU0hIeUUwUF9Xd2o5bDFPbW5xaUNuR0dwcjd0ZFkxeTFya1hGNGZJcWptQk1yVDg5U21fbWNLT2FxcjJiTHFHRnN4WjFKb2s5MVUxTUtMRmNpbXd0aVlIREMtelQxUmV1WnM4UGdqaVBXaQ?oc=5": {
+    "timestamp": "2026-12-20T00:35:25.838269+00:00",
+    "status": "FALLBACK_PENDING",
+    "http_status": 429,
+    "url": "https://news.google.com/rss/articles/CBMimAFBVV95cUxPbUh4YWhual9lbjhhRXJ3V1ltc0o2Z2xqdHY1M2dPcnV6NjZ2SW0xU0hIeUUwUF9Xd2o5bDFPbW5xaUNuR0dwcjd0ZFkxeTFya1hGNGZJcWptQk1yVDg5U21fbWNLT2FxcjJiTHFHRnN4WjFKb2s5MVUxTUtMRmNpbXd0aVlIREMtelQxUmV1WnM4UGdqaVBXaQ?oc=5",
+    "canonical_url": "https://news.google.com/rss/articles/CBMimAFBVV95cUxPbUh4YWhual9lbjhhRXJ3V1ltc0o2Z2xqdHY1M2dPcnV6NjZ2SW0xU0hIeUUwUF9Xd2o5bDFPbW5xaUNuR0dwcjd0ZFkxeTFya1hGNGZJcWptQk1yVDg5U21fbWNLT2FxcjJiTHFHRnN4WjFKb2s5MVUxTUtMRmNpbXd0aVlIREMtelQxUmV1WnM4UGdqaVBXaQ?oc=5",
+    "headline": "| Seymour Telegraph - Seymour Telegraph",
+    "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMimAFBVV95cUxPbUh4YWhual9lbjhhRXJ3V1ltc0o2Z2xqdHY1M2dPcnV6NjZ2SW0xU0hIeUUwUF9Xd2o5bDFPbW5xaUNuR0dwcjd0ZFkxeTFya1hGNGZJcWptQk1yVDg5U21fbWNLT2FxcjJiTHFHRnN4WjFKb2s5MVUxTUtMRmNpbXd0aVlIREMtelQxUmV1WnM4UGdqaVBXaQ?oc=5",
     "error": "HTTP Error 429: TOO MANY REQUESTS"
   }
 }
