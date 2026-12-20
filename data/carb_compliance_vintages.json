@@ -865,8 +865,32 @@
       "provenance": "CARB_OFFICIAL_ARCHIVE"
     },
     "2026-12-18": {
-      "recorded_at": "2026-12-18T18:43:31.791997+00:00",
+      "recorded_at": "2026-12-18T23:30:15.248782+00:00",
       "as_of_date": "2026-12-18",
+      "lcfs_credit_price_mt": 72.5,
+      "cap_trade_allowance_price_mt": 38.2,
+      "carb_state_excise_tax": 0.596,
+      "cap_and_trade_fee_per_gal": 0.3395,
+      "lcfs_credit_fee_per_gal": 0.111,
+      "local_sales_ust_fee": 0.088,
+      "total_carb_tax_burden": 1.1345,
+      "provenance": "CARB_OFFICIAL_ARCHIVE"
+    },
+    "2026-12-19": {
+      "recorded_at": "2026-12-19T21:01:11.885353+00:00",
+      "as_of_date": "2026-12-19",
+      "lcfs_credit_price_mt": 72.5,
+      "cap_trade_allowance_price_mt": 38.2,
+      "carb_state_excise_tax": 0.596,
+      "cap_and_trade_fee_per_gal": 0.3395,
+      "lcfs_credit_fee_per_gal": 0.111,
+      "local_sales_ust_fee": 0.088,
+      "total_carb_tax_burden": 1.1345,
+      "provenance": "CARB_OFFICIAL_ARCHIVE"
+    },
+    "2026-12-20": {
+      "recorded_at": "2026-12-20T00:36:04.845638+00:00",
+      "as_of_date": "2026-12-20",
       "lcfs_credit_price_mt": 72.5,
       "cap_trade_allowance_price_mt": 38.2,
       "carb_state_excise_tax": 0.596,
@@ -877,5 +901,5 @@
       "provenance": "CARB_OFFICIAL_ARCHIVE"
     }
   },
-  "last_updated": "2026-12-18T18:43:31.792006+00:00"
+  "last_updated": "2026-12-20T00:36:04.845647+00:00"
 }

@@ -1,6 +1,6 @@
 {
   "status": "success",
-  "timestamp": "2026-12-18T18:43:40.655412",
+  "timestamp": "2026-12-20T01:22:34.064357",
   "locale": {
     "code": "port_st_lucie",
     "region_id": "Port_St_Lucie_FL",
@@ -8,7 +8,7 @@
     "padd_region": "PADD 1C South Atlantic"
   },
   "live_lookup": {
-    "current_price_per_gal": 3.332,
+    "current_price_per_gal": 3.301,
     "source": "AAA Metro Daily CSV (Port St. Lucie, FL)",
     "provenance": {
       "source": "AAA Metro Daily CSV (Port St. Lucie, FL)",
@@ -18,7 +18,7 @@
       "served_granularity": "METRO",
       "is_fallback_granularity": false,
       "cache_status": "HIT_FRESH",
-      "timestamp": "2026-12-18T18:43:06Z"
+      "timestamp": "2026-12-20T01:22:18Z"
     },
     "cache_hit": false,
     "cache_age_seconds": 0.0,
@@ -27,64 +27,64 @@
   "forecast": {
     "model_version": "v1.6 Ipatieff",
     "forecast_horizon_days": 5,
-    "target_date": "2026-12-24",
-    "current_base_price": 3.332,
-    "predicted_price_per_gal": 3.331,
-    "expected_change_dollars": -0.001,
-    "expected_change_percent": -0.03,
+    "target_date": "2026-12-28",
+    "current_base_price": 3.301,
+    "predicted_price_per_gal": 3.289,
+    "expected_change_dollars": -0.012,
+    "expected_change_percent": -0.36,
     "projected_direction": "DOWN",
-    "prediction_lower_95ci": 2.987,
-    "prediction_upper_95ci": 3.675,
+    "prediction_lower_95ci": 2.945,
+    "prediction_upper_95ci": 3.633,
     "calibration_method": "conformal",
     "calibration_sample_size": 75,
     "directional_hit_rate_historical": 0.4634,
     "historical_mae_dollars": 0.1303,
     "evaluation_sample_size": 41,
-    "day_1_price": 3.332,
-    "day_2_price": 3.331,
-    "day_3_price": 3.331,
-    "day_4_price": 3.331,
-    "day_5_price": 3.331,
+    "day_1_price": 3.297,
+    "day_2_price": 3.302,
+    "day_3_price": 3.299,
+    "day_4_price": 3.295,
+    "day_5_price": 3.289,
     "feature_attributions": {
       "regional_logistics": {
         "name": "Regional Logistics & Hub Delivery",
         "category": "regional_logistics",
-        "delta_dollars": -0.0,
+        "delta_dollars": -0.004,
         "share_pct": 35.0,
-        "direction": "FLAT",
-        "description": "Unrestricted terminal dispatch"
+        "direction": "DOWN",
+        "description": "Ecodeveloped pipeline loading flows"
       },
       "futures_commodity": {
         "name": "Futures & Commodity Benchmark",
         "category": "futures_commodity",
-        "delta_dollars": -0.0,
+        "delta_dollars": -0.003,
         "share_pct": 25.0,
-        "direction": "FLAT",
-        "description": "Stable energy commodity baseline"
+        "direction": "DOWN",
+        "description": "Softening NYMEX energy futures contract prices"
       },
       "weather_environmental": {
         "name": "Weather & Environmental Signals",
         "category": "weather_environmental",
-        "delta_dollars": -0.0,
+        "delta_dollars": -0.002,
         "share_pct": 15.0,
-        "direction": "FLAT",
-        "description": "Neutral weather impact"
+        "direction": "DOWN",
+        "description": "Favorable multi-basin weather conditions"
       },
       "tax_regulatory": {
         "name": "Tax & Regulatory Overhead",
         "category": "tax_regulatory",
-        "delta_dollars": -0.0,
+        "delta_dollars": -0.001,
         "share_pct": 12.0,
-        "direction": "FLAT",
-        "description": "Fixed statutory tax overhead"
+        "direction": "DOWN",
+        "description": "Tax relief or off-peak RVP specification"
       },
       "refining_crack_margin": {
         "name": "Refining Yield & Crack Spread",
         "category": "refining_crack_margin",
-        "delta_dollars": -0.0,
+        "delta_dollars": -0.001,
         "share_pct": 8.0,
-        "direction": "FLAT",
-        "description": "Steady refinery utilization"
+        "direction": "DOWN",
+        "description": "Narrowing refining margins and elevated product yield"
       },
       "unstructured_sentiment": {
         "name": "Unstructured Intelligence & Sentiment",
@@ -96,8 +96,48 @@
       }
     },
     "driver_breakdown": {
-      "summary_text": "Port St Lucie FL forecast $-0.001/gal (-0.03%): Driven primarily by Unstructured Intelligence & Sentiment ($-0.001/gal).",
+      "summary_text": "Port St Lucie FL forecast $-0.012/gal (-0.36%): Driven primarily by Regional Logistics & Hub Delivery ($-0.004/gal), Futures & Commodity Benchmark ($-0.003/gal).",
       "key_drivers": [
+        {
+          "category": "Regional Logistics & Hub Delivery",
+          "description": "Ecodeveloped pipeline loading flows",
+          "impact_dollars": -0.004,
+          "impact_pct": -0.12,
+          "share_pct": 35.0,
+          "direction": "DOWN"
+        },
+        {
+          "category": "Futures & Commodity Benchmark",
+          "description": "Softening NYMEX energy futures contract prices",
+          "impact_dollars": -0.003,
+          "impact_pct": -0.09,
+          "share_pct": 25.0,
+          "direction": "DOWN"
+        },
+        {
+          "category": "Weather & Environmental Signals",
+          "description": "Favorable multi-basin weather conditions",
+          "impact_dollars": -0.002,
+          "impact_pct": -0.06,
+          "share_pct": 15.0,
+          "direction": "DOWN"
+        },
+        {
+          "category": "Tax & Regulatory Overhead",
+          "description": "Tax relief or off-peak RVP specification",
+          "impact_dollars": -0.001,
+          "impact_pct": -0.03,
+          "share_pct": 12.0,
+          "direction": "DOWN"
+        },
+        {
+          "category": "Refining Yield & Crack Spread",
+          "description": "Narrowing refining margins and elevated product yield",
+          "impact_dollars": -0.001,
+          "impact_pct": -0.03,
+          "share_pct": 8.0,
+          "direction": "DOWN"
+        },
         {
           "category": "Unstructured Intelligence & Sentiment",
           "description": "OPEC price pressure talkdown & dovish geopolitical news",
@@ -105,51 +145,51 @@
           "impact_pct": -0.03,
           "share_pct": 5.0,
           "direction": "DOWN"
-        },
-        {
-          "category": "Regional Logistics & Hub Delivery",
-          "description": "Unrestricted terminal dispatch",
-          "impact_dollars": -0.0,
-          "impact_pct": -0.0,
-          "share_pct": 35.0,
-          "direction": "FLAT"
-        },
-        {
-          "category": "Futures & Commodity Benchmark",
-          "description": "Stable energy commodity baseline",
-          "impact_dollars": -0.0,
-          "impact_pct": -0.0,
-          "share_pct": 25.0,
-          "direction": "FLAT"
-        },
-        {
-          "category": "Weather & Environmental Signals",
-          "description": "Neutral weather impact",
-          "impact_dollars": -0.0,
-          "impact_pct": -0.0,
-          "share_pct": 15.0,
-          "direction": "FLAT"
-        },
-        {
-          "category": "Tax & Regulatory Overhead",
-          "description": "Fixed statutory tax overhead",
-          "impact_dollars": -0.0,
-          "impact_pct": -0.0,
-          "share_pct": 12.0,
-          "direction": "FLAT"
-        },
-        {
-          "category": "Refining Yield & Crack Spread",
-          "description": "Steady refinery utilization",
-          "impact_dollars": -0.0,
-          "impact_pct": -0.0,
-          "share_pct": 8.0,
-          "direction": "FLAT"
         }
       ]
     }
   },
   "key_drivers": [
+    {
+      "category": "Regional Logistics & Hub Delivery",
+      "description": "Ecodeveloped pipeline loading flows",
+      "impact_dollars": -0.004,
+      "impact_pct": -0.12,
+      "share_pct": 35.0,
+      "direction": "DOWN"
+    },
+    {
+      "category": "Futures & Commodity Benchmark",
+      "description": "Softening NYMEX energy futures contract prices",
+      "impact_dollars": -0.003,
+      "impact_pct": -0.09,
+      "share_pct": 25.0,
+      "direction": "DOWN"
+    },
+    {
+      "category": "Weather & Environmental Signals",
+      "description": "Favorable multi-basin weather conditions",
+      "impact_dollars": -0.002,
+      "impact_pct": -0.06,
+      "share_pct": 15.0,
+      "direction": "DOWN"
+    },
+    {
+      "category": "Tax & Regulatory Overhead",
+      "description": "Tax relief or off-peak RVP specification",
+      "impact_dollars": -0.001,
+      "impact_pct": -0.03,
+      "share_pct": 12.0,
+      "direction": "DOWN"
+    },
+    {
+      "category": "Refining Yield & Crack Spread",
+      "description": "Narrowing refining margins and elevated product yield",
+      "impact_dollars": -0.001,
+      "impact_pct": -0.03,
+      "share_pct": 8.0,
+      "direction": "DOWN"
+    },
     {
       "category": "Unstructured Intelligence & Sentiment",
       "description": "OPEC price pressure talkdown & dovish geopolitical news",
@@ -157,90 +197,50 @@
       "impact_pct": -0.03,
       "share_pct": 5.0,
       "direction": "DOWN"
-    },
-    {
-      "category": "Regional Logistics & Hub Delivery",
-      "description": "Unrestricted terminal dispatch",
-      "impact_dollars": -0.0,
-      "impact_pct": -0.0,
-      "share_pct": 35.0,
-      "direction": "FLAT"
-    },
-    {
-      "category": "Futures & Commodity Benchmark",
-      "description": "Stable energy commodity baseline",
-      "impact_dollars": -0.0,
-      "impact_pct": -0.0,
-      "share_pct": 25.0,
-      "direction": "FLAT"
-    },
-    {
-      "category": "Weather & Environmental Signals",
-      "description": "Neutral weather impact",
-      "impact_dollars": -0.0,
-      "impact_pct": -0.0,
-      "share_pct": 15.0,
-      "direction": "FLAT"
-    },
-    {
-      "category": "Tax & Regulatory Overhead",
-      "description": "Fixed statutory tax overhead",
-      "impact_dollars": -0.0,
-      "impact_pct": -0.0,
-      "share_pct": 12.0,
-      "direction": "FLAT"
-    },
-    {
-      "category": "Refining Yield & Crack Spread",
-      "description": "Steady refinery utilization",
-      "impact_dollars": -0.0,
-      "impact_pct": -0.0,
-      "share_pct": 8.0,
-      "direction": "FLAT"
     }
   ],
   "driver_breakdown": {
-    "summary_text": "Port St Lucie FL forecast $-0.001/gal (-0.03%): Driven primarily by Unstructured Intelligence & Sentiment ($-0.001/gal).",
+    "summary_text": "Port St Lucie FL forecast $-0.012/gal (-0.36%): Driven primarily by Regional Logistics & Hub Delivery ($-0.004/gal), Futures & Commodity Benchmark ($-0.003/gal).",
     "components": {
       "regional_logistics": {
         "name": "Regional Logistics & Hub Delivery",
         "category": "regional_logistics",
-        "delta_dollars": -0.0,
+        "delta_dollars": -0.004,
         "share_pct": 35.0,
-        "direction": "FLAT",
-        "description": "Unrestricted terminal dispatch"
+        "direction": "DOWN",
+        "description": "Ecodeveloped pipeline loading flows"
       },
       "futures_commodity": {
         "name": "Futures & Commodity Benchmark",
         "category": "futures_commodity",
-        "delta_dollars": -0.0,
+        "delta_dollars": -0.003,
         "share_pct": 25.0,
-        "direction": "FLAT",
-        "description": "Stable energy commodity baseline"
+        "direction": "DOWN",
+        "description": "Softening NYMEX energy futures contract prices"
       },
       "weather_environmental": {
         "name": "Weather & Environmental Signals",
         "category": "weather_environmental",
-        "delta_dollars": -0.0,
+        "delta_dollars": -0.002,
         "share_pct": 15.0,
-        "direction": "FLAT",
-        "description": "Neutral weather impact"
+        "direction": "DOWN",
+        "description": "Favorable multi-basin weather conditions"
       },
       "tax_regulatory": {
         "name": "Tax & Regulatory Overhead",
         "category": "tax_regulatory",
-        "delta_dollars": -0.0,
+        "delta_dollars": -0.001,
         "share_pct": 12.0,
-        "direction": "FLAT",
-        "description": "Fixed statutory tax overhead"
+        "direction": "DOWN",
+        "description": "Tax relief or off-peak RVP specification"
       },
       "refining_crack_margin": {
         "name": "Refining Yield & Crack Spread",
         "category": "refining_crack_margin",
-        "delta_dollars": -0.0,
+        "delta_dollars": -0.001,
         "share_pct": 8.0,
-        "direction": "FLAT",
-        "description": "Steady refinery utilization"
+        "direction": "DOWN",
+        "description": "Narrowing refining margins and elevated product yield"
       },
       "unstructured_sentiment": {
         "name": "Unstructured Intelligence & Sentiment",
