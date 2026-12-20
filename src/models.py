@@ -545,10 +545,10 @@ from sklearn.preprocessing import StandardScaler
 from sklearn.pipeline import make_pipeline
 
 # Extended L2 regularization grid so high-dimensional multi-feed feature matrices (~100+ features)
-# do not saturate during purged chronological CV (Issues #396, #732, #778, #848).
+# do not saturate during purged chronological CV (Issues #396, #732, #778, #848, #900).
 RIDGE_CV_ALPHAS: List[float] = [
     0.1, 1.0, 10.0, 50.0, 100.0, 500.0, 1000.0, 2500.0, 5000.0, 10000.0, 25000.0, 50000.0,
-    100000.0, 250000.0, 500000.0, 1000000.0
+    100000.0, 250000.0, 500000.0, 1000000.0, 2500000.0, 5000000.0
 ]
 
 
@@ -804,28 +804,39 @@ def apply_regional_ecm_validation_gating(
     ecm_recent_val_mae: Optional[float] = None,
     prop_recent_val_mae: Optional[float] = None,
     persistence_recent_val_mae: Optional[float] = None,
+    ecm_short_recent_val_mae: Optional[float] = None,
+    prop_short_recent_val_mae: Optional[float] = None,
+    persistence_short_recent_val_mae: Optional[float] = None,
+    live_scoreboard: Optional[Dict[str, Any]] = None,
+    min_live_evaluations: int = 10,
 ) -> Tuple[float, float, Dict[str, Any]]:
     """
-    Point-in-time out-of-sample validation gate for Stage-2 Regional Asymmetric ECM
-    pass-through forecasts (Issue #862).
+    Point-in-time out-of-sample & closed-loop validation gate for Stage-2 Regional
+    Asymmetric ECM pass-through forecasts (Issues #862, #900).
 
-    Prevents non-cointegrated ECM fits or stale long-run rack-margin equilibrium snap-back
-    (e.g., during winter-blend / Edgeworth margin compression regimes) from overriding
-    well-calibrated wholesale RBOB pass-through and degrading regional MAE/hit rate:
+    Prevents non-cointegrated ECM fits, stale long-run rack-margin equilibrium snap-back
+    (e.g., during winter-blend / Edgeworth margin compression or expansion regimes), or
+    actively degraded live regional ECMs from overriding well-calibrated wholesale RBOB
+    pass-through and degrading regional MAE/hit rate:
 
-    Stage 1 — ECM vs. Proportional Wholesale Pass-Through Shrinkage:
+    Stage 1 — ECM vs. Pass-Through & Persistence Skill Shrinkage:
         - If Engle-Granger cointegration fails (`ecm_is_cointegrated=False`), sets
-          `ecm_weight = 0.0` (cleanly reverting to proportional wholesale pass-through).
-        - Otherwise evaluates full and recent trailing chronological OOS retail MAEs
-          strictly from a train-split-only ECM. If `ecm_val_mae > prop_val_mae`, linearly
+          `ecm_weight = 0.0` (cleanly reverting to direct wholesale pass-through).
+        - Evaluates full, trailing 30d, and ultra-recent 10d chronological OOS retail MAEs
+          strictly from a train-split-only ECM against `min(prop_val_mae, persistence_val_mae)`.
+          If `ecm_val_mae` exceeds the tighter of pass-through and naive persistence, linearly
           shrinks `ecm_weight` toward 0.0 (reaching 0.0 at >=5% MAE degradation).
+        - When `live_scoreboard` has >= `min_live_evaluations` matured prospective rows showing
+          negative uplift vs naive persistence (< -2% -> 0 at <= -10%) or collapsed directional
+          hit rate (< 35% -> 0 at <= 20%), suppresses `ecm_weight` smoothly toward 0.0 while
+          leaving healthy regions untouched.
         - Applies identical `ecm_weight` symmetrically to hybrid and quant forecasts so
           recorded LLM augmentation deltas remain uncontaminated.
 
     Stage 2 — Regional Retail Persistence Guardrail:
-        - Computes effective Stage-1 OOS retail MAE and, if it exceeds naive retail
-          persistence MAE, symmetrically blends both hybrid and quant forecasts toward
-          `base_price` (floor model weight = 0.15).
+        - Computes effective Stage-1 OOS retail MAE across full, 30d, and 10d windows and,
+          if it exceeds naive retail persistence MAE, symmetrically blends both hybrid and
+          quant forecasts toward `base_price` (floor model weight = 0.15).
     """
     ecm_h = float(ecm_hybrid_price)
     ecm_q = float(ecm_quant_price)
@@ -834,10 +845,47 @@ def apply_regional_ecm_validation_gating(
     b_p = float(base_price)
 
     ecm_weight = 1.0 if ecm_is_cointegrated else 0.0
+    live_ecm_suppressed = False
+    if ecm_weight > 0.0 and live_scoreboard:
+        n_live = int(live_scoreboard.get("total_evaluations", 0) or 0)
+        if n_live >= min_live_evaluations:
+            live_mae = float(live_scoreboard.get("mae_dollars", 0.0) or 0.0)
+            live_naive = float(live_scoreboard.get("naive_persistence_mae", 0.0) or 0.0)
+            if live_naive > 0 and live_mae > 0:
+                live_uplift_pct = ((live_naive - live_mae) / live_naive) * 100.0
+            else:
+                raw_up = live_scoreboard.get("model_uplift_mae_pct")
+                live_uplift_pct = float(raw_up) if raw_up is not None else 0.0
+            if live_uplift_pct < -2.0:
+                live_w = float(max(0.0, 1.0 - ((-2.0 - live_uplift_pct) / 8.0)))
+                if live_w < ecm_weight:
+                    live_ecm_suppressed = True
+                ecm_weight = min(ecm_weight, live_w)
+            raw_hit = live_scoreboard.get("directional_hit_rate_pct")
+            if raw_hit is not None and float(raw_hit) < 35.0:
+                hit_w = float(max(0.0, (float(raw_hit) - 20.0) / 15.0))
+                if hit_w < ecm_weight:
+                    live_ecm_suppressed = True
+                ecm_weight = min(ecm_weight, hit_w)
+
+    eval_windows = (
+        (ecm_val_mae, prop_val_mae, persistence_val_mae),
+        (ecm_recent_val_mae, prop_recent_val_mae, persistence_recent_val_mae),
+        (ecm_short_recent_val_mae, prop_short_recent_val_mae, persistence_short_recent_val_mae),
+    )
+
     if ecm_weight > 0.0:
-        for e_mae, p_mae in ((ecm_val_mae, prop_val_mae), (ecm_recent_val_mae, prop_recent_val_mae)):
-            if e_mae is not None and p_mae is not None and p_mae > 0 and e_mae > p_mae:
-                deg_ratio = (float(e_mae) - float(p_mae)) / float(p_mae)
+        for e_mae, p_mae, pers_mae in eval_windows:
+            if e_mae is None:
+                continue
+            ref_candidates = [
+                float(val) for val in (p_mae, pers_mae) if val is not None and float(val) > 0
+            ]
+            if not ref_candidates:
+                continue
+            ref_mae = min(ref_candidates)
+            if float(e_mae) > ref_mae:
+                deg_ratio = (float(e_mae) - ref_mae) / ref_mae
                 pair_w = float(max(0.0, 1.0 - (deg_ratio / 0.05)))
                 ecm_weight = min(ecm_weight, pair_w)
 
@@ -845,10 +893,7 @@ def apply_regional_ecm_validation_gating(
     stage1_quant = prop_q + ecm_weight * (ecm_q - prop_q)
 
     model_weight = 1.0
-    for e_mae, p_mae, pers_mae in (
-        (ecm_val_mae, prop_val_mae, persistence_val_mae),
-        (ecm_recent_val_mae, prop_recent_val_mae, persistence_recent_val_mae),
-    ):
+    for e_mae, p_mae, pers_mae in eval_windows:
         if pers_mae is None or pers_mae <= 0:
             continue
         if e_mae is not None and p_mae is not None:
@@ -873,6 +918,7 @@ def apply_regional_ecm_validation_gating(
         "ecm_weight": round(float(ecm_weight), 4),
         "retail_model_weight": round(float(model_weight), 4),
         "ecm_is_cointegrated": bool(ecm_is_cointegrated),
+        "live_ecm_suppressed": bool(live_ecm_suppressed),
     }
 
 
@@ -883,10 +929,11 @@ def apply_live_skill_guardrail(
     live_scoreboard: Optional[Dict[str, Any]] = None,
     min_evaluations: int = 10,
     persistence_uplift_threshold_pct: float = -2.0,
-    guardrail_alpha: float = 0.5
+    guardrail_alpha: float = 0.5,
+    adaptive_persistence_alpha: bool = False,
 ) -> Tuple[float, Dict[str, Any]]:
     """
-    Closed-loop two-stage live skill guardrail using strictly matured prospective evaluations (Issues #778, #789, #864).
+    Closed-loop two-stage live skill guardrail using strictly matured prospective evaluations (Issues #778, #789, #864, #900).
 
     Stage 1 — Live LLM-vs-Quant Skill Shrinkage:
         When live prospective history (n >= min_evaluations) shows LLM augmentation is degrading pure
@@ -902,7 +949,9 @@ def apply_live_skill_guardrail(
         shrank LLM delta, else live_hybrid_mae) against live naive persistence MAE. Only if the
         effective model still underperforms naive persistence below persistence_uplift_threshold_pct
         does it blend the Stage-1 forecast (and symmetrically the matched `gated_quant_price` baseline
-        returned in metadata) conservatively toward current_base_price.
+        returned in metadata) conservatively toward current_base_price. When `adaptive_persistence_alpha=True`,
+        scales effective persistence shrinkage smoothly from `guardrail_alpha` up to `0.90` under severe
+        live MAE degradation (-2% -> -25%+) or collapsed directional hit rates (< 30% -> <= 10%).
     """
     hyb_p = float(raw_hybrid_price)
     q_p = float(raw_quant_price)
@@ -913,6 +962,7 @@ def apply_live_skill_guardrail(
         "live_event_weight": 1.0,
         "persistence_blended": False,
         "effective_uplift_pct": 0.0,
+        "effective_guardrail_alpha": 0.0,
         "gated_quant_price": round(q_p, 4),
     }
     if not live_scoreboard:
@@ -963,20 +1013,36 @@ def apply_live_skill_guardrail(
         eff_uplift_pct = float(live_scoreboard.get("model_uplift_mae_pct", 0.0) or 0.0)
 
     persistence_blended = eff_uplift_pct < persistence_uplift_threshold_pct
+    eff_guardrail_alpha = 0.0
     if persistence_blended:
+        eff_guardrail_alpha = float(guardrail_alpha)
+        if adaptive_persistence_alpha:
+            sev_uplift = min(
+                1.0,
+                max(0.0, (persistence_uplift_threshold_pct - eff_uplift_pct) / 23.0),
+            )
+            eff_guardrail_alpha = float(
+                min(0.90, max(eff_guardrail_alpha, eff_guardrail_alpha + 0.40 * sev_uplift))
+            )
+            raw_dir_hit = live_scoreboard.get("directional_hit_rate_pct")
+            if raw_dir_hit is not None and float(raw_dir_hit) < 30.0:
+                sev_hit = min(1.0, max(0.0, (30.0 - float(raw_dir_hit)) / 20.0))
+                eff_guardrail_alpha = float(
+                    min(0.90, max(eff_guardrail_alpha, float(guardrail_alpha) + 0.40 * sev_hit))
+                )
         final_price = apply_gated_persistence_blending(
             raw_pred_price=stage1_price,
             current_base_price=b_p,
             lambda_vol=1.0,
             guardrail_active=True,
-            guardrail_alpha=guardrail_alpha,
+            guardrail_alpha=eff_guardrail_alpha,
         )
         gated_quant_price = apply_gated_persistence_blending(
             raw_pred_price=q_p,
             current_base_price=b_p,
             lambda_vol=1.0,
             guardrail_active=True,
-            guardrail_alpha=guardrail_alpha,
+            guardrail_alpha=eff_guardrail_alpha,
         )
     else:
         final_price = round(float(stage1_price), 4)
@@ -987,6 +1053,7 @@ def apply_live_skill_guardrail(
         "live_event_weight": round(live_event_weight, 4),
         "persistence_blended": persistence_blended,
         "effective_uplift_pct": round(eff_uplift_pct, 2),
+        "effective_guardrail_alpha": round(eff_guardrail_alpha, 4),
         "gated_quant_price": gated_quant_price,
     }
     return final_price, meta

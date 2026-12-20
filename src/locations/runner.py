@@ -189,12 +189,22 @@ def run_regional_pipeline(
         except Exception as e:
             logger.warning(f"Could not compute Edgeworth cycle forecast for {display_name}: {e}")
 
+    reg_ca_check = f"{reg_clean}_{logger_region_key.lower()}"
+    is_ca = bool(
+        "_ca" in reg_ca_check
+        or "oakland" in reg_ca_check
+        or "bayarea" in reg_ca_check
+        or "bay_area" in reg_ca_check
+        or "los_angeles" in reg_ca_check
+    )
+    ca_pass_through_mult = 1.0325 if is_ca else 1.0
+
     # Step 5: Real-Time Scenario Simulations & Prediction Logging
     last_row_hybrid_5 = splits.get('X_live_hybrid', splits['X_test_hybrid'].iloc[-1:])
     raw_pred_5 = float(results.get('live_pred_price', results['model_hybrid'].predict(last_row_hybrid_5)[0]))
     last_hist_5 = float(splits.get('live_current_price', splits['test_df']['gasoline_rbob'].iloc[-1]))
-    base_ret_5 = (raw_pred_5 - last_hist_5) / last_hist_5 if last_hist_5 > 0 else 0.0
-    baseline_forecast = live_pump_price * (1.0 + base_ret_5)
+    base_delta_5 = (raw_pred_5 - last_hist_5) if last_hist_5 > 0 else 0.0
+    baseline_forecast = max(0.10, live_pump_price + (base_delta_5 * ca_pass_through_mult))
 
     default_scenarios = [
         {"name": "Scenario 1: Regional Supply Disruption", "headline": "Regional refinery flaring and rack outage halts distribution.", "shock_pct": 0.045},
@@ -272,7 +282,7 @@ def run_regional_pipeline(
         prop_pred_s: pd.Series,
         horizon_days: int,
     ) -> Dict[str, Optional[float]]:
-        """Computes strictly matured chronological OOS retail MAEs (full + recent 30d tail) for ECM validation gating."""
+        """Computes strictly matured chronological OOS retail MAEs (full + 30d + 10d tails) for ECM validation gating."""
         out: Dict[str, Optional[float]] = {
             "ecm_val_mae": None,
             "prop_val_mae": None,
@@ -280,6 +290,9 @@ def run_regional_pipeline(
             "ecm_recent_val_mae": None,
             "prop_recent_val_mae": None,
             "persistence_recent_val_mae": None,
+            "ecm_short_recent_val_mae": None,
+            "prop_short_recent_val_mae": None,
+            "persistence_short_recent_val_mae": None,
         }
         try:
             b_vals = pd.to_numeric(pd.Series(base_s).reset_index(drop=True), errors="coerce")
@@ -301,9 +314,28 @@ def run_regional_pipeline(
                 out["ecm_recent_val_mae"] = float(np.mean(err_ecm[-tail_n:]))
                 out["prop_recent_val_mae"] = float(np.mean(err_prop[-tail_n:]))
                 out["persistence_recent_val_mae"] = float(np.mean(err_pers[-tail_n:]))
+            if n_valid >= 10:
+                short_n = min(10, n_valid)
+                out["ecm_short_recent_val_mae"] = float(np.mean(err_ecm[-short_n:]))
+                out["prop_short_recent_val_mae"] = float(np.mean(err_prop[-short_n:]))
+                out["persistence_short_recent_val_mae"] = float(np.mean(err_pers[-short_n:]))
         except Exception as exc:
             logger.debug(f"OOS retail validation MAE calculation skipped (h={horizon_days}): {exc}")
         return out
+
+    def _select_active_scoreboard(
+        pooled_sb: Optional[Dict[str, Any]],
+        horizon_sb: Optional[Dict[str, Any]],
+        min_evals: int = 10,
+    ) -> Optional[Dict[str, Any]]:
+        """Selects the stricter live scoreboard between horizon-specific (n>=min_evals) and pooled 14d windows."""
+        if not horizon_sb or int(horizon_sb.get("total_evaluations", 0) or 0) < min_evals:
+            return pooled_sb
+        if not pooled_sb or int(pooled_sb.get("total_evaluations", 0) or 0) < min_evals:
+            return horizon_sb
+        p_up = float(pooled_sb.get("model_uplift_mae_pct", 0.0) or 0.0)
+        h_up = float(horizon_sb.get("model_uplift_mae_pct", 0.0) or 0.0)
+        return horizon_sb if h_up < p_up else pooled_sb
 
     test_start_dt: Optional[pd.Timestamp] = None
     try:
@@ -344,9 +376,11 @@ def run_regional_pipeline(
     pipeline_tag = "ECM" if (ecm_model and ecm_model.is_fitted) else None
     model_tag = resolve_model_tag(region=logger_region_key, model_type=model_type, pipeline=pipeline_tag)
 
-    # Closed-loop 14-day two-stage live skill guardrail check (read ledger once per region, Issues #214, #732, #778)
+    # Closed-loop 14-day two-stage live skill guardrail check (read ledger once per region, Issues #214, #732, #778, #900)
     primary_scoreboard: Optional[Dict[str, Any]] = None
+    primary_horizon_scoreboards: Dict[int, Dict[str, Any]] = {}
     sec_scoreboards: Dict[str, Dict[str, Any]] = {}
+    sec_horizon_scoreboards: Dict[str, Dict[int, Dict[str, Any]]] = {}
     try:
         from src.prediction_logger import read_prediction_history, compute_rolling_scoreboard_metrics
         _hist_once = read_prediction_history()
@@ -357,6 +391,14 @@ def run_regional_pipeline(
                 include_retroactive=False,
                 df=_hist_once
             )
+            for _h_sb in (1, 2, 3, 4, 5):
+                primary_horizon_scoreboards[_h_sb] = compute_rolling_scoreboard_metrics(
+                    window_days=14,
+                    region=logger_region_key,
+                    horizon_days=_h_sb,
+                    include_retroactive=False,
+                    df=_hist_once
+                )
             for sec_key in ("BayArea_CA", "Cincinnati_KY"):
                 sec_scoreboards[sec_key] = compute_rolling_scoreboard_metrics(
                     window_days=14,
@@ -364,6 +406,16 @@ def run_regional_pipeline(
                     include_retroactive=False,
                     df=_hist_once
                 )
+                sec_horizon_scoreboards[sec_key] = {
+                    _h_sb: compute_rolling_scoreboard_metrics(
+                        window_days=14,
+                        region=sec_key,
+                        horizon_days=_h_sb,
+                        include_retroactive=False,
+                        df=_hist_once
+                    )
+                    for _h_sb in (1, 2, 3, 4, 5)
+                }
     except Exception as e:
         logger.debug(f"Notice checking rolling degradation guardrail for {logger_region_key}: {e}")
 
@@ -410,13 +462,9 @@ def run_regional_pipeline(
                 market_df['date'], sec_retail_series, wholesale_series_sec, test_start_dt
             )
 
-    reg_ca_check = f"{reg_clean}_{logger_region_key.lower()}"
-    is_ca = bool(
-        "_ca" in reg_ca_check
-        or "oakland" in reg_ca_check
-        or "bayarea" in reg_ca_check
-        or "bay_area" in reg_ca_check
-        or "los_angeles" in reg_ca_check
+    primary_ecm_cointegrated = bool(
+        getattr(ecm_model, "is_cointegrated", True)
+        and (getattr(eval_ecm_model, "is_cointegrated", True) if (eval_ecm_model and eval_ecm_model.is_fitted) else True)
     )
 
     for h in [1, 2, 3, 4, 5]:
@@ -439,11 +487,14 @@ def run_regional_pipeline(
                 from src.eia_retail_feed import get_regional_retail_history
                 hist_base = get_regional_retail_history(logger_region_key, h_test_dates, live_pump_price)
 
+        # Additive 1-for-1 wholesale dollar pass-through (with CA 3.25% wholesale sales tax) aligned with
+        # Stage-1 validation shrinkage so high-tax/high-margin hubs do not amplify wholesale noise (Issue #900).
         rbob_hist = h_splits['test_df']['gasoline_rbob']
-        pred_ret_hybrid = (h_preds_hybrid - rbob_hist) / rbob_hist
-        pred_ret_quant = (h_preds_quant - rbob_hist) / rbob_hist
-        prop_hist_pred = hist_base * (1.0 + pred_ret_hybrid)
-        prop_hist_quant = hist_base * (1.0 + pred_ret_quant)
+        s1_model_w = float(h_res.get('validation_model_weight', 1.0))
+        whl_delta_hybrid_hist = s1_model_w * (h_preds_hybrid - rbob_hist)
+        whl_delta_quant_hist = s1_model_w * (h_preds_quant - rbob_hist)
+        prop_hist_pred = hist_base + (whl_delta_hybrid_hist * ca_pass_through_mult)
+        prop_hist_quant = hist_base + (whl_delta_quant_hist * ca_pass_through_mult)
 
         # Backtest full deployed pipeline using strictly train-split-only ECM when available
         # to eliminate test-period leakage and compute PIT-safe OOS ECM validation MAEs (Issues #607, #862)
@@ -548,17 +599,21 @@ def run_regional_pipeline(
         raw_pred_h = float(h_res.get('live_pred_price', h_res['model_hybrid'].predict(last_row_hybrid)[0]))
         raw_quant_h = float(h_res.get('live_pred_quant_price', h_res['model_quant'].predict(last_row_quant)[0]))
         last_hist_price_h = float(h_splits.get('live_current_price', h_splits['test_df']['gasoline_rbob'].iloc[-1]))
-        baseline_return_h = (raw_pred_h - last_hist_price_h) / last_hist_price_h if last_hist_price_h > 0 else 0.0
-        quant_return_h = (raw_quant_h - last_hist_price_h) / last_hist_price_h if last_hist_price_h > 0 else 0.0
-        h_forecast = live_pump_price * (1.0 + baseline_return_h)
-        h_quant = live_pump_price * (1.0 + quant_return_h)
+        whl_delta_h = (raw_pred_h - last_hist_price_h) if last_hist_price_h > 0 else 0.0
+        whl_quant_delta_h = (raw_quant_h - last_hist_price_h) if last_hist_price_h > 0 else 0.0
+        h_forecast = live_pump_price + (whl_delta_h * ca_pass_through_mult)
+        h_quant = live_pump_price + (whl_quant_delta_h * ca_pass_through_mult)
 
         # Forward regulatory/tax deltas (Issue #451)
         tax_delta_h = get_known_future_tax_deltas(region=logger_region_key, as_of_date=str(last_date), horizon_days=h)
         prop_forecast_h = round(h_forecast + tax_delta_h, 4)
         prop_quant_h = round(h_quant + tax_delta_h, 4)
 
-        # Calibrate with Asymmetric ECM pass-through & PIT-safe OOS ECM validation gate (Issues #443, #862)
+        active_primary_sb = _select_active_scoreboard(
+            primary_scoreboard, primary_horizon_scoreboards.get(h)
+        )
+
+        # Calibrate with Asymmetric ECM pass-through & PIT-safe OOS/live ECM validation gate (Issues #443, #862, #900)
         if ecm_model and ecm_model.is_fitted:
             ecm_forecast_h = ecm_model.forecast_horizon(
                 current_retail=live_pump_price,
@@ -586,29 +641,35 @@ def run_regional_pipeline(
                 ecm_val_mae=oos_ecm_maes.get("ecm_val_mae"),
                 prop_val_mae=oos_ecm_maes.get("prop_val_mae"),
                 persistence_val_mae=oos_ecm_maes.get("persistence_val_mae"),
-                ecm_is_cointegrated=bool(getattr(ecm_model, "is_cointegrated", True)),
+                ecm_is_cointegrated=primary_ecm_cointegrated,
                 ecm_recent_val_mae=oos_ecm_maes.get("ecm_recent_val_mae"),
                 prop_recent_val_mae=oos_ecm_maes.get("prop_recent_val_mae"),
                 persistence_recent_val_mae=oos_ecm_maes.get("persistence_recent_val_mae"),
+                ecm_short_recent_val_mae=oos_ecm_maes.get("ecm_short_recent_val_mae"),
+                prop_short_recent_val_mae=oos_ecm_maes.get("prop_short_recent_val_mae"),
+                persistence_short_recent_val_mae=oos_ecm_maes.get("persistence_short_recent_val_mae"),
+                live_scoreboard=active_primary_sb,
             )
             if _ecm_gate["ecm_validation_gated"] and h == 5:
                 logger.info(
                     f"Regional ECM validation gate active for {logger_region_key} "
                     f"(ecm_w={_ecm_gate['ecm_weight']:.2f}, "
                     f"retail_model_w={_ecm_gate['retail_model_weight']:.2f}, "
-                    f"cointegrated={_ecm_gate['ecm_is_cointegrated']})"
+                    f"cointegrated={_ecm_gate['ecm_is_cointegrated']}, "
+                    f"live_suppressed={_ecm_gate['live_ecm_suppressed']})"
                 )
         else:
             h_forecast = prop_forecast_h
             h_quant = prop_quant_h
 
-        if primary_scoreboard:
+        if active_primary_sb:
             from src.models import apply_live_skill_guardrail
             h_forecast, _prim_guard = apply_live_skill_guardrail(
                 raw_hybrid_price=h_forecast,
                 raw_quant_price=h_quant,
                 current_base_price=live_pump_price,
-                live_scoreboard=primary_scoreboard
+                live_scoreboard=active_primary_sb,
+                adaptive_persistence_alpha=True,
             )
             h_quant = _prim_guard.get("gated_quant_price", h_quant)
             if _prim_guard["live_guardrail_active"] and h == 5:
@@ -616,6 +677,7 @@ def run_regional_pipeline(
                     f"Closed-loop live skill guardrail active for {logger_region_key} "
                     f"(event_w={_prim_guard['live_event_weight']:.2f}, "
                     f"persistence_blended={_prim_guard['persistence_blended']}, "
+                    f"alpha={_prim_guard['effective_guardrail_alpha']:.2f}, "
                     f"eff_uplift={_prim_guard['effective_uplift_pct']:+.2f}%)"
                 )
 
@@ -666,9 +728,14 @@ def run_regional_pipeline(
                         from src.eia_retail_feed import get_regional_retail_history
                         sec_hist_base = get_regional_retail_history(sec_key, h_test_dates, sec_base_price)
 
-                sec_prop_hist_pred = sec_hist_base * (1.0 + pred_ret_hybrid)
-                sec_prop_hist_quant = sec_hist_base * (1.0 + pred_ret_quant)
+                sec_ca_mult = 1.0325 if sec_is_ca else 1.0
+                sec_prop_hist_pred = sec_hist_base + (whl_delta_hybrid_hist * sec_ca_mult)
+                sec_prop_hist_quant = sec_hist_base + (whl_delta_quant_hist * sec_ca_mult)
                 sec_eval_ecm = sec_eval_ecm_models.get(sec_key)
+                sec_ecm_cointegrated = bool(
+                    getattr(sec_ecm, "is_cointegrated", True)
+                    and (getattr(sec_eval_ecm, "is_cointegrated", True) if (sec_eval_ecm and sec_eval_ecm.is_fitted) else True)
+                )
                 active_sec_eval_ecm = (
                     sec_eval_ecm
                     if (sec_eval_ecm and sec_eval_ecm.is_fitted)
@@ -736,8 +803,12 @@ def run_regional_pipeline(
                     logger.debug(f"Secondary regional backfill skipped for {sec_key}: {e}")
 
                 sec_tax_delta_h = get_known_future_tax_deltas(region=sec_key, as_of_date=str(last_date), horizon_days=h)
-                sec_prop_forecast = round(sec_base_price * (1.0 + baseline_return_h) + sec_tax_delta_h, 4)
-                sec_prop_quant = round(sec_base_price * (1.0 + quant_return_h) + sec_tax_delta_h, 4)
+                sec_prop_forecast = round(sec_base_price + (whl_delta_h * sec_ca_mult) + sec_tax_delta_h, 4)
+                sec_prop_quant = round(sec_base_price + (whl_quant_delta_h * sec_ca_mult) + sec_tax_delta_h, 4)
+                active_sec_sb = _select_active_scoreboard(
+                    sec_scoreboards.get(sec_key),
+                    sec_horizon_scoreboards.get(sec_key, {}).get(h),
+                )
                 if sec_ecm and sec_ecm.is_fitted:
                     sec_ecm_forecast = sec_ecm.forecast_horizon(
                         current_retail=sec_base_price,
@@ -765,22 +836,27 @@ def run_regional_pipeline(
                         ecm_val_mae=sec_oos_maes.get("ecm_val_mae"),
                         prop_val_mae=sec_oos_maes.get("prop_val_mae"),
                         persistence_val_mae=sec_oos_maes.get("persistence_val_mae"),
-                        ecm_is_cointegrated=bool(getattr(sec_ecm, "is_cointegrated", True)),
+                        ecm_is_cointegrated=sec_ecm_cointegrated,
                         ecm_recent_val_mae=sec_oos_maes.get("ecm_recent_val_mae"),
                         prop_recent_val_mae=sec_oos_maes.get("prop_recent_val_mae"),
                         persistence_recent_val_mae=sec_oos_maes.get("persistence_recent_val_mae"),
+                        ecm_short_recent_val_mae=sec_oos_maes.get("ecm_short_recent_val_mae"),
+                        prop_short_recent_val_mae=sec_oos_maes.get("prop_short_recent_val_mae"),
+                        persistence_short_recent_val_mae=sec_oos_maes.get("persistence_short_recent_val_mae"),
+                        live_scoreboard=active_sec_sb,
                     )
                 else:
                     sec_forecast = sec_prop_forecast
                     sec_quant = sec_prop_quant
 
-                if sec_scoreboards.get(sec_key):
+                if active_sec_sb:
                     from src.models import apply_live_skill_guardrail
                     sec_forecast, _sec_guard = apply_live_skill_guardrail(
                         raw_hybrid_price=sec_forecast,
                         raw_quant_price=sec_quant,
                         current_base_price=sec_base_price,
-                        live_scoreboard=sec_scoreboards[sec_key]
+                        live_scoreboard=active_sec_sb,
+                        adaptive_persistence_alpha=True,
                     )
                     sec_quant = _sec_guard.get("gated_quant_price", sec_quant)
 
