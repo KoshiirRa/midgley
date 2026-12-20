@@ -930,6 +930,18 @@ def compute_causal_stage1_gated_wholesale_predictions(
 _UPLIFT_BOUNDARY_EPS = 1e-9
 
 
+def _get_scoreboard_mae(scoreboard: Dict[str, Any], exact_key: str, display_key: str) -> Any:
+    """
+    Returns unrounded exact scoreboard MAE (`*_exact`) when present and valid, falling back
+    to the 4-decimal display key for backwards compatibility so 4-decimal rounding never masks
+    true degradation threshold crossings (e.g. -2.05% rounded to -2.00%, Issue #900).
+    """
+    exact_val = scoreboard.get(exact_key)
+    if _is_valid_nonneg_mae(exact_val):
+        return exact_val
+    return scoreboard.get(display_key)
+
+
 def apply_regional_ecm_validation_gating(
     ecm_hybrid_price: float,
     ecm_quant_price: float,
@@ -996,8 +1008,10 @@ def apply_regional_ecm_validation_gating(
     if ecm_weight > 0.0 and live_scoreboard:
         n_live = int(live_scoreboard.get("total_evaluations", 0) or 0)
         if n_live >= min_live_evaluations:
-            raw_live_mae = live_scoreboard.get("mae_dollars")
-            raw_live_naive = live_scoreboard.get("naive_persistence_mae")
+            raw_live_mae = _get_scoreboard_mae(live_scoreboard, "mae_dollars_exact", "mae_dollars")
+            raw_live_naive = _get_scoreboard_mae(
+                live_scoreboard, "naive_persistence_mae_exact", "naive_persistence_mae"
+            )
             if _is_valid_nonneg_mae(raw_live_naive) and _is_valid_nonneg_mae(raw_live_mae):
                 live_mae = float(raw_live_mae)
                 live_naive = float(raw_live_naive)
@@ -1145,9 +1159,11 @@ def apply_live_skill_guardrail(
         except (TypeError, ValueError):
             quant_comparison_available = False
 
-    raw_hyb_mae = live_scoreboard.get("mae_dollars")
-    raw_quant_mae = live_scoreboard.get("quant_baseline_mae")
-    raw_naive_mae = live_scoreboard.get("naive_persistence_mae")
+    raw_hyb_mae = _get_scoreboard_mae(live_scoreboard, "mae_dollars_exact", "mae_dollars")
+    raw_quant_mae = _get_scoreboard_mae(live_scoreboard, "quant_baseline_mae_exact", "quant_baseline_mae")
+    raw_naive_mae = _get_scoreboard_mae(
+        live_scoreboard, "naive_persistence_mae_exact", "naive_persistence_mae"
+    )
     has_hyb_mae = _is_valid_nonneg_mae(raw_hyb_mae)
     has_quant_mae = quant_comparison_available and _is_valid_nonneg_mae(raw_quant_mae)
     has_naive_mae = _is_valid_nonneg_mae(raw_naive_mae)

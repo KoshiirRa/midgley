@@ -99,7 +99,10 @@ def test_aaa_historical_ground_truth_lookback_bridges_weekend_and_publishing_gap
     monkeypatch.setenv("TESTING", "1")
     _AAA_CSV_PARSED_ROWS_CACHE.clear()
     fake_store = {
-        "aaa_daily_csv_table_2026-12-04": {"date": "2026-12-04", "csv_text": BAYAREA_MULTI_METRO_CSV},
+        "aaa_daily_csv_table_2026-12-04": {
+            "date": "2026-12-04",
+            "csv_text": BAYAREA_MULTI_METRO_CSV.replace("2026-12-13", "2026-12-04"),
+        },
         "aaa_csv_metro_table": {"date": "2026-12-13", "csv_text": BAYAREA_MULTI_METRO_CSV},
     }
 
@@ -202,7 +205,10 @@ def test_backfill_populates_rolling_20_trading_day_batch_for_isolated_us50_regio
     # Weekly Monday/Friday AAA CSV snapshots spanning the 30-day window
     weekly_dates = ["2026-11-13", "2026-11-20", "2026-11-27", "2026-12-04", "2026-12-11"]
     fake_store = {
-        f"aaa_daily_csv_table_{d}": {"date": d, "csv_text": BAYAREA_MULTI_METRO_CSV}
+        f"aaa_daily_csv_table_{d}": {
+            "date": d,
+            "csv_text": BAYAREA_MULTI_METRO_CSV.replace("2026-12-13", d),
+        }
         for d in weekly_dates
     }
 

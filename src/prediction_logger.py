@@ -37,6 +37,7 @@ PREDICTION_HISTORY_DTYPES = {
     "predicted_direction": str,
     "actual_direction": str,
     "data_source_provenance": str,
+    "actual_generation_timestamp": str,
 }
 
 
@@ -1441,6 +1442,7 @@ def backfill_actual_prices_and_evaluate(
         
         actual_price = None
         source_prov = None
+        actual_gen_ts = None
 
         if reg == "National":
             # Wholesale RBOB Futures Ground Truth (RB=F)
@@ -1462,17 +1464,35 @@ def backfill_actual_prices_and_evaluate(
             # Territorial hubs (Guam_GU, San_Juan_PR) remain strictly on GEO/DACO surveys.
             if actual_price is None:
                 try:
-                    from src.live_fuel_feed import AAA_DAILY_GROUND_TRUTH_REGIONS, fetch_aaa_csv_price_for_date
-                    if reg in AAA_DAILY_GROUND_TRUTH_REGIONS:
+                    from src import live_fuel_feed as _lff
+                    if reg in _lff.AAA_DAILY_GROUND_TRUTH_REGIONS:
                         aaa_key = (reg, target_date_str)
                         if aaa_key not in aaa_gt_cache:
-                            aaa_gt_cache[aaa_key] = fetch_aaa_csv_price_for_date(reg, target_date_str)
+                            use_compat_wrapper = (
+                                _lff.fetch_aaa_csv_price_for_date
+                                is not _lff._DEFAULT_FETCH_AAA_CSV_PRICE_FOR_DATE
+                                and _lff.fetch_aaa_csv_price_with_metadata_for_date
+                                is _lff._DEFAULT_FETCH_AAA_CSV_PRICE_WITH_METADATA_FOR_DATE
+                            )
+                            if use_compat_wrapper:
+                                aaa_gt_cache[aaa_key] = _lff.fetch_aaa_csv_price_for_date(
+                                    reg, target_date_str
+                                )
+                            else:
+                                aaa_gt_cache[aaa_key] = _lff.fetch_aaa_csv_price_with_metadata_for_date(
+                                    reg, target_date_str
+                                )
                         aaa_res = aaa_gt_cache[aaa_key]
                         if aaa_res is not None:
-                            cand_price, cand_prov = aaa_res
+                            if len(aaa_res) >= 3:
+                                cand_price, cand_prov, cand_gen_ts = aaa_res[0], aaa_res[1], aaa_res[2]
+                            else:
+                                cand_price, cand_prov = aaa_res[0], aaa_res[1]
+                                cand_gen_ts = None
                             if validate_price_plausibility(cand_price, reg, is_retail=True):
                                 actual_price = cand_price
                                 source_prov = cand_prov
+                                actual_gen_ts = cand_gen_ts
                 except Exception as aaa_err:
                     logger.debug(f"AAA daily ground-truth lookup notice for {reg} on {target_date_str}: {aaa_err}")
 
@@ -1509,6 +1529,12 @@ def backfill_actual_prices_and_evaluate(
             history_df.at[idx, 'within_95ci_hit'] = ci_hit
             if source_prov:
                 history_df.at[idx, 'data_source_provenance'] = source_prov
+            if actual_gen_ts:
+                if 'actual_generation_timestamp' not in history_df.columns:
+                    history_df['actual_generation_timestamp'] = pd.Series(np.nan, index=history_df.index, dtype=object)
+                elif history_df['actual_generation_timestamp'].dtype != object:
+                    history_df['actual_generation_timestamp'] = history_df['actual_generation_timestamp'].astype(object)
+                history_df.at[idx, 'actual_generation_timestamp'] = str(actual_gen_ts)
             evaluated_rows_indices.append(idx)
             updated = True
             
@@ -1519,7 +1545,10 @@ def backfill_actual_prices_and_evaluate(
             except Exception:
                 disk_df = history_df.copy()
 
-            for str_col in ['actual_direction', 'predicted_direction', 'data_source_provenance']:
+            if 'actual_generation_timestamp' in history_df.columns and 'actual_generation_timestamp' not in disk_df.columns:
+                disk_df['actual_generation_timestamp'] = pd.Series(np.nan, index=disk_df.index, dtype=object)
+
+            for str_col in ['actual_direction', 'predicted_direction', 'data_source_provenance', 'actual_generation_timestamp']:
                 if str_col in disk_df.columns:
                     disk_df[str_col] = disk_df[str_col].astype(object)
 
@@ -1528,6 +1557,7 @@ def backfill_actual_prices_and_evaluate(
                 eval_cols = [
                     'actual_5d_price', 'actual_direction', 'error_dollars',
                     'directional_hit', 'within_95ci_hit', 'data_source_provenance',
+                    'actual_generation_timestamp',
                     'prediction_lower_95ci', 'prediction_upper_95ci'
                 ]
                 newly_evaluated_df = history_df.loc[evaluated_rows_indices]
@@ -1545,6 +1575,7 @@ def backfill_actual_prices_and_evaluate(
                 eval_cols = [
                     'actual_5d_price', 'actual_direction', 'error_dollars',
                     'directional_hit', 'within_95ci_hit', 'data_source_provenance',
+                    'actual_generation_timestamp',
                     'prediction_lower_95ci', 'prediction_upper_95ci'
                 ]
                 newly_evaluated_df = history_df.loc[evaluated_rows_indices]
@@ -2042,11 +2073,14 @@ def _compute_scoreboard_metrics_from_filtered(
             "llm_active_evaluations": 0,
             "llm_tie_evaluations": 0,
             "mae_dollars": 0.0,
+            "mae_dollars_exact": 0.0,
             "rmse_dollars": 0.0,
             "mape_pct": 0.0,
             "directional_hit_rate_pct": 0.0,
             "naive_persistence_mae": 0.0,
+            "naive_persistence_mae_exact": 0.0,
             "quant_baseline_mae": 0.0,
+            "quant_baseline_mae_exact": 0.0,
             "model_uplift_mae_pct": 0.0,
             "llm_mae_uplift_pct": 0.0,
             "model_vs_persistence_win_rate_pct": 0.0,
@@ -2147,11 +2181,14 @@ def _compute_scoreboard_metrics_from_filtered(
         "llm_active_evaluations": llm_active_evaluations,
         "llm_tie_evaluations": llm_tie_evaluations,
         "mae_dollars": round(mae, 4),
+        "mae_dollars_exact": float(mae),
         "rmse_dollars": round(rmse, 4),
         "mape_pct": round(mape, 2),
         "directional_hit_rate_pct": round(hit_rate, 2),
         "naive_persistence_mae": round(naive_mae, 4),
+        "naive_persistence_mae_exact": float(naive_mae),
         "quant_baseline_mae": round(quant_mae, 4),
+        "quant_baseline_mae_exact": float(quant_mae),
         "model_uplift_mae_pct": round(model_uplift, 2),
         "llm_mae_uplift_pct": round(llm_mae_uplift_pct, 2),
         "model_vs_persistence_win_rate_pct": round(model_vs_pers_win_rate, 2),

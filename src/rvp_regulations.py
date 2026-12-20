@@ -5,14 +5,35 @@ and jurisdiction-specific seasonal blend transition countdowns across regional m
 """
 
 import os
+import re
 import json
 import logging
-from datetime import datetime, date
+from datetime import datetime, date, timedelta
 from typing import Dict, Any, Optional, List
 import pandas as pd
 import numpy as np
 
 logger = logging.getLogger(__name__)
+
+_STRICT_ISO_DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+
+
+def _parse_strict_iso_calendar_date(raw_val: Any) -> Optional[date]:
+    """
+    Strictly parses an ISO-8601 calendar date string (`YYYY-MM-DD`) into `datetime.date`.
+    Rejects non-strings (`int`, `float`, `bool`, `None`), purely numeric strings such as
+    `"20261011"`, and invalid calendar dates so pandas never interprets numeric timestamps
+    as 1970 Unix epoch nanoseconds (Issue #900).
+    """
+    if not isinstance(raw_val, str):
+        return None
+    text = raw_val.strip()
+    if not _STRICT_ISO_DATE_RE.match(text):
+        return None
+    try:
+        return datetime.strptime(text, "%Y-%m-%d").date()
+    except ValueError:
+        return None
 
 RVP_RULES_FILE = os.path.join("data", "regulatory_rvp_rules.json")
 
@@ -506,32 +527,29 @@ def get_known_future_tax_deltas(
 
         try:
             # Strict fail-closed point-in-time announcement gate: reject events with missing,
-            # empty, unparseable, or future `announced_on` (Issue #900).
-            announced_str = ev.get("announced_on")
-            if not announced_str or not str(announced_str).strip():
-                continue
-            announced_ts = pd.to_datetime(announced_str, errors="coerce")
-            if pd.isna(announced_ts):
-                continue
-            announced_dt = announced_ts.date()
-            if announced_dt > as_of_dt:
+            # empty, non-ISO/numeric, unparseable, or future `announced_on` (Issue #900).
+            announced_dt = _parse_strict_iso_calendar_date(ev.get("announced_on"))
+            if announced_dt is None or announced_dt > as_of_dt:
                 continue
 
-            eff_ts = pd.to_datetime(ev.get("effective_date"), errors="coerce")
-            if pd.isna(eff_ts):
+            eff_dt = _parse_strict_iso_calendar_date(ev.get("effective_date"))
+            if eff_dt is None:
                 continue
-            eff_dt = eff_ts.date()
             if as_of_dt < eff_dt <= target_dt:
                 delta = float(ev.get("delta_tax_dollars", 0.0))
                 total_delta += delta
 
-            # Also check expiration_date for dynamic emergency tax holidays (Issue #632)
-            exp_str = ev.get("expiration_date")
-            if exp_str:
-                exp_dt = pd.to_datetime(exp_str).date()
-                if as_of_dt < exp_dt <= target_dt:
-                    # When a holiday expires, the statutory tax is restored (+abs(delta))
-                    total_delta += abs(float(ev.get("delta_tax_dollars", 0.0)))
+            # Check expiration_date for dynamic emergency tax holidays (Issues #632, #900).
+            # `expiration_date` is inclusive ("suspended through expiration_date", matching
+            # `eff_dt <= t_dt <= exp_dt` in `resolve_point_in_time_tax_rate()`), so statutory
+            # tax restoration takes effect on `restore_dt = exp_dt + 1 day`.
+            raw_exp = ev.get("expiration_date")
+            if raw_exp is not None:
+                exp_dt = _parse_strict_iso_calendar_date(raw_exp)
+                if exp_dt is not None:
+                    restore_dt = exp_dt + timedelta(days=1)
+                    if as_of_dt < restore_dt <= target_dt:
+                        total_delta += abs(float(ev.get("delta_tax_dollars", 0.0)))
         except Exception:
             continue
 
@@ -570,13 +588,19 @@ def resolve_point_in_time_tax_rate(
     incorporating any active emergency motor fuel tax suspensions or tax holidays (Issue #632).
 
     Enforces point-in-time observational safety:
-    1. Only considers events whose announcement date is on or before as_of_date
-       (announced_on <= as_of_date <= forecast_origin).
-    2. Validates that target_date falls within the active window:
-       effective_date <= target_date <= expiration_date.
-    3. Handles both single-entry range specifications (with expiration_date) and paired
-       HOLIDAY / RESTORATION events.
-    4. Guarantees non-negative tax output (clamped at 0.0).
+    1. Strictly parses ISO calendar dates (`YYYY-MM-DD`) and rejects non-string/numeric or
+       unparseable dates across `announced_on`, `effective_date`, and `expiration_date`.
+    2. Only considers events whose announcement date is on or before as_of_date
+       (`announced_on <= as_of_date <= forecast_origin`).
+    3. Validates that target_date falls within the inclusive active window:
+       `effective_date <= target_date <= expiration_date` (restoring on `expiration_date + 1 day`,
+       consistent with `get_known_future_tax_deltas()`).
+    4. Handles both single-entry range specifications (with `expiration_date`) and paired
+       HOLIDAY / RESTORATION events. When an announced holiday has no `expiration_date` and its
+       paired restoration has missing, invalid, or future `announced_on > as_of_date`, failing
+       closed on the unannounced/invalid restoration intentionally preserves the already-announced
+       holiday rate rather than inventing or leaking an unannounced restoration date.
+    5. Guarantees non-negative tax output (clamped at 0.0).
     """
     if events_path is None:
         events_path = DEFAULT_EVENTS_PATH
@@ -627,70 +651,57 @@ def resolve_point_in_time_tax_rate(
             continue
 
         # Strict fail-closed point-in-time check: reject events with missing, empty,
-        # unparseable, or future `announced_on` relative to as_of_dt (Issue #900).
-        announced_on = ev.get("announced_on")
-        if not announced_on or not str(announced_on).strip():
-            continue
-        try:
-            ann_ts = pd.to_datetime(announced_on, errors="coerce")
-            if pd.isna(ann_ts):
-                continue
-            ann_dt = ann_ts.date()
-            if ann_dt > as_of_dt:
-                continue  # Leakage prevention: unannounced future event
-        except Exception:
-            continue
+        # non-ISO/numeric, unparseable, or future `announced_on` relative to as_of_dt (Issue #900).
+        ann_dt = _parse_strict_iso_calendar_date(ev.get("announced_on"))
+        if ann_dt is None or ann_dt > as_of_dt:
+            continue  # Leakage prevention: missing/invalid/unannounced future event
 
         ev_type = str(ev.get("event_type", "")).upper()
         delta_val = float(ev.get("delta_tax_dollars", 0.0))
 
         # Check 1: Explicit Date-Bounded Holiday / Emergency Suspension
-        # Supports events with effective_date and expiration_date
-        eff_str = ev.get("effective_date")
-        exp_str = ev.get("expiration_date")
+        # Supports events with effective_date and inclusive expiration_date.
+        eff_dt = _parse_strict_iso_calendar_date(ev.get("effective_date"))
+        if eff_dt is None:
+            continue
+        raw_exp = ev.get("expiration_date")
+        has_explicit_exp = raw_exp is not None and (not isinstance(raw_exp, str) or bool(raw_exp.strip()))
 
-        if eff_str and exp_str:
-            try:
-                eff_dt = pd.to_datetime(eff_str).date()
-                exp_dt = pd.to_datetime(exp_str).date()
-                if eff_dt <= t_dt <= exp_dt:
-                    # Target falls within active holiday window
+        if has_explicit_exp:
+            # Fail closed on malformed explicit expiration_date (never fall through to unbounded holiday).
+            exp_dt = _parse_strict_iso_calendar_date(raw_exp)
+            if exp_dt is None:
+                continue
+            if eff_dt <= t_dt <= exp_dt:
+                # Target falls within inclusive active holiday window
+                relief = abs(delta_val)
+                if relief > applicable_relief:
+                    applicable_relief = relief
+        elif "HOLIDAY" in ev_type or "SUSPENSION" in ev_type:
+            # Unbounded holiday paired with a separate RESTORATION event:
+            # If the paired restoration has missing, invalid, or future announced_on (> as_of_dt),
+            # failing closed on that restoration intentionally preserves the already-announced
+            # holiday rate rather than inventing or leaking an unannounced restoration date.
+            if t_dt >= eff_dt:
+                is_restored = False
+                for rest_ev in events:
+                    rest_reg = str(rest_ev.get("region", "")).lower().strip()
+                    if rest_reg not in ["national", "all", reg_clean, ev_reg]:
+                        continue
+                    if "RESTORATION" in str(rest_ev.get("event_type", "")).upper():
+                        rest_ann_dt = _parse_strict_iso_calendar_date(rest_ev.get("announced_on"))
+                        if rest_ann_dt is None or rest_ann_dt > as_of_dt:
+                            continue
+                        rest_eff_dt = _parse_strict_iso_calendar_date(rest_ev.get("effective_date"))
+                        if rest_eff_dt is None:
+                            continue
+                        if t_dt >= rest_eff_dt:
+                            is_restored = True
+                            break
+                if not is_restored:
                     relief = abs(delta_val)
                     if relief > applicable_relief:
                         applicable_relief = relief
-            except Exception:
-                pass
-        elif eff_str and ("HOLIDAY" in ev_type or "SUSPENSION" in ev_type):
-            try:
-                eff_dt = pd.to_datetime(eff_str).date()
-                # If target is on or after effective date, check if a restoration event exists
-                if t_dt >= eff_dt:
-                    # Check paired restoration in events list
-                    is_restored = False
-                    for rest_ev in events:
-                        rest_reg = str(rest_ev.get("region", "")).lower().strip()
-                        if rest_reg not in ["national", "all", reg_clean]:
-                            continue
-                        if "RESTORATION" in str(rest_ev.get("event_type", "")).upper():
-                            try:
-                                rest_ann = rest_ev.get("announced_on")
-                                if not rest_ann or not str(rest_ann).strip():
-                                    continue
-                                rest_ann_ts = pd.to_datetime(rest_ann, errors="coerce")
-                                if pd.isna(rest_ann_ts) or rest_ann_ts.date() > as_of_dt:
-                                    continue
-                                rest_eff = pd.to_datetime(rest_ev.get("effective_date")).date()
-                                if t_dt >= rest_eff:
-                                    is_restored = True
-                                    break
-                            except Exception:
-                                pass
-                    if not is_restored:
-                        relief = abs(delta_val)
-                        if relief > applicable_relief:
-                            applicable_relief = relief
-            except Exception:
-                pass
 
     effective_rate = max(0.0, float(baseline_tax_rate) - applicable_relief)
     return round(effective_rate, 4)

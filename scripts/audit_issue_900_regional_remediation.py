@@ -24,7 +24,7 @@ import sqlite3
 import sys
 import tempfile
 from pathlib import Path
-from typing import Any, Dict, List, Tuple
+from typing import Any, Dict, List, Optional, Tuple
 from unittest.mock import patch
 
 # Enforce strictly offline / read-only isolation BEFORE importing Midgley modules.
@@ -195,67 +195,136 @@ def audit_ridge_feature_whitelist() -> None:
         raise RuntimeError("Regional proxy column leaked into RidgeCV feature matrix!")
 
 
-def audit_offline_data_inventory(history_df: pd.DataFrame) -> None:
+def _query_local_lookup_cache_inventory_ro(
+    sqlite_path: Path = LOOKUP_CACHE_SQLITE,
+) -> Dict[str, Any]:
+    """
+    Queries local `lookup_cache.sqlite` strictly in read-only URI mode (`?mode=ro`) to report
+    dynamic EIA retail series and AAA CSV inventory counts (zero hardcoded counts, zero writes).
+    """
+    inventory: Dict[str, Any] = {
+        "exists": sqlite_path.exists(),
+        "eia_series_total": 0,
+        "eia_series_verified": 0,
+        "eia_series_unverified": 0,
+        "eia_single_date_unverified": 0,
+        "eia_details": [],
+        "aaa_metro_populated": [],
+        "aaa_metro_missing": 0,
+        "aaa_state_populated": [],
+        "aaa_state_missing": 0,
+        "aaa_unique_populated_dates": [],
+    }
+    if not sqlite_path.exists():
+        return inventory
+
+    uri = f"file:{sqlite_path.as_posix()}?mode=ro"
+    con = sqlite3.connect(uri, uri=True)
+    try:
+        cur = con.cursor()
+        cur.execute("SELECT key, value FROM lookup_cache WHERE key LIKE 'eia_retail_series_%' ORDER BY key")
+        eia_rows = cur.fetchall()
+        meta_keys = {k for k, _ in eia_rows if k.startswith("eia_retail_series_meta_")}
+        for k, raw_v in eia_rows:
+            if k.startswith("eia_retail_series_meta_"):
+                continue
+            sid = k.replace("eia_retail_series_", "", 1)
+            has_meta = f"eia_retail_series_meta_{sid}" in meta_keys
+            inventory["eia_series_total"] += 1
+            if has_meta:
+                inventory["eia_series_verified"] += 1
+            else:
+                inventory["eia_series_unverified"] += 1
+            n_dates = 0
+            sample_dates: List[str] = []
+            parse_ok = True
+            try:
+                parsed = json.loads(raw_v)
+                if isinstance(parsed, dict):
+                    clean_keys = [dk for dk in parsed.keys() if not str(dk).startswith("_")]
+                    n_dates = len(clean_keys)
+                    sample_dates = sorted(clean_keys)[:3]
+                else:
+                    parse_ok = False
+            except Exception:
+                parse_ok = False
+            if (not has_meta) and n_dates == 1:
+                inventory["eia_single_date_unverified"] += 1
+            inventory["eia_details"].append({
+                "key": k,
+                "series_id": sid,
+                "has_meta": has_meta,
+                "n_dates": n_dates,
+                "sample_dates": sample_dates,
+                "parse_ok": parse_ok,
+            })
+
+        cur.execute("SELECT key, value FROM lookup_cache WHERE key LIKE 'aaa_daily_csv_table_%' ORDER BY key")
+        for k, raw_v in cur.fetchall():
+            try:
+                obj = json.loads(raw_v)
+            except Exception:
+                obj = None
+            if isinstance(obj, dict) and obj.get("csv_text") and not obj.get("missing"):
+                inventory["aaa_metro_populated"].append(k.replace("aaa_daily_csv_table_", ""))
+            else:
+                inventory["aaa_metro_missing"] += 1
+
+        cur.execute("SELECT key, value FROM lookup_cache WHERE key LIKE 'aaa_state_csv_table_%' ORDER BY key")
+        for k, raw_v in cur.fetchall():
+            try:
+                obj = json.loads(raw_v)
+            except Exception:
+                obj = None
+            if isinstance(obj, dict) and obj.get("csv_text") and not obj.get("missing"):
+                inventory["aaa_state_populated"].append(k.replace("aaa_state_csv_table_", ""))
+            else:
+                inventory["aaa_state_missing"] += 1
+
+        inventory["aaa_unique_populated_dates"] = sorted(
+            set(inventory["aaa_metro_populated"]) | set(inventory["aaa_state_populated"])
+        )
+    finally:
+        con.close()
+    return inventory
+
+
+def audit_offline_data_inventory(history_df: pd.DataFrame) -> Dict[str, Any]:
     print("\n" + "=" * 96)
     print("3. OFFLINE LOCAL DATA-AVAILABILITY INVENTORY (READ-ONLY)")
     print("=" * 96)
 
     # A. lookup_cache.sqlite (strictly read-only URI)
-    if LOOKUP_CACHE_SQLITE.exists():
-        uri = f"file:{LOOKUP_CACHE_SQLITE.as_posix()}?mode=ro"
-        con = sqlite3.connect(uri, uri=True)
-        try:
-            cur = con.cursor()
-            cur.execute("SELECT key, value FROM lookup_cache WHERE key LIKE 'eia_retail_series_%' ORDER BY key")
-            eia_rows = cur.fetchall()
-            print(f"\nSQLite lookup_cache EIA retail series keys ({len(eia_rows)}):")
-            meta_keys = {k for k, _ in eia_rows if k.startswith("eia_retail_series_meta_")}
-            for k, raw_v in eia_rows:
-                if k.startswith("eia_retail_series_meta_"):
-                    continue
-                sid = k.replace("eia_retail_series_", "", 1)
-                has_meta = f"eia_retail_series_meta_{sid}" in meta_keys
-                meta_tag = "verified meta" if has_meta else "no companion meta -> rejected as unverified legacy cache"
-                try:
-                    parsed = json.loads(raw_v)
-                    n_dates = len(parsed) if isinstance(parsed, dict) else 0
-                    sample_dates = sorted(parsed.keys())[:3] if isinstance(parsed, dict) else []
-                    print(f"  {k:<35}: {n_dates:>4d} cached date(s) {sample_dates} [{meta_tag}]")
-                except Exception:
-                    print(f"  {k:<35}: unparseable [{meta_tag}]")
-
-            cur.execute("SELECT key, value FROM lookup_cache WHERE key LIKE 'aaa_daily_csv_table_%' ORDER BY key")
-            aaa_metro_rows = cur.fetchall()
-            populated_metro = []
-            missing_metro = 0
-            for k, raw_v in aaa_metro_rows:
-                obj = json.loads(raw_v)
-                if isinstance(obj, dict) and obj.get("csv_text") and not obj.get("missing"):
-                    populated_metro.append(k.replace("aaa_daily_csv_table_", ""))
-                else:
-                    missing_metro += 1
-
-            cur.execute("SELECT key, value FROM lookup_cache WHERE key LIKE 'aaa_state_csv_table_%' ORDER BY key")
-            aaa_state_rows = cur.fetchall()
-            populated_state = []
-            missing_state = 0
-            for k, raw_v in aaa_state_rows:
-                obj = json.loads(raw_v)
-                if isinstance(obj, dict) and obj.get("csv_text") and not obj.get("missing"):
-                    populated_state.append(k.replace("aaa_state_csv_table_", ""))
-                else:
-                    missing_state += 1
-
-            print(
-                f"SQLite lookup_cache AAA daily metro CSVs: {len(populated_metro)} populated "
-                f"({populated_metro}), {missing_metro} missing sentinels"
+    cache_inventory = _query_local_lookup_cache_inventory_ro()
+    if cache_inventory["exists"]:
+        print(
+            f"\nSQLite lookup_cache EIA retail series keys ({cache_inventory['eia_series_total']} series; "
+            f"{cache_inventory['eia_series_verified']} verified, {cache_inventory['eia_series_unverified']} unverified):"
+        )
+        for item in cache_inventory["eia_details"]:
+            meta_tag = (
+                "verified meta"
+                if item["has_meta"]
+                else "no companion meta -> rejected as unverified legacy cache"
             )
-            print(
-                f"SQLite lookup_cache AAA daily state CSVs: {len(populated_state)} populated "
-                f"({populated_state}), {missing_state} missing sentinels"
-            )
-        finally:
-            con.close()
+            if item["parse_ok"]:
+                print(
+                    f"  {item['key']:<35}: {item['n_dates']:>4d} cached date(s) "
+                    f"{item['sample_dates']} [{meta_tag}]"
+                )
+            else:
+                print(f"  {item['key']:<35}: unparseable [{meta_tag}]")
+
+        print(
+            f"SQLite lookup_cache AAA daily metro CSVs: {len(cache_inventory['aaa_metro_populated'])} populated "
+            f"({cache_inventory['aaa_metro_populated']}), {cache_inventory['aaa_metro_missing']} missing sentinels"
+        )
+        print(
+            f"SQLite lookup_cache AAA daily state CSVs: {len(cache_inventory['aaa_state_populated'])} populated "
+            f"({cache_inventory['aaa_state_populated']}), {cache_inventory['aaa_state_missing']} missing sentinels"
+        )
+    else:
+        print("\nSQLite lookup_cache: not present locally.")
 
     # B. eia_retail_vintages.json
     if EIA_VINTAGES_JSON.exists():
@@ -292,6 +361,8 @@ def audit_offline_data_inventory(history_df: pd.DataFrame) -> None:
             f"  {reg:<15} {len(sub):>5d} {sub['forecast_target_date'].nunique():>15d} "
             f"{sub['actual_5d_price'].nunique():>16d} {span:<23} {prov_top}"
         )
+
+    return cache_inventory
 
 
 def _match_national_backward_only(
@@ -500,17 +571,35 @@ def audit_matched_prospective_comparison(history_df: pd.DataFrame) -> Dict[str, 
         "(multi-horizon rows overlap; unique target dates and unique actual prices are reported).\n"
         f"Maturity disclosure: actual_generation_timestamp is populated on {gen_ts_nonnull}/{gen_ts_total}\n"
         "audited regional ledger rows in this historical window; prior-scoreboard maturity therefore\n"
-        "uses forecast_target_date <= origin_date - 1d."
+        "uses forecast_target_date <= origin_date - 1d.\n"
+        "Validation-state assumption disclosure: because full 4-year live EIA/NYMEX histories cannot be\n"
+        "fetched offline, this replay assumes isolated-basis Honolulu_HI is unvalidated\n"
+        "(ecm_validation_available=False, ecm_is_cointegrated=False) and EIA-backed mainland hubs are\n"
+        "validated (ecm_validation_available=True, ecm_is_cointegrated=True)."
     )
 
     hub_results: List[Dict[str, Any]] = []
+    unmatched_only_hubs: List[Dict[str, Any]] = []
+    total_regional_rows = 0
+    total_matched = 0
+    total_unmatched = 0
     for reg in REGIONAL_HUBS:
         full_reg = history_df[history_df["region"].astype(str) == reg].copy()
         sub = filter_evaluated_history_by_window(
             history_df, window_days=30, region=reg, include_retroactive=False, as_of_date="2026-12-18"
         ).copy()
         matched, unmatched = _match_national_backward_only(sub, nat_30)
+        total_regional_rows += len(sub)
+        total_matched += len(matched)
+        total_unmatched += int(unmatched)
         if matched.empty:
+            if len(sub) > 0 or unmatched > 0:
+                unmatched_only_hubs.append({
+                    "region": reg,
+                    "total_rows": len(sub),
+                    "matched": 0,
+                    "unmatched": int(unmatched),
+                })
             continue
 
         base = matched["current_base_price"].astype(float).to_numpy()
@@ -620,6 +709,12 @@ def audit_matched_prospective_comparison(history_df: pd.DataFrame) -> Dict[str, 
             f"{r['m_static']:>6.4f} ({r['up_static']:+6.2f}%) "
             f"{r['m_fb']:>6.4f} ({r['up_fb']:+6.2f}%)"
         )
+    for u in unmatched_only_hubs:
+        match_str = f"0/{u['total_rows']}"
+        print(
+            f"{u['region']:<14} {match_str:>9} {'0':>5} {'0':>5} {'0/0':>9} "
+            f"{'N/A':>7} {'N/A (all ' + str(u['unmatched']) + ' unmatched)':>50}"
+        )
 
     print("\n--- Table 4B: Multiplicative vs. Additive Pass-Through & Cohort Breakdown ---")
     print(
@@ -645,6 +740,10 @@ def audit_matched_prospective_comparison(history_df: pd.DataFrame) -> Dict[str, 
                 f"add={r['pt_add_mae']:.4f} (add-mult={r['pt_add_mult_d']:+.4f}±{r['pt_add_mult_se']:.4f})"
             )
         print(f"    prov={r['prov_counts']} | " + " ; ".join(parts))
+    for u in unmatched_only_hubs:
+        print(
+            f"{u['region']:<14} {u['unmatched']:>9d} {'N/A':>16} {'N/A':>16} {'N/A (0 matched)':>16}"
+        )
 
     # Dynamically compute every summary figure and trade-off disclosure from measured results
     add_better_all = [r for r in hub_results if r["m_add"] < r["m_mult"]]
@@ -653,8 +752,6 @@ def audit_matched_prospective_comparison(history_df: pd.DataFrame) -> Dict[str, 
     static_not_improved = [r for r in hub_results if r["m_static"] >= r["m_prod"]]
     fb_improved = [r for r in hub_results if r["m_fb"] < r["m_prod"]]
     fb_not_improved = [r for r in hub_results if r["m_fb"] >= r["m_prod"]]
-    total_matched = sum(r["matched"] for r in hub_results)
-    total_unmatched = sum(r["unmatched"] for r in hub_results)
 
     pt_mainland_parts = [
         f"{r['region']} {r['pt_add_mult_d']:+.4f}±{r['pt_add_mult_se']:.4f}"
@@ -669,19 +766,27 @@ def audit_matched_prospective_comparison(history_df: pd.DataFrame) -> Dict[str, 
         f"{r['region']} {r['up_prod']:+.2f}%->{r['up_fb']:+.2f}%"
         for r in hub_results
     ]
+    add_mult_range_str = (
+        f"Add-Mult range {min(add_deltas):+.4f} to {max(add_deltas):+.4f}/gal"
+        if add_deltas
+        else "Add-Mult range N/A (0 matched hubs)"
+    )
 
     print("\nMeasured Additive-vs-Multiplicative & Closed-Loop Live Gating Disclosure (Computed Dynamically):")
     print(
-        f"  - Strict backward-only matching paired {total_matched} regional rows with prior/equal National\n"
+        f"  - Strict backward-only matching paired {total_matched}/{total_regional_rows} regional rows with prior/equal National\n"
         f"    issuances ({total_unmatched} unmatched regional rows excluded; zero future intraday matches).\n"
         f"  - Overall on matched rows, 1:1 additive wholesale pass-through yields lower MAE than legacy\n"
-        f"    multiplicative scaling on {len(add_better_all)}/{len(hub_results)} hubs "
-        f"(Add-Mult range {min(add_deltas):+.4f} to {max(add_deltas):+.4f}/gal).\n"
+        f"    multiplicative scaling on {len(add_better_all)}/{len(hub_results)} matched hubs "
+        f"({add_mult_range_str}).\n"
         f"  - On the Pass-Through-Aligned mainland cohort alone, Add-Mult differences are small/mixed:\n"
         f"    {', '.join(pt_mainland_parts) if pt_mainland_parts else 'N/A'}.\n"
-        f"  - Prior-issuance static-history replay improves {len(static_improved)}/{len(hub_results)} hubs:\n"
-        f"    {', '.join(static_summary_parts)}."
+        f"  - Prior-issuance static-history replay improves {len(static_improved)}/{len(hub_results)} matched hubs:\n"
+        f"    {', '.join(static_summary_parts) if static_summary_parts else 'N/A'}."
     )
+    if unmatched_only_hubs:
+        unm_hubs_s = ", ".join(f"{u['region']} (0/{u['total_rows']})" for u in unmatched_only_hubs)
+        print(f"    Completely unmatched hub(s): {unm_hubs_s}.")
     if static_not_improved:
         non_imp_s = ", ".join(
             f"{r['region']} ({r['up_prod']:+.2f}%->{r['up_static']:+.2f}%)" for r in static_not_improved
@@ -689,8 +794,8 @@ def audit_matched_prospective_comparison(history_df: pd.DataFrame) -> Dict[str, 
         print(f"    Static-history non-improved hub(s): {non_imp_s}.")
     print(
         f"  - Closed-loop feedback replay (feeding remediated predictions/quant/hits back into rolling\n"
-        f"    14d scoreboards) improves {len(fb_improved)}/{len(hub_results)} hubs:\n"
-        f"    {', '.join(fb_summary_parts)}."
+        f"    14d scoreboards) improves {len(fb_improved)}/{len(hub_results)} matched hubs:\n"
+        f"    {', '.join(fb_summary_parts) if fb_summary_parts else 'N/A'}."
     )
     if fb_not_improved:
         non_imp_fb = ", ".join(
@@ -703,8 +808,10 @@ def audit_matched_prospective_comparison(history_df: pd.DataFrame) -> Dict[str, 
 
     return {
         "hub_results": hub_results,
+        "unmatched_only_hubs": unmatched_only_hubs,
         "gen_ts_nonnull": gen_ts_nonnull,
         "gen_ts_total": gen_ts_total,
+        "total_regional_rows": total_regional_rows,
         "total_matched": total_matched,
         "total_unmatched": total_unmatched,
         "static_improved_count": len(static_improved),
@@ -718,6 +825,7 @@ def audit_matched_prospective_comparison(history_df: pd.DataFrame) -> Dict[str, 
 def audit_newark_basis_wedge_and_scope_limits(
     history_df: pd.DataFrame,
     replay_summary: Dict[str, Any],
+    cache_inventory: Optional[Dict[str, Any]] = None,
 ) -> None:
     print("\n" + "=" * 112)
     print("5. NEWARK DE BASIS WEDGE & HONEST OFFLINE VERIFICATION SCOPE")
@@ -737,6 +845,18 @@ def audit_newark_basis_wedge_and_scope_limits(
             f"{wedge.mean():+.4f}/gal (median {wedge.median():+.4f}, range [{wedge.min():+.4f}, {wedge.max():+.4f}])"
         )
 
+    inv = cache_inventory if cache_inventory is not None else _query_local_lookup_cache_inventory_ro()
+    if inv.get("exists"):
+        cache_inv_summary = (
+            f"local lookup_cache.sqlite stores {inv['eia_series_total']} EIA series entries "
+            f"({inv['eia_series_unverified']} unverified without companion metadata, "
+            f"{inv['eia_series_verified']} verified) and "
+            f"{len(inv['aaa_unique_populated_dates'])} populated AAA CSV date(s) "
+            f"({len(inv['aaa_metro_populated'])} metro, {len(inv['aaa_state_populated'])} state)"
+        )
+    else:
+        cache_inv_summary = "local lookup_cache.sqlite is absent"
+
     hub_results = replay_summary["hub_results"]
     n_hubs = len(hub_results)
     static_cnt = replay_summary["static_improved_count"]
@@ -751,27 +871,32 @@ def audit_newark_basis_wedge_and_scope_limits(
 
     print("\nVerified Offline vs. Pending Live/Full-History Verification:")
     print(
-        "  [VERIFIED OFFLINE]\n"
+        "  [VERIFIED OFFLINE — UNIT TESTS & READ-ONLY LEDGER REPLAY]\n"
         "    1. Exact ledger reconciliation for both Nov 18–Dec 18 and Nov 19–Dec 19 30-day windows.\n"
         "    2. Zero regional retail/rack/tax proxy columns enter wholesale RidgeCV feature matrices.\n"
-        "    3. Fail-closed explicit provenance (requiring positive retail_source/region/bool-flag verification),\n"
-        "       positive lookup_cache provenance verification (rejecting unverified legacy cache entries,\n"
-        "       broader-geography FRED fallbacks, and snapshot fallbacks across both OOS validation and\n"
-        "       ground-truth lookup), holiday-aware EIA publication dates, intraday UTC AAA timestamp checks,\n"
-        "       zero-leak causal historical backfills (dropping non-finite rows), no proxy-trained production\n"
-        "       ECMs, zero-error persistence gating (including missing quant history and IEEE-754 boundary\n"
-        "       tolerance), cutoff-anchored 30d/10d windows, and fail-closed `announced_on` tax gates.\n"
-        f"    4. Strictly backward-only matched prospective ledger replay ({replay_summary['total_matched']} matched,\n"
-        f"       {replay_summary['total_unmatched']} unmatched; actual_generation_timestamp populated on\n"
+        "    3. Hardened retail & cache provenance checks (allowlisted retail_source/region/bool-flag\n"
+        "       verification, positive lookup_cache source + actual_series_id verification stripping\n"
+        "       internal _cache_* keys, direct broader-geography FRED and national-for-local series\n"
+        "       rejection, unrecorded feed-subclass metadata rejection), value-independent observation-date\n"
+        "       series selection, causal production ECM fitting anchored to the latest published causal\n"
+        "       observation, holiday-aware EIA publication dates, intraday-UTC AAA timestamp checks and\n"
+        "       backfill metadata persistence (actual_generation_timestamp), causal historical backfills\n"
+        "       (dropping non-finite rows), unrounded exact scoreboard MAE gating with IEEE-754 boundary\n"
+        "       tolerance and zero-error persistence handling, cutoff-anchored 30d/10d windows, strict ISO\n"
+        "       calendar date parsing for tax events, and inclusive tax holiday expiration restoration\n"
+        "       (expiration_date + 1 day).\n"
+        f"    4. Strictly backward-only matched prospective ledger replay ({replay_summary['total_matched']}/"
+        f"{replay_summary.get('total_regional_rows', replay_summary['total_matched'])} matched, "
+        f"{replay_summary['total_unmatched']} unmatched; actual_generation_timestamp populated on\n"
         f"       {replay_summary['gen_ts_nonnull']}/{replay_summary['gen_ts_total']} rows so maturity uses\n"
-        f"       forecast_target_date <= origin_date - 1d): static-history replay improves {static_cnt}/{n_hubs}\n"
-        f"       audited hubs and closed-loop feedback replay improves {fb_cnt}/{n_hubs} audited hubs{fb_non_str}.\n"
+        f"       forecast_target_date <= origin_date - 1d; replay assumes Honolulu_HI is unvalidated and\n"
+        f"       mainland hubs are validated): static-history replay improves {static_cnt}/{n_hubs}\n"
+        f"       matched hubs and closed-loop feedback replay improves {fb_cnt}/{n_hubs} matched hubs{fb_non_str}.\n"
         "  [NOT VERIFIABLE OFFLINE — REQUIRES LIVE / FULL-HISTORY RUN]\n"
         "    1. Full 4-year walk-forward validation of train-split-only AsymmetricECM and RidgeCV\n"
-        "       alpha_ selection (local lookup_cache.sqlite stores only 4 unverified single-date EIA\n"
-        "       entries and 4 populated AAA CSV dates; full EIA/NYMEX histories require network fetch).\n"
+        f"       alpha_ selection ({cache_inv_summary}; full EIA/NYMEX histories require network fetch).\n"
         "    2. Post-deploy live scoreboard recovery across Cincinnati_OH, Honolulu_HI, Denver_CO,\n"
-        "       Chicago_IL, Cincinnati_KY, and Newark_DE.\n"
+        "       Chicago_IL, Cincinnati_KY, and Newark_DE (Issue #900 stays open pending live confirmation).\n"
         "    3. Newark_DE's structural EIA PADD 1B vs AAA Delaware evaluation basis wedge is NOT altered\n"
         "       by PR #901; aligning Newark_DE evaluation ground truth to same-source AAA Delaware\n"
         "       remains a separate ground-truth scope decision."
@@ -785,9 +910,9 @@ def main() -> int:
     history_df = read_prediction_history(str(HISTORY_CSV))
     audit_ledger_reconciliation(history_df)
     audit_ridge_feature_whitelist()
-    audit_offline_data_inventory(history_df)
+    cache_inventory = audit_offline_data_inventory(history_df)
     replay_summary = audit_matched_prospective_comparison(history_df)
-    audit_newark_basis_wedge_and_scope_limits(history_df, replay_summary)
+    audit_newark_basis_wedge_and_scope_limits(history_df, replay_summary, cache_inventory=cache_inventory)
     return 0
 
 

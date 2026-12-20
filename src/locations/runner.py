@@ -375,6 +375,7 @@ def _resolve_genuine_oos_retail_series(
       or `retail_source == "explicit_test_observed"`.
     """
     from src.eia_retail_feed import (
+        GENUINE_RETAIL_HISTORY_SOURCES,
         compute_eia_weekly_publication_date,
         get_observed_regional_retail_observations_with_metadata,
         lookup_retail_history_provenance,
@@ -483,7 +484,14 @@ def _resolve_genuine_oos_retail_series(
                 }
             return _resolve_explicit_daily_series("explicit_test_observed")
 
-        if not prov.get("is_proxy_or_fallback") and prov.get("raw_observed_prices"):
+        prov_is_genuine = (
+            prov.get("retail_source") in GENUINE_RETAIL_HISTORY_SOURCES
+            and not bool(prov.get("is_proxy_or_fallback", False))
+            and not bool(prov.get("is_broader_geography_fallback", False))
+            and not bool(prov.get("is_snapshot_fallback", False))
+            and not bool(prov.get("is_unverified_legacy_cache", False))
+        )
+        if prov_is_genuine and prov.get("raw_observed_prices"):
             # Post-April 2025 U.S. EIA weekly retail gasoline surveys publish Tuesday morning
             # for regular Mondays and Wednesday following Monday U.S. federal holidays.
             causal_base, tgt_vals, tgt_obs_dts, tgt_pub_dts = _build_observed_retail_maps(
@@ -556,6 +564,57 @@ def _resolve_genuine_oos_retail_series(
         )
 
     return _resolve_explicit_daily_series("explicit_observed_series")
+
+
+def _resolve_production_ecm_fit_series(
+    oos_info: Dict[str, Any],
+    retail_series: pd.Series,
+    live_anchor: Optional[float],
+) -> Optional[pd.Series]:
+    """
+    Resolves the strictly causal retail series used to fit production `AsymmetricECM` (Issue #900).
+
+    - When `uses_unshifted_eval_space` is True:
+      * Requires `has_genuine_observations` and non-empty `causal_base_aligned.dropna()`, which
+        strictly excludes unpublished observations (`pub_date > as_of_cutoff_dt`) and has zero
+        `.bfill()` prefix.
+      * When `training_series_is_genuine` is True (genuine EIA weekly series) and a finite
+        `live_anchor` is available, level-anchors strictly from the latest published causal
+        observation (`offset = float(live_anchor) - float(valid_causal.iloc[-1])`).
+      * When `not training_series_is_genuine` (proxy series with recovered genuine AAA
+        observations), fits directly on `causal_base_aligned` (caller requires cointegration).
+    - When `not uses_unshifted_eval_space` and `training_series_is_genuine` (explicit unshifted
+      test daily series), fits on `retail_series` directly.
+    - Never fits production ECM on proxy/unverified series without genuine observations.
+    """
+    train_genuine = bool(oos_info.get("training_series_is_genuine", False))
+    has_genuine_obs = bool(oos_info.get("has_genuine_observations", False))
+    uses_unshifted = bool(oos_info.get("uses_unshifted_eval_space", False))
+
+    if uses_unshifted:
+        if not has_genuine_obs:
+            return None
+        causal_aligned = oos_info.get("causal_base_aligned")
+        if causal_aligned is None:
+            return None
+        valid_causal = causal_aligned.dropna()
+        if valid_causal.empty:
+            return None
+        if train_genuine:
+            if live_anchor is not None and pd.notna(live_anchor):
+                try:
+                    anchor_val = float(live_anchor)
+                except (TypeError, ValueError):
+                    anchor_val = float("nan")
+                if np.isfinite(anchor_val):
+                    offset = anchor_val - float(valid_causal.iloc[-1])
+                    return causal_aligned + offset
+            return causal_aligned
+        return causal_aligned
+
+    if train_genuine:
+        return retail_series
+    return None
 
 
 def _evaluate_historical_ecm_and_oos_maes(
@@ -985,21 +1044,23 @@ def run_regional_pipeline(
         history_df=_hist_once,
     )
 
-    # NEVER fit production `ecm_model` on a proxy or unverified `retail_series` (Issue #900).
-    # - Genuine non-proxy `retail_series`: fit `ecm_model` on `retail_series`.
+    # NEVER fit production `ecm_model` on a proxy, unverified, or unpublished tail of `retail_series` (Issue #900).
+    # - Genuine EIA series (`uses_unshifted_eval_space=True`, `training_series_is_genuine=True`): fit
+    #   strictly on `causal_base_aligned` (excluding observations with `pub_date > as_of_cutoff_dt`
+    #   and zero `.bfill()` prefix), level-anchored strictly from the latest published causal observation.
     # - Proxy/fallback `retail_series` with recovered genuine AAA/primary observations: fit `ecm_model`
-    #   strictly on `causal_base_aligned` (same genuine series as `eval_ecm_model`), disabling if
-    #   fitting or Engle-Granger cointegration fails.
-    # - Neither genuine training series nor genuine observations: disable both `ecm_model` and `eval_ecm_model`.
+    #   strictly on `causal_base_aligned` and require Engle-Granger cointegration.
+    # - Explicit unshifted test daily series (`uses_unshifted_eval_space=False`, `training_series_is_genuine=True`):
+    #   fit on `retail_series`.
+    # - Otherwise disable both `ecm_model` and `eval_ecm_model`.
     ecm_model = None
     primary_train_genuine = bool(primary_oos_retail_info.get("training_series_is_genuine", False))
     primary_has_genuine_obs = bool(primary_oos_retail_info.get("has_genuine_observations", False))
-    if primary_train_genuine:
-        primary_ecm_fit_series = retail_series
-    elif primary_has_genuine_obs:
-        primary_ecm_fit_series = primary_oos_retail_info["causal_base_aligned"]
-    else:
-        primary_ecm_fit_series = None
+    primary_ecm_fit_series = _resolve_production_ecm_fit_series(
+        primary_oos_retail_info,
+        retail_series,
+        live_pump_price,
+    )
 
     if primary_ecm_fit_series is not None:
         try:
@@ -1082,12 +1143,11 @@ def run_regional_pipeline(
             sec_ecm = None
             sec_train_genuine = bool(sec_oos_info.get("training_series_is_genuine", False))
             sec_has_genuine_obs = bool(sec_oos_info.get("has_genuine_observations", False))
-            if sec_train_genuine:
-                sec_ecm_fit_series = sec_retail_series
-            elif sec_has_genuine_obs:
-                sec_ecm_fit_series = sec_oos_info["causal_base_aligned"]
-            else:
-                sec_ecm_fit_series = None
+            sec_ecm_fit_series = _resolve_production_ecm_fit_series(
+                sec_oos_info,
+                sec_retail_series,
+                sec_cached_prices.get(sec_key),
+            )
 
             if sec_ecm_fit_series is not None:
                 try:
