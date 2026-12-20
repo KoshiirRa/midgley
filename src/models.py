@@ -966,8 +966,10 @@ def apply_regional_ecm_validation_gating(
           ECM error > 1e-12).
         - When `live_scoreboard` has >= `min_live_evaluations` matured prospective rows showing
           negative uplift vs naive persistence (< -2% -> 0 at <= -10%, including zero-error `0.0`
-          live persistence when live MAE > 1e-12) or collapsed directional hit rate (< 35% -> 0 at
-          <= 20%), suppresses `ecm_weight` smoothly toward 0.0 while leaving healthy regions untouched.
+          live persistence when live MAE > 1e-12), suppresses `ecm_weight` smoothly toward 0.0
+          (and when already MAE-degraded `< -2%`, collapsed directional hit rate < 35% -> 0 at <= 20%
+          accelerates suppression, mirroring `apply_live_skill_guardrail`), while leaving MAE-winning
+          regions untouched even if step-function directional hit rates are noisy.
         - Applies identical `ecm_weight` symmetrically to hybrid and quant forecasts so
           recorded LLM augmentation deltas remain uncontaminated.
 
@@ -1007,12 +1009,12 @@ def apply_regional_ecm_validation_gating(
                 if live_w < ecm_weight:
                     live_ecm_suppressed = True
                 ecm_weight = min(ecm_weight, live_w)
-            raw_hit = live_scoreboard.get("directional_hit_rate_pct")
-            if raw_hit is not None and np.isfinite(float(raw_hit)) and float(raw_hit) < 35.0:
-                hit_w = float(max(0.0, (float(raw_hit) - 20.0) / 15.0))
-                if hit_w < ecm_weight:
-                    live_ecm_suppressed = True
-                ecm_weight = min(ecm_weight, hit_w)
+                raw_hit = live_scoreboard.get("directional_hit_rate_pct")
+                if raw_hit is not None and np.isfinite(float(raw_hit)) and float(raw_hit) < 35.0:
+                    hit_w = float(max(0.0, (float(raw_hit) - 20.0) / 15.0))
+                    if hit_w < ecm_weight:
+                        live_ecm_suppressed = True
+                    ecm_weight = min(ecm_weight, hit_w)
 
     eval_windows = (
         (ecm_val_mae, prop_val_mae, persistence_val_mae),

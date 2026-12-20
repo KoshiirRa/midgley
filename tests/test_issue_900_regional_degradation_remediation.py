@@ -257,6 +257,58 @@ def test_regional_ecm_gate_closed_loop_live_suppression_preserves_healthy_region
     assert h_ok == pytest.approx(2.8950, abs=1e-4)
     assert q_ok == pytest.approx(2.8970, abs=1e-4)
 
+    # MAE-winning ECM with low noisy directional hit rate (early-window step-function EIA pattern):
+    # MUST NOT be suppressed because live MAE uplift is positive (>= -2.0%)
+    h_noisy, q_noisy, m_noisy = apply_regional_ecm_validation_gating(
+        ecm_hybrid_price=2.8950,
+        ecm_quant_price=2.8970,
+        prop_hybrid_price=2.9300,
+        prop_quant_price=2.9310,
+        base_price=2.9330,
+        ecm_val_mae=0.035,
+        prop_val_mae=0.055,
+        persistence_val_mae=0.060,
+        ecm_is_cointegrated=True,
+        live_scoreboard={
+            "total_evaluations": 14,
+            "mae_dollars": 0.045,
+            "naive_persistence_mae": 0.060,
+            "model_uplift_mae_pct": 25.0,
+            "directional_hit_rate_pct": 21.4,
+        },
+    )
+    assert m_noisy["ecm_validation_gated"] is False
+    assert m_noisy["live_ecm_suppressed"] is False
+    assert m_noisy["ecm_weight"] == 1.0
+    assert h_noisy == pytest.approx(2.8950, abs=1e-4)
+    assert q_noisy == pytest.approx(2.8970, abs=1e-4)
+
+    # Mildly MAE-degraded ECM (-3.0%) with collapsed hit rate (15.0%):
+    # hit-rate collapse MUST accelerate suppression to ecm_weight == 0.0 (MAE alone would be 0.875)
+    h_acc, q_acc, m_acc = apply_regional_ecm_validation_gating(
+        ecm_hybrid_price=2.8950,
+        ecm_quant_price=2.8970,
+        prop_hybrid_price=2.9300,
+        prop_quant_price=2.9310,
+        base_price=2.9330,
+        ecm_val_mae=0.035,
+        prop_val_mae=0.055,
+        persistence_val_mae=0.060,
+        ecm_is_cointegrated=True,
+        live_scoreboard={
+            "total_evaluations": 20,
+            "mae_dollars": 0.103,
+            "naive_persistence_mae": 0.100,
+            "model_uplift_mae_pct": -3.0,
+            "directional_hit_rate_pct": 15.0,
+        },
+    )
+    assert m_acc["ecm_validation_gated"] is True
+    assert m_acc["live_ecm_suppressed"] is True
+    assert m_acc["ecm_weight"] == 0.0
+    assert h_acc == pytest.approx(2.9300, abs=1e-4)
+    assert q_acc == pytest.approx(2.9310, abs=1e-4)
+
 
 def test_apply_live_skill_guardrail_adaptive_persistence_alpha():
     """
