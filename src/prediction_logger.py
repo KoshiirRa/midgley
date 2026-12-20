@@ -1834,7 +1834,7 @@ def _normalize_as_of_timestamp(as_of_date: Optional[Union[str, pd.Timestamp]]) -
     if pd.isna(ts):
         return pd.NaT
     if getattr(ts, 'tzinfo', None) is not None:
-        ts = ts.tz_localize(None)
+        ts = ts.tz_convert('UTC').tz_localize(None)
     return ts.normalize()
 
 
@@ -1995,8 +1995,35 @@ def filter_evaluated_history_by_window(
     eval_df = eval_df.dropna(subset=['target_dt']).sort_values('target_dt')
 
     as_of_ts = _normalize_as_of_timestamp(as_of_date)
+    as_of_cutoff_ts: Optional[pd.Timestamp] = None
+    if as_of_date is not None:
+        from src.eia_retail_feed import _parse_utc_timestamp
+        as_of_cutoff_ts = _parse_utc_timestamp(as_of_date, date_only_end_of_day=True)
+
     if pd.notna(as_of_ts) and not eval_df.empty:
         eval_df = eval_df[eval_df['target_dt'] <= as_of_ts]
+        if (
+            not eval_df.empty
+            and as_of_cutoff_ts is not None
+            and 'actual_generation_timestamp' in eval_df.columns
+        ):
+            def _gen_ts_is_available(raw_val: Any) -> bool:
+                if raw_val is None:
+                    return True
+                try:
+                    if pd.isna(raw_val):
+                        return True
+                except Exception:
+                    pass
+                s_val = str(raw_val).strip()
+                if not s_val or s_val.lower() in ("nan", "nat", "none"):
+                    return True
+                parsed_gen = _parse_utc_timestamp(raw_val, date_only_end_of_day=False)
+                if parsed_gen is None:
+                    return False
+                return bool(parsed_gen <= as_of_cutoff_ts)
+
+            eval_df = eval_df[eval_df['actual_generation_timestamp'].apply(_gen_ts_is_available)]
 
     if eval_df.empty:
         return eval_df

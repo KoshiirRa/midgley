@@ -24,7 +24,7 @@ import re
 import json
 import logging
 import urllib.request
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, timedelta, timezone
 from typing import Dict, Any, Optional, List, Set, Tuple, Union
 import pandas as pd
 from src.storage_io import atomic_write_json, file_lock
@@ -205,12 +205,13 @@ def _is_broader_geography_series(requested_sid: str, actual_sid: str, meta_flag:
     """
     Returns True if `(requested_sid, actual_sid)` represents a broader-geography substitution
     (including `BROADER_GEOGRAPHY_FRED_FALLBACKS` or broader PADD-1 aggregates `GASREGECW`/`GASDESECW`
-    when `actual_sid != requested_sid`), even if a cached boolean flag was cleared (Issue #900).
+    when `actual_sid != requested_sid`), case-insensitively even if a cached boolean flag was cleared
+    (Issue #900).
     """
     if bool(meta_flag):
         return True
-    req = str(requested_sid or "").strip()
-    act = str(actual_sid or "").strip()
+    req = str(requested_sid or "").strip().upper()
+    act = str(actual_sid or "").strip().upper()
     if (req, act) in BROADER_GEOGRAPHY_FRED_FALLBACKS:
         return True
     if act in BROADER_AGGREGATE_FRED_SERIES and act != req:
@@ -219,8 +220,8 @@ def _is_broader_geography_series(requested_sid: str, actual_sid: str, meta_flag:
 
 
 def _is_national_series_id(series_id: str) -> bool:
-    """Returns True if `series_id` is a U.S. national retail benchmark series."""
-    return str(series_id or "").strip() in NATIONAL_SERIES_IDS
+    """Returns True if `series_id` is a U.S. national retail benchmark series (case-insensitive)."""
+    return str(series_id or "").strip().upper() in NATIONAL_SERIES_IDS
 
 # Mapping of Midgley regional metro identifier to primary & fallback EIA / FRED series
 # Strictly NO cross-geography national fallbacks for regional targets (Issue #608)
@@ -389,6 +390,113 @@ ISOLATED_BASIS_REGIONS = frozenset({
     "Guam_GU",
     "San_Juan_PR",
 })
+
+_FRED_TO_EIA_V2_UPPER: Dict[str, str] = {
+    k.strip().upper(): v.strip().upper() for k, v in FRED_TO_EIA_V2_SERIES.items()
+}
+_EIA_DNAV_ALIASES_UPPER: Dict[str, str] = {
+    k.strip().upper(): v.strip().upper() for k, v in EIA_DNAV_SERIES_ALIASES.items()
+}
+_CANONICAL_FRED_CSV_UPPER: Dict[str, str] = {
+    k.strip().upper(): v.strip().upper() for k, v in CANONICAL_FRED_CSV_SERIES.items()
+}
+_NATIONAL_REGION_KEYS = frozenset({"National", "National_ULSD", "National_Diesel"})
+
+
+def _allowed_actual_series_ids(
+    requested_sid: str,
+    region: Optional[str] = None,
+) -> frozenset[str]:
+    """
+    Returns the uppercase canonical set of permitted `actual_series_id` codes for
+    `requested_sid` (optionally scoped to `region`, enforcing `REGION_TO_EIA_SERIES`
+    and `ISOLATED_BASIS_REGIONS` primary-only rules) (Issue #900).
+
+    Permits:
+    - Exact `requested_sid.strip().upper()`
+    - Official `FRED_TO_EIA_V2_SERIES` forward mapping and reverse non-broader FRED mapping
+    - Official `EIA_DNAV_SERIES_ALIASES` alias
+    - Non-broader `CANONICAL_FRED_CSV_SERIES` mapping
+
+    Strictly excludes `BROADER_GEOGRAPHY_FRED_FALLBACKS`, `BROADER_AGGREGATE_FRED_SERIES`,
+    and (for non-national regions / non-national requested series) all `NATIONAL_SERIES_IDS`.
+    """
+    req = str(requested_sid or "").strip().upper()
+    if not req or req in BROADER_AGGREGATE_FRED_SERIES:
+        return frozenset()
+
+    region_clean = str(region).strip() if region is not None and str(region).strip() else None
+    is_national_region = False
+    if region_clean is not None:
+        series_configs = REGION_TO_EIA_SERIES.get(region_clean)
+        if not series_configs:
+            return frozenset()
+        is_national_region = region_clean in _NATIONAL_REGION_KEYS
+        allowed_configs = (
+            series_configs[:1] if region_clean in ISOLATED_BASIS_REGIONS else series_configs
+        )
+        allowed_region_reqs: Set[str] = set()
+        for cfg_sid, _ in allowed_configs:
+            cfg_u = str(cfg_sid).strip().upper()
+            if not cfg_u:
+                continue
+            allowed_region_reqs.add(cfg_u)
+            mapped_v2 = _FRED_TO_EIA_V2_UPPER.get(cfg_u)
+            if mapped_v2:
+                allowed_region_reqs.add(mapped_v2)
+        if req not in allowed_region_reqs:
+            return frozenset()
+
+    allowed: Set[str] = {req}
+
+    v2_id = _FRED_TO_EIA_V2_UPPER.get(req)
+    if v2_id:
+        allowed.add(v2_id)
+
+    target_v2 = v2_id or (req if req.startswith(("EMM_", "EMD_")) else None)
+    fred_keys: Set[str] = set()
+    if not req.startswith(("EMM_", "EMD_")):
+        fred_keys.add(req)
+    if target_v2:
+        for k_u, v_u in _FRED_TO_EIA_V2_UPPER.items():
+            if v_u == target_v2 and not _is_broader_geography_series(req, k_u, False):
+                allowed.add(k_u)
+                if not k_u.startswith(("EMM_", "EMD_")):
+                    fred_keys.add(k_u)
+
+    for cand in list(allowed):
+        dnav_alias = _EIA_DNAV_ALIASES_UPPER.get(cand)
+        if dnav_alias:
+            allowed.add(dnav_alias)
+        for orig_k, alias_v in _EIA_DNAV_ALIASES_UPPER.items():
+            if alias_v == cand:
+                allowed.add(orig_k)
+
+    for fk in fred_keys:
+        csv_sid = _CANONICAL_FRED_CSV_UPPER.get(fk)
+        if (
+            csv_sid
+            and not _is_broader_geography_series(fk, csv_sid, False)
+            and not _is_broader_geography_series(req, csv_sid, False)
+        ):
+            allowed.add(csv_sid)
+
+    allow_national = (
+        is_national_region if region_clean is not None else (req in NATIONAL_SERIES_IDS)
+    )
+    filtered: Set[str] = set()
+    for cand in allowed:
+        if cand in BROADER_AGGREGATE_FRED_SERIES:
+            continue
+        if _is_broader_geography_series(req, cand, False):
+            continue
+        if any((fk, cand) in BROADER_GEOGRAPHY_FRED_FALLBACKS for fk in fred_keys):
+            continue
+        if (not allow_national) and (cand in NATIONAL_SERIES_IDS):
+            continue
+        filtered.add(cand)
+
+    return frozenset(filtered)
 
 # Custom island/territorial agency series IDs that are NOT valid St. Louis FRED series IDs.
 # Querying FRED fredgraph.csv with these IDs returns unrelated macroeconomic series (e.g., 1947-2001
@@ -646,63 +754,24 @@ class EIARetailFeed:
                 and all(_is_plausible_fuel_price(v) for v in clean_cached.values())
             ):
                 cached_meta = global_cache.get(meta_cache_key)
-                raw_cached_actual_sid = (
-                    cached_meta.get("actual_series_id")
-                    if isinstance(cached_meta, dict)
-                    else None
-                )
-                meta_is_verified = (
-                    isinstance(cached_meta, dict)
-                    and isinstance(cached_meta.get("actual_source"), str)
-                    and cached_meta.get("actual_source") in VERIFIED_CACHE_ACTUAL_SOURCES
-                    and isinstance(raw_cached_actual_sid, str)
-                    and bool(raw_cached_actual_sid.strip())
-                    and isinstance(cached_meta.get("is_broader_geography_fallback"), bool)
-                    and isinstance(cached_meta.get("is_snapshot_fallback"), bool)
-                )
-                if meta_is_verified:
-                    actual_sid_clean = raw_cached_actual_sid.strip()
-                    resolved_meta = self._default_series_meta(
+                if isinstance(cached_meta, dict):
+                    resolved_meta = _normalize_and_verify_series_meta(
                         series_id,
-                        actual_source=cached_meta["actual_source"],
-                        actual_series_id=actual_sid_clean,
-                        is_broader_geography_fallback=_is_broader_geography_series(
-                            series_id,
-                            actual_sid_clean,
-                            cached_meta["is_broader_geography_fallback"],
-                        ),
-                        is_snapshot_fallback=cached_meta["is_snapshot_fallback"],
-                        is_unverified_legacy_cache=bool(cached_meta.get("is_unverified_legacy_cache", False)),
-                        obs_availability_dates=cached_meta.get("obs_availability_dates"),
+                        cached_meta,
+                        allow_testing_mock=False,
                     )
+                    if (
+                        resolved_meta["is_unverified_legacy_cache"]
+                        and not resolved_meta["is_snapshot_fallback"]
+                        and not resolved_meta["is_broader_geography_fallback"]
+                    ):
+                        resolved_meta["actual_source"] = "legacy_lookup_cache_unverified"
                 else:
-                    fallback_actual_sid = (
-                        raw_cached_actual_sid.strip()
-                        if isinstance(raw_cached_actual_sid, str) and raw_cached_actual_sid.strip()
-                        else ""
-                    )
                     resolved_meta = self._default_series_meta(
                         series_id,
                         actual_source="legacy_lookup_cache_unverified",
-                        actual_series_id=fallback_actual_sid,
-                        is_broader_geography_fallback=_is_broader_geography_series(
-                            series_id,
-                            fallback_actual_sid,
-                            bool(cached_meta.get("is_broader_geography_fallback", False))
-                            if isinstance(cached_meta, dict)
-                            else False,
-                        ),
-                        is_snapshot_fallback=bool(
-                            cached_meta.get("is_snapshot_fallback", False)
-                            if isinstance(cached_meta, dict)
-                            else False
-                        ),
+                        actual_series_id="",
                         is_unverified_legacy_cache=True,
-                        obs_availability_dates=(
-                            cached_meta.get("obs_availability_dates")
-                            if isinstance(cached_meta, dict)
-                            else None
-                        ),
                     )
                 self._series_cache[series_id] = clean_cached
                 self._series_meta_cache[series_id] = resolved_meta
@@ -821,24 +890,48 @@ class EIARetailFeed:
                 matched_ent = series_id
                 for ent in target_entities:
                     v_rows = db.execute(
-                        "SELECT obs_date, as_of, values_json FROM data_vintages WHERE feed = 'eia_retail' AND entity = ? AND quality IN ('LIVE', 'CACHED', 'BENCHMARK') ORDER BY obs_date ASC, as_of ASC",
-                        (ent,)
+                        "SELECT obs_date, published_at, fetched_at, values_json "
+                        "FROM data_vintages "
+                        "WHERE feed = 'eia_retail' AND entity = ? "
+                        "AND quality IN ('LIVE', 'CACHED', 'BENCHMARK') "
+                        "ORDER BY obs_date ASC, published_at ASC, fetched_at ASC",
+                        (ent,),
                     )
+                    ent_dates: Dict[str, float] = {}
+                    ent_avail: Dict[str, str] = {}
                     for r in (v_rows or []):
-                        od = str(r.get("obs_date", ""))[:10]
-                        as_of_s = str(r.get("as_of", "") or "")[:10]
+                        od_raw = str(r.get("obs_date", "") or "")[:10]
+                        obs_ts = _parse_normalized_timestamp_date(od_raw)
                         vj = r.get("values_json")
-                        if od and vj:
-                            try:
-                                parsed_v = json.loads(vj) if isinstance(vj, str) else vj
-                                p_val = float(parsed_v.get("price", 0.0)) if isinstance(parsed_v, dict) else 0.0
-                                if _is_plausible_fuel_price(p_val):
-                                    date_map[od] = round(p_val, 3)
-                                    matched_ent = ent
-                                    if len(as_of_s) == 10:
-                                        obs_avail[od] = as_of_s
-                            except Exception:
-                                continue
+                        if obs_ts is None or not vj:
+                            continue
+                        od = obs_ts.strftime("%Y-%m-%d")
+                        raw_pub = r.get("published_at")
+                        raw_fetch = r.get("fetched_at")
+                        has_pub = raw_pub is not None and (not isinstance(raw_pub, str) or bool(raw_pub.strip()))
+                        has_fetch = raw_fetch is not None and (not isinstance(raw_fetch, str) or bool(raw_fetch.strip()))
+                        pub_ts = _parse_utc_timestamp(raw_pub, date_only_end_of_day=False) if has_pub else None
+                        fetch_ts = _parse_utc_timestamp(raw_fetch, date_only_end_of_day=False) if has_fetch else None
+                        if (has_pub and pub_ts is None) or (has_fetch and fetch_ts is None):
+                            continue
+                        if pub_ts is not None and fetch_ts is not None:
+                            avail_ts: Optional[pd.Timestamp] = max(pub_ts, fetch_ts)
+                        else:
+                            avail_ts = pub_ts if pub_ts is not None else fetch_ts
+                        try:
+                            parsed_v = json.loads(vj) if isinstance(vj, str) else vj
+                            p_raw = parsed_v.get("price") if isinstance(parsed_v, dict) else None
+                            if _is_plausible_fuel_price(p_raw):
+                                ent_dates[od] = round(float(p_raw), 3)
+                                if avail_ts is not None:
+                                    ent_avail[od] = avail_ts.strftime("%Y-%m-%dT%H:%M:%SZ")
+                        except Exception:
+                            continue
+                    if ent_dates:
+                        date_map.update(ent_dates)
+                        obs_avail.update(ent_avail)
+                        matched_ent = ent
+                        break
                 if date_map:
                     series_meta = self._default_series_meta(
                         series_id,
@@ -858,18 +951,74 @@ class EIARetailFeed:
                 if s_list and (s_list[0][0] == series_id or FRED_TO_EIA_V2_SERIES.get(s_list[0][0]) == series_id)
             ]
             # First pass: exact per-series historical observations keyed by survey date
+            # Preserve record-level (`as_of`/`published_at`/`fetched_at`/`timestamp`) and per-date
+            # availability timestamps as full UTC ISO strings; skip malformed availability cleanly.
+            json_obs_avail: Dict[str, str] = {}
             for rec in vintages:
                 if not isinstance(rec, dict):
                     continue
                 if rec.get("series_id") == series_id and isinstance(rec.get("history"), dict):
+                    rec_avail_ts: Optional[pd.Timestamp] = None
+                    rec_ts_malformed = False
+                    for tk in ("as_of", "published_at", "fetched_at", "timestamp"):
+                        if tk in rec and rec.get(tk) is not None:
+                            parsed_rec_ts = _parse_utc_timestamp(rec.get(tk), date_only_end_of_day=False)
+                            if parsed_rec_ts is None:
+                                rec_ts_malformed = True
+                                break
+                            if rec_avail_ts is None or parsed_rec_ts > rec_avail_ts:
+                                rec_avail_ts = parsed_rec_ts
+                    if rec_ts_malformed:
+                        continue
+
+                    raw_per_date_avail = rec.get("obs_availability_dates")
+                    if raw_per_date_avail is not None and not isinstance(raw_per_date_avail, dict):
+                        continue
+                    per_date_avail = raw_per_date_avail if isinstance(raw_per_date_avail, dict) else {}
+
                     for d_k, p_v in rec["history"].items():
-                        if _is_plausible_fuel_price(p_v):
-                            date_map[str(d_k)[:10]] = round(float(p_v), 3)
+                        if not _is_plausible_fuel_price(p_v):
+                            continue
+                        obs_ts = _parse_normalized_timestamp_date(str(d_k)[:10])
+                        if obs_ts is None:
+                            continue
+                        d_str = obs_ts.strftime("%Y-%m-%d")
+
+                        date_avail_ts: Optional[pd.Timestamp] = None
+                        has_per_date = (d_k in per_date_avail) or (d_str in per_date_avail)
+                        if has_per_date:
+                            raw_da = per_date_avail[d_k] if d_k in per_date_avail else per_date_avail[d_str]
+                            date_avail_ts = _parse_utc_timestamp(raw_da, date_only_end_of_day=False)
+                            if date_avail_ts is None:
+                                # Reject malformed per-date availability cleanly instead of falling back to obs date
+                                continue
+
+                        if date_avail_ts is not None and rec_avail_ts is not None:
+                            eff_avail_ts: Optional[pd.Timestamp] = max(date_avail_ts, rec_avail_ts)
+                        else:
+                            eff_avail_ts = date_avail_ts if date_avail_ts is not None else rec_avail_ts
+
+                        rounded_p = round(float(p_v), 3)
+                        if d_str not in date_map or date_map[d_str] != rounded_p:
+                            date_map[d_str] = rounded_p
+                            if eff_avail_ts is not None:
+                                json_obs_avail[d_str] = eff_avail_ts.strftime("%Y-%m-%dT%H:%M:%SZ")
+                            else:
+                                json_obs_avail.pop(d_str, None)
+                        elif eff_avail_ts is not None:
+                            prev_avail = (
+                                _parse_utc_timestamp(json_obs_avail.get(d_str), date_only_end_of_day=False)
+                                if d_str in json_obs_avail
+                                else None
+                            )
+                            if prev_avail is None or eff_avail_ts < prev_avail:
+                                json_obs_avail[d_str] = eff_avail_ts.strftime("%Y-%m-%dT%H:%M:%SZ")
             if date_map:
                 series_meta = self._default_series_meta(
                     series_id,
                     actual_source="vintages_json_history",
                     actual_series_id=series_id,
+                    obs_availability_dates=json_obs_avail,
                 )
             else:
                 # Second pass: collection-date snapshot fallback {"valid_date": "YYYY-MM-DD", "regional_retail_prices": {...}}
@@ -929,6 +1078,7 @@ class EIARetailFeed:
         except Exception:
             target_dt = pd.to_datetime(datetime.now().strftime("%Y-%m-%d"))
 
+        now_utc = pd.Timestamp(datetime.now(timezone.utc).replace(tzinfo=None))
         today_dt = pd.to_datetime(datetime.now().strftime("%Y-%m-%d"))
         # Strict maturity check: Cannot provide actuals for future target dates
         if target_dt > today_dt:
@@ -937,9 +1087,11 @@ class EIARetailFeed:
         # Issue #774: Isolated-basis / non-contiguous markets must not substitute
         # PADD-level retail averages (e.g., GASREGW5XCA or GASREGWGC) as local
         # ground truth when their primary local/state/territory series is absent.
-        # Issue #900: Also reject national GASREGW/GASDESW for non-national hubs,
-        # broader-geography FRED fallbacks, snapshot fallbacks, and unverified legacy cache entries.
-        is_national = region in ("National", "National_ULSD", "National_Diesel")
+        # Issue #900: Also enforce canonical per-series product & geography allowlist,
+        # reject national GASREGW/GASDESW for non-national hubs, broader-geography FRED
+        # fallbacks, snapshot fallbacks, unverified legacy cache entries, and observations
+        # whose publication/availability timestamp is malformed or in the future (> now_utc).
+        is_national = region in _NATIONAL_REGION_KEYS
         eval_series_configs = series_configs[:1] if region in ISOLATED_BASIS_REGIONS else series_configs
 
         for series_id, _ in eval_series_configs:
@@ -948,10 +1100,12 @@ class EIARetailFeed:
             history = self.fetch_series_history(series_id)
             if not history:
                 continue
-            s_meta = _get_feed_series_meta(self, series_id)
+            s_meta = _get_feed_series_meta(self, series_id, region=region)
             actual_sid = str(s_meta.get("actual_series_id") or "").strip()
+            allowed_sids = _allowed_actual_series_ids(series_id, region=region)
             if (
                 not actual_sid
+                or actual_sid.upper() not in allowed_sids
                 or _is_broader_geography_series(
                     series_id,
                     actual_sid,
@@ -964,19 +1118,39 @@ class EIARetailFeed:
             if not is_national and _is_national_series_id(actual_sid):
                 continue
 
-            if target_date_str in history:
+            obs_avail_map = s_meta.get("obs_availability_dates")
+            if not isinstance(obs_avail_map, dict):
+                obs_avail_map = {}
+
+            def _obs_available_now(obs_d_str: str) -> bool:
+                obs_ts = _parse_normalized_timestamp_date(obs_d_str)
+                if obs_ts is None:
+                    return False
+                pub_ts = _resolve_eia_obs_publication_timestamp(obs_ts, obs_d_str, obs_avail_map)
+                if pub_ts is None:
+                    return False
+                return bool(pub_ts <= now_utc)
+
+            if (
+                target_date_str in history
+                and _obs_available_now(target_date_str)
+                and _is_plausible_fuel_price(history[target_date_str])
+            ):
                 return float(history[target_date_str])
 
-            # Look for closest date in history within a 7-day past survey window (dt <= target_dt)
-            dates = [pd.to_datetime(d) for d in history.keys()]
-            if not dates:
-                continue
-
-            # Strictly prioritize lookahead-safe dates within 7-day weekly survey cycle
-            past_dates = [d for d in dates if 0 <= (target_dt - d).days <= 7]
+            # Strictly prioritize lookahead-safe, already-published dates within 7-day weekly survey cycle
+            past_dates: List[Tuple[pd.Timestamp, str]] = []
+            for raw_d in history.keys():
+                d_str = str(raw_d)[:10]
+                d_ts = _parse_normalized_timestamp_date(d_str)
+                if d_ts is None:
+                    continue
+                if 0 <= (target_dt - d_ts).days <= 7 and _obs_available_now(d_str):
+                    past_dates.append((d_ts, raw_d))
             if past_dates:
-                closest_dt = max(past_dates)
-                return float(history[closest_dt.strftime("%Y-%m-%d")])
+                _, closest_key = max(past_dates, key=lambda pair: pair[0])
+                if _is_plausible_fuel_price(history[closest_key]):
+                    return float(history[closest_key])
 
         # Return None when no valid historical ground truth observation is found (Issue #427, #461)
         return None
@@ -1076,18 +1250,29 @@ def validate_eia_ground_truth_coverage(feed: Optional[EIARetailFeed] = None) -> 
     return True
 
 
-def _normalize_and_verify_series_meta(series_id: str, meta: Dict[str, Any]) -> Dict[str, Any]:
+def _normalize_and_verify_series_meta(
+    series_id: str,
+    meta: Dict[str, Any],
+    *,
+    region: Optional[str] = None,
+    allow_testing_mock: Optional[bool] = None,
+) -> Dict[str, Any]:
     """
     Normalizes and positively verifies structured series provenance metadata (Issue #900).
 
-    Fails closed (`is_unverified_legacy_cache=True`) whenever `actual_source` is not in
-    `VERIFIED_CACHE_ACTUAL_SOURCES` (or `"testing_mock"` under `TESTING=1`), `actual_series_id`
-    is missing/blank, or boolean fallback flags are missing/non-boolean, while also directly
-    enforcing broader-geography substitution checks against `BROADER_GEOGRAPHY_FRED_FALLBACKS`
-    and `BROADER_AGGREGATE_FRED_SERIES`.
+    Fails closed (`is_unverified_legacy_cache=True`) whenever:
+    - `actual_source` is not in `VERIFIED_CACHE_ACTUAL_SOURCES` (or `"testing_mock"` under
+      `TESTING=1` / pytest when `allow_testing_mock` permits it),
+    - `actual_series_id` is missing/blank or NOT in `_allowed_actual_series_ids(series_id, region=region)`,
+    - boolean fallback flags are missing/non-boolean, or
+    - wrapper metadata contains contradictory fields (`requested_series_id` mismatch,
+      `region` mismatch, `is_proxy_or_fallback` True/non-bool, non-genuine `retail_source`,
+      or non-bool/True `is_unverified_legacy_cache`).
     """
-    is_testing_env = bool(os.environ.get("TESTING") or os.environ.get("PYTEST_CURRENT_TEST"))
-    allowed_sources = VERIFIED_CACHE_ACTUAL_SOURCES | ({"testing_mock"} if is_testing_env else set())
+    is_testing_env = (os.environ.get("TESTING") == "1") or bool(os.environ.get("PYTEST_CURRENT_TEST"))
+    if allow_testing_mock is None:
+        allow_testing_mock = is_testing_env
+    allowed_sources = VERIFIED_CACHE_ACTUAL_SOURCES | ({"testing_mock"} if allow_testing_mock else set())
 
     raw_source = meta.get("actual_source")
     source_clean = raw_source.strip() if isinstance(raw_source, str) else ""
@@ -1096,18 +1281,45 @@ def _normalize_and_verify_series_meta(series_id: str, meta: Dict[str, Any]) -> D
 
     broader_raw = meta.get("is_broader_geography_fallback")
     snap_raw = meta.get("is_snapshot_fallback")
-    flags_valid = isinstance(broader_raw, bool) and isinstance(snap_raw, bool)
-    is_snap = bool(snap_raw) if isinstance(snap_raw, bool) else False
+    unver_raw = meta.get("is_unverified_legacy_cache")
+    flags_valid = (
+        isinstance(broader_raw, bool)
+        and isinstance(snap_raw, bool)
+        and (unver_raw is None or isinstance(unver_raw, bool))
+    )
+    is_snap = snap_raw if isinstance(snap_raw, bool) else False
     is_broader = _is_broader_geography_series(
         series_id,
         actual_sid_clean,
-        bool(broader_raw) if isinstance(broader_raw, bool) else False,
+        broader_raw if isinstance(broader_raw, bool) else False,
     )
 
+    contradictory = False
+    if "requested_series_id" in meta and meta.get("requested_series_id") is not None:
+        raw_req_sid = meta.get("requested_series_id")
+        if not isinstance(raw_req_sid, str) or raw_req_sid.strip().upper() != str(series_id).strip().upper():
+            contradictory = True
+    if region is not None and "region" in meta and meta.get("region") is not None:
+        raw_meta_reg = meta.get("region")
+        if not isinstance(raw_meta_reg, str) or raw_meta_reg.strip() != str(region).strip():
+            contradictory = True
+    if "is_proxy_or_fallback" in meta and meta.get("is_proxy_or_fallback") is not None:
+        raw_proxy = meta.get("is_proxy_or_fallback")
+        if not isinstance(raw_proxy, bool) or raw_proxy is True:
+            contradictory = True
+    if "retail_source" in meta and meta.get("retail_source") is not None:
+        raw_rs = meta.get("retail_source")
+        if not isinstance(raw_rs, str) or raw_rs.strip() not in ("eia_weekly_filled", "eia_weekly_observed"):
+            contradictory = True
+
+    allowed_sids = _allowed_actual_series_ids(series_id, region=region)
     source_valid = bool(source_clean) and (source_clean in allowed_sources)
-    sid_valid = bool(actual_sid_clean)
-    is_unverified = bool(meta.get("is_unverified_legacy_cache", False)) or (
-        (not is_snap) and (not (source_valid and sid_valid and flags_valid))
+    sid_valid = bool(actual_sid_clean) and (actual_sid_clean.upper() in allowed_sids)
+    is_unverified = (
+        (unver_raw is True)
+        or (unver_raw is not None and not isinstance(unver_raw, bool))
+        or contradictory
+        or ((not is_snap) and (not (source_valid and sid_valid and flags_valid)))
     )
 
     obs_avail = meta.get("obs_availability_dates")
@@ -1122,22 +1334,29 @@ def _normalize_and_verify_series_meta(series_id: str, meta: Dict[str, Any]) -> D
     )
 
 
-def _get_feed_series_meta(feed: Any, series_id: str) -> Dict[str, Any]:
+def _get_feed_series_meta(
+    feed: Any,
+    series_id: str,
+    *,
+    region: Optional[str] = None,
+) -> Dict[str, Any]:
     """
     Safely extracts and positively verifies structured provenance metadata from `feed` (Issue #900).
 
     - Real `EIARetailFeed` instances and subclasses fail closed (`is_unverified_legacy_cache=True`)
       if `fetch_series_history()` returned data without recording verified provenance metadata.
     - Non-`EIARetailFeed` objects with a dict-returning `get_series_metadata()` are verified through
-      the same contract.
-    - `unittest.mock.NonCallableMock` test doubles (e.g., `MagicMock`) under `TESTING=1` default to
-      `testing_mock` unless they explicitly return a metadata dict.
+      the same contract (including canonical per-series product/geography allowlists and
+      contradictory-metadata checks).
+    - `unittest.mock.NonCallableMock` test doubles (e.g., `MagicMock`) under `TESTING=1` / pytest
+      default to `testing_mock` (still verified against `_allowed_actual_series_ids`) ONLY when
+      `get_series_metadata()` was not explicitly configured to return a dict/non-mock value or raise.
     - All other external feeds without verified metadata fail closed (`is_unverified_legacy_cache=True`).
     """
     if isinstance(feed, EIARetailFeed):
         meta = feed.get_series_metadata(series_id)
         if isinstance(meta, dict):
-            return _normalize_and_verify_series_meta(series_id, meta)
+            return _normalize_and_verify_series_meta(series_id, meta, region=region)
         return EIARetailFeed._default_series_meta(
             series_id,
             actual_source="unrecorded_feed_metadata",
@@ -1145,24 +1364,54 @@ def _get_feed_series_meta(feed: Any, series_id: str) -> Dict[str, Any]:
             is_unverified_legacy_cache=True,
         )
 
+    is_testing_env = (os.environ.get("TESTING") == "1") or bool(os.environ.get("PYTEST_CURRENT_TEST"))
+    is_mock_feed = False
+    if is_testing_env:
+        from unittest.mock import NonCallableMock
+        is_mock_feed = isinstance(feed, NonCallableMock)
+
     getter = getattr(feed, "get_series_metadata", None)
     if callable(getter):
         try:
             meta = getter(series_id)
-            if isinstance(meta, dict):
-                return _normalize_and_verify_series_meta(series_id, meta)
         except Exception:
-            pass
-
-    is_testing_env = bool(os.environ.get("TESTING") or os.environ.get("PYTEST_CURRENT_TEST"))
-    if is_testing_env:
-        from unittest.mock import NonCallableMock
-        if isinstance(feed, NonCallableMock):
             return EIARetailFeed._default_series_meta(
+                series_id,
+                actual_source="unrecorded_feed_metadata",
+                actual_series_id="",
+                is_unverified_legacy_cache=True,
+            )
+        if isinstance(meta, dict):
+            return _normalize_and_verify_series_meta(series_id, meta, region=region)
+        if is_mock_feed:
+            from unittest.mock import NonCallableMock
+            if isinstance(meta, NonCallableMock):
+                return _normalize_and_verify_series_meta(
+                    series_id,
+                    EIARetailFeed._default_series_meta(
+                        series_id,
+                        actual_source="testing_mock",
+                        actual_series_id=series_id,
+                    ),
+                    region=region,
+                )
+        return EIARetailFeed._default_series_meta(
+            series_id,
+            actual_source="unrecorded_feed_metadata",
+            actual_series_id="",
+            is_unverified_legacy_cache=True,
+        )
+
+    if is_mock_feed:
+        return _normalize_and_verify_series_meta(
+            series_id,
+            EIARetailFeed._default_series_meta(
                 series_id,
                 actual_source="testing_mock",
                 actual_series_id=series_id,
-            )
+            ),
+            region=region,
+        )
 
     return EIARetailFeed._default_series_meta(
         series_id,
@@ -1242,20 +1491,50 @@ def lookup_retail_history_provenance(
         return None
     retail_source_clean = retail_source.strip()
 
+    is_testing_env = (os.environ.get("TESTING") == "1") or bool(os.environ.get("PYTEST_CURRENT_TEST"))
     meta_region = meta.get("region")
     if retail_source_clean == "explicit_test_observed":
+        if not is_testing_env:
+            return None
         if meta_region is not None:
             if not isinstance(meta_region, str) or not meta_region.strip():
                 return None
             if region and meta_region.strip() != str(region).strip():
                 return None
-        if (
-            bool(meta.get("is_proxy_or_fallback", False))
-            or bool(meta.get("is_broader_geography_fallback", False))
-            or bool(meta.get("is_snapshot_fallback", False))
-            or bool(meta.get("is_unverified_legacy_cache", False))
+        for flag_key in (
+            "is_proxy_or_fallback",
+            "is_broader_geography_fallback",
+            "is_snapshot_fallback",
+            "is_unverified_legacy_cache",
         ):
+            if flag_key in meta and meta.get(flag_key) is not None:
+                raw_flag = meta.get(flag_key)
+                if not isinstance(raw_flag, bool) or raw_flag is True:
+                    return None
+        eff_region = str(region or meta_region or "").strip()
+        is_nat_test = eff_region in _NATIONAL_REGION_KEYS
+        test_selected_sid = ""
+        test_actual_sid = ""
+        for sid_key in ("selected_series_id", "actual_series_id"):
+            if sid_key in meta and meta.get(sid_key) is not None:
+                raw_sid = meta.get(sid_key)
+                if not isinstance(raw_sid, str) or not raw_sid.strip():
+                    return None
+                sid_clean = raw_sid.strip()
+                if (not is_nat_test) and _is_national_series_id(sid_clean):
+                    return None
+                if sid_key == "selected_series_id":
+                    test_selected_sid = sid_clean
+                else:
+                    test_actual_sid = sid_clean
+        if test_actual_sid and test_actual_sid.upper() in BROADER_AGGREGATE_FRED_SERIES and test_actual_sid.upper() != test_selected_sid.upper():
             return None
+        if test_selected_sid and test_actual_sid and _is_broader_geography_series(test_selected_sid, test_actual_sid, False):
+            return None
+        if "actual_source" in meta and meta.get("actual_source") is not None:
+            raw_test_src = meta.get("actual_source")
+            if not isinstance(raw_test_src, str) or raw_test_src.strip().lower() == "synthetic":
+                return None
         return meta
 
     if not isinstance(meta_region, str) or not meta_region.strip():
@@ -1272,8 +1551,9 @@ def lookup_retail_history_provenance(
             return None
         return meta
 
-    # Genuine non-proxy provenance MUST match explicit allowlist and carry zero contradictory flags
-    if retail_source_clean not in GENUINE_RETAIL_HISTORY_SOURCES:
+    # Genuine non-proxy provenance MUST match explicit EIA allowlist, carry verified actual_source,
+    # non-empty canonical actual_series_id allowed for (selected_series_id, region), and strict bool False flags.
+    if retail_source_clean not in ("eia_weekly_filled", "eia_weekly_observed"):
         return None
 
     for bad_flag_key in (
@@ -1282,33 +1562,40 @@ def lookup_retail_history_provenance(
         "is_unverified_legacy_cache",
     ):
         raw_flag = meta.get(bad_flag_key)
-        if raw_flag is not None and not isinstance(raw_flag, bool):
-            return None
-        if raw_flag is True:
+        if not isinstance(raw_flag, bool) or raw_flag is True:
             return None
 
+    allowed_actual_sources = VERIFIED_CACHE_ACTUAL_SOURCES | ({"testing_mock"} if is_testing_env else set())
+    raw_actual_source = meta.get("actual_source")
+    if not isinstance(raw_actual_source, str) or raw_actual_source.strip() not in allowed_actual_sources:
+        return None
+
     region_clean = str(region).strip()
-    is_national = region_clean in ("National", "National_ULSD", "National_Diesel")
-    selected_sid = str(meta.get("selected_series_id") or "").strip()
+    is_national = region_clean in _NATIONAL_REGION_KEYS
+    raw_selected_sid = meta.get("selected_series_id")
     raw_actual_sid = meta.get("actual_series_id")
-    if "actual_series_id" in meta:
-        if not isinstance(raw_actual_sid, str) or not raw_actual_sid.strip():
-            return None
-        actual_sid = raw_actual_sid.strip()
-    else:
-        actual_sid = ""
+    if not isinstance(raw_selected_sid, str) or not raw_selected_sid.strip():
+        return None
+    if not isinstance(raw_actual_sid, str) or not raw_actual_sid.strip():
+        return None
+    selected_sid = raw_selected_sid.strip()
+    actual_sid = raw_actual_sid.strip()
+
+    allowed_sids = _allowed_actual_series_ids(selected_sid, region=region_clean)
+    if not allowed_sids or actual_sid.upper() not in allowed_sids:
+        return None
 
     if not is_national and (
         _is_national_series_id(selected_sid) or _is_national_series_id(actual_sid)
     ):
         return None
-    if selected_sid and actual_sid and _is_broader_geography_series(selected_sid, actual_sid, False):
+    if _is_broader_geography_series(selected_sid, actual_sid, False):
         return None
-    if actual_sid and actual_sid in BROADER_AGGREGATE_FRED_SERIES and actual_sid != selected_sid:
+    if actual_sid.upper() in BROADER_AGGREGATE_FRED_SERIES and actual_sid.upper() != selected_sid.upper():
         return None
     if region_clean in ISOLATED_BASIS_REGIONS:
         primary_sid = str(meta.get("primary_series_id") or "").strip()
-        if selected_sid and primary_sid and selected_sid != primary_sid:
+        if primary_sid and selected_sid.upper() != primary_sid.upper():
             return None
 
     return meta
@@ -1373,6 +1660,32 @@ def _parse_normalized_timestamp_date(raw_val: Any) -> Optional[pd.Timestamp]:
     return ts.normalize() if ts is not None else None
 
 
+def _resolve_eia_obs_publication_timestamp(
+    obs_ts: pd.Timestamp,
+    d_k: str,
+    obs_avail_map: Optional[Dict[str, Any]],
+) -> Optional[pd.Timestamp]:
+    """
+    Computes the effective UTC publication availability timestamp for an EIA weekly
+    observation date `obs_ts` (Issue #900).
+
+    - Always enforces the holiday-aware scheduled U.S. EIA publication floor
+      `compute_eia_weekly_publication_date(obs_ts)` (never allowing attached metadata
+      to move a Tuesday/Wednesday release earlier to Monday).
+    - When `obs_avail_map` contains an explicit entry for `d_k`, parses it with full
+      intraday UTC precision (`_parse_utc_timestamp(..., date_only_end_of_day=False)`);
+      returns `None` (fail-closed) if the explicit timestamp is malformed.
+    - Returns `max(scheduled_pub_ts, explicit_avail_ts)`.
+    """
+    sched_pub_ts = compute_eia_weekly_publication_date(obs_ts)
+    if isinstance(obs_avail_map, dict) and d_k in obs_avail_map:
+        avail_ts = _parse_utc_timestamp(obs_avail_map[d_k], date_only_end_of_day=False)
+        if avail_ts is None:
+            return None
+        return max(sched_pub_ts, avail_ts)
+    return sched_pub_ts
+
+
 def get_observed_regional_retail_observations_with_metadata(
     region: str,
     dates: Union[pd.Series, pd.DatetimeIndex, List[Any]],
@@ -1404,17 +1717,16 @@ def get_observed_regional_retail_observations_with_metadata(
     Returns:
         (obs_dict, pub_dates_dict, source_label)
     """
-    dt_index = pd.to_datetime(dates, errors="coerce")
-    valid_dts = dt_index[~pd.isna(dt_index)]
-    if len(valid_dts) == 0:
+    parsed_input_cutoffs = [
+        _parse_utc_timestamp(d, date_only_end_of_day=True) for d in dates
+    ]
+    valid_cutoffs = [ts for ts in parsed_input_cutoffs if ts is not None]
+    if not valid_cutoffs:
         return {}, {}, "none"
-    min_str = pd.Timestamp(valid_dts.min()).strftime("%Y-%m-%d")
-    max_str = pd.Timestamp(valid_dts.max()).strftime("%Y-%m-%d")
-    date_strs = sorted({pd.Timestamp(d).strftime("%Y-%m-%d") for d in valid_dts})
-    default_cutoff_dt = (
-        pd.Timestamp(valid_dts.max()).normalize()
-        + pd.Timedelta(hours=23, minutes=59, seconds=59, microseconds=999999)
-    )
+    min_str = min(valid_cutoffs).strftime("%Y-%m-%d")
+    max_str = max(valid_cutoffs).strftime("%Y-%m-%d")
+    date_strs = sorted({ts.strftime("%Y-%m-%d") for ts in valid_cutoffs})
+    default_cutoff_dt = max(valid_cutoffs)
     if as_of_cutoff is not None:
         parsed_cutoff = _parse_utc_timestamp(as_of_cutoff, date_only_end_of_day=True)
         if parsed_cutoff is None:
@@ -1519,7 +1831,7 @@ def get_observed_regional_retail_observations_with_metadata(
                             pub_ts = obs_ts + pd.Timedelta(days=1)
 
                         aaa_obs[d_str] = round(float(parsed_p), 4)
-                        aaa_pub_dates[d_str] = pub_ts.strftime("%Y-%m-%d")
+                        aaa_pub_dates[d_str] = pub_ts.strftime("%Y-%m-%dT%H:%M:%SZ")
                         break
 
                 # Supplement with exact-date AAA provenance rows already persisted in prediction history
@@ -1576,7 +1888,7 @@ def get_observed_regional_retail_observations_with_metadata(
                         p_val = r.get("actual_5d_price")
                         if _is_plausible_fuel_price(p_val) and obs_d not in aaa_obs:
                             aaa_obs[obs_d] = round(float(p_val), 4)
-                            aaa_pub_dates[obs_d] = pub_ts.strftime("%Y-%m-%d")
+                            aaa_pub_dates[obs_d] = pub_ts.strftime("%Y-%m-%dT%H:%M:%SZ")
         except Exception as exc:
             logger.debug(f"Offline AAA observed retail lookup notice for {region}: {exc}")
 
@@ -1601,10 +1913,12 @@ def get_observed_regional_retail_observations_with_metadata(
         raw_hist = active_feed.fetch_series_history(sid)
         if not raw_hist or not isinstance(raw_hist, dict):
             continue
-        s_meta = _get_feed_series_meta(active_feed, sid)
+        s_meta = _get_feed_series_meta(active_feed, sid, region=region)
         actual_sid = str(s_meta.get("actual_series_id") or "").strip()
+        allowed_sids = _allowed_actual_series_ids(sid, region=region)
         if (
             not actual_sid
+            or actual_sid.upper() not in allowed_sids
             or _is_broader_geography_series(
                 sid,
                 actual_sid,
@@ -1616,7 +1930,9 @@ def get_observed_regional_retail_observations_with_metadata(
             continue
         if not is_national and _is_national_series_id(actual_sid):
             continue
-        obs_avail_map = s_meta.get("obs_availability_dates") or {}
+        obs_avail_map = s_meta.get("obs_availability_dates")
+        if not isinstance(obs_avail_map, dict):
+            obs_avail_map = {}
         obs: Dict[str, float] = {}
         pub_dates: Dict[str, str] = {}
         for k, v in raw_hist.items():
@@ -1626,13 +1942,13 @@ def get_observed_regional_retail_observations_with_metadata(
             obs_ts = _parse_normalized_timestamp_date(d_k)
             if obs_ts is None:
                 continue
-            pub_ts = compute_eia_weekly_publication_date(obs_ts)
-            if d_k in obs_avail_map:
-                avail_ts = _parse_normalized_timestamp_date(obs_avail_map[d_k])
-                if avail_ts is not None and avail_ts > pub_ts:
-                    pub_ts = avail_ts
+            pub_ts = _resolve_eia_obs_publication_timestamp(obs_ts, d_k, obs_avail_map)
+            if pub_ts is None:
+                continue
+            if cutoff_dt is not None and pub_ts > cutoff_dt:
+                continue
             obs[d_k] = round(float(v), 4)
-            pub_dates[d_k] = pub_ts.strftime("%Y-%m-%d")
+            pub_dates[d_k] = pub_ts.strftime("%Y-%m-%dT%H:%M:%SZ")
         if obs:
             return obs, pub_dates, f"eia_weekly_observed:{sid}"
 
@@ -1684,7 +2000,19 @@ def get_regional_retail_history(
     candidate_sids = [sid for sid, _ in series_info] if series_info else ["GASREGW"]
     primary_sid = candidate_sids[0]
 
-    dt_index = pd.to_datetime(dates)
+    parsed_origin_cutoffs = [
+        _parse_utc_timestamp(d, date_only_end_of_day=True) for d in dates
+    ]
+    valid_origin_cutoffs = [ts for ts in parsed_origin_cutoffs if ts is not None]
+    cutoff_ts: Optional[pd.Timestamp] = max(valid_origin_cutoffs) if valid_origin_cutoffs else None
+
+    dt_index_raw = pd.to_datetime(dates)
+    if getattr(dt_index_raw, "tz", None) is not None:
+        dt_index = dt_index_raw.tz_convert("UTC").tz_localize(None)
+    elif isinstance(dt_index_raw, pd.Series) and getattr(dt_index_raw.dt, "tz", None) is not None:
+        dt_index = dt_index_raw.dt.tz_convert("UTC").dt.tz_localize(None)
+    else:
+        dt_index = dt_index_raw
     min_dt = dt_index.min() if len(dt_index) > 0 else None
     max_dt = dt_index.max() if len(dt_index) > 0 else None
 
@@ -1695,7 +2023,11 @@ def get_regional_retail_history(
         raw_hist = feed.fetch_series_history(sid)
         if not raw_hist:
             continue
-        cand_meta = _get_feed_series_meta(feed, sid)
+        cand_meta = _get_feed_series_meta(
+            feed,
+            sid,
+            region=region if region in REGION_TO_EIA_SERIES else None,
+        )
         candidate_hist = {
             str(k)[:10]: float(v)
             for k, v in raw_hist.items()
@@ -1703,18 +2035,39 @@ def get_regional_retail_history(
         }
         if not candidate_hist:
             continue
-        # Select candidate series strictly by value-independent observation-date coverage
-        # (never branching on future price magnitudes or whole-history variance, Issue #900)
+        # Select candidate series strictly by value-independent, publication-aware
+        # observation-date coverage (excluding unpublished or malformed-availability
+        # observations so future releases never flip series selection, Issue #900)
         # while still skipping stale/discontinued histories ending decades before target span (Issue #781).
-        cand_dts = pd.to_datetime(list(candidate_hist.keys()), errors="coerce")
-        cand_dts = cand_dts[~pd.isna(cand_dts)].normalize().unique()
-        if min_dt is not None and max_dt is not None:
+        cand_obs_avail_map = cand_meta.get("obs_availability_dates")
+        if not isinstance(cand_obs_avail_map, dict):
+            cand_obs_avail_map = {}
+        if min_dt is not None and max_dt is not None and cutoff_ts is not None:
             window_start = pd.Timestamp(min_dt).normalize() - pd.Timedelta(days=14)
             window_end = pd.Timestamp(max_dt).normalize()
-            overlapping_count = sum(1 for d in cand_dts if window_start <= d <= window_end)
-            has_date_coverage = overlapping_count >= 2
+            overlapping_dates: Set[pd.Timestamp] = set()
+            for d_k in candidate_hist.keys():
+                obs_dt = _parse_normalized_timestamp_date(d_k)
+                if obs_dt is None:
+                    continue
+                if not (window_start <= obs_dt <= window_end):
+                    continue
+                eff_pub_ts = _resolve_eia_obs_publication_timestamp(obs_dt, d_k, cand_obs_avail_map)
+                if eff_pub_ts is None:
+                    continue
+                if eff_pub_ts <= cutoff_ts:
+                    overlapping_dates.add(obs_dt)
+            has_date_coverage = len(overlapping_dates) >= 2
         else:
-            has_date_coverage = len(cand_dts) >= 2
+            valid_pub_dates: Set[pd.Timestamp] = set()
+            for d_k in candidate_hist.keys():
+                obs_dt = _parse_normalized_timestamp_date(d_k)
+                if obs_dt is None:
+                    continue
+                eff_pub_ts = _resolve_eia_obs_publication_timestamp(obs_dt, d_k, cand_obs_avail_map)
+                if eff_pub_ts is not None:
+                    valid_pub_dates.add(obs_dt)
+            has_date_coverage = len(valid_pub_dates) >= 2
         if has_date_coverage:
             history_dict = candidate_hist
             selected_sid = sid
@@ -1745,7 +2098,7 @@ def get_regional_retail_history(
         offset = float(live_price) - float(current_survey_latest)
         aligned = aligned + offset
 
-    is_national = region in ("National", "National_ULSD", "National_Diesel")
+    is_national = region in _NATIONAL_REGION_KEYS
     actual_sid = str(selected_meta.get("actual_series_id") or "").strip()
     is_static_fallback = not bool(history_dict)
     is_isolated_padd_fallback = (region in ISOLATED_BASIS_REGIONS) and (selected_sid != primary_sid)
@@ -1758,8 +2111,21 @@ def get_regional_retail_history(
         bool(selected_meta.get("is_broader_geography_fallback", False)),
     )
     is_snapshot_fallback = bool(selected_meta.get("is_snapshot_fallback", False))
-    is_unverified_legacy_cache = bool(selected_meta.get("is_unverified_legacy_cache", False)) or (
-        bool(history_dict) and not actual_sid
+    allowed_actual_sids = _allowed_actual_series_ids(
+        selected_sid,
+        region=region if region in REGION_TO_EIA_SERIES else None,
+    )
+    is_disallowed_actual_sid = bool(history_dict) and (
+        not is_isolated_padd_fallback
+        and not is_national_for_local
+        and not is_broader_geo_fallback
+        and not is_snapshot_fallback
+        and (not actual_sid or actual_sid.upper() not in allowed_actual_sids)
+    )
+    is_unverified_legacy_cache = (
+        bool(selected_meta.get("is_unverified_legacy_cache", False))
+        or (bool(history_dict) and not actual_sid)
+        or is_disallowed_actual_sid
     )
     is_proxy_or_fallback = bool(
         is_static_fallback
@@ -1785,20 +2151,22 @@ def get_regional_retail_history(
     else:
         retail_source = "eia_weekly_filled"
 
-    raw_obs_prices = {} if is_proxy_or_fallback else dict(history_dict)
+    raw_obs_prices: Dict[str, float] = {}
     obs_pub_dates: Dict[str, str] = {}
-    if raw_obs_prices:
-        obs_avail_map = selected_meta.get("obs_availability_dates") or {}
-        for d_k in raw_obs_prices:
+    if not is_proxy_or_fallback and history_dict:
+        obs_avail_map = selected_meta.get("obs_availability_dates")
+        if not isinstance(obs_avail_map, dict):
+            obs_avail_map = {}
+        for d_k, p_v in history_dict.items():
             obs_ts = _parse_normalized_timestamp_date(d_k)
             if obs_ts is None:
                 continue
-            pub_ts = compute_eia_weekly_publication_date(obs_ts)
-            if d_k in obs_avail_map:
-                avail_ts = _parse_normalized_timestamp_date(obs_avail_map[d_k])
-                if avail_ts is not None and avail_ts > pub_ts:
-                    pub_ts = avail_ts
-            obs_pub_dates[d_k] = pub_ts.strftime("%Y-%m-%d")
+            pub_ts = _resolve_eia_obs_publication_timestamp(obs_ts, d_k, obs_avail_map)
+            if pub_ts is None:
+                # Fail closed: drop observation with malformed explicit availability timestamp
+                continue
+            raw_obs_prices[d_k] = p_v
+            obs_pub_dates[d_k] = pub_ts.strftime("%Y-%m-%dT%H:%M:%SZ")
 
     prov_meta: Dict[str, Any] = {
         "region": str(region),

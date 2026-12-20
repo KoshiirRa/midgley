@@ -222,14 +222,46 @@ def _query_local_lookup_cache_inventory_ro(
     con = sqlite3.connect(uri, uri=True)
     try:
         cur = con.cursor()
+        from src.eia_retail_feed import _normalize_and_verify_series_meta
+
         cur.execute("SELECT key, value FROM lookup_cache WHERE key LIKE 'eia_retail_series_%' ORDER BY key")
         eia_rows = cur.fetchall()
-        meta_keys = {k for k, _ in eia_rows if k.startswith("eia_retail_series_meta_")}
+        meta_payloads = {k: v for k, v in eia_rows if k.startswith("eia_retail_series_meta_")}
         for k, raw_v in eia_rows:
             if k.startswith("eia_retail_series_meta_"):
                 continue
             sid = k.replace("eia_retail_series_", "", 1)
-            has_meta = f"eia_retail_series_meta_{sid}" in meta_keys
+            meta_key = f"eia_retail_series_meta_{sid}"
+            has_meta = False
+            meta_reason = "no companion meta -> rejected as unverified legacy cache"
+            if meta_key in meta_payloads:
+                try:
+                    parsed_meta = (
+                        json.loads(meta_payloads[meta_key])
+                        if isinstance(meta_payloads[meta_key], str)
+                        else meta_payloads[meta_key]
+                    )
+                except Exception:
+                    parsed_meta = None
+                if isinstance(parsed_meta, dict):
+                    verified_meta = _normalize_and_verify_series_meta(
+                        sid, parsed_meta, allow_testing_mock=False
+                    )
+                    has_meta = bool(
+                        not verified_meta.get("is_unverified_legacy_cache", True)
+                        and not verified_meta.get("is_snapshot_fallback", False)
+                        and not verified_meta.get("is_broader_geography_fallback", False)
+                    )
+                    if has_meta:
+                        meta_reason = "verified meta"
+                    elif verified_meta.get("is_broader_geography_fallback"):
+                        meta_reason = "broader-geography companion meta -> rejected"
+                    elif verified_meta.get("is_snapshot_fallback"):
+                        meta_reason = "snapshot-fallback companion meta -> rejected"
+                    else:
+                        meta_reason = "invalid/unverified companion meta -> rejected as unverified legacy cache"
+                else:
+                    meta_reason = "unparseable companion meta -> rejected as unverified legacy cache"
             inventory["eia_series_total"] += 1
             if has_meta:
                 inventory["eia_series_verified"] += 1
@@ -254,6 +286,7 @@ def _query_local_lookup_cache_inventory_ro(
                 "key": k,
                 "series_id": sid,
                 "has_meta": has_meta,
+                "meta_reason": meta_reason,
                 "n_dates": n_dates,
                 "sample_dates": sample_dates,
                 "parse_ok": parse_ok,
@@ -302,10 +335,11 @@ def audit_offline_data_inventory(history_df: pd.DataFrame) -> Dict[str, Any]:
             f"{cache_inventory['eia_series_verified']} verified, {cache_inventory['eia_series_unverified']} unverified):"
         )
         for item in cache_inventory["eia_details"]:
-            meta_tag = (
+            meta_tag = item.get(
+                "meta_reason",
                 "verified meta"
                 if item["has_meta"]
-                else "no companion meta -> rejected as unverified legacy cache"
+                else "no companion meta -> rejected as unverified legacy cache",
             )
             if item["parse_ok"]:
                 print(
@@ -849,7 +883,7 @@ def audit_newark_basis_wedge_and_scope_limits(
     if inv.get("exists"):
         cache_inv_summary = (
             f"local lookup_cache.sqlite stores {inv['eia_series_total']} EIA series entries "
-            f"({inv['eia_series_unverified']} unverified without companion metadata, "
+            f"({inv['eia_series_unverified']} unverified, "
             f"{inv['eia_series_verified']} verified) and "
             f"{len(inv['aaa_unique_populated_dates'])} populated AAA CSV date(s) "
             f"({len(inv['aaa_metro_populated'])} metro, {len(inv['aaa_state_populated'])} state)"
@@ -874,17 +908,20 @@ def audit_newark_basis_wedge_and_scope_limits(
         "  [VERIFIED OFFLINE — UNIT TESTS & READ-ONLY LEDGER REPLAY]\n"
         "    1. Exact ledger reconciliation for both Nov 18–Dec 18 and Nov 19–Dec 19 30-day windows.\n"
         "    2. Zero regional retail/rack/tax proxy columns enter wholesale RidgeCV feature matrices.\n"
-        "    3. Hardened retail & cache provenance checks (allowlisted retail_source/region/bool-flag\n"
-        "       verification, positive lookup_cache source + actual_series_id verification stripping\n"
-        "       internal _cache_* keys, direct broader-geography FRED and national-for-local series\n"
-        "       rejection, unrecorded feed-subclass metadata rejection), value-independent observation-date\n"
-        "       series selection, causal production ECM fitting anchored to the latest published causal\n"
-        "       observation, holiday-aware EIA publication dates, intraday-UTC AAA timestamp checks and\n"
-        "       backfill metadata persistence (actual_generation_timestamp), causal historical backfills\n"
+        "    3. Canonical per-series product & geography provenance allowlists (verifying actual_series_id,\n"
+        "       actual_source, strict boolean flags, real lookup_cache metadata stripping internal _cache_*\n"
+        "       keys, and test-env gating for explicit_test_observed; rejecting broader-geography FRED,\n"
+        "       national-for-local, wrong-product/wrong-region, snapshot, unrecorded/contradictory-wrapper,\n"
+        "       and unverified legacy cache entries), real VintageStore (published_at/fetched_at) and\n"
+        "       vintages_json_history UTC availability preservation, publication-aware observation-date\n"
+        "       series selection, causal production ECM and Edgeworth cycle inputs anchored to the latest\n"
+        "       published causal observation, full intraday UTC availability preservation across EIA & AAA\n"
+        "       with minimum holiday-aware EIA release floor, actual_generation_timestamp enforcement in\n"
+        "       as_of scoreboards and future-timestamp rejection at backfill, causal historical backfills\n"
         "       (dropping non-finite rows), unrounded exact scoreboard MAE gating with IEEE-754 boundary\n"
         "       tolerance and zero-error persistence handling, cutoff-anchored 30d/10d windows, strict ISO\n"
-        "       calendar date parsing for tax events, and inclusive tax holiday expiration restoration\n"
-        "       (expiration_date + 1 day).\n"
+        "       calendar date parsing, pre-delta expiration_date validation (inclusive restoration on\n"
+        "       expiration_date + 1 day), and chronological paired tax restoration.\n"
         f"    4. Strictly backward-only matched prospective ledger replay ({replay_summary['total_matched']}/"
         f"{replay_summary.get('total_regional_rows', replay_summary['total_matched'])} matched, "
         f"{replay_summary['total_unmatched']} unmatched; actual_generation_timestamp populated on\n"

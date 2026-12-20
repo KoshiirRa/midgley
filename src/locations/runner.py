@@ -79,9 +79,21 @@ REGION_MODULE_MAP = {
 }
 
 
+def _to_naive_utc_dt_series(dates_col: pd.Series) -> pd.Series:
+    """Converts a Series/Index of dates or timestamps to tz-naive UTC datetime64[ns] preserving intraday time."""
+    from src.eia_retail_feed import _parse_utc_timestamp
+
+    parsed = [_parse_utc_timestamp(v, date_only_end_of_day=False) for v in dates_col]
+    return pd.Series(
+        [ts if ts is not None else pd.NaT for ts in parsed],
+        index=dates_col.index if hasattr(dates_col, "index") else None,
+        dtype="datetime64[ns]",
+    )
+
+
 def _build_date_indexed_series(dates_col: pd.Series, values: pd.Series) -> pd.Series:
-    """Builds a deduplicated DatetimeIndex-aligned numeric Series."""
-    dt_idx = pd.to_datetime(dates_col, errors="coerce")
+    """Builds a deduplicated DatetimeIndex-aligned numeric Series (tz-naive UTC)."""
+    dt_idx = pd.DatetimeIndex(_to_naive_utc_dt_series(dates_col))
     s = pd.Series(pd.to_numeric(values, errors="coerce").values, index=dt_idx, dtype=float)
     s = s[s.index.notna()]
     return s[~s.index.duplicated(keep="last")]
@@ -97,8 +109,13 @@ def _fit_train_only_ecm(
     if cutoff_dt is None or pd.isna(cutoff_dt):
         return None
     try:
-        dt_series = pd.to_datetime(dates_col, errors="coerce")
-        train_mask = (dt_series < cutoff_dt).fillna(False).to_numpy(dtype=bool)
+        from src.eia_retail_feed import _parse_utc_timestamp
+
+        dt_series = _to_naive_utc_dt_series(dates_col)
+        cutoff_naive = _parse_utc_timestamp(cutoff_dt, date_only_end_of_day=False)
+        if cutoff_naive is None:
+            return None
+        train_mask = (dt_series < cutoff_naive).fillna(False).to_numpy(dtype=bool)
         if int(train_mask.sum()) < 30:
             return None
         r_tr = pd.Series(np.asarray(ret_s, dtype=float)[train_mask])
@@ -244,48 +261,79 @@ def _build_observed_retail_maps(
     pub_lag_days: int = 0,
     pub_dates_by_obs_date: Optional[Dict[str, Any]] = None,
     pub_date_fn: Optional[Callable[[pd.Timestamp], pd.Timestamp]] = None,
+    as_of_cutoff: Optional[Any] = None,
+    origin_cutoffs_by_date: Optional[pd.Series] = None,
 ) -> Tuple[pd.Series, pd.Series, pd.Series, pd.Series]:
     """
     Maps strictly genuine unshifted retail observations `{YYYY-MM-DD: price}` onto `trading_dates`:
-    - `causal_base_by_date`: strictly causal latest genuine observation whose publication availability
-      date `pub_date <= d` (NO bfill, `NaN` before the first published observation or if stale
-      beyond `max_causal_age_days`).
+    - `causal_base_by_date`: strictly causal latest genuine observation whose full UTC publication
+      availability timestamp `pub_ts <= origin_cutoff_ts` (NO bfill, `NaN` before the first
+      published observation or if stale beyond `max_causal_age_days`).
     - `observed_target_by_date`: genuine observed price placed at most once on the first trading
       session `>= obs_date` within `max_bridge_days` (`NaN` on all non-observation sessions).
     - `observed_obs_date_by_date`: exact underlying observation `Timestamp` for each scored target
       date so callers can strictly enforce `obs_date(target) > origin_date`.
-    - `observed_pub_date_by_date`: per-observation publication availability `Timestamp` (from
-      `pub_dates_by_obs_date`, `pub_date_fn`, or `obs_date + pub_lag_days`) so callers can strictly
-      enforce `pub_date(target) <= as_of_cutoff`.
+    - `observed_pub_date_by_date`: per-observation UTC publication availability `Timestamp` (from
+      `pub_dates_by_obs_date` with minimum `pub_date_fn(obs_ts)` floor, `pub_date_fn`, or
+      `obs_date + pub_lag_days`; malformed explicit `pub_dates_by_obs_date` entries and
+      observations with `pub_ts > as_of_cutoff` are dropped fail-closed).
     """
+    from src.eia_retail_feed import _parse_normalized_timestamp_date, _parse_utc_timestamp
+
     empty_f = pd.Series(np.nan, index=trading_dates, dtype=float)
     empty_dt = pd.Series(pd.NaT, index=trading_dates, dtype="datetime64[ns]")
     if not obs_dict or len(trading_dates) == 0:
         return empty_f, empty_f.copy(), empty_dt, empty_dt.copy()
 
+    as_of_cutoff_ts: Optional[pd.Timestamp] = None
+    if as_of_cutoff is not None:
+        is_na_cutoff = False
+        try:
+            is_na_cutoff = bool(pd.isna(as_of_cutoff))
+        except Exception:
+            is_na_cutoff = False
+        if not is_na_cutoff:
+            as_of_cutoff_ts = _parse_utc_timestamp(as_of_cutoff, date_only_end_of_day=True)
+            if as_of_cutoff_ts is None:
+                return empty_f, empty_f.copy(), empty_dt, empty_dt.copy()
+
     lag_delta = pd.Timedelta(days=int(max(0, pub_lag_days)))
     parsed_items: List[Tuple[pd.Timestamp, float, pd.Timestamp]] = []
     for k, v in obs_dict.items():
-        ts = pd.to_datetime(k, errors="coerce")
+        obs_ts = _parse_normalized_timestamp_date(k)
         try:
             fv = float(v)
         except (TypeError, ValueError):
             continue
-        if pd.notna(ts) and np.isfinite(fv) and 0.50 <= fv <= 15.00:
-            obs_ts = ts.normalize()
-            obs_key = obs_ts.strftime("%Y-%m-%d")
-            pub_ts: Optional[pd.Timestamp] = None
-            if pub_dates_by_obs_date and obs_key in pub_dates_by_obs_date:
-                cand_pub = pd.to_datetime(pub_dates_by_obs_date[obs_key], errors="coerce")
-                if pd.notna(cand_pub):
-                    pub_ts = max(obs_ts, cand_pub.normalize())
-            if pub_ts is None and pub_date_fn is not None:
-                cand_pub = pd.to_datetime(pub_date_fn(obs_ts), errors="coerce")
-                if pd.notna(cand_pub):
-                    pub_ts = max(obs_ts, cand_pub.normalize())
-            if pub_ts is None:
-                pub_ts = obs_ts + lag_delta
-            parsed_items.append((obs_ts, fv, pub_ts))
+        if obs_ts is None or not np.isfinite(fv) or not (0.50 <= fv <= 15.00):
+            continue
+        obs_key = obs_ts.strftime("%Y-%m-%d")
+
+        min_pub_ts = obs_ts
+        if pub_date_fn is not None:
+            fn_pub = _parse_utc_timestamp(pub_date_fn(obs_ts), date_only_end_of_day=False)
+            if fn_pub is None:
+                continue
+            min_pub_ts = max(min_pub_ts, fn_pub)
+
+        pub_ts: Optional[pd.Timestamp] = None
+        if pub_dates_by_obs_date is not None and obs_key in pub_dates_by_obs_date:
+            cand_pub = _parse_utc_timestamp(
+                pub_dates_by_obs_date[obs_key], date_only_end_of_day=False
+            )
+            if cand_pub is None:
+                # Fail closed: drop observation with malformed explicit publication timestamp
+                continue
+            pub_ts = max(min_pub_ts, cand_pub)
+        elif pub_date_fn is not None:
+            pub_ts = min_pub_ts
+        else:
+            pub_ts = obs_ts + lag_delta
+
+        if as_of_cutoff_ts is not None and pub_ts > as_of_cutoff_ts:
+            continue
+
+        parsed_items.append((obs_ts, fv, pub_ts))
     if not parsed_items:
         return empty_f, empty_f.copy(), empty_dt, empty_dt.copy()
 
@@ -295,8 +343,9 @@ def _build_observed_retail_maps(
         dedup_by_obs[obs_ts] = (fv, pub_ts)
     sorted_obs = sorted(dedup_by_obs.items(), key=lambda item: item[0])
 
-    # 1. Strictly causal origin base keyed by publication availability date (NEVER bfill,
-    #    and never allow a late-published older survey to overwrite a newer already-published survey)
+    # 1. Strictly causal origin base keyed by exact UTC publication availability timestamp
+    #    (NEVER bfill, never allow a late-published older survey to overwrite a newer already-published
+    #    survey, and align each origin to its exact UTC availability cutoff so 22:00Z never leaks to 08:00Z)
     pub_ordered = sorted(
         [(pub_ts, obs_ts, fv) for obs_ts, (fv, pub_ts) in sorted_obs],
         key=lambda x: (x[0], x[1]),
@@ -317,15 +366,39 @@ def _build_observed_retail_maps(
             causal_pub_vals.append(fv)
             causal_pub_obs_dts.append(obs_ts)
 
-    pub_idx = pd.DatetimeIndex(causal_pub_dts)
-    obs_vals_by_pub = pd.Series(causal_pub_vals, index=pub_idx, dtype=float)
-    comb_idx = obs_vals_by_pub.index.union(trading_dates).sort_values()
-    causal_base = obs_vals_by_pub.reindex(comb_idx).ffill().reindex(trading_dates)
-    if max_causal_age_days is not None:
-        obs_dt_markers = pd.Series(causal_pub_obs_dts, index=pub_idx)
-        last_obs_dt = obs_dt_markers.reindex(comb_idx).ffill().reindex(trading_dates)
-        age_days = (pd.Series(trading_dates, index=trading_dates) - last_obs_dt).dt.days
-        causal_base = causal_base.where(age_days.notna() & (age_days <= max_causal_age_days), np.nan)
+    if origin_cutoffs_by_date is not None:
+        cutoffs_aligned = origin_cutoffs_by_date.reindex(trading_dates)
+        cutoff_list: List[pd.Timestamp] = []
+        for td, c_val in zip(trading_dates, cutoffs_aligned):
+            if pd.notna(c_val):
+                parsed_c = _parse_utc_timestamp(c_val, date_only_end_of_day=False)
+                if parsed_c is not None:
+                    cutoff_list.append(parsed_c)
+                    continue
+            fallback_c = _parse_utc_timestamp(td, date_only_end_of_day=True)
+            cutoff_list.append(fallback_c if fallback_c is not None else pd.Timestamp(td))
+    else:
+        cutoff_list = [
+            _parse_utc_timestamp(td, date_only_end_of_day=True) or pd.Timestamp(td)
+            for td in trading_dates
+        ]
+
+    pub_ns = np.array([ts.value for ts in causal_pub_dts], dtype=np.int64)
+    cutoff_ns = np.array([ts.value for ts in cutoff_list], dtype=np.int64)
+    pos_arr = np.searchsorted(pub_ns, cutoff_ns, side="right") - 1
+    causal_vals_out = np.full(len(trading_dates), np.nan, dtype=float)
+    valid_pos_mask = pos_arr >= 0
+    if valid_pos_mask.any():
+        chosen_pos = pos_arr[valid_pos_mask]
+        causal_vals_out[valid_pos_mask] = np.asarray(causal_pub_vals, dtype=float)[chosen_pos]
+        if max_causal_age_days is not None:
+            chosen_obs_dts = pd.DatetimeIndex([causal_pub_obs_dts[p] for p in chosen_pos])
+            age_days = (trading_dates[valid_pos_mask] - chosen_obs_dts).days
+            stale_mask = age_days > max_causal_age_days
+            if stale_mask.any():
+                valid_indices = np.flatnonzero(valid_pos_mask)
+                causal_vals_out[valid_indices[stale_mask]] = np.nan
+    causal_base = pd.Series(causal_vals_out, index=trading_dates, dtype=float)
 
     # 2. Exact independent target observations mapped at most once to first trading session >= obs_dt
     td_arr = trading_dates.to_numpy(dtype="datetime64[ns]")
@@ -376,14 +449,34 @@ def _resolve_genuine_oos_retail_series(
     """
     from src.eia_retail_feed import (
         GENUINE_RETAIL_HISTORY_SOURCES,
+        _parse_utc_timestamp,
         compute_eia_weekly_publication_date,
         get_observed_regional_retail_observations_with_metadata,
         lookup_retail_history_provenance,
     )
 
-    dt_series = pd.to_datetime(market_dates, errors="coerce").dt.normalize()
+    origin_cutoffs_list = [
+        _parse_utc_timestamp(v, date_only_end_of_day=True) for v in market_dates
+    ]
+    origin_cutoff_series = pd.Series(
+        [ts if ts is not None else pd.NaT for ts in origin_cutoffs_list],
+        index=market_dates.index,
+        dtype="datetime64[ns]",
+    )
+    dt_series = origin_cutoff_series.dt.normalize()
     trading_dates = pd.DatetimeIndex(dt_series.dropna().unique()).sort_values()
-    as_of_cutoff_dt = trading_dates.max() if len(trading_dates) > 0 else pd.NaT
+    valid_cutoffs = origin_cutoff_series.dropna()
+    as_of_cutoff_dt = valid_cutoffs.max() if len(valid_cutoffs) > 0 else pd.NaT
+    as_of_cutoff_iso = (
+        as_of_cutoff_dt.strftime("%Y-%m-%dT%H:%M:%S.%fZ")
+        if pd.notna(as_of_cutoff_dt)
+        else None
+    )
+    origin_cutoffs_by_date = pd.Series(
+        origin_cutoff_series.values, index=dt_series, dtype="datetime64[ns]"
+    )
+    origin_cutoffs_by_date = origin_cutoffs_by_date[origin_cutoffs_by_date.index.notna()]
+    origin_cutoffs_by_date = origin_cutoffs_by_date[~origin_cutoffs_by_date.index.duplicated(keep="last")]
 
     def _empty_result(
         source_label: str,
@@ -468,6 +561,8 @@ def _resolve_genuine_oos_retail_series(
                     max_bridge_days=int(prov.get("max_bridge_days", 0)),
                     pub_lag_days=int(prov.get("pub_lag_days", 0)),
                     pub_dates_by_obs_date=prov.get("raw_observed_pub_dates"),
+                    as_of_cutoff=as_of_cutoff_iso,
+                    origin_cutoffs_by_date=origin_cutoffs_by_date,
                 )
                 aligned_full = causal_base.reindex(dt_series).to_numpy(dtype=float)
                 return {
@@ -486,10 +581,10 @@ def _resolve_genuine_oos_retail_series(
 
         prov_is_genuine = (
             prov.get("retail_source") in GENUINE_RETAIL_HISTORY_SOURCES
-            and not bool(prov.get("is_proxy_or_fallback", False))
-            and not bool(prov.get("is_broader_geography_fallback", False))
-            and not bool(prov.get("is_snapshot_fallback", False))
-            and not bool(prov.get("is_unverified_legacy_cache", False))
+            and prov.get("is_proxy_or_fallback") is False
+            and prov.get("is_broader_geography_fallback") is False
+            and prov.get("is_snapshot_fallback") is False
+            and prov.get("is_unverified_legacy_cache") is False
         )
         if prov_is_genuine and prov.get("raw_observed_prices"):
             # Post-April 2025 U.S. EIA weekly retail gasoline surveys publish Tuesday morning
@@ -500,6 +595,8 @@ def _resolve_genuine_oos_retail_series(
                 max_bridge_days=4,
                 pub_dates_by_obs_date=prov.get("raw_observed_pub_dates"),
                 pub_date_fn=compute_eia_weekly_publication_date,
+                as_of_cutoff=as_of_cutoff_iso,
+                origin_cutoffs_by_date=origin_cutoffs_by_date,
             )
             aligned_full = causal_base.reindex(dt_series).to_numpy(dtype=float)
             return {
@@ -522,7 +619,7 @@ def _resolve_genuine_oos_retail_series(
             market_dates,
             include_cached_aaa=True,
             history_df=history_df,
-            as_of_cutoff=as_of_cutoff_dt if pd.notna(as_of_cutoff_dt) else None,
+            as_of_cutoff=as_of_cutoff_iso,
         )
         if obs_dict:
             is_aaa = obs_src == "aaa_daily_observed"
@@ -534,6 +631,8 @@ def _resolve_genuine_oos_retail_series(
                 pub_lag_days=1,
                 pub_dates_by_obs_date=obs_pub_dates,
                 pub_date_fn=None if is_aaa else compute_eia_weekly_publication_date,
+                as_of_cutoff=as_of_cutoff_iso,
+                origin_cutoffs_by_date=origin_cutoffs_by_date,
             )
             aligned_full = causal_base.reindex(dt_series).to_numpy(dtype=float)
             return {
@@ -666,7 +765,7 @@ def _evaluate_historical_ecm_and_oos_maes(
     oos_maes: Dict[str, Optional[float]] = {}
     uses_unshifted = bool(oos_retail_info.get("uses_unshifted_eval_space", False))
     has_genuine_obs = bool(oos_retail_info.get("has_genuine_observations", False))
-    test_dts_norm = pd.to_datetime(h_test_dates, errors="coerce").dt.normalize()
+    test_dts_norm = _to_naive_utc_dt_series(h_test_dates).dt.normalize()
     eval_base_vals: Optional[np.ndarray] = None
 
     # 1. Strictly PIT-safe OOS retail validation using train-split-only ECM & genuine observed targets
@@ -894,20 +993,6 @@ def run_regional_pipeline(
     if spec:
         results['region_spec'] = spec
 
-    # Microstructure Edgeworth Cycle Modeling for cycling Midwestern hubs (Issue #447, #612)
-    if spec and spec.has_edgeworth_cycles:
-        try:
-            from src.locations.cincinnati.regional import compute_cincinnati_edgeworth_forecast
-            edgeworth_forecast = compute_cincinnati_edgeworth_forecast(
-                market_df=market_df,
-                live_oh_price=live_pump_price,
-                horizon_days=5
-            )
-            results['edgeworth_cycle_forecast'] = edgeworth_forecast
-            logger.info(f"Edgeworth Cycle Analysis for {display_name}: {edgeworth_forecast['cycle_diagnostics']}")
-        except Exception as e:
-            logger.warning(f"Could not compute Edgeworth cycle forecast for {display_name}: {e}")
-
     reg_ca_check = f"{reg_clean}_{logger_region_key.lower()}"
     is_ca = bool(
         "_ca" in reg_ca_check
@@ -968,9 +1053,11 @@ def run_regional_pipeline(
 
     test_start_dt: Optional[pd.Timestamp] = None
     try:
+        from src.eia_retail_feed import _parse_utc_timestamp
+
         test_dates_ref = splits.get('test_df', pd.DataFrame()).get('date')
         if test_dates_ref is not None and len(test_dates_ref) > 0:
-            test_start_dt = pd.to_datetime(test_dates_ref.iloc[0], errors="coerce")
+            test_start_dt = _parse_utc_timestamp(test_dates_ref.iloc[0], date_only_end_of_day=False)
     except Exception:
         test_start_dt = None
 
@@ -1061,6 +1148,56 @@ def run_regional_pipeline(
         retail_series,
         live_pump_price,
     )
+
+    # Microstructure Edgeworth Cycle Modeling for cycling Midwestern hubs (Issues #447, #612, #900)
+    # When `uses_unshifted_eval_space` is True, supply the strictly published causal retail series
+    # (`primary_ecm_fit_series`, or level-anchored `causal_base_aligned`) so unpublished EIA survey
+    # observations cannot perturb Edgeworth cycle diagnostics or hazard forecasts.
+    if spec and spec.has_edgeworth_cycles:
+        try:
+            from src.locations.cincinnati.regional import compute_cincinnati_edgeworth_forecast
+
+            edgeworth_market_df = market_df
+            if primary_oos_retail_info.get("uses_unshifted_eval_space"):
+                edgeworth_market_df = market_df.copy()
+                causal_ew_series: Optional[pd.Series] = primary_ecm_fit_series
+                if causal_ew_series is None:
+                    causal_aligned = primary_oos_retail_info.get("causal_base_aligned")
+                    if causal_aligned is not None:
+                        valid_causal = causal_aligned.dropna()
+                        if not valid_causal.empty:
+                            if (
+                                live_pump_price is not None
+                                and pd.notna(live_pump_price)
+                                and np.isfinite(float(live_pump_price))
+                            ):
+                                causal_ew_series = causal_aligned + (
+                                    float(live_pump_price) - float(valid_causal.iloc[-1])
+                                )
+                            else:
+                                causal_ew_series = causal_aligned
+                        else:
+                            causal_ew_series = pd.Series(np.nan, index=market_df.index, dtype=float)
+                    else:
+                        causal_ew_series = pd.Series(np.nan, index=market_df.index, dtype=float)
+                ew_target_col = matched_primary_col or "cincinnati_oh_retail_gasoline"
+                edgeworth_market_df[ew_target_col] = causal_ew_series.reindex(edgeworth_market_df.index)
+                if (
+                    "cincinnati_oh_retail_gasoline" in edgeworth_market_df.columns
+                    and ew_target_col != "cincinnati_oh_retail_gasoline"
+                ):
+                    edgeworth_market_df["cincinnati_oh_retail_gasoline"] = causal_ew_series.reindex(
+                        edgeworth_market_df.index
+                    )
+            edgeworth_forecast = compute_cincinnati_edgeworth_forecast(
+                market_df=edgeworth_market_df,
+                live_oh_price=live_pump_price,
+                horizon_days=5,
+            )
+            results['edgeworth_cycle_forecast'] = edgeworth_forecast
+            logger.info(f"Edgeworth Cycle Analysis for {display_name}: {edgeworth_forecast['cycle_diagnostics']}")
+        except Exception as e:
+            logger.warning(f"Could not compute Edgeworth cycle forecast for {display_name}: {e}")
 
     if primary_ecm_fit_series is not None:
         try:
@@ -1184,7 +1321,7 @@ def run_regional_pipeline(
         if matched_primary_col and matched_primary_col in h_splits['test_df'].columns:
             hist_base = h_splits['test_df'][matched_primary_col]
         else:
-            aligned_primary = primary_retail_by_date.reindex(pd.to_datetime(h_test_dates, errors="coerce"))
+            aligned_primary = primary_retail_by_date.reindex(_to_naive_utc_dt_series(h_test_dates))
             if aligned_primary.notna().all():
                 hist_base = pd.Series(aligned_primary.values, index=h_test_dates.index, dtype=float)
             else:
@@ -1244,7 +1381,7 @@ def run_regional_pipeline(
                 and "causal_base_by_date" in primary_oos_retail_info
             ):
                 _cb_primary = primary_oos_retail_info["causal_base_by_date"].reindex(
-                    pd.to_datetime(h_test_dates, errors="coerce").dt.normalize()
+                    _to_naive_utc_dt_series(h_test_dates).dt.normalize()
                 )
                 backfill_base = pd.Series(_cb_primary.to_numpy(dtype=float), index=h_test_dates.index, dtype=float)
             else:
@@ -1423,7 +1560,7 @@ def run_regional_pipeline(
                 else:
                     sec_by_date = sec_retail_by_date.get(sec_key)
                     aligned_sec = (
-                        sec_by_date.reindex(pd.to_datetime(h_test_dates, errors="coerce"))
+                        sec_by_date.reindex(_to_naive_utc_dt_series(h_test_dates))
                         if sec_by_date is not None
                         else pd.Series(dtype=float)
                     )
@@ -1460,7 +1597,7 @@ def run_regional_pipeline(
                         and "causal_base_by_date" in sec_oos_info_cur
                     ):
                         _cb_sec = sec_oos_info_cur["causal_base_by_date"].reindex(
-                            pd.to_datetime(h_test_dates, errors="coerce").dt.normalize()
+                            _to_naive_utc_dt_series(h_test_dates).dt.normalize()
                         )
                         sec_backfill_base = pd.Series(_cb_sec.to_numpy(dtype=float), index=h_test_dates.index, dtype=float)
                     else:

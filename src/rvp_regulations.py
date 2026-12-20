@@ -535,21 +535,30 @@ def get_known_future_tax_deltas(
             eff_dt = _parse_strict_iso_calendar_date(ev.get("effective_date"))
             if eff_dt is None:
                 continue
+
+            # Validate explicit `expiration_date` fail-closed BEFORE applying `effective_date` delta
+            # so malformed expirations (e.g., 20261011, "20261011", float, bool, invalid string)
+            # never emit a phantom tax-cut delta that contradicts `resolve_point_in_time_tax_rate()`
+            # (Issues #632, #900).
+            raw_exp = ev.get("expiration_date")
+            has_explicit_exp = raw_exp is not None and (not isinstance(raw_exp, str) or bool(raw_exp.strip()))
+            exp_dt: Optional[date] = None
+            if has_explicit_exp:
+                exp_dt = _parse_strict_iso_calendar_date(raw_exp)
+                if exp_dt is None or exp_dt < eff_dt:
+                    continue
+
+            delta = float(ev.get("delta_tax_dollars", 0.0))
             if as_of_dt < eff_dt <= target_dt:
-                delta = float(ev.get("delta_tax_dollars", 0.0))
                 total_delta += delta
 
-            # Check expiration_date for dynamic emergency tax holidays (Issues #632, #900).
             # `expiration_date` is inclusive ("suspended through expiration_date", matching
             # `eff_dt <= t_dt <= exp_dt` in `resolve_point_in_time_tax_rate()`), so statutory
             # tax restoration takes effect on `restore_dt = exp_dt + 1 day`.
-            raw_exp = ev.get("expiration_date")
-            if raw_exp is not None:
-                exp_dt = _parse_strict_iso_calendar_date(raw_exp)
-                if exp_dt is not None:
-                    restore_dt = exp_dt + timedelta(days=1)
-                    if as_of_dt < restore_dt <= target_dt:
-                        total_delta += abs(float(ev.get("delta_tax_dollars", 0.0)))
+            if exp_dt is not None:
+                restore_dt = exp_dt + timedelta(days=1)
+                if as_of_dt < restore_dt <= target_dt:
+                    total_delta += abs(delta)
         except Exception:
             continue
 
@@ -693,7 +702,7 @@ def resolve_point_in_time_tax_rate(
                         if rest_ann_dt is None or rest_ann_dt > as_of_dt:
                             continue
                         rest_eff_dt = _parse_strict_iso_calendar_date(rest_ev.get("effective_date"))
-                        if rest_eff_dt is None:
+                        if rest_eff_dt is None or rest_eff_dt < eff_dt:
                             continue
                         if t_dt >= rest_eff_dt:
                             is_restored = True

@@ -878,8 +878,12 @@ def fetch_aaa_csv_price_with_metadata_for_date(
                     verified_ts = parsed_ts
             if invalid_explicit_ts:
                 continue
-            if verified_ts is not None and verified_ts < cand_date_midnight:
-                continue
+            now_utc = pd.Timestamp(datetime.now(timezone.utc).replace(tzinfo=None))
+            if verified_ts is not None:
+                if verified_ts < cand_date_midnight:
+                    continue
+                if verified_ts > now_utc:
+                    continue
 
             collected_at_utc = (
                 verified_ts.strftime("%Y-%m-%dT%H:%M:%SZ")

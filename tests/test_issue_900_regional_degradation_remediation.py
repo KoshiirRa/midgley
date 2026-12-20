@@ -1237,9 +1237,9 @@ def test_p1_2_holiday_aware_eia_lag_strict_aaa_checks_and_honest_fred_snapshot_g
     assert "2026-09-08" not in obs_aaa  # Mismatched internal CSV row Date=2026-09-07 REJECTED
     assert "2026-09-11" not in obs_aaa  # Future fetched_at 2026-09-15 > cutoff 2026-09-11 REJECTED
     assert obs_aaa["2026-09-09"] == pytest.approx(4.620, abs=1e-4)
-    assert pub_aaa["2026-09-09"] == "2026-09-10"  # Missing timestamp -> conservative +1d lag (NOT 0d!)
+    assert pub_aaa["2026-09-09"] == "2026-09-10T00:00:00Z"  # Missing timestamp -> conservative +1d lag (NOT 0d!)
     assert obs_aaa["2026-09-10"] == pytest.approx(4.630, abs=1e-4)
-    assert pub_aaa["2026-09-10"] == "2026-09-10"  # Verified collection timestamp <= cutoff -> 0d allowed
+    assert pub_aaa["2026-09-10"] == "2026-09-10T14:00:00Z"  # Verified collection timestamp <= cutoff -> intraday UTC preserved
 
     # 4. AAA ledger row strict region/state token + actual_generation_timestamp checks
     ledger_df = pd.DataFrame([
@@ -1280,9 +1280,9 @@ def test_p1_2_holiday_aware_eia_lag_strict_aaa_checks_and_honest_fred_snapshot_g
     assert "2026-09-08" not in obs_led  # OH state token rejected for Honolulu_HI
     assert "2026-09-09" not in obs_led  # Future actual_generation_timestamp rejected
     assert obs_led["2026-09-10"] == pytest.approx(4.71, abs=1e-4)
-    assert pub_led["2026-09-10"] == "2026-09-10"
+    assert pub_led["2026-09-10"] == "2026-09-10T18:00:00Z"
     assert obs_led["2026-09-11"] == pytest.approx(4.72, abs=1e-4)
-    assert pub_led["2026-09-11"] == "2026-09-12"  # Conservative +1d lag when timestamp missing
+    assert pub_led["2026-09-11"] == "2026-09-12T00:00:00Z"  # Conservative +1d lag when timestamp missing
 
     # 5a. FRED broader-geography substitution (`GASREGW01B -> GASREGECW`) rejected from exact OOS targets
     fred_csv_bytes = b"observation_date,GASREGECW\n2026-08-31,3.31\n2026-09-07,3.35\n2026-09-14,3.39\n"
@@ -3876,7 +3876,7 @@ def test_pass4_p2_8_audit_unmatched_hub_accounting_and_all_unmatched_no_crash(tm
     assert res_all_unm["total_unmatched"] == 4
     assert len(res_all_unm["unmatched_only_hubs"]) == 2
 
-    # 3. Dynamic read-only SQLite lookup_cache inventory
+    # 3. Dynamic read-only SQLite lookup_cache inventory (with real metadata verification, Pass 5 P2-8)
     db_file = tmp_path / "ro_inventory.sqlite"
     con = sqlite3.connect(str(db_file))
     try:
@@ -3887,11 +3887,38 @@ def test_pass4_p2_8_audit_unmatched_hub_accounting_and_all_unmatched_no_crash(tm
         )
         con.execute(
             "INSERT INTO lookup_cache VALUES (?, ?)",
-            ("eia_retail_series_GASREGWMW", '{"2026-09-14": 3.05, "2026-09-21": 3.09}'),
+            ("eia_retail_series_GASREGW01B", '{"2026-09-14": 3.31, "2026-09-21": 3.34}'),
+        )
+        # Partial companion meta lacking actual_series_id and bool flags MUST be counted as UNVERIFIED!
+        con.execute(
+            "INSERT INTO lookup_cache VALUES (?, ?)",
+            ("eia_retail_series_meta_GASREGW01B", '{"actual_source": "eia_api_v2"}'),
         )
         con.execute(
             "INSERT INTO lookup_cache VALUES (?, ?)",
-            ("eia_retail_series_meta_GASREGWMW", '{"actual_source": "eia_api_v2"}'),
+            ("eia_retail_series_GASREGW01C", '{"2026-09-14": 3.10, "2026-09-21": 3.12}'),
+        )
+        # Disallowed actual_series_id (wrong product/region) MUST also be counted as UNVERIFIED!
+        con.execute(
+            "INSERT INTO lookup_cache VALUES (?, ?)",
+            (
+                "eia_retail_series_meta_GASREGW01C",
+                '{"actual_source": "eia_api_v2", "actual_series_id": "GASDESMWW", '
+                '"is_broader_geography_fallback": false, "is_snapshot_fallback": false}',
+            ),
+        )
+        con.execute(
+            "INSERT INTO lookup_cache VALUES (?, ?)",
+            ("eia_retail_series_GASREGWMW", '{"2026-09-14": 3.05, "2026-09-21": 3.09}'),
+        )
+        # Complete, canonical companion metadata IS counted as VERIFIED!
+        con.execute(
+            "INSERT INTO lookup_cache VALUES (?, ?)",
+            (
+                "eia_retail_series_meta_GASREGWMW",
+                '{"actual_source": "eia_api_v2", "actual_series_id": "EMM_EPMR_PTE_R20_DPG", '
+                '"is_broader_geography_fallback": false, "is_snapshot_fallback": false}',
+            ),
         )
         con.execute(
             "INSERT INTO lookup_cache VALUES (?, ?)",
@@ -3907,10 +3934,1112 @@ def test_pass4_p2_8_audit_unmatched_hub_accounting_and_all_unmatched_no_crash(tm
 
     inv = _query_local_lookup_cache_inventory_ro(db_file)
     assert inv["exists"] is True
-    assert inv["eia_series_total"] == 2
+    assert inv["eia_series_total"] == 4
     assert inv["eia_series_verified"] == 1
-    assert inv["eia_series_unverified"] == 1
+    assert inv["eia_series_unverified"] == 3
     assert inv["eia_single_date_unverified"] == 1
+    by_sid = {item["series_id"]: item for item in inv["eia_details"]}
+    assert by_sid["GASREGWMW"]["has_meta"] is True
+    assert by_sid["GASREGW01B"]["has_meta"] is False  # partial {"actual_source": "eia_api_v2"} rejected!
+    assert by_sid["GASREGW01C"]["has_meta"] is False  # wrong-product GASDESMWW rejected!
+    assert by_sid["GASREGWOH"]["has_meta"] is False   # missing companion meta rejected!
     assert inv["aaa_metro_populated"] == ["2026-12-04"]
     assert inv["aaa_metro_missing"] == 1
     assert inv["aaa_unique_populated_dates"] == ["2026-12-04"]
+
+
+def test_pass5_p1_1_canonical_series_allowlist_and_provenance_hardening(tmp_path):
+    """
+    Pass 5 P1-1:
+    Verifies canonical per-series product & geography allowlist (`_allowed_actual_series_ids`)
+    and strict provenance verification across `EIARetailFeed`, cold SQLite `LookupCache`,
+    ordinary feed wrappers, `get_retail_price_for_date()`,
+    `get_observed_regional_retail_observations_with_metadata()`, `get_regional_retail_history()`,
+    `lookup_retail_history_provenance()`, and `_resolve_genuine_oos_retail_series()`.
+
+    Covers every Codex Pass 4 case for `Newark_DE` (`GASREGW01B`):
+    - `GASDESMWW` (Midwest diesel, including via cold SQLite cache),
+    - `GASREGWCA` (California gasoline),
+    - `not_a_series`,
+    - lowercase `gasregw`,
+    - ordinary feed wrappers with contradictory metadata,
+    - attached `eia_weekly_filled` without `actual_series_id`,
+    - attached genuine metadata with `actual_source="synthetic"`,
+    - `explicit_test_observed` with national ID / numeric `0` / outside test env.
+    """
+    from src.eia_retail_feed import (
+        _allowed_actual_series_ids,
+        _is_broader_geography_series,
+        _is_national_series_id,
+        lookup_retail_history_provenance,
+    )
+    from src.locations.runner import _resolve_production_ecm_fit_series
+    from src.lookup_cache import LookupCache
+
+    # 1. Canonical allowlist & case-insensitive helpers
+    assert _allowed_actual_series_ids("GASREGW01B", region="Newark_DE") == frozenset(
+        {"GASREGW01B", "EMM_EPMR_PTE_R1Y_DPG"}
+    )
+    assert "GASREGMWW" in _allowed_actual_series_ids("GASREGWMW", region="Tulsa_OK")
+    assert "EMM_EPMR_PTE_YORD_DPG" in _allowed_actual_series_ids("GASREGWCHI", region="Chicago_IL")
+    assert _allowed_actual_series_ids("GASREGW5XCA", region="Honolulu_HI") == frozenset()
+    assert _allowed_actual_series_ids("GASREGW", region="Newark_DE") == frozenset()
+    assert _allowed_actual_series_ids("GASDESW", region="National") == frozenset()
+    assert _allowed_actual_series_ids("GASREGW", region="National") == frozenset(
+        {"GASREGW", "EMM_EPMR_PTE_NUS_DPG"}
+    )
+    assert _is_national_series_id("gasregw") is True
+    assert _is_national_series_id("  emm_epmr_pte_nus_dpg ") is True
+    assert _is_broader_geography_series("gasregw01b", "gasregecw") is True
+    assert _is_broader_geography_series("GASREGW01B", "gasregecw") is True
+
+    dates = pd.bdate_range("2026-08-31", "2026-09-25")
+    sample_hist = {
+        "2026-08-31": 3.31,
+        "2026-09-07": 3.35,
+        "2026-09-14": 3.39,
+        "2026-09-21": 3.42,
+    }
+
+    def _assert_newark_rejected(feed_obj):
+        assert feed_obj.get_retail_price_for_date("Newark_DE", "2026-09-14") is None
+        obs, _, src = get_observed_regional_retail_observations_with_metadata(
+            "Newark_DE", dates, feed=feed_obj, include_cached_aaa=False
+        )
+        assert obs == {}
+        assert src == "none"
+        s_hist = get_regional_retail_history("Newark_DE", dates, live_price=3.40, feed=feed_obj)
+        meta = s_hist.attrs["retail_history_meta"]
+        assert meta["is_proxy_or_fallback"] is True
+        assert meta["raw_observed_prices"] == {}
+        mkt = pd.DataFrame({"date": dates, "gasoline_rbob": np.full(len(dates), 2.40)})
+        attach_retail_history_column(mkt, "newark_retail_gasoline", s_hist)
+        with patch("src.lookup_cache.global_cache.get", return_value=None):
+            oos = _resolve_genuine_oos_retail_series(
+                "Newark_DE", mkt["date"], mkt["newark_retail_gasoline"], "newark_retail_gasoline", mkt
+            )
+        assert oos["has_genuine_observations"] is False
+        assert oos["training_series_is_genuine"] is False
+        assert _resolve_production_ecm_fit_series(oos, s_hist, 3.40) is None
+
+    # 2. Cold SQLite LookupCache tests for Newark_DE (GASREGW01B)
+    for bad_actual_sid in ("GASDESMWW", "GASREGWCA", "not_a_series", "gasregw"):
+        db_p = tmp_path / f"cold_{bad_actual_sid}.sqlite"
+        real_cache = LookupCache(db_path=str(db_p))
+        with patch.dict(
+            os.environ,
+            {
+                "TURSO_DATABASE_URL": "",
+                "TURSO_AUTH_TOKEN": "",
+                "CLOUDFLARE_CACHE_URL": "",
+                "CLOUDFLARE_AUTH_TOKEN": "",
+                "TESTING": "1",
+                "TEST_EIA_FORCE": "1",
+                "EIA_API_KEY": "",
+            },
+        ):
+            real_cache.set("eia_retail_series_GASREGW01B", dict(sample_hist), ttl_seconds=86400)
+            real_cache.set(
+                "eia_retail_series_meta_GASREGW01B",
+                {
+                    "actual_source": "eia_api_v2",
+                    "actual_series_id": bad_actual_sid,
+                    "is_broader_geography_fallback": False,
+                    "is_snapshot_fallback": False,
+                },
+                ttl_seconds=86400,
+            )
+            # Clear in-memory tier to force genuine cold SQLite hit
+            real_cache._memory_cache.clear()
+            feed_cold = EIARetailFeed()
+            with patch("src.lookup_cache.global_cache", real_cache), \
+                 patch("src.eia_api_client.get_eia_client", side_effect=RuntimeError("offline")), \
+                 patch("urllib.request.urlopen", side_effect=OSError("offline")):
+                _, meta_cold = feed_cold.fetch_series_history_with_metadata("GASREGW01B")
+                assert meta_cold["is_unverified_legacy_cache"] is True, bad_actual_sid
+                _assert_newark_rejected(feed_cold)
+
+    # Positive control: genuine Newark_DE EIA v2 code in cold SQLite cache IS accepted
+    db_ok = tmp_path / "cold_ok_newark.sqlite"
+    ok_cache = LookupCache(db_path=str(db_ok))
+    with patch.dict(
+        os.environ,
+        {
+            "TURSO_DATABASE_URL": "",
+            "TURSO_AUTH_TOKEN": "",
+            "CLOUDFLARE_CACHE_URL": "",
+            "CLOUDFLARE_AUTH_TOKEN": "",
+            "TESTING": "1",
+            "TEST_EIA_FORCE": "1",
+            "EIA_API_KEY": "",
+        },
+    ):
+        ok_cache.set("eia_retail_series_GASREGW01B", dict(sample_hist), ttl_seconds=86400)
+        ok_cache.set(
+            "eia_retail_series_meta_GASREGW01B",
+            {
+                "actual_source": "eia_api_v2",
+                "actual_series_id": "EMM_EPMR_PTE_R1Y_DPG",
+                "is_broader_geography_fallback": False,
+                "is_snapshot_fallback": False,
+            },
+            ttl_seconds=86400,
+        )
+        ok_cache._memory_cache.clear()
+        feed_ok = EIARetailFeed()
+        with patch("src.lookup_cache.global_cache", ok_cache):
+            _, meta_ok = feed_ok.fetch_series_history_with_metadata("GASREGW01B")
+            assert meta_ok["is_unverified_legacy_cache"] is False
+            assert feed_ok.get_retail_price_for_date("Newark_DE", "2026-09-14") == pytest.approx(3.39, abs=1e-4)
+
+    # 3. Ordinary feed wrappers (non-EIARetailFeed, non-Mock) with contradictory metadata
+    contradictory_wrapper_metas = [
+        {
+            "requested_series_id": "GASREGWCA",
+            "actual_source": "eia_api_v2",
+            "actual_series_id": "GASREGW01B",
+            "is_broader_geography_fallback": False,
+            "is_snapshot_fallback": False,
+        },
+        {
+            "actual_source": "eia_api_v2",
+            "actual_series_id": "GASREGW01B",
+            "is_broader_geography_fallback": False,
+            "is_snapshot_fallback": False,
+            "is_proxy_or_fallback": True,
+        },
+        {
+            "actual_source": "eia_api_v2",
+            "actual_series_id": "GASREGW01B",
+            "is_broader_geography_fallback": False,
+            "is_snapshot_fallback": False,
+            "retail_source": "static_fallback",
+        },
+        {
+            "actual_source": "eia_api_v2",
+            "actual_series_id": "GASREGW01B",
+            "is_broader_geography_fallback": False,
+            "is_snapshot_fallback": False,
+            "is_unverified_legacy_cache": 0,
+        },
+        {
+            "actual_source": "eia_api_v2",
+            "actual_series_id": "GASDESMWW",
+            "is_broader_geography_fallback": False,
+            "is_snapshot_fallback": False,
+        },
+        {
+            "region": "Oakland_CA",
+            "actual_source": "eia_api_v2",
+            "actual_series_id": "GASREGW01B",
+            "is_broader_geography_fallback": False,
+            "is_snapshot_fallback": False,
+        },
+    ]
+    for w_meta in contradictory_wrapper_metas:
+        class _OrdinaryWrapper:
+            def __init__(self, payload_meta):
+                self._payload_meta = payload_meta
+
+            def fetch_series_history(self, sid: str):
+                return dict(sample_hist) if sid == "GASREGW01B" else {}
+
+            def get_series_metadata(self, sid: str):
+                return dict(self._payload_meta)
+
+        wrap = _OrdinaryWrapper(w_meta)
+        obs_w, _, src_w = get_observed_regional_retail_observations_with_metadata(
+            "Newark_DE", dates, feed=wrap, include_cached_aaa=False
+        )
+        assert obs_w == {}, w_meta
+        assert src_w == "none", w_meta
+        s_w = get_regional_retail_history("Newark_DE", dates, live_price=3.40, feed=wrap)
+        assert s_w.attrs["retail_history_meta"]["is_proxy_or_fallback"] is True, w_meta
+        assert s_w.attrs["retail_history_meta"]["raw_observed_prices"] == {}, w_meta
+
+    # 4. Attached retail provenance checks in lookup_retail_history_provenance()
+    bad_attached_metas = [
+        # eia_weekly_filled missing actual_series_id
+        {
+            "region": "Newark_DE",
+            "retail_source": "eia_weekly_filled",
+            "selected_series_id": "GASREGW01B",
+            "actual_source": "eia_api_v2",
+            "is_proxy_or_fallback": False,
+            "is_broader_geography_fallback": False,
+            "is_snapshot_fallback": False,
+            "is_unverified_legacy_cache": False,
+            "raw_observed_prices": sample_hist,
+        },
+        # genuine metadata with actual_source="synthetic"
+        {
+            "region": "Newark_DE",
+            "retail_source": "eia_weekly_filled",
+            "selected_series_id": "GASREGW01B",
+            "actual_series_id": "GASREGW01B",
+            "actual_source": "synthetic",
+            "is_proxy_or_fallback": False,
+            "is_broader_geography_fallback": False,
+            "is_snapshot_fallback": False,
+            "is_unverified_legacy_cache": False,
+            "raw_observed_prices": sample_hist,
+        },
+        # genuine metadata with wrong product/region actual_series_id
+        {
+            "region": "Newark_DE",
+            "retail_source": "eia_weekly_filled",
+            "selected_series_id": "GASREGW01B",
+            "actual_series_id": "GASDESMWW",
+            "actual_source": "eia_api_v2",
+            "is_proxy_or_fallback": False,
+            "is_broader_geography_fallback": False,
+            "is_snapshot_fallback": False,
+            "is_unverified_legacy_cache": False,
+            "raw_observed_prices": sample_hist,
+        },
+        {
+            "region": "Newark_DE",
+            "retail_source": "eia_weekly_filled",
+            "selected_series_id": "GASREGW01B",
+            "actual_series_id": "GASREGWCA",
+            "actual_source": "eia_api_v2",
+            "is_proxy_or_fallback": False,
+            "is_broader_geography_fallback": False,
+            "is_snapshot_fallback": False,
+            "is_unverified_legacy_cache": False,
+            "raw_observed_prices": sample_hist,
+        },
+        {
+            "region": "Newark_DE",
+            "retail_source": "eia_weekly_filled",
+            "selected_series_id": "GASREGW01B",
+            "actual_series_id": "gasregw",
+            "actual_source": "eia_api_v2",
+            "is_proxy_or_fallback": False,
+            "is_broader_geography_fallback": False,
+            "is_snapshot_fallback": False,
+            "is_unverified_legacy_cache": False,
+            "raw_observed_prices": sample_hist,
+        },
+        # explicit_test_observed with national actual_series_id on non-national region
+        {
+            "region": "Newark_DE",
+            "retail_source": "explicit_test_observed",
+            "actual_series_id": "GASREGW",
+            "is_proxy_or_fallback": False,
+        },
+        {
+            "region": "Newark_DE",
+            "retail_source": "explicit_test_observed",
+            "actual_series_id": "gasregw",
+            "is_proxy_or_fallback": False,
+        },
+        # explicit_test_observed with numeric 0 instead of strict bool False
+        {
+            "region": "Newark_DE",
+            "retail_source": "explicit_test_observed",
+            "is_proxy_or_fallback": 0,
+        },
+        {
+            "region": "Newark_DE",
+            "retail_source": "explicit_test_observed",
+            "is_proxy_or_fallback": False,
+            "is_snapshot_fallback": 0,
+        },
+    ]
+    for bm in bad_attached_metas:
+        s_bad = pd.Series(np.linspace(3.30, 3.45, len(dates)), index=range(len(dates)), dtype=float)
+        s_bad.attrs["retail_history_meta"] = dict(bm)
+        assert lookup_retail_history_provenance("Newark_DE", series=s_bad) is None, bm
+
+    # 5. explicit_test_observed MUST be rejected outside test environments
+    s_test_only = pd.Series(np.linspace(3.30, 3.45, len(dates)), index=range(len(dates)), dtype=float)
+    s_test_only.attrs["retail_history_meta"] = {
+        "region": "Newark_DE",
+        "retail_source": "explicit_test_observed",
+        "is_proxy_or_fallback": False,
+    }
+    assert lookup_retail_history_provenance("Newark_DE", series=s_test_only) is not None
+    prod_env = {
+        k: v for k, v in os.environ.items() if k not in ("TESTING", "PYTEST_CURRENT_TEST")
+    }
+    with patch.dict(os.environ, prod_env, clear=True):
+        assert lookup_retail_history_provenance("Newark_DE", series=s_test_only) is None
+    with patch.dict(os.environ, {**prod_env, "TESTING": "0"}, clear=True):
+        assert lookup_retail_history_provenance("Newark_DE", series=s_test_only) is None
+
+
+def test_pass5_p1_2_real_vintage_store_schema_and_vintages_json_as_of(tmp_path):
+    """
+    Pass 5 P1-2:
+    1. Creates a real isolated `DatabaseClient` + `VintageStore.record_observation()` and
+       confirms `EIARetailFeed.fetch_series_history()` reads `$3.21` (matching `schema.sql`
+       `published_at`/`fetched_at` columns) and preserves `max(published_at, fetched_at)`
+       in `obs_availability_dates`.
+    2. Verifies step 5 (`vintages_json_history`) preserves record-level `as_of` metadata so a
+       May 11 observation with May 20 `as_of` is excluded from a May 15 causal base, and
+       skips malformed availability timestamps cleanly.
+    """
+    from src.db.client import DatabaseClient
+    from src.vintage_store import VintageStore
+
+    # 1. Real isolated DatabaseClient + VintageStore
+    db_path = tmp_path / "isolated_vintage.db"
+    db = DatabaseClient(sqlite_path=str(db_path))
+    vs = VintageStore(db=db)
+    vs.record_observation(
+        feed="eia_retail",
+        entity="GASREGWOH",
+        obs_date="2026-05-04",
+        values={"price": 3.21},
+        published_at="2026-05-05T14:00:00Z",
+        fetched_at="2026-05-05T16:30:00Z",
+        quality="LIVE",
+    )
+    vs.record_observation(
+        feed="eia_retail",
+        entity="GASREGWOH",
+        obs_date="2026-05-11",
+        values={"price": 3.49},
+        published_at="2026-05-20T12:00:00Z",
+        fetched_at="2026-05-20T15:00:00Z",
+        quality="LIVE",
+    )
+
+    feed_vs = EIARetailFeed()
+    with patch.dict(os.environ, {"TESTING": "1", "TEST_EIA_FORCE": "1", "EIA_API_KEY": ""}), \
+         patch("src.lookup_cache.global_cache.get", return_value=None), \
+         patch("src.lookup_cache.global_cache.set"), \
+         patch("src.eia_api_client.get_eia_client", side_effect=RuntimeError("offline")), \
+         patch("urllib.request.urlopen", side_effect=OSError("offline")), \
+         patch("src.db.client.get_db", return_value=db), \
+         patch.object(feed_vs, "load_eia_retail_vintages", return_value=[]):
+        hist_vs, meta_vs = feed_vs.fetch_series_history_with_metadata("GASREGWOH")
+
+    assert hist_vs["2026-05-04"] == pytest.approx(3.21, abs=1e-4)
+    assert hist_vs["2026-05-11"] == pytest.approx(3.49, abs=1e-4)
+    assert meta_vs["actual_source"] == "vintage_store"
+    assert meta_vs["actual_series_id"] == "GASREGWOH"
+    assert meta_vs["is_unverified_legacy_cache"] is False
+    assert meta_vs["obs_availability_dates"]["2026-05-04"] == "2026-05-05T16:30:00Z"
+    assert meta_vs["obs_availability_dates"]["2026-05-11"] == "2026-05-20T15:00:00Z"
+
+    # 2. Step 5 (`vintages_json_history`) preserves record-level `as_of` and excludes May 11
+    #    (as_of May 20) from a May 15 causal base; malformed `as_of` record skipped cleanly.
+    json_vintages = [
+        {
+            "series_id": "GASREGWOH",
+            "as_of": "2026-05-05T14:00:00Z",
+            "history": {"2026-04-27": 3.18, "2026-05-04": 3.21},
+        },
+        {
+            "series_id": "GASREGWOH",
+            "as_of": "2026-05-20T10:00:00Z",
+            "history": {"2026-05-11": 3.88},
+        },
+        {
+            "series_id": "GASREGWOH",
+            "as_of": "not-a-timestamp",
+            "history": {"2026-04-20": 3.01},
+        },
+    ]
+    feed_json = EIARetailFeed()
+    with patch.dict(os.environ, {"TESTING": "1", "TEST_EIA_FORCE": "1", "EIA_API_KEY": ""}), \
+         patch("src.lookup_cache.global_cache.get", return_value=None), \
+         patch("src.lookup_cache.global_cache.set"), \
+         patch("src.eia_api_client.get_eia_client", side_effect=RuntimeError("offline")), \
+         patch("urllib.request.urlopen", side_effect=OSError("offline")), \
+         patch("src.db.client.get_db", side_effect=RuntimeError("no db")), \
+         patch.object(feed_json, "load_eia_retail_vintages", return_value=json_vintages):
+        hist_j, meta_j = feed_json.fetch_series_history_with_metadata("GASREGWOH")
+
+    assert "2026-04-20" not in hist_j  # Malformed record skipped cleanly
+    assert hist_j["2026-05-04"] == pytest.approx(3.21, abs=1e-4)
+    assert hist_j["2026-05-11"] == pytest.approx(3.88, abs=1e-4)
+    assert meta_j["actual_source"] == "vintages_json_history"
+    assert meta_j["obs_availability_dates"]["2026-05-11"] == "2026-05-20T10:00:00Z"
+
+    may15_dates = pd.bdate_range("2026-04-27", "2026-05-15")
+    s_j = get_regional_retail_history("Cincinnati_OH", may15_dates, live_price=3.30, feed=feed_json)
+    mkt_j = pd.DataFrame({"date": may15_dates, "gasoline_rbob": np.full(len(may15_dates), 2.40)})
+    attach_retail_history_column(mkt_j, "cincinnati_oh_retail_gasoline", s_j)
+    oos_j = _resolve_genuine_oos_retail_series(
+        "Cincinnati_OH", mkt_j["date"], mkt_j["cincinnati_oh_retail_gasoline"], "cincinnati_oh_retail_gasoline", mkt_j
+    )
+    assert oos_j["has_genuine_observations"] is True
+    # Causal base on 2026-05-15 MUST stay at May 4 ($3.21), NEVER $3.88 (May 11, available May 20)!
+    assert float(oos_j["causal_base_by_date"].loc[pd.Timestamp("2026-05-15")]) == pytest.approx(3.21, abs=1e-4)
+    assert pd.isna(oos_j["observed_target_by_date"].loc[pd.Timestamp("2026-05-11")])
+
+
+def test_pass5_p1_3_publication_aware_series_selection_no_unpublished_ohio_flip():
+    """
+    Pass 5 P1-3:
+    Reproduces Codex's exact Ohio fixture (225 business days ending 2026-05-15):
+    - Varying `GASREGWMW` history across all Mondays in span.
+    - Baseline `GASREGWOH` has 1 published observation (`2025-07-07`: `$3.30`).
+    - Perturbed `GASREGWOH` adds a 2nd observation (`2026-05-11`: `$3.30`) with availability
+      `2026-05-20T00:00:00Z` (unpublished under the `2026-05-15` cutoff).
+    Asserts `selected_series_id` stays `GASREGWMW` and `0/225` earlier causal bases, hybrid
+    predictions, and quant predictions change (`max_delta == 0.0`).
+    """
+    dates = pd.bdate_range(end="2026-05-15", periods=225)
+    rng = np.random.default_rng(513)
+    rbob = 2.35 + np.cumsum(rng.normal(0.0, 0.015, len(dates)))
+    mon_dts = [d for d in dates if d.weekday() == 0]
+    mw_hist = {
+        d.strftime("%Y-%m-%d"): round(3.15 + 0.12 * np.sin(i * 0.35), 3)
+        for i, d in enumerate(mon_dts)
+    }
+
+    def _run_case(oh_hist, oh_avail):
+        class _PubAwareFeed(EIARetailFeed):
+            def fetch_series_history(self, sid: str):
+                if sid == "GASREGWOH":
+                    self._series_meta_cache[sid] = self._default_series_meta(
+                        sid,
+                        actual_source="eia_api_v2",
+                        actual_series_id="EMM_EPMR_PTE_SOH_DPG",
+                        obs_availability_dates=oh_avail,
+                    )
+                    return dict(oh_hist)
+                if sid == "GASREGWMW":
+                    self._series_meta_cache[sid] = self._default_series_meta(
+                        sid,
+                        actual_source="eia_api_v2",
+                        actual_series_id="EMM_EPMR_PTE_R20_DPG",
+                    )
+                    return dict(mw_hist)
+                return {}
+
+        feed_c = _PubAwareFeed()
+        ret_s = get_regional_retail_history("Cincinnati_OH", dates, live_price=3.25, feed=feed_c)
+        mkt = pd.DataFrame({"date": dates, "gasoline_rbob": rbob})
+        attach_retail_history_column(mkt, "cincinnati_oh_retail_gasoline", ret_s)
+        oos = _resolve_genuine_oos_retail_series(
+            "Cincinnati_OH", mkt["date"], mkt["cincinnati_oh_retail_gasoline"], "cincinnati_oh_retail_gasoline", mkt
+        )
+        whl_h = np.full(len(dates), 0.02, dtype=float)
+        whl_q = np.full(len(dates), 0.01, dtype=float)
+        hp, hq, _ = _evaluate_historical_ecm_and_oos_maes(
+            region_key="Cincinnati_OH",
+            horizon_days=5,
+            h_test_dates=mkt["date"],
+            rbob_hist=mkt["gasoline_rbob"],
+            whl_delta_hybrid_hist=whl_h,
+            whl_delta_quant_hist=whl_q,
+            hist_base=mkt["cincinnati_oh_retail_gasoline"],
+            ca_mult=1.0,
+            is_ca=False,
+            oos_retail_info=oos,
+            eval_ecm_model=None,
+        )
+        return (
+            ret_s.attrs["retail_history_meta"]["selected_series_id"],
+            oos["causal_base_aligned"].to_numpy(dtype=float),
+            hp.to_numpy(dtype=float),
+            hq.to_numpy(dtype=float),
+        )
+
+    sid0, cb0, hp0, hq0 = _run_case({"2025-07-07": 3.30}, {})
+    sid1, cb1, hp1, hq1 = _run_case(
+        {"2025-07-07": 3.30, "2026-05-11": 3.30},
+        {"2026-05-11": "2026-05-20T00:00:00Z"},
+    )
+    sid2, cb2, hp2, hq2 = _run_case(
+        {"2025-07-07": 3.30, "2026-05-11": 3.30},
+        {"2026-05-11": "malformed-availability"},
+    )
+    assert sid0 == "GASREGWMW"
+    assert sid1 == "GASREGWMW"
+    assert sid2 == "GASREGWMW"
+    for arr0, arr1 in ((cb0, cb1), (hp0, hp1), (hq0, hq1), (cb0, cb2), (hp0, hp2), (hq0, hq2)):
+        assert np.array_equal(np.isnan(arr0), np.isnan(arr1))
+        finite_m = np.isfinite(arr0)
+        assert float(np.max(np.abs(arr0[finite_m] - arr1[finite_m]))) == 0.0
+
+
+def test_pass5_p1_4_intraday_utc_availability_and_eia_minimum_floor():
+    """
+    Pass 5 P1-4:
+    1. `2026-05-15T08:00:00Z` origin vs `2026-05-15T22:00:00Z` publication (+$0.05 perturbation)
+       for BOTH EIA (primary + secondary ECM coefficients & causal bases) and AAA (Honolulu_HI
+       causal bases & ECM coefficients) -> exact `0.0` delta.
+    2. Malformed `obs_availability_dates` entry is dropped fail-closed (never reverted to
+       scheduled EIA publication date).
+    3. Attached availability metadata cannot move an EIA Tuesday/Wednesday release earlier to
+       Monday/Tuesday (enforces `max(compute_eia_weekly_publication_date(obs_ts), avail_ts)`).
+    """
+    from src.asymmetric_ecm import AsymmetricECM
+    from src.live_fuel_feed import _AAA_CSV_PARSED_ROWS_CACHE
+    from src.locations.runner import _build_observed_retail_maps, _resolve_production_ecm_fit_series
+
+    # Build 90 business days ending 2026-05-15 with intraday 08:00:00Z timestamps
+    base_bdays = pd.bdate_range(end="2026-05-15", periods=90)
+    intraday_dates = pd.Series(
+        [pd.Timestamp(f"{d.strftime('%Y-%m-%d')}T08:00:00Z") for d in base_bdays]
+    )
+    rng = np.random.default_rng(514)
+    rbob = 2.35 + np.cumsum(rng.normal(0.0, 0.018, len(base_bdays)))
+    mon_dts = [d for d in base_bdays if d.weekday() == 0]
+    eia_base = {
+        d.strftime("%Y-%m-%d"): round(float(rbob[base_bdays.get_loc(d)] + 0.92 + 0.05 * np.sin(i)), 3)
+        for i, d in enumerate(mon_dts)
+    }
+
+    # 1a. EIA intraday 08:00Z origin vs 22:00Z publication (+$0.05 perturbation on 2026-05-11)
+    def _run_eia_intraday(may11_price: float):
+        hist_mod = dict(eia_base)
+        hist_mod["2026-05-11"] = may11_price
+        avail_map = {"2026-05-11": "2026-05-15T22:00:00Z"}
+
+        class _IntradayEIAFeed(EIARetailFeed):
+            def fetch_series_history(self, sid: str):
+                if sid in ("GASREGWOH", "GASREGWMW"):
+                    v2 = "EMM_EPMR_PTE_SOH_DPG" if sid == "GASREGWOH" else "EMM_EPMR_PTE_R20_DPG"
+                    self._series_meta_cache[sid] = self._default_series_meta(
+                        sid,
+                        actual_source="eia_api_v2",
+                        actual_series_id=v2,
+                        obs_availability_dates=avail_map,
+                    )
+                    return dict(hist_mod)
+                return {}
+
+        f_in = _IntradayEIAFeed()
+        s_oh = get_regional_retail_history("Cincinnati_OH", intraday_dates, live_price=3.32, feed=f_in)
+        s_ky = get_regional_retail_history("Cincinnati_KY", intraday_dates, live_price=3.20, feed=f_in)
+        mkt = pd.DataFrame({"date": intraday_dates, "gasoline_rbob": rbob})
+        attach_retail_history_column(mkt, "cincinnati_oh_retail_gasoline", s_oh)
+        attach_retail_history_column(mkt, "cincinnati_ky_retail_gasoline", s_ky)
+
+        oos_oh = _resolve_genuine_oos_retail_series(
+            "Cincinnati_OH", mkt["date"], mkt["cincinnati_oh_retail_gasoline"], "cincinnati_oh_retail_gasoline", mkt
+        )
+        oos_ky = _resolve_genuine_oos_retail_series(
+            "Cincinnati_KY", mkt["date"], mkt["cincinnati_ky_retail_gasoline"], "cincinnati_ky_retail_gasoline", mkt
+        )
+        fit_oh = _resolve_production_ecm_fit_series(oos_oh, s_oh, 3.32)
+        fit_ky = _resolve_production_ecm_fit_series(oos_ky, s_ky, 3.20)
+        assert fit_oh is not None and fit_ky is not None
+        ecm_oh = AsymmetricECM(wholesale_lags=3, retail_lags=2).fit(fit_oh, mkt["gasoline_rbob"])
+        ecm_ky = AsymmetricECM(wholesale_lags=3, retail_lags=2).fit(fit_ky, mkt["gasoline_rbob"])
+        return (
+            oos_oh["causal_base_aligned"].to_numpy(dtype=float),
+            oos_ky["causal_base_aligned"].to_numpy(dtype=float),
+            (
+                ecm_oh.alpha_pos,
+                ecm_oh.alpha_neg,
+                ecm_oh.beta,
+                ecm_oh.equilibrium_margin_c,
+                ecm_oh.intercept_dynamic,
+                tuple(ecm_oh.gamma_pos_coefs),
+                tuple(ecm_oh.gamma_neg_coefs),
+                tuple(ecm_oh.delta_coefs),
+            ),
+            (
+                ecm_ky.alpha_pos,
+                ecm_ky.alpha_neg,
+                ecm_ky.beta,
+                ecm_ky.equilibrium_margin_c,
+                ecm_ky.intercept_dynamic,
+                tuple(ecm_ky.gamma_pos_coefs),
+                tuple(ecm_ky.gamma_neg_coefs),
+                tuple(ecm_ky.delta_coefs),
+            ),
+        )
+
+    oh_cb0, ky_cb0, oh_c0, ky_c0 = _run_eia_intraday(eia_base["2026-05-11"])
+    oh_cb1, ky_cb1, oh_c1, ky_c1 = _run_eia_intraday(eia_base["2026-05-11"] + 0.05)
+    assert np.allclose(oh_cb0, oh_cb1, atol=0.0, rtol=0.0, equal_nan=True)
+    assert np.allclose(ky_cb0, ky_cb1, atol=0.0, rtol=0.0, equal_nan=True)
+    assert oh_c0 == oh_c1
+    assert ky_c0 == ky_c1
+
+    # 1b. AAA intraday 08:00Z origin vs 22:00Z publication (+$0.05 perturbation on 2026-05-15)
+    _AAA_CSV_PARSED_ROWS_CACHE.clear()
+    aaa_cache_base = {}
+    for i, d in enumerate(base_bdays):
+        ds = d.strftime("%Y-%m-%d")
+        p_val = round(float(rbob[i] + 2.25 + 0.03 * np.cos(i * 0.2)), 3)
+        csv_txt = (
+            "State-Name,State-Abbreviation,Metro-Name,Regular,Mid-Grade,Premium,Diesel,Currency,Unit,Date\n"
+            f"Hawaii,HI,Honolulu,{p_val:.3f},4.900,5.100,5.250,U.S Dollar,US Gallon,{ds}\n"
+        )
+        aaa_cache_base[f"aaa_daily_csv_table_{ds}"] = {
+            "date": ds,
+            "csv_text": csv_txt,
+            "fetched_at": f"{ds}T06:00:00Z" if ds != "2026-05-15" else "2026-05-15T22:00:00Z",
+        }
+
+    def _run_aaa_intraday(delta_may15: float):
+        _AAA_CSV_PARSED_ROWS_CACHE.clear()
+        c_mod = {k: dict(v) for k, v in aaa_cache_base.items()}
+        if delta_may15 != 0.0:
+            p_old = round(float(rbob[-1] + 2.25 + 0.03 * np.cos((len(base_bdays) - 1) * 0.2)), 3)
+            p_new = p_old + delta_may15
+            c_mod["aaa_daily_csv_table_2026-05-15"]["csv_text"] = (
+                "State-Name,State-Abbreviation,Metro-Name,Regular,Mid-Grade,Premium,Diesel,Currency,Unit,Date\n"
+                f"Hawaii,HI,Honolulu,{p_new:.3f},4.900,5.100,5.250,U.S Dollar,US Gallon,2026-05-15\n"
+            )
+        mkt_hi = pd.DataFrame({"date": intraday_dates, "gasoline_rbob": rbob})
+        proxy_s = pd.Series(np.full(len(base_bdays), 4.65), index=mkt_hi.index, dtype=float)
+        proxy_s.attrs["retail_history_meta"] = {
+            "region": "Honolulu_HI",
+            "retail_source": "isolated_padd_fallback",
+            "is_proxy_or_fallback": True,
+        }
+        attach_retail_history_column(mkt_hi, "honolulu_retail_gasoline", proxy_s)
+        with patch("src.lookup_cache.global_cache.get", side_effect=lambda k, **kw: c_mod.get(k)):
+            oos_hi = _resolve_genuine_oos_retail_series(
+                "Honolulu_HI", mkt_hi["date"], mkt_hi["honolulu_retail_gasoline"], "honolulu_retail_gasoline", mkt_hi
+            )
+        fit_hi = _resolve_production_ecm_fit_series(oos_hi, proxy_s, 4.65)
+        assert fit_hi is not None
+        ecm_hi = AsymmetricECM(wholesale_lags=3, retail_lags=2).fit(fit_hi, mkt_hi["gasoline_rbob"])
+        return (
+            oos_hi["causal_base_aligned"].to_numpy(dtype=float),
+            (
+                ecm_hi.alpha_pos,
+                ecm_hi.alpha_neg,
+                ecm_hi.beta,
+                ecm_hi.equilibrium_margin_c,
+                ecm_hi.intercept_dynamic,
+                tuple(ecm_hi.gamma_pos_coefs),
+                tuple(ecm_hi.gamma_neg_coefs),
+                tuple(ecm_hi.delta_coefs),
+            ),
+        )
+
+    hi_cb0, hi_c0 = _run_aaa_intraday(0.0)
+    hi_cb1, hi_c1 = _run_aaa_intraday(0.05)
+    assert np.allclose(hi_cb0, hi_cb1, atol=0.0, rtol=0.0, equal_nan=True)
+    assert hi_c0 == hi_c1
+
+    # Also verify a multi-day frame ending 2026-05-18T08:00:00Z exposes 2026-05-15T22:00:00Z on May 18
+    # while STILL hiding it at the 2026-05-15T08:00:00Z origin!
+    two_day_dates = pd.Series(
+        [pd.Timestamp("2026-05-14T08:00:00Z"), pd.Timestamp("2026-05-15T08:00:00Z"), pd.Timestamp("2026-05-18T08:00:00Z")]
+    )
+    _AAA_CSV_PARSED_ROWS_CACHE.clear()
+    with patch("src.lookup_cache.global_cache.get", side_effect=lambda k, **kw: aaa_cache_base.get(k)):
+        mkt_2d = pd.DataFrame({"date": two_day_dates, "gasoline_rbob": [2.40, 2.41, 2.42]})
+        ps_2d = pd.Series([4.65, 4.65, 4.65], dtype=float)
+        ps_2d.attrs["retail_history_meta"] = {
+            "region": "Honolulu_HI",
+            "retail_source": "isolated_padd_fallback",
+            "is_proxy_or_fallback": True,
+        }
+        attach_retail_history_column(mkt_2d, "honolulu_retail_gasoline", ps_2d)
+        oos_2d = _resolve_genuine_oos_retail_series(
+            "Honolulu_HI", mkt_2d["date"], mkt_2d["honolulu_retail_gasoline"], "honolulu_retail_gasoline", mkt_2d
+        )
+    # 2026-05-15T08:00Z MUST still carry May 14's price (NOT May 15's 22:00Z price!)
+    p_may14 = round(float(rbob[-2] + 2.25 + 0.03 * np.cos((len(base_bdays) - 2) * 0.2)), 3)
+    p_may15 = round(float(rbob[-1] + 2.25 + 0.03 * np.cos((len(base_bdays) - 1) * 0.2)), 3)
+    assert float(oos_2d["causal_base_by_date"].loc[pd.Timestamp("2026-05-15")]) == pytest.approx(p_may14, abs=1e-4)
+    assert float(oos_2d["causal_base_by_date"].loc[pd.Timestamp("2026-05-18")]) == pytest.approx(p_may15, abs=1e-4)
+
+    # 2 & 3. Malformed obs_availability_dates rejection + Monday override rejection (EIA release floor)
+    class _MalformedAndEarlyFeed(EIARetailFeed):
+        def fetch_series_history(self, sid: str):
+            if sid == "GASREGWOH":
+                self._series_meta_cache[sid] = self._default_series_meta(
+                    sid,
+                    actual_source="eia_api_v2",
+                    actual_series_id="EMM_EPMR_PTE_SOH_DPG",
+                    obs_availability_dates={
+                        "2026-05-04": "not-a-timestamp",         # Malformed -> MUST be dropped!
+                        "2026-05-11": "2026-05-11T08:00:00Z",    # Monday override -> clamped to Tue 2026-05-12!
+                        "2026-09-07": "2026-09-08T10:00:00Z",    # Labor Day Mon -> clamped to Wed 2026-09-09!
+                    },
+                )
+                return {"2026-05-04": 3.21, "2026-05-11": 3.30, "2026-09-07": 3.45}
+            return {}
+
+    f_bad = _MalformedAndEarlyFeed()
+    check_dates = pd.bdate_range("2026-05-04", "2026-09-11")
+    obs_f, pub_f, _ = get_observed_regional_retail_observations_with_metadata(
+        "Cincinnati_OH", check_dates, feed=f_bad, include_cached_aaa=False
+    )
+    assert "2026-05-04" not in obs_f
+    assert pub_f["2026-05-11"] == "2026-05-12T00:00:00Z"
+    assert pub_f["2026-09-07"] == "2026-09-09T00:00:00Z"
+
+    s_f = get_regional_retail_history("Cincinnati_OH", check_dates, live_price=3.45, feed=f_bad)
+    raw_p = s_f.attrs["retail_history_meta"]["raw_observed_prices"]
+    raw_pub = s_f.attrs["retail_history_meta"]["raw_observed_pub_dates"]
+    assert "2026-05-04" not in raw_p
+    assert raw_pub["2026-05-11"] == "2026-05-12T00:00:00Z"
+    assert raw_pub["2026-09-07"] == "2026-09-09T00:00:00Z"
+
+    # Direct `_build_observed_retail_maps` check: malformed dropped, Monday override clamped to Tuesday
+    cb_m, tgt_m, _, pub_m = _build_observed_retail_maps(
+        {"2026-05-04": 3.21, "2026-05-11": 3.30},
+        pd.bdate_range("2026-05-04", "2026-05-15"),
+        pub_dates_by_obs_date={"2026-05-04": "bad-ts", "2026-05-11": "2026-05-11T08:00:00Z"},
+        pub_date_fn=compute_eia_weekly_publication_date,
+    )
+    assert pd.isna(tgt_m.loc[pd.Timestamp("2026-05-04")])
+    assert pd.isna(cb_m.loc[pd.Timestamp("2026-05-11")])  # Monday CANNOT see Tuesday release!
+    assert float(cb_m.loc[pd.Timestamp("2026-05-12")]) == pytest.approx(3.30, abs=1e-4)
+    assert pub_m.loc[pd.Timestamp("2026-05-11")] == pd.Timestamp("2026-05-12 00:00:00")
+
+
+def test_pass5_p1_5_scoreboard_actual_generation_timestamp_and_reject_future_backfill(tmp_path):
+    """
+    Pass 5 P1-5:
+    1. Sept 8 row with Sept 11 `actual_generation_timestamp` excluded from Sept 9 scoreboard.
+    2. 12 Nov rows with Dec 5 `actual_generation_timestamp` excluded from Nov 30 scoreboard.
+    3. `2099` AAA collection timestamp and `2099` EIA `obs_availability_dates` rejected from
+       ground-truth lookup and `backfill_actual_prices_and_evaluate()`.
+    """
+    from src.live_fuel_feed import (
+        _AAA_CSV_PARSED_ROWS_CACHE,
+        fetch_aaa_csv_price_with_metadata_for_date,
+    )
+    from src.prediction_logger import (
+        backfill_actual_prices_and_evaluate,
+        compute_rolling_scoreboard_metrics,
+        filter_evaluated_history_by_window,
+    )
+
+    def _mk_eval_row(fid, region, log_ts, tgt_date, gen_ts, base_p=3.20, pred_p=3.22, act_p=3.25):
+        return {
+            "forecast_id": fid,
+            "log_timestamp": log_ts,
+            "forecast_target_date": tgt_date,
+            "forecast_horizon_days": 1,
+            "region": region,
+            "model_version": "v1.6-Ipatieff",
+            "run_type": "LIVE_PROSPECTIVE",
+            "current_base_price": base_p,
+            "predicted_5d_price": pred_p,
+            "quant_baseline_5d_price": pred_p,
+            "actual_5d_price": act_p,
+            "error_dollars": abs(act_p - pred_p),
+            "directional_hit": 1.0,
+            "within_95ci_hit": 1.0,
+            "data_source_provenance": f"aaa_daily_csv:{region}:{tgt_date}",
+            "actual_generation_timestamp": gen_ts,
+            "is_retroactive_backtest": False,
+        }
+
+    # 1. Sept 8 row fetched Sept 11 excluded from Sept 9 scoreboard; legacy blank row preserved
+    df_sep = pd.DataFrame([
+        _mk_eval_row("sep8_late", "Honolulu_HI", "2026-09-07 04:00:00", "2026-09-08", "2026-09-11T12:00:00Z", 4.60, 4.62, 4.65),
+        _mk_eval_row("sep7_legacy", "Honolulu_HI", "2026-09-06 04:00:00", "2026-09-07", "", 4.60, 4.61, 4.62),
+        _mk_eval_row("sep7_bad", "Honolulu_HI", "2026-09-06 04:00:00", "2026-09-07", "not-a-timestamp", 4.60, 4.61, 4.62),
+    ])
+    filt_sep9 = filter_evaluated_history_by_window(df_sep, window_days=30, region="Honolulu_HI", as_of_date="2026-09-09")
+    assert list(filt_sep9["forecast_id"]) == ["sep7_legacy"]
+    sb_sep9 = compute_rolling_scoreboard_metrics(window_days=30, region="Honolulu_HI", df=df_sep, as_of_date="2026-09-09")
+    assert sb_sep9["total_evaluations"] == 1
+    sb_sep11 = compute_rolling_scoreboard_metrics(window_days=30, region="Honolulu_HI", df=df_sep, as_of_date="2026-09-11")
+    assert sb_sep11["total_evaluations"] == 2
+
+    # 2. 12 Nov rows with Dec 5 actual_generation_timestamp excluded from Nov 30 scoreboard
+    nov_rows = [
+        _mk_eval_row(
+            f"nov_{i}",
+            "Honolulu_HI",
+            f"2026-11-{17 + i:02d} 04:00:00",
+            f"2026-11-{18 + i:02d}",
+            "2026-12-05T14:00:00Z",
+            4.60,
+            4.70,
+            4.61,
+        )
+        for i in range(12)
+    ]
+    df_nov = pd.DataFrame(nov_rows)
+    sb_nov30 = compute_rolling_scoreboard_metrics(window_days=30, region="Honolulu_HI", df=df_nov, as_of_date="2026-11-30")
+    assert sb_nov30["total_evaluations"] == 0
+    sb_dec05 = compute_rolling_scoreboard_metrics(window_days=30, region="Honolulu_HI", df=df_nov, as_of_date="2026-12-05")
+    assert sb_dec05["total_evaluations"] == 12
+
+    # 3. 2099 AAA collection timestamp and 2099 EIA obs_availability_dates rejected from backfill
+    _AAA_CSV_PARSED_ROWS_CACHE.clear()
+    csv_hi = (
+        "State-Name,State-Abbreviation,Metro-Name,Regular,Mid-Grade,Premium,Diesel,Currency,Unit,Date\n"
+        "Hawaii,HI,Honolulu,4.660,4.890,5.090,5.240,U.S Dollar,US Gallon,2026-09-08\n"
+    )
+    future_aaa_cache = {
+        "aaa_daily_csv_table_2026-09-08": {
+            "date": "2026-09-08",
+            "csv_text": csv_hi,
+            "fetched_at": "2099-01-01T00:00:00Z",
+        }
+    }
+    with patch("src.lookup_cache.global_cache.get", side_effect=lambda k, **kw: future_aaa_cache.get(k)):
+        assert fetch_aaa_csv_price_with_metadata_for_date("Honolulu_HI", "2026-09-08", max_lookback_days=0) is None
+
+    class _FutureEIAFeed(EIARetailFeed):
+        def fetch_series_history(self, sid: str):
+            if sid == "GASREGWOH":
+                self._series_meta_cache[sid] = self._default_series_meta(
+                    sid,
+                    actual_source="eia_api_v2",
+                    actual_series_id="EMM_EPMR_PTE_SOH_DPG",
+                    obs_availability_dates={"2026-09-14": "2099-01-01T00:00:00Z"},
+                )
+                return {"2026-09-14": 3.35}
+            return {}
+
+    f_fut = _FutureEIAFeed()
+    assert f_fut.get_retail_price_for_date("Cincinnati_OH", "2026-09-14") is None
+
+    csv_bf = tmp_path / "future_backfill.csv"
+    pd.DataFrame([
+        {
+            "forecast_id": "fut_aaa",
+            "log_timestamp": "2026-09-07 04:00:00",
+            "forecast_target_date": "2026-09-08",
+            "forecast_horizon_days": 1,
+            "region": "Honolulu_HI",
+            "model_version": "v1.6-Ipatieff",
+            "run_type": "LIVE_PROSPECTIVE",
+            "current_base_price": 4.60,
+            "predicted_5d_price": 4.62,
+            "predicted_direction": "UP",
+            "actual_5d_price": np.nan,
+            "actual_direction": "",
+            "error_dollars": np.nan,
+            "directional_hit": np.nan,
+            "within_95ci_hit": np.nan,
+            "prediction_lower_95ci": 4.40,
+            "prediction_upper_95ci": 4.85,
+            "data_source_provenance": "",
+            "is_retroactive_backtest": False,
+        },
+        {
+            "forecast_id": "fut_eia",
+            "log_timestamp": "2026-09-09 04:00:00",
+            "forecast_target_date": "2026-09-14",
+            "forecast_horizon_days": 5,
+            "region": "Cincinnati_OH",
+            "model_version": "v1.6-Ipatieff",
+            "run_type": "LIVE_PROSPECTIVE",
+            "current_base_price": 3.30,
+            "predicted_5d_price": 3.33,
+            "predicted_direction": "UP",
+            "actual_5d_price": np.nan,
+            "actual_direction": "",
+            "error_dollars": np.nan,
+            "directional_hit": np.nan,
+            "within_95ci_hit": np.nan,
+            "prediction_lower_95ci": 3.10,
+            "prediction_upper_95ci": 3.55,
+            "data_source_provenance": "",
+            "is_retroactive_backtest": False,
+        },
+    ]).to_csv(csv_bf, index=False)
+
+    with patch("src.lookup_cache.global_cache.get", side_effect=lambda k, **kw: future_aaa_cache.get(k)):
+        res_bf = backfill_actual_prices_and_evaluate(
+            eia_feed_override=f_fut, csv_path=str(csv_bf), force_eval=True
+        )
+    assert res_bf["actual_5d_price"].isna().all()
+
+
+def test_pass5_p2_6_edgeworth_cycle_forecast_uses_causal_published_retail_series():
+    """
+    Pass 5 P2-6:
+    Verifies that perturbing an unpublished May 11 EIA survey observation by `+$0.05`
+    produces `0.0` change in `results["edgeworth_cycle_forecast"]["hazard_model_forecast"]["predicted_5d_retail"]`
+    and `expected_5d_delta` during `run_regional_pipeline("cincinnati_oh", ...)`.
+    """
+    from src.locations.runner import run_regional_pipeline
+
+    dates = pd.bdate_range(end="2026-05-11", periods=110)  # Ends on Monday 2026-05-11 (pub Tue May 12!)
+    rng = np.random.default_rng(526)
+    rbob = 2.30 + np.cumsum(rng.normal(0.0, 0.02, len(dates)))
+    mon_dts = [d for d in dates if d.weekday() == 0]
+    # Construct cycling-like weekly retail history with jumps >= $0.08
+    oh_hist_base = {}
+    ky_hist_base = {}
+    for i, d in enumerate(mon_dts):
+        ds = d.strftime("%Y-%m-%d")
+        cycle_wave = 0.22 if (i % 3 == 0) else (-0.08 * (i % 3))
+        base_r = float(rbob[dates.get_loc(d)] + 0.95 + cycle_wave)
+        oh_hist_base[ds] = round(base_r, 3)
+        ky_hist_base[ds] = round(base_r - 0.12, 3)
+
+    def _run_cincy(may11_delta: float):
+        oh_h = dict(oh_hist_base)
+        oh_h["2026-05-11"] = round(oh_h["2026-05-11"] + may11_delta, 3)
+
+        class _CincyFeed(EIARetailFeed):
+            def fetch_series_history(self, sid: str):
+                if sid == "GASREGWOH":
+                    self._series_meta_cache[sid] = self._default_series_meta(
+                        sid, actual_source="eia_api_v2", actual_series_id="EMM_EPMR_PTE_SOH_DPG"
+                    )
+                    return dict(oh_h)
+                if sid == "GASREGWMW":
+                    self._series_meta_cache[sid] = self._default_series_meta(
+                        sid, actual_source="eia_api_v2", actual_series_id="EMM_EPMR_PTE_R20_DPG"
+                    )
+                    return dict(ky_hist_base)
+                return {}
+
+        f_c = _CincyFeed()
+        mkt = pd.DataFrame({"date": dates, "gasoline_rbob": rbob})
+        attach_retail_history_column(
+            mkt, "cincinnati_oh_retail_gasoline", get_regional_retail_history("Cincinnati_OH", dates, live_price=3.38, feed=f_c)
+        )
+        attach_retail_history_column(
+            mkt, "cincinnati_ky_retail_gasoline", get_regional_retail_history("Cincinnati_KY", dates, live_price=3.26, feed=f_c)
+        )
+        test_sub = mkt.tail(20).reset_index(drop=True)
+        dummy_m = MagicMock(predict=MagicMock(return_value=np.array([float(rbob[-1]) + 0.01])))
+        mh = {
+            h: {
+                "splits": {
+                    "test_df": test_sub,
+                    "X_test_hybrid": pd.DataFrame({"f1": np.ones(len(test_sub))}),
+                    "X_test_quant": pd.DataFrame({"f1": np.ones(len(test_sub))}),
+                    "X_live_hybrid": pd.DataFrame({"f1": [1.0]}),
+                    "X_live_quant": pd.DataFrame({"f1": [1.0]}),
+                    "live_current_price": float(rbob[-1]),
+                },
+                "model_hybrid": dummy_m,
+                "model_quant": dummy_m,
+                "predictions_hybrid": pd.Series(test_sub["gasoline_rbob"].to_numpy() + 0.01),
+                "predictions_quant": pd.Series(test_sub["gasoline_rbob"].to_numpy() + 0.01),
+                "live_pred_price": float(rbob[-1]) + 0.01,
+                "live_pred_quant_price": float(rbob[-1]) + 0.01,
+            }
+            for h in (1, 2, 3, 4, 5)
+        }
+        with patch("src.locations.cincinnati.regional.fetch_cincinnati_market_data", return_value=mkt), \
+             patch("src.locations.cincinnati.regional.get_cincinnati_regional_events", return_value=[]), \
+             patch("src.locations.runner.train_multi_horizon_models", return_value=mh), \
+             patch("src.locations.runner.backfill_new_region_history"), \
+             patch("src.locations.runner.log_predictions"), \
+             patch("src.locations.runner.backfill_actual_prices_and_evaluate"), \
+             patch("src.locations.runner.get_known_future_tax_deltas", return_value=0.0), \
+             patch("src.locations.runner.fetch_live_metro_retail_price", return_value={"price": 3.26}), \
+             patch("src.prediction_logger.read_prediction_history", return_value=pd.DataFrame()):
+            return run_regional_pipeline("cincinnati_oh", live_pump_price=3.38)
+
+    res0 = _run_cincy(0.0)
+    res1 = _run_cincy(0.05)
+    ew0 = res0["edgeworth_cycle_forecast"]["hazard_model_forecast"]
+    ew1 = res1["edgeworth_cycle_forecast"]["hazard_model_forecast"]
+    assert ew0["predicted_5d_retail"] == ew1["predicted_5d_retail"]
+    assert ew0["expected_5d_delta"] == ew1["expected_5d_delta"]
+    assert res0["edgeworth_cycle_forecast"]["cycle_diagnostics"] == res1["edgeworth_cycle_forecast"]["cycle_diagnostics"]
+
+
+def test_pass5_p2_7_tax_malformed_expiration_and_chronological_paired_restoration(tmp_path):
+    """
+    Pass 5 P2-7:
+    1. Malformed explicit `expiration_date` (`20261011`, `"20261011"`, float, bool, invalid string,
+       inverted `< effective_date`) fails closed BEFORE applying `effective_date` delta, returning
+       `0.0` matching `resolve_point_in_time_tax_rate()` baseline `$0.410`.
+    2. An earlier unrelated `RESTORATION` (`rest_eff_dt < eff_dt`) does NOT terminate a later
+       unbounded tax holiday in `resolve_point_in_time_tax_rate()`.
+    """
+    import json
+    from src.rvp_regulations import get_known_future_tax_deltas, resolve_point_in_time_tax_rate
+
+    for idx, bad_exp in enumerate((20261011, "20261011", 20261011.5, True, False, "not-a-date", "2026-02-30", "2026-10-01")):
+        ev_file = tmp_path / f"bad_exp_{idx}.json"
+        ev_file.write_text(
+            json.dumps([
+                {
+                    "effective_date": "2026-10-12",
+                    "expiration_date": bad_exp,
+                    "announced_on": "2026-10-01",
+                    "region": "Charlotte_NC",
+                    "event_type": "EXCISE_TAX_HOLIDAY",
+                    "delta_tax_dollars": -0.410,
+                }
+            ]),
+            encoding="utf-8",
+        )
+        delta_val = get_known_future_tax_deltas(
+            "Charlotte_NC", "2026-10-09", horizon_days=5, events_path=str(ev_file)
+        )
+        rate_val = resolve_point_in_time_tax_rate(
+            "Charlotte_NC",
+            baseline_tax_rate=0.410,
+            target_date="2026-10-14",
+            as_of_date="2026-10-09",
+            events_path=str(ev_file),
+        )
+        assert delta_val == 0.0, f"Malformed expiration_date={bad_exp!r} leaked delta={delta_val}"
+        assert rate_val == pytest.approx(0.410, abs=1e-6), f"Malformed expiration_date={bad_exp!r} altered rate={rate_val}"
+
+    # 2. Chronological paired restoration: earlier 2024 restoration MUST NOT cancel later 2026 unbounded holiday
+    paired_chrono = tmp_path / "paired_chrono.json"
+    paired_chrono.write_text(
+        json.dumps([
+            {
+                "effective_date": "2024-09-01",
+                "announced_on": "2024-08-01",
+                "region": "Cincinnati_OH",
+                "event_type": "EXCISE_TAX_RESTORATION",
+                "delta_tax_dollars": 0.385,
+            },
+            {
+                "effective_date": "2026-10-04",
+                "announced_on": "2026-09-18",
+                "region": "Cincinnati_OH",
+                "event_type": "EXCISE_TAX_HOLIDAY",
+                "delta_tax_dollars": -0.385,
+            },
+        ]),
+        encoding="utf-8",
+    )
+    assert resolve_point_in_time_tax_rate(
+        "Cincinnati_OH",
+        baseline_tax_rate=0.385,
+        target_date="2026-10-15",
+        as_of_date="2026-10-01",
+        events_path=str(paired_chrono),
+    ) == pytest.approx(0.0, abs=1e-6)
+
+    # Adding a subsequent restoration (`rest_eff_dt >= eff_dt`) DOES terminate the 2026 holiday on/after Nov 1
+    paired_chrono_with_later = tmp_path / "paired_chrono_later.json"
+    paired_chrono_with_later.write_text(
+        json.dumps([
+            {
+                "effective_date": "2024-09-01",
+                "announced_on": "2024-08-01",
+                "region": "Cincinnati_OH",
+                "event_type": "EXCISE_TAX_RESTORATION",
+                "delta_tax_dollars": 0.385,
+            },
+            {
+                "effective_date": "2026-10-04",
+                "announced_on": "2026-09-18",
+                "region": "Cincinnati_OH",
+                "event_type": "EXCISE_TAX_HOLIDAY",
+                "delta_tax_dollars": -0.385,
+            },
+            {
+                "effective_date": "2026-11-01",
+                "announced_on": "2026-10-10",
+                "region": "Cincinnati_OH",
+                "event_type": "EXCISE_TAX_RESTORATION",
+                "delta_tax_dollars": 0.385,
+            },
+        ]),
+        encoding="utf-8",
+    )
+    assert resolve_point_in_time_tax_rate(
+        "Cincinnati_OH",
+        baseline_tax_rate=0.385,
+        target_date="2026-10-15",
+        as_of_date="2026-10-12",
+        events_path=str(paired_chrono_with_later),
+    ) == pytest.approx(0.0, abs=1e-6)
+    assert resolve_point_in_time_tax_rate(
+        "Cincinnati_OH",
+        baseline_tax_rate=0.385,
+        target_date="2026-11-05",
+        as_of_date="2026-10-20",
+        events_path=str(paired_chrono_with_later),
+    ) == pytest.approx(0.385, abs=1e-6)
