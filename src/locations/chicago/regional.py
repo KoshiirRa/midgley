@@ -45,7 +45,7 @@ def fetch_chicago_market_data(
     logger.info(f"Fetching market data for Greater Chicago region (Live IL: ${live_il_price:.3f}/gal, Live IN: ${live_in_price:.3f}/gal)...")
 
     from src.data_ingestion import fetch_market_data
-    from src.eia_retail_feed import get_regional_retail_history
+    from src.eia_retail_feed import attach_retail_history_column, get_regional_retail_history
     base_df = fetch_market_data(start_date=start_date, end_date=end_date)
     if base_df is None or base_df.empty or 'gasoline_rbob' not in base_df.columns:
         return _generate_synthetic_chicago_data(start_date, end_date, live_il_price, live_in_price)
@@ -53,11 +53,19 @@ def fetch_chicago_market_data(
     market_df = base_df.copy()
 
     # Authentic regional retail series via EIA survey (Issues #607, #608)
-    market_df['chicago_il_retail_gasoline'] = get_regional_retail_history("Chicago_IL", market_df['date'], live_il_price)
-    market_df['chicago_retail_gasoline'] = market_df['chicago_il_retail_gasoline']
+    attach_retail_history_column(
+        market_df,
+        'chicago_il_retail_gasoline',
+        get_regional_retail_history("Chicago_IL", market_df['date'], live_il_price),
+        alias_cols=['chicago_retail_gasoline'],
+    )
 
     # Northwest Indiana retail series modeled from regional PADD 2 benchmark
-    market_df['chicago_in_retail_gasoline'] = get_regional_retail_history("Tulsa_OK", market_df['date'], live_in_price)
+    attach_retail_history_column(
+        market_df,
+        'chicago_in_retail_gasoline',
+        get_regional_retail_history("Tulsa_OK", market_df['date'], live_in_price),
+    )
     market_df['chicago_metro_avg_retail'] = (market_df['chicago_il_retail_gasoline'] * 0.80) + (market_df['chicago_in_retail_gasoline'] * 0.20)
 
     market_df['brent_crude_per_gal'] = market_df['brent_crude'] / 42.0

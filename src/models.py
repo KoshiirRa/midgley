@@ -728,37 +728,60 @@ def enforce_forecast_plausibility_gate(
     return round(float(clamped_price), 4), gated, reason_str
 
 
+def _is_valid_nonneg_mae(val: Optional[float]) -> bool:
+    """Returns True when val is a finite, non-negative numeric MAE (explicitly accepting 0.0)."""
+    if val is None or isinstance(val, bool):
+        return False
+    try:
+        f_val = float(val)
+    except (TypeError, ValueError):
+        return False
+    return bool(np.isfinite(f_val) and f_val >= 0.0)
+
+
 def apply_validation_performance_gating(
     raw_hybrid_price: float,
     raw_quant_price: float,
     base_price: float,
-    hybrid_val_mae: float,
-    quant_val_mae: float,
-    persistence_val_mae: float,
+    hybrid_val_mae: Optional[float],
+    quant_val_mae: Optional[float],
+    persistence_val_mae: Optional[float],
     hybrid_val_win_rate_pct: Optional[float] = None,
 ) -> Tuple[float, Dict[str, Any]]:
     """
     Point-in-time validation-gated shrinkage preventing degraded hybrid/event models from
-    amplifying out-of-sample error over pure quantitative or persistence baselines (Issues #732, #789, #864).
+    amplifying out-of-sample error over pure quantitative or persistence baselines (Issues #732, #789, #864, #900).
 
     Uses ONLY chronological out-of-time validation metrics (zero future leakage):
     1. Hybrid-vs-Quant Skill Shrinkage: If hybrid validation MAE exceeds quant validation MAE
-       or active-delta validation win rate falls below 50%, linearly shrinks the event augmentation
-       delta (hybrid - quant) toward 0 (reaching 0 at >=2% MAE degradation or <=40% active win rate),
-       and snaps sub-mill jitter (<= $0.0005/gal) cleanly to pure quant.
-    2. Persistence Degradation Guardrail: If effective model validation MAE exceeds naive persistence MAE,
-       blends BOTH the forecast and the matched pure-quant comparison baseline conservatively toward
-       base_price (floor model weight = 0.25) so persistence shrinkage never contaminates the recorded
-       LLM augmentation delta (predicted - quant_baseline).
+       (including exact 0.0 quant MAE when hybrid error > 1e-12) or active-delta validation win rate
+       falls below 50%, linearly shrinks the event augmentation delta (hybrid - quant) toward 0
+       (reaching 0 at >=2% MAE degradation or <=40% active win rate), and snaps sub-mill jitter
+       (<= $0.0005/gal) cleanly to pure quant. Missing (`None`) or invalid MAEs are safely ignored.
+    2. Persistence Degradation Guardrail: If effective model validation MAE exceeds naive persistence
+       MAE (including exact 0.0 persistence MAE when effective error > 1e-12), blends BOTH the forecast
+       and the matched pure-quant comparison baseline conservatively toward base_price (floor model
+       weight = 0.25) so persistence shrinkage never contaminates the recorded LLM augmentation delta
+       (predicted - quant_baseline).
     """
     hyb_p = float(raw_hybrid_price)
     q_p = float(raw_quant_price)
     b_p = float(base_price)
 
+    has_h = _is_valid_nonneg_mae(hybrid_val_mae)
+    has_q = _is_valid_nonneg_mae(quant_val_mae)
+    has_p = _is_valid_nonneg_mae(persistence_val_mae)
+
     mae_event_weight = 1.0
-    if quant_val_mae > 0 and hybrid_val_mae > quant_val_mae:
-        deg_ratio = (hybrid_val_mae - quant_val_mae) / quant_val_mae
-        mae_event_weight = float(max(0.0, 1.0 - (deg_ratio / LLM_GATING_MAX_MAE_DEGRADATION_RATIO)))
+    if has_h and has_q:
+        h_mae = float(hybrid_val_mae)
+        q_mae = float(quant_val_mae)
+        if q_mae == 0.0:
+            if h_mae > 1e-12:
+                mae_event_weight = 0.0
+        elif h_mae > q_mae:
+            deg_ratio = (h_mae - q_mae) / q_mae
+            mae_event_weight = float(max(0.0, 1.0 - (deg_ratio / LLM_GATING_MAX_MAE_DEGRADATION_RATIO)))
 
     win_event_weight = 1.0
     if hybrid_val_win_rate_pct is not None and float(hybrid_val_win_rate_pct) < LLM_GATING_WIN_RATE_FULL_PCT:
@@ -773,11 +796,23 @@ def apply_validation_performance_gating(
         event_delta = 0.0
     blended_price = q_p + event_delta
 
-    eff_val_mae = min(hybrid_val_mae, quant_val_mae) if event_weight < 1.0 else hybrid_val_mae
+    eff_val_mae: Optional[float] = None
+    if has_h and has_q:
+        eff_val_mae = min(float(hybrid_val_mae), float(quant_val_mae)) if event_weight < 1.0 else float(hybrid_val_mae)
+    elif has_h:
+        eff_val_mae = float(hybrid_val_mae)
+    elif has_q and event_weight == 0.0:
+        eff_val_mae = float(quant_val_mae)
+
     model_weight = 1.0
-    if persistence_val_mae > 0 and eff_val_mae > persistence_val_mae:
-        pers_deg = (eff_val_mae - persistence_val_mae) / persistence_val_mae
-        model_weight = float(max(0.25, 1.0 - min(0.75, pers_deg * 3.0)))
+    if has_p and eff_val_mae is not None:
+        p_mae = float(persistence_val_mae)
+        if p_mae == 0.0:
+            if eff_val_mae > 1e-12:
+                model_weight = 0.25
+        elif eff_val_mae > p_mae:
+            pers_deg = (eff_val_mae - p_mae) / p_mae
+            model_weight = float(max(0.25, 1.0 - min(0.75, pers_deg * 3.0)))
 
     final_price = b_p + model_weight * (blended_price - b_p)
     gated_quant_price = b_p + model_weight * (q_p - b_p)
@@ -889,17 +924,6 @@ def compute_causal_stage1_gated_wholesale_predictions(
     return gated_hyb, gated_q, event_weights, model_weights
 
 
-def _is_valid_nonneg_mae(val: Optional[float]) -> bool:
-    """Returns True when val is a finite, non-negative numeric MAE (explicitly accepting 0.0)."""
-    if val is None or isinstance(val, bool):
-        return False
-    try:
-        f_val = float(val)
-    except (TypeError, ValueError):
-        return False
-    return bool(np.isfinite(f_val) and f_val >= 0.0)
-
-
 def apply_regional_ecm_validation_gating(
     ecm_hybrid_price: float,
     ecm_quant_price: float,
@@ -918,19 +942,22 @@ def apply_regional_ecm_validation_gating(
     persistence_short_recent_val_mae: Optional[float] = None,
     live_scoreboard: Optional[Dict[str, Any]] = None,
     min_live_evaluations: int = 10,
+    ecm_validation_available: bool = True,
 ) -> Tuple[float, float, Dict[str, Any]]:
     """
     Point-in-time out-of-sample & closed-loop validation gate for Stage-2 Regional
     Asymmetric ECM pass-through forecasts (Issues #862, #900).
 
-    Prevents non-cointegrated ECM fits, stale long-run rack-margin equilibrium snap-back
-    (e.g., during winter-blend / Edgeworth margin compression or expansion regimes), or
-    actively degraded live regional ECMs from overriding well-calibrated wholesale RBOB
-    pass-through and degrading regional MAE/hit rate:
+    Prevents proxy-trained/unvalidated ECMs, non-cointegrated ECM fits, stale long-run
+    rack-margin equilibrium snap-back (e.g., during winter-blend / Edgeworth margin
+    compression or expansion regimes), or actively degraded live regional ECMs from
+    overriding well-calibrated wholesale RBOB pass-through and degrading regional MAE/hit rate:
 
     Stage 1 — ECM vs. Pass-Through & Persistence Skill Shrinkage:
-        - If Engle-Granger cointegration fails (`ecm_is_cointegrated=False`), sets
-          `ecm_weight = 0.0` (cleanly reverting to direct wholesale pass-through).
+        - If OOS validation is unavailable (`ecm_validation_available=False`, e.g., proxy/static/
+          synthetic/missing-provenance series rejected or train-only validation impossible) or
+          Engle-Granger cointegration fails (`ecm_is_cointegrated=False`), sets `ecm_weight = 0.0`
+          (cleanly reverting to 1:1 additive wholesale pass-through).
         - Evaluates full, trailing 30d, and ultra-recent 10d chronological OOS retail MAEs
           strictly from a train-split-only ECM against `min(prop_val_mae, persistence_val_mae)`.
           If `ecm_val_mae` exceeds the tighter of pass-through and naive persistence (including
@@ -938,9 +965,9 @@ def apply_regional_ecm_validation_gating(
           (reaching 0.0 at >=5% MAE degradation, or immediately when reference MAE is 0.0 and
           ECM error > 1e-12).
         - When `live_scoreboard` has >= `min_live_evaluations` matured prospective rows showing
-          negative uplift vs naive persistence (< -2% -> 0 at <= -10%) or collapsed directional
-          hit rate (< 35% -> 0 at <= 20%), suppresses `ecm_weight` smoothly toward 0.0 while
-          leaving healthy regions untouched.
+          negative uplift vs naive persistence (< -2% -> 0 at <= -10%, including zero-error `0.0`
+          live persistence when live MAE > 1e-12) or collapsed directional hit rate (< 35% -> 0 at
+          <= 20%), suppresses `ecm_weight` smoothly toward 0.0 while leaving healthy regions untouched.
         - Applies identical `ecm_weight` symmetrically to hybrid and quant forecasts so
           recorded LLM augmentation deltas remain uncontaminated.
 
@@ -956,25 +983,32 @@ def apply_regional_ecm_validation_gating(
     prop_q = float(prop_quant_price)
     b_p = float(base_price)
 
-    ecm_weight = 1.0 if ecm_is_cointegrated else 0.0
+    ecm_weight = 1.0 if (ecm_validation_available and ecm_is_cointegrated) else 0.0
     live_ecm_suppressed = False
     if ecm_weight > 0.0 and live_scoreboard:
         n_live = int(live_scoreboard.get("total_evaluations", 0) or 0)
         if n_live >= min_live_evaluations:
-            live_mae = float(live_scoreboard.get("mae_dollars", 0.0) or 0.0)
-            live_naive = float(live_scoreboard.get("naive_persistence_mae", 0.0) or 0.0)
-            if live_naive > 0 and live_mae >= 0:
-                live_uplift_pct = ((live_naive - live_mae) / live_naive) * 100.0
+            raw_live_mae = live_scoreboard.get("mae_dollars")
+            raw_live_naive = live_scoreboard.get("naive_persistence_mae")
+            if _is_valid_nonneg_mae(raw_live_naive) and _is_valid_nonneg_mae(raw_live_mae):
+                live_mae = float(raw_live_mae)
+                live_naive = float(raw_live_naive)
+                if live_naive > 0.0:
+                    live_uplift_pct = ((live_naive - live_mae) / live_naive) * 100.0
+                elif live_mae > 1e-12:
+                    live_uplift_pct = -100.0
+                else:
+                    live_uplift_pct = 0.0
             else:
                 raw_up = live_scoreboard.get("model_uplift_mae_pct")
-                live_uplift_pct = float(raw_up) if raw_up is not None else 0.0
+                live_uplift_pct = float(raw_up) if (raw_up is not None and np.isfinite(float(raw_up))) else 0.0
             if live_uplift_pct < -2.0:
                 live_w = float(max(0.0, 1.0 - ((-2.0 - live_uplift_pct) / 8.0)))
                 if live_w < ecm_weight:
                     live_ecm_suppressed = True
                 ecm_weight = min(ecm_weight, live_w)
             raw_hit = live_scoreboard.get("directional_hit_rate_pct")
-            if raw_hit is not None and float(raw_hit) < 35.0:
+            if raw_hit is not None and np.isfinite(float(raw_hit)) and float(raw_hit) < 35.0:
                 hit_w = float(max(0.0, (float(raw_hit) - 20.0) / 15.0))
                 if hit_w < ecm_weight:
                     live_ecm_suppressed = True
@@ -1040,6 +1074,7 @@ def apply_regional_ecm_validation_gating(
         "ecm_weight": round(float(ecm_weight), 4),
         "retail_model_weight": round(float(model_weight), 4),
         "ecm_is_cointegrated": bool(ecm_is_cointegrated),
+        "ecm_validation_available": bool(ecm_validation_available),
         "live_ecm_suppressed": bool(live_ecm_suppressed),
     }
 
@@ -1094,9 +1129,12 @@ def apply_live_skill_guardrail(
     if n_eval < min_evaluations:
         return round(hyb_p, 4), meta
 
-    live_hyb_mae = float(live_scoreboard.get("mae_dollars", 0.0) or 0.0)
-    live_quant_mae = float(live_scoreboard.get("quant_baseline_mae", 0.0) or 0.0)
-    live_naive_mae = float(live_scoreboard.get("naive_persistence_mae", 0.0) or 0.0)
+    raw_hyb_mae = live_scoreboard.get("mae_dollars")
+    raw_quant_mae = live_scoreboard.get("quant_baseline_mae")
+    raw_naive_mae = live_scoreboard.get("naive_persistence_mae")
+    has_hyb_mae = _is_valid_nonneg_mae(raw_hyb_mae)
+    has_quant_mae = _is_valid_nonneg_mae(raw_quant_mae)
+    has_naive_mae = _is_valid_nonneg_mae(raw_naive_mae)
 
     active_evals = int(live_scoreboard.get("llm_active_evaluations", 0) or 0)
     raw_active_win_rate = live_scoreboard.get("llm_active_win_rate_pct")
@@ -1106,11 +1144,17 @@ def apply_live_skill_guardrail(
         raw_win_rate = live_scoreboard.get("llm_vs_quant_win_rate_pct")
         live_win_rate = float(raw_win_rate) if raw_win_rate is not None else None
 
-    # Stage 1: Shrink harmful LLM augmentation delta toward pure quant baseline (Issues #778, #789, #864)
+    # Stage 1: Shrink harmful LLM augmentation delta toward pure quant baseline (Issues #778, #789, #864, #900)
     mae_weight = 1.0
-    if live_quant_mae > 0 and live_hyb_mae > live_quant_mae:
-        deg_ratio = (live_hyb_mae - live_quant_mae) / live_quant_mae
-        mae_weight = float(max(0.0, 1.0 - (deg_ratio / LLM_GATING_MAX_MAE_DEGRADATION_RATIO)))
+    if has_hyb_mae and has_quant_mae:
+        live_hyb_mae = float(raw_hyb_mae)
+        live_quant_mae = float(raw_quant_mae)
+        if live_quant_mae == 0.0:
+            if live_hyb_mae > 1e-12:
+                mae_weight = 0.0
+        elif live_hyb_mae > live_quant_mae:
+            deg_ratio = (live_hyb_mae - live_quant_mae) / live_quant_mae
+            mae_weight = float(max(0.0, 1.0 - (deg_ratio / LLM_GATING_MAX_MAE_DEGRADATION_RATIO)))
 
     win_weight = 1.0
     if live_win_rate is not None and live_win_rate < LLM_GATING_WIN_RATE_FULL_PCT:
@@ -1123,16 +1167,26 @@ def apply_live_skill_guardrail(
         stage1_delta = 0.0
     stage1_price = q_p + stage1_delta
 
-    # Stage 2: Check effective live uplift vs naive persistence
-    if live_event_weight < 1.0 and live_quant_mae > 0:
-        eff_live_mae = min(live_hyb_mae, live_quant_mae)
-    else:
-        eff_live_mae = live_hyb_mae
+    # Stage 2: Check effective live uplift vs naive persistence (including exact 0.0 persistence MAE)
+    eff_live_mae: Optional[float] = None
+    if has_hyb_mae and has_quant_mae and live_event_weight < 1.0:
+        eff_live_mae = min(float(raw_hyb_mae), float(raw_quant_mae))
+    elif has_hyb_mae:
+        eff_live_mae = float(raw_hyb_mae)
+    elif has_quant_mae and live_event_weight == 0.0:
+        eff_live_mae = float(raw_quant_mae)
 
-    if live_naive_mae > 0:
-        eff_uplift_pct = ((live_naive_mae - eff_live_mae) / live_naive_mae) * 100.0
+    if has_naive_mae and eff_live_mae is not None:
+        live_naive_mae = float(raw_naive_mae)
+        if live_naive_mae > 0.0:
+            eff_uplift_pct = ((live_naive_mae - eff_live_mae) / live_naive_mae) * 100.0
+        elif eff_live_mae > 1e-12:
+            eff_uplift_pct = -100.0
+        else:
+            eff_uplift_pct = 0.0
     else:
-        eff_uplift_pct = float(live_scoreboard.get("model_uplift_mae_pct", 0.0) or 0.0)
+        raw_up = live_scoreboard.get("model_uplift_mae_pct")
+        eff_uplift_pct = float(raw_up) if (raw_up is not None and np.isfinite(float(raw_up))) else 0.0
 
     persistence_blended = eff_uplift_pct < persistence_uplift_threshold_pct
     eff_guardrail_alpha = 0.0
@@ -1507,9 +1561,9 @@ def train_and_compare_models(split_data: dict, model_type: str = "ridge", log_wa
         raw_hybrid_price=raw_hybrid_price,
         raw_quant_price=raw_quant_price,
         base_price=live_base,
-        hybrid_val_mae=float(metrics_hybrid.get('MAE', 0.0)),
-        quant_val_mae=float(metrics_quant.get('MAE', 0.0)),
-        persistence_val_mae=float(metrics_persistence.get('MAE', 0.0)),
+        hybrid_val_mae=metrics_hybrid.get('MAE'),
+        quant_val_mae=metrics_quant.get('MAE'),
+        persistence_val_mae=metrics_persistence.get('MAE'),
         hybrid_val_win_rate_pct=hybrid_val_active_win_rate,
     )
     val_gated_quant_price = float(val_gate_meta.get('gated_quant_price', raw_quant_price))
@@ -1692,9 +1746,9 @@ def train_multi_horizon_models(
             raw_hybrid_price=raw_hybrid_price,
             raw_quant_price=raw_quant_price,
             base_price=live_base,
-            hybrid_val_mae=float(res.get('metrics_hybrid', {}).get('MAE', 0.0)),
-            quant_val_mae=float(res.get('metrics_quant', {}).get('MAE', 0.0)),
-            persistence_val_mae=float(res.get('metrics_persistence', {}).get('MAE', 0.0)),
+            hybrid_val_mae=res.get('metrics_hybrid', {}).get('MAE'),
+            quant_val_mae=res.get('metrics_quant', {}).get('MAE'),
+            persistence_val_mae=res.get('metrics_persistence', {}).get('MAE'),
             hybrid_val_win_rate_pct=res.get('validation_hybrid_active_win_rate_pct'),
         )
         val_gated_quant_price = float(val_gate_meta.get('gated_quant_price', raw_quant_price))

@@ -199,7 +199,7 @@ def fetch_san_juan_market_data(
     logger.info(f"Fetching market data for San Juan & PADD 6 region (Live Pump Price: ${live_price:.3f}/gal)...")
 
     from src.data_ingestion import fetch_market_data
-    from src.eia_retail_feed import get_regional_retail_history
+    from src.eia_retail_feed import attach_retail_history_column, get_regional_retail_history
     base_df = fetch_market_data(start_date=start_date, end_date=end_date)
     if base_df is None or base_df.empty or 'gasoline_rbob' not in base_df.columns:
         return _generate_synthetic_san_juan_data(start_date, end_date, live_price)
@@ -207,8 +207,12 @@ def fetch_san_juan_market_data(
     market_df = base_df.copy()
 
     # Authentic regional retail series via DACO / EIA Caribbean feed
-    market_df['san_juan_pr_retail_gasoline'] = get_regional_retail_history("San_Juan_PR", market_df['date'], live_price)
-    market_df['san_juan_retail_gasoline'] = market_df['san_juan_pr_retail_gasoline']
+    attach_retail_history_column(
+        market_df,
+        'san_juan_pr_retail_gasoline',
+        get_regional_retail_history("San_Juan_PR", market_df['date'], live_price),
+        alias_cols=['san_juan_retail_gasoline'],
+    )
     market_df['daco_retail_cents_per_liter'] = market_df['san_juan_retail_gasoline'].apply(convert_dollars_per_gal_to_cents_per_liter)
 
     # Wholesale USGC benchmark + Jones Act clean tanker freight differential

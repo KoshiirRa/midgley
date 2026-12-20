@@ -32,7 +32,7 @@ def fetch_tulsa_market_data(
     logger.info(f"Fetching market data for Tulsa, OK region (Live Pump Price Anchor: ${live_current_price:.2f}/gal)...")
     
     from src.data_ingestion import fetch_market_data
-    from src.eia_retail_feed import get_regional_retail_history
+    from src.eia_retail_feed import attach_retail_history_column, get_regional_retail_history
     base_df = fetch_market_data(start_date=start_date, end_date=end_date)
     if base_df is None or base_df.empty or 'gasoline_rbob' not in base_df.columns:
         return _generate_synthetic_tulsa_data(start_date, end_date, live_current_price)
@@ -42,7 +42,11 @@ def fetch_tulsa_market_data(
     
     market_df['cushing_wti'] = market_df['wti_crude']
     # Authentic regional retail history via EIA PADD 2 survey (Issues #607, #608)
-    market_df['tulsa_retail_gasoline'] = get_regional_retail_history("Tulsa_OK", market_df['date'], live_current_price)
+    attach_retail_history_column(
+        market_df,
+        'tulsa_retail_gasoline',
+        get_regional_retail_history("Tulsa_OK", market_df['date'], live_current_price),
+    )
     market_df['cushing_crude_per_gal'] = market_df['cushing_wti'] / 42.0
     market_df['crack_spread'] = market_df['tulsa_retail_gasoline'] - market_df['cushing_crude_per_gal']
     

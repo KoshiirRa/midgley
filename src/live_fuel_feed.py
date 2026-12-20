@@ -456,7 +456,11 @@ def fetch_aaa_csv_prices(region_or_state: str, is_state: bool = False) -> Option
                                 raw_bytes = response.read()
                                 csv_text = raw_bytes.decode('utf-8', errors='ignore')
                                 as_of_date = cand_date
-                                payload = {"date": as_of_date, "csv_text": csv_text}
+                                payload = {
+                                    "date": as_of_date,
+                                    "csv_text": csv_text,
+                                    "fetched_at": now.isoformat(),
+                                }
                                 global_cache.set(
                                     cache_key,
                                     payload,
@@ -618,13 +622,16 @@ AAA_DAILY_GROUND_TRUTH_REGIONS = frozenset({
 CACHE_TTL_AAA_HISTORICAL_CSV = 2592000  # 30 days (immutable daily historical snapshots)
 
 
-def _parse_aaa_regular_from_csv(
+def _parse_aaa_regular_with_metadata(
     csv_text: str,
     region: str,
     is_state: bool = False,
     cache_key: str = "aaa_hist_parse",
-) -> Optional[float]:
-    """Parses Regular unleaded price for a metro region (or multi-metro aggregate) or 2-letter state from AAA CSV text."""
+) -> Optional[Dict[str, Any]]:
+    """
+    Parses Regular unleaded price along with internal CSV row Date(s) and any
+    row-level collection/publication timestamp for strict PIT verification (Issue #900).
+    """
     try:
         rows = _get_parsed_aaa_csv_rows(cache_key, "", csv_text)
         if not rows:
@@ -632,12 +639,37 @@ def _parse_aaa_regular_from_csv(
         meta = REGION_METADATA.get(region, {})
         target_state = region.upper() if len(region) == 2 else meta.get("state", "US")
 
+        def _extract_row_dates_and_ts(matched: List[Dict[str, str]]) -> Tuple[List[str], List[str], bool]:
+            row_dates: List[str] = []
+            row_timestamps: List[str] = []
+            has_date_col = False
+            for r in matched:
+                for k, v in r.items():
+                    if k is None:
+                        continue
+                    k_low = str(k).strip().lower()
+                    v_str = str(v).strip() if v is not None else ""
+                    if k_low in ("date", "as-of-date", "as_of_date", "survey_date"):
+                        has_date_col = True
+                        if v_str:
+                            row_dates.append(v_str)
+                    elif k_low in ("timestamp", "collected-at", "collected_at", "published-at", "published_at", "fetched_at"):
+                        if v_str:
+                            row_timestamps.append(v_str)
+            return row_dates, row_timestamps, has_date_col
+
         if is_state:
             for r in rows:
                 if r.get("State-Abbreviation", "").strip().upper() == target_state:
                     val = float(r["Regular"])
                     if 1.00 <= val <= 15.00:
-                        return round(val, 3)
+                        r_dates, r_ts, has_dcol = _extract_row_dates_and_ts([r])
+                        return {
+                            "price": round(val, 3),
+                            "row_dates": r_dates,
+                            "row_timestamps": r_ts,
+                            "has_date_column": has_dcol,
+                        }
             return None
 
         keywords = meta.get("aaa_keywords", [region.split("_")[0]])
@@ -649,18 +681,42 @@ def _parse_aaa_regular_from_csv(
         )
         matched_rows = _extract_aaa_metro_matches(state_rows, keywords, aggregate_metros=aggregate_metros)
         vals = []
+        valid_rows: List[Dict[str, str]] = []
         for r in matched_rows:
             try:
                 val = float(r["Regular"])
                 if 1.00 <= val <= 15.00:
                     vals.append(val)
+                    valid_rows.append(r)
             except (ValueError, TypeError):
                 continue
         if vals:
-            return round(sum(vals) / len(vals), 3)
+            r_dates, r_ts, has_dcol = _extract_row_dates_and_ts(valid_rows)
+            return {
+                "price": round(sum(vals) / len(vals), 3),
+                "row_dates": r_dates,
+                "row_timestamps": r_ts,
+                "has_date_column": has_dcol,
+            }
     except Exception as parse_err:
         logger.debug(f"Error parsing historical AAA CSV for {region}: {parse_err}")
     return None
+
+
+def _parse_aaa_regular_from_csv(
+    csv_text: str,
+    region: str,
+    is_state: bool = False,
+    cache_key: str = "aaa_hist_parse",
+) -> Optional[float]:
+    """Parses Regular unleaded price for a metro region (or multi-metro aggregate) or 2-letter state from AAA CSV text."""
+    parsed = _parse_aaa_regular_with_metadata(
+        csv_text,
+        region,
+        is_state=is_state,
+        cache_key=cache_key,
+    )
+    return float(parsed["price"]) if parsed is not None else None
 
 
 def fetch_aaa_csv_price_for_date(
@@ -725,7 +781,11 @@ def fetch_aaa_csv_price_for_date(
                             csv_text = response.read().decode("utf-8", errors="ignore")
                             global_cache.set(
                                 cache_key,
-                                {"date": cand_date, "csv_text": csv_text},
+                                {
+                                    "date": cand_date,
+                                    "csv_text": csv_text,
+                                    "fetched_at": datetime.now(timezone.utc).isoformat(),
+                                },
                                 ttl_seconds=CACHE_TTL_AAA_HISTORICAL_CSV,
                             )
                 except urllib.error.HTTPError as e:

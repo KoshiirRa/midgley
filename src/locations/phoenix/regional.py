@@ -45,7 +45,7 @@ def fetch_phoenix_market_data(
     logger.info(f"Fetching market data for Phoenix & Desert Southwest region (Live Pump Price: ${live_price:.3f}/gal)...")
 
     from src.data_ingestion import fetch_market_data
-    from src.eia_retail_feed import get_regional_retail_history
+    from src.eia_retail_feed import attach_retail_history_column, get_regional_retail_history
     base_df = fetch_market_data(start_date=start_date, end_date=end_date)
     if base_df is None or base_df.empty or 'gasoline_rbob' not in base_df.columns:
         return _generate_synthetic_phoenix_data(start_date, end_date, live_price)
@@ -53,8 +53,12 @@ def fetch_phoenix_market_data(
     market_df = base_df.copy()
 
     # Authentic regional retail series via EIA survey (Weekly Arizona All Formulations EMM_EPMR_PTE_SAZ_DPG)
-    market_df['phoenix_az_retail_gasoline'] = get_regional_retail_history("Phoenix_AZ", market_df['date'], live_price)
-    market_df['phoenix_retail_gasoline'] = market_df['phoenix_az_retail_gasoline']
+    attach_retail_history_column(
+        market_df,
+        'phoenix_az_retail_gasoline',
+        get_regional_retail_history("Phoenix_AZ", market_df['date'], live_price),
+        alias_cols=['phoenix_retail_gasoline'],
+    )
 
     # Phoenix pipeline wholesale spot benchmark column
     if 'spot_phoenix_pipe' not in market_df.columns:

@@ -153,6 +153,10 @@ $$IC_t = \text{Corr}(f_t, r_{t+h}), \quad IC_{IR} = \frac{\mu(IC)}{\sigma(IC)}$$
 ### Multi-Horizon Forecast Scoreboard Accuracy (Issue #209)
 $$\text{MAE}_H = \frac{1}{N_H} \sum_{i=1}^{N_H} |\hat{y}_{i, H} - y_{i, H}|, \quad H \in [1\text{d}, 2\text{d}, 3\text{d}, 4\text{d}, 5\text{d}]$$
 
+### Stage-2 Regional Retail Pass-Through & Validation Gating (Issues #862, #900)
+$$\hat{P}_{r,t+h}^{\text{stage1}} = P_{r,t}^{\text{add}} + w_{\text{ECM}} \left(\hat{P}_{r,t+h}^{\text{ECM}} - P_{r,t}^{\text{add}}\right), \quad P_{r,t}^{\text{add}} = P_{r,t} + \kappa_r \Delta\hat{P}_{\text{RBOB},t+h} + \Delta\tau_{r,t\to t+h}$$
+*($\kappa_{\text{CA}} = 1.0325$, else $1.0$; fail-closed explicit retail provenance forces $w_{\text{ECM}} = 0$ on proxy/unvalidated series; OOS & historical backfills use strictly train-only ECMs, holiday-aware EIA / verified AAA availability lags, NYMEX trading-calendar target/tax alignment with `announced_on <= as_of`, cutoff-anchored independent full/30d/10d windows handling exact $0.0$ benchmarks, horizon-first live gating, and severity-adaptive persistence blending $\alpha \in [0.50, 0.90]$.)*
+
 
 
 ---

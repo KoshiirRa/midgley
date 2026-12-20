@@ -2065,6 +2065,8 @@ def _compute_scoreboard_metrics_from_filtered(
 
     if naive_mae > 0:
         model_uplift = float(((naive_mae - mae) / naive_mae) * 100.0)
+    elif n_eval > 0 and mae > 1e-12:
+        model_uplift = -100.0
     else:
         model_uplift = 0.0
 
@@ -2096,11 +2098,12 @@ def _compute_scoreboard_metrics_from_filtered(
         quant_compared_evaluations = int(len(q_quant))
         quant_mae = float(np.mean(q_quant_errors)) if quant_compared_evaluations > 0 else mae
         q_hybrid_mae = float(np.mean(q_hybrid_errors)) if quant_compared_evaluations > 0 else mae
-        llm_mae_uplift_pct = (
-            float(((quant_mae - q_hybrid_mae) / quant_mae) * 100.0)
-            if quant_mae > 0
-            else 0.0
-        )
+        if quant_mae > 0:
+            llm_mae_uplift_pct = float(((quant_mae - q_hybrid_mae) / quant_mae) * 100.0)
+        elif quant_compared_evaluations > 0 and q_hybrid_mae > 1e-12:
+            llm_mae_uplift_pct = -100.0
+        else:
+            llm_mae_uplift_pct = 0.0
 
         llm_wins = int((q_hybrid_errors <= q_quant_errors).sum())
         llm_vs_quant_win_rate = float((llm_wins / quant_compared_evaluations) * 100.0)

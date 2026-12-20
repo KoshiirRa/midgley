@@ -483,10 +483,10 @@ def get_known_future_tax_deltas(
         return 0.0
 
     try:
+        from src.market_calendar import get_trading_calendar
         as_of_dt = pd.to_datetime(as_of_date).date()
-        # Evaluate over business-day forecast horizon window (consistent with prediction_logger.py)
-        bdate_seq = pd.bdate_range(start=as_of_dt, periods=int(horizon_days) + 1)
-        target_dt = bdate_seq[-1].date()
+        # Evaluate over NYMEX trading-day forecast horizon window (consistent with models.py & prediction_logger.py)
+        target_dt = get_trading_calendar().add_trading_days(as_of_dt, int(horizon_days))
     except Exception:
         return 0.0
 
@@ -505,6 +505,13 @@ def get_known_future_tax_deltas(
             continue
 
         try:
+            # Strict point-in-time announcement gate: never leak events not yet announced on as_of_dt (Issue #900)
+            announced_str = ev.get("announced_on")
+            if announced_str:
+                announced_dt = pd.to_datetime(announced_str).date()
+                if announced_dt > as_of_dt:
+                    continue
+
             eff_dt = pd.to_datetime(ev.get("effective_date")).date()
             if as_of_dt < eff_dt <= target_dt:
                 delta = float(ev.get("delta_tax_dollars", 0.0))
