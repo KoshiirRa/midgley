@@ -545,10 +545,10 @@ from sklearn.preprocessing import StandardScaler
 from sklearn.pipeline import make_pipeline
 
 # Extended L2 regularization grid so high-dimensional multi-feed feature matrices (~100+ features)
-# do not saturate during purged chronological CV (Issues #396, #732, #778, #848, #900).
+# do not saturate during purged chronological CV (Issues #396, #732, #778, #848).
 RIDGE_CV_ALPHAS: List[float] = [
     0.1, 1.0, 10.0, 50.0, 100.0, 500.0, 1000.0, 2500.0, 5000.0, 10000.0, 25000.0, 50000.0,
-    100000.0, 250000.0, 500000.0, 1000000.0, 2500000.0, 5000000.0
+    100000.0, 250000.0, 500000.0, 1000000.0
 ]
 
 
@@ -791,6 +791,115 @@ def apply_validation_performance_gating(
     }
 
 
+def compute_causal_stage1_gated_wholesale_predictions(
+    raw_hybrid_preds: Union[pd.Series, np.ndarray, List[float]],
+    raw_quant_preds: Union[pd.Series, np.ndarray, List[float]],
+    current_wholesale_prices: Union[pd.Series, np.ndarray, List[float]],
+    horizon_days: int,
+    actual_wholesale_targets: Optional[Union[pd.Series, np.ndarray, List[float]]] = None,
+    min_matured_samples: int = 5,
+) -> Tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+    """
+    Applies Stage-1 wholesale validation gating strictly causally across chronological
+    historical test origins `i = 0 .. N-1` (Issue #900).
+
+    For each origin `i` at horizon `h = max(1, int(horizon_days))`:
+    - Only earlier origins `j <= i - h` have matured wholesale labels (`j + h <= i`).
+    - When fewer than `min_matured_samples` finite matured pairs exist in `0 .. i - h`,
+      no historical shrinkage is applied (`event_weight = 1.0`, `model_weight = 1.0`).
+    - Otherwise, computes hybrid MAE, quant MAE, persistence MAE, and tie-free active
+      hybrid-vs-quant win rate strictly on `0 .. i - h`, then invokes
+      `apply_validation_performance_gating()` to shrink origin `i`'s wholesale predictions.
+
+    Zero future leakage: changing any wholesale outcome or prediction at index `k > i`
+    cannot alter origin `i`'s gated wholesale predictions or weights.
+
+    Returns:
+        (gated_hybrid_prices, gated_quant_prices, event_weights, model_weights)
+    """
+    hyb_arr = np.asarray(raw_hybrid_preds, dtype=float)
+    q_arr = np.asarray(raw_quant_preds, dtype=float)
+    whl_arr = np.asarray(current_wholesale_prices, dtype=float)
+    n = len(whl_arr)
+    h = max(1, int(horizon_days))
+
+    if actual_wholesale_targets is not None and len(actual_wholesale_targets) == n:
+        y_true_arr = np.asarray(actual_wholesale_targets, dtype=float)
+    else:
+        y_true_arr = np.full(n, np.nan, dtype=float)
+        if h < n:
+            y_true_arr[:-h] = whl_arr[h:]
+
+    gated_hyb = np.array(hyb_arr, dtype=float, copy=True)
+    gated_q = np.array(q_arr, dtype=float, copy=True)
+    event_weights = np.ones(n, dtype=float)
+    model_weights = np.ones(n, dtype=float)
+
+    sum_h_err = 0.0
+    sum_q_err = 0.0
+    sum_p_err = 0.0
+    matured_cnt = 0
+    active_cnt = 0
+    active_win_cnt = 0
+
+    for i in range(n):
+        j = i - h
+        if j >= 0:
+            yt = y_true_arr[j]
+            yh = hyb_arr[j]
+            yq = q_arr[j]
+            yb = whl_arr[j]
+            if np.isfinite(yt) and np.isfinite(yh) and np.isfinite(yq) and np.isfinite(yb):
+                eh = abs(yt - yh)
+                eq = abs(yt - yq)
+                ep = abs(yt - yb)
+                sum_h_err += eh
+                sum_q_err += eq
+                sum_p_err += ep
+                matured_cnt += 1
+                if abs(yh - yq) > 1e-6:
+                    active_cnt += 1
+                    if eh < eq:
+                        active_win_cnt += 1
+
+        if (
+            matured_cnt >= min_matured_samples
+            and np.isfinite(hyb_arr[i])
+            and np.isfinite(q_arr[i])
+            and np.isfinite(whl_arr[i])
+        ):
+            h_mae = sum_h_err / matured_cnt
+            q_mae = sum_q_err / matured_cnt
+            p_mae = sum_p_err / matured_cnt
+            win_rate = (active_win_cnt / active_cnt) * 100.0 if active_cnt >= 5 else None
+            g_hyb, g_meta = apply_validation_performance_gating(
+                raw_hybrid_price=float(hyb_arr[i]),
+                raw_quant_price=float(q_arr[i]),
+                base_price=float(whl_arr[i]),
+                hybrid_val_mae=h_mae,
+                quant_val_mae=q_mae,
+                persistence_val_mae=p_mae,
+                hybrid_val_win_rate_pct=win_rate,
+            )
+            gated_hyb[i] = float(g_hyb)
+            gated_q[i] = float(g_meta["gated_quant_price"])
+            event_weights[i] = float(g_meta["validation_event_weight"])
+            model_weights[i] = float(g_meta["validation_model_weight"])
+
+    return gated_hyb, gated_q, event_weights, model_weights
+
+
+def _is_valid_nonneg_mae(val: Optional[float]) -> bool:
+    """Returns True when val is a finite, non-negative numeric MAE (explicitly accepting 0.0)."""
+    if val is None or isinstance(val, bool):
+        return False
+    try:
+        f_val = float(val)
+    except (TypeError, ValueError):
+        return False
+    return bool(np.isfinite(f_val) and f_val >= 0.0)
+
+
 def apply_regional_ecm_validation_gating(
     ecm_hybrid_price: float,
     ecm_quant_price: float,
@@ -824,8 +933,10 @@ def apply_regional_ecm_validation_gating(
           `ecm_weight = 0.0` (cleanly reverting to direct wholesale pass-through).
         - Evaluates full, trailing 30d, and ultra-recent 10d chronological OOS retail MAEs
           strictly from a train-split-only ECM against `min(prop_val_mae, persistence_val_mae)`.
-          If `ecm_val_mae` exceeds the tighter of pass-through and naive persistence, linearly
-          shrinks `ecm_weight` toward 0.0 (reaching 0.0 at >=5% MAE degradation).
+          If `ecm_val_mae` exceeds the tighter of pass-through and naive persistence (including
+          zero-error `0.0` reference benchmarks), linearly shrinks `ecm_weight` toward 0.0
+          (reaching 0.0 at >=5% MAE degradation, or immediately when reference MAE is 0.0 and
+          ECM error > 1e-12).
         - When `live_scoreboard` has >= `min_live_evaluations` matured prospective rows showing
           negative uplift vs naive persistence (< -2% -> 0 at <= -10%) or collapsed directional
           hit rate (< 35% -> 0 at <= 20%), suppresses `ecm_weight` smoothly toward 0.0 while
@@ -835,8 +946,9 @@ def apply_regional_ecm_validation_gating(
 
     Stage 2 — Regional Retail Persistence Guardrail:
         - Computes effective Stage-1 OOS retail MAE across full, 30d, and 10d windows and,
-          if it exceeds naive retail persistence MAE, symmetrically blends both hybrid and
-          quant forecasts toward `base_price` (floor model weight = 0.15).
+          if it exceeds naive retail persistence MAE (including `0.0` persistence error when
+          effective MAE > 1e-12), symmetrically blends both hybrid and quant forecasts toward
+          `base_price` (floor model weight = 0.15).
     """
     ecm_h = float(ecm_hybrid_price)
     ecm_q = float(ecm_quant_price)
@@ -851,7 +963,7 @@ def apply_regional_ecm_validation_gating(
         if n_live >= min_live_evaluations:
             live_mae = float(live_scoreboard.get("mae_dollars", 0.0) or 0.0)
             live_naive = float(live_scoreboard.get("naive_persistence_mae", 0.0) or 0.0)
-            if live_naive > 0 and live_mae > 0:
+            if live_naive > 0 and live_mae >= 0:
                 live_uplift_pct = ((live_naive - live_mae) / live_naive) * 100.0
             else:
                 raw_up = live_scoreboard.get("model_uplift_mae_pct")
@@ -876,16 +988,20 @@ def apply_regional_ecm_validation_gating(
 
     if ecm_weight > 0.0:
         for e_mae, p_mae, pers_mae in eval_windows:
-            if e_mae is None:
+            if not _is_valid_nonneg_mae(e_mae):
                 continue
+            e_val = float(e_mae)
             ref_candidates = [
-                float(val) for val in (p_mae, pers_mae) if val is not None and float(val) > 0
+                float(val) for val in (p_mae, pers_mae) if _is_valid_nonneg_mae(val)
             ]
             if not ref_candidates:
                 continue
             ref_mae = min(ref_candidates)
-            if float(e_mae) > ref_mae:
-                deg_ratio = (float(e_mae) - ref_mae) / ref_mae
+            if ref_mae == 0.0:
+                pair_w = 0.0 if e_val > 1e-12 else 1.0
+                ecm_weight = min(ecm_weight, pair_w)
+            elif e_val > ref_mae:
+                deg_ratio = (e_val - ref_mae) / ref_mae
                 pair_w = float(max(0.0, 1.0 - (deg_ratio / 0.05)))
                 ecm_weight = min(ecm_weight, pair_w)
 
@@ -894,18 +1010,24 @@ def apply_regional_ecm_validation_gating(
 
     model_weight = 1.0
     for e_mae, p_mae, pers_mae in eval_windows:
-        if pers_mae is None or pers_mae <= 0:
+        if not _is_valid_nonneg_mae(pers_mae):
             continue
-        if e_mae is not None and p_mae is not None:
+        pers_val = float(pers_mae)
+        has_e = _is_valid_nonneg_mae(e_mae)
+        has_p = _is_valid_nonneg_mae(p_mae)
+        if has_e and has_p:
             eff_mae = (ecm_weight * float(e_mae)) + ((1.0 - ecm_weight) * float(p_mae))
-        elif p_mae is not None and ecm_weight == 0.0:
+        elif has_p and ecm_weight == 0.0:
             eff_mae = float(p_mae)
-        elif e_mae is not None:
+        elif has_e:
             eff_mae = float(e_mae)
         else:
             continue
-        if eff_mae > float(pers_mae):
-            pers_deg = (eff_mae - float(pers_mae)) / float(pers_mae)
+        if pers_val == 0.0:
+            if eff_mae > 1e-12:
+                model_weight = min(model_weight, 0.15)
+        elif eff_mae > pers_val:
+            pers_deg = (eff_mae - pers_val) / pers_val
             w_pers = float(max(0.15, 1.0 - min(0.85, pers_deg * 3.0)))
             model_weight = min(model_weight, w_pers)
 

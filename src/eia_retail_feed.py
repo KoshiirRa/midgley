@@ -22,9 +22,12 @@ and bitemporal persistence in data/eia_retail_vintages.json.
 import os
 import json
 import logging
+import threading
 import urllib.request
+from collections import OrderedDict
 from datetime import datetime
 from typing import Dict, Any, Optional, List, Tuple, Union
+import numpy as np
 import pandas as pd
 from src.storage_io import atomic_write_json, file_lock
 
@@ -694,6 +697,186 @@ def validate_eia_ground_truth_coverage(feed: Optional[EIARetailFeed] = None) -> 
     return True
 
 
+_RETAIL_HISTORY_PROVENANCE_LOCK = threading.Lock()
+_RETAIL_HISTORY_PROVENANCE_CACHE: "OrderedDict[Tuple[Any, ...], Dict[str, Any]]" = OrderedDict()
+_MAX_PROVENANCE_CACHE_ENTRIES = 64
+
+
+def _make_retail_series_fingerprint(
+    region: str,
+    dates: Union[pd.Series, pd.DatetimeIndex, List[Any]],
+    values: Union[pd.Series, np.ndarray, List[Any]],
+) -> Optional[Tuple[Any, ...]]:
+    """Builds a deterministic lightweight fingerprint to recover provenance after DataFrame column assignment."""
+    try:
+        dt_index = pd.to_datetime(dates, errors="coerce")
+        arr = pd.to_numeric(pd.Series(values), errors="coerce").to_numpy(dtype=float)
+        n = len(arr)
+        if n == 0 or len(dt_index) != n:
+            return None
+        first_dt = str(dt_index.iloc[0] if isinstance(dt_index, pd.Series) else dt_index[0])[:10]
+        last_dt = str(dt_index.iloc[-1] if isinstance(dt_index, pd.Series) else dt_index[-1])[:10]
+        first_v = round(float(arr[0]), 4) if np.isfinite(arr[0]) else None
+        mid_v = round(float(arr[n // 2]), 4) if np.isfinite(arr[n // 2]) else None
+        last_v = round(float(arr[-1]), 4) if np.isfinite(arr[-1]) else None
+        return (str(region), int(n), first_dt, last_dt, first_v, mid_v, last_v)
+    except Exception:
+        return None
+
+
+def lookup_retail_history_provenance(
+    region: str,
+    dates: Union[pd.Series, pd.DatetimeIndex, List[Any]],
+    series: Union[pd.Series, np.ndarray, List[Any]],
+) -> Optional[Dict[str, Any]]:
+    """
+    Returns provenance metadata recorded by `get_regional_retail_history()` for a matching
+    regional retail series (whether still carrying `Series.attrs` or assigned into a DataFrame column).
+    Returns `None` for externally supplied / directly injected retail series.
+    """
+    if isinstance(series, pd.Series):
+        attr_meta = series.attrs.get("retail_history_meta")
+        if isinstance(attr_meta, dict):
+            return dict(attr_meta)
+    fp = _make_retail_series_fingerprint(region, dates, series)
+    if fp is None:
+        return None
+    with _RETAIL_HISTORY_PROVENANCE_LOCK:
+        cached = _RETAIL_HISTORY_PROVENANCE_CACHE.get(fp)
+        return dict(cached) if cached is not None else None
+
+
+def get_observed_regional_retail_observations(
+    region: str,
+    dates: Union[pd.Series, pd.DatetimeIndex, List[Any]],
+    feed: Optional[EIARetailFeed] = None,
+    include_cached_aaa: bool = True,
+    history_df: Optional[pd.DataFrame] = None,
+) -> Tuple[Dict[str, float], str]:
+    """
+    Collects strictly genuine, geography-matched, unshifted observed retail prices
+    mapped by exact observation date `'YYYY-MM-DD' -> price` (Issue #900).
+
+    Strictly enforces:
+    - No backward-filling, no forward-filling onto non-observation dates.
+    - No static `FALLBACK_RETAIL_PRICES` constants.
+    - No national-for-local substitution (`GASREGW` / `GASDESW` for non-national hubs).
+    - No PADD-level fallback substitution for `ISOLATED_BASIS_REGIONS`.
+    - Strictly offline/local cache lookups for AAA daily historical snapshots (zero network calls).
+
+    Returns:
+        (obs_dict, source_label) where `obs_dict` maps exact observation date `'YYYY-MM-DD'` -> price.
+    """
+    dt_index = pd.to_datetime(dates, errors="coerce")
+    valid_dts = dt_index[~pd.isna(dt_index)]
+    if len(valid_dts) == 0:
+        return {}, "none"
+    min_str = pd.Timestamp(valid_dts.min()).strftime("%Y-%m-%d")
+    max_str = pd.Timestamp(valid_dts.max()).strftime("%Y-%m-%d")
+    date_strs = sorted({pd.Timestamp(d).strftime("%Y-%m-%d") for d in valid_dts})
+
+    # 1. Check genuine local daily AAA historical CSV snapshots (strictly local cache + exact-date ledger rows)
+    #    Prioritized for AAA_DAILY_GROUND_TRUTH_REGIONS (Phoenix_AZ, Anchorage_AK, Honolulu_HI) which lack EIA weekly surveys.
+    aaa_obs: Dict[str, float] = {}
+    if include_cached_aaa:
+        try:
+            from src.live_fuel_feed import (
+                AAA_DAILY_GROUND_TRUTH_REGIONS,
+                REGION_METADATA,
+                _parse_aaa_regular_from_csv,
+            )
+            from src.lookup_cache import global_cache
+
+            is_aaa_region = region in AAA_DAILY_GROUND_TRUTH_REGIONS
+            if is_aaa_region:
+                meta = REGION_METADATA.get(region, {})
+                state_code = meta.get("state", "")
+                for d_str in date_strs:
+                    for is_state_mode, prefix in (
+                        (False, "aaa_daily_csv"),
+                        (True, "aaa_state_csv"),
+                    ):
+                        if is_state_mode and not state_code:
+                            continue
+                        cache_key = f"{prefix}_table_{d_str}"
+                        try:
+                            cached = global_cache.get(cache_key, local_only=True)
+                        except TypeError:
+                            cached = global_cache.get(cache_key)
+                        if not isinstance(cached, dict) or cached.get("missing"):
+                            continue
+                        csv_text = cached.get("csv_text")
+                        if not csv_text:
+                            continue
+                        # Exact-date observation only (zero lookback/ffill)
+                        cached_date = str(cached.get("date", d_str))[:10]
+                        if cached_date != d_str:
+                            continue
+                        parsed_p = _parse_aaa_regular_from_csv(
+                            csv_text,
+                            region,
+                            is_state=is_state_mode,
+                            cache_key=cache_key,
+                        )
+                        if parsed_p is not None and _is_plausible_fuel_price(parsed_p):
+                            aaa_obs[d_str] = round(float(parsed_p), 4)
+                            break
+
+                # Supplement with exact-date AAA provenance rows already persisted in prediction history
+                if history_df is not None and not history_df.empty and "data_source_provenance" in history_df.columns:
+                    reg_rows = history_df[
+                        (history_df["region"].astype(str) == str(region))
+                        & history_df["actual_5d_price"].notna()
+                    ]
+                    for _, r in reg_rows.iterrows():
+                        prov = str(r.get("data_source_provenance", "") or "")
+                        if not prov.startswith(("aaa_daily_csv:", "aaa_state_csv:")):
+                            continue
+                        parts = prov.split(":")
+                        if len(parts) < 3:
+                            continue
+                        obs_d = str(parts[-1])[:10]
+                        tgt_d = str(r.get("forecast_target_date", ""))[:10]
+                        # Only accept exact-date observations (reject lookback-filled copies)
+                        if obs_d == tgt_d and min_str <= obs_d <= max_str:
+                            p_val = r.get("actual_5d_price")
+                            if _is_plausible_fuel_price(p_val) and obs_d not in aaa_obs:
+                                aaa_obs[obs_d] = round(float(p_val), 4)
+        except Exception as exc:
+            logger.debug(f"Offline AAA observed retail lookup notice for {region}: {exc}")
+
+    if aaa_obs:
+        return aaa_obs, "aaa_daily_observed"
+
+    # 2. Check genuine geography-matched EIA weekly survey observations (strictly no static/national/PADD-for-isolated fallbacks)
+    series_info = REGION_TO_EIA_SERIES.get(region)
+    if not series_info:
+        return {}, "none"
+    is_national = region in ("National", "National_ULSD", "National_Diesel")
+    eval_configs = series_info[:1] if region in ISOLATED_BASIS_REGIONS else series_info
+    is_testing_env = bool(os.environ.get("TESTING") or os.environ.get("PYTEST_CURRENT_TEST"))
+    allow_eia_fetch = (feed is not None) or (not is_testing_env) or (os.environ.get("TEST_EIA_FORCE") == "1")
+    if not allow_eia_fetch:
+        return {}, "none"
+
+    active_feed = feed if feed is not None else EIARetailFeed()
+    for sid, _ in eval_configs:
+        if not is_national and sid in ("GASREGW", "GASDESW"):
+            continue
+        raw_hist = active_feed.fetch_series_history(sid)
+        if not raw_hist or not isinstance(raw_hist, dict):
+            continue
+        obs = {
+            str(k)[:10]: round(float(v), 4)
+            for k, v in raw_hist.items()
+            if _is_plausible_fuel_price(v)
+        }
+        if obs:
+            return obs, f"eia_weekly_observed:{sid}"
+
+    return {}, "none"
+
+
 def get_regional_retail_history(
     region: str,
     dates: Union[pd.Series, pd.DatetimeIndex, List[Any]],
@@ -704,6 +887,9 @@ def get_regional_retail_history(
     Constructs an authentic regional retail price history series aligned to target dates.
     Uses EIA/FRED official regional survey series (Issues #607, #608).
     Optionally level-anchors to live pump price while strictly preserving genuine historical variance.
+    Records explicit observation provenance metadata so OOS retail validation gates never score
+    static fallback constants, backward-filled prefixes, forward-filled plateaus, or PADD proxies
+    on isolated-basis markets as realized outcomes (Issue #900).
     """
     if feed is None:
         feed = EIARetailFeed()
@@ -765,11 +951,48 @@ def get_regional_retail_history(
         aligned = pd.Series(fallback_val, index=dt_index, dtype=float)
 
     # If live_price provided, level-anchor to live pump price while preserving historical variance
+    offset = 0.0
     if live_price is not None and len(aligned) > 0 and pd.notna(live_price):
         current_survey_latest = aligned.dropna().iloc[-1] if not aligned.dropna().empty else fallback_val
         offset = float(live_price) - float(current_survey_latest)
         aligned = aligned + offset
 
+    is_national = region in ("National", "National_ULSD", "National_Diesel")
+    is_static_fallback = not bool(history_dict)
+    is_isolated_padd_fallback = (region in ISOLATED_BASIS_REGIONS) and (selected_sid != primary_sid)
+    is_national_for_local = (not is_national) and (selected_sid in ("GASREGW", "GASDESW"))
+    is_proxy_or_fallback = bool(is_static_fallback or is_isolated_padd_fallback or is_national_for_local)
+
+    if is_static_fallback:
+        retail_source = "static_fallback"
+    elif is_isolated_padd_fallback:
+        retail_source = "isolated_padd_fallback"
+    elif is_national_for_local:
+        retail_source = "national_fallback"
+    else:
+        retail_source = "eia_weekly_filled"
+
+    prov_meta: Dict[str, Any] = {
+        "region": str(region),
+        "retail_source": retail_source,
+        "selected_series_id": str(selected_sid),
+        "primary_series_id": str(primary_sid),
+        "is_proxy_or_fallback": is_proxy_or_fallback,
+        "live_price_offset": float(offset),
+        "raw_observed_prices": {} if is_proxy_or_fallback else dict(history_dict),
+    }
+
     orig_index = dates.index if isinstance(dates, pd.Series) else None
-    return pd.Series(aligned.values, index=orig_index, dtype=float)
+    result = pd.Series(aligned.values, index=orig_index, dtype=float)
+    result.attrs["retail_history_meta"] = prov_meta
+
+    fp = _make_retail_series_fingerprint(region, dates, result)
+    if fp is not None:
+        with _RETAIL_HISTORY_PROVENANCE_LOCK:
+            _RETAIL_HISTORY_PROVENANCE_CACHE[fp] = prov_meta
+            _RETAIL_HISTORY_PROVENANCE_CACHE.move_to_end(fp)
+            while len(_RETAIL_HISTORY_PROVENANCE_CACHE) > _MAX_PROVENANCE_CACHE_ENTRIES:
+                _RETAIL_HISTORY_PROVENANCE_CACHE.popitem(last=False)
+
+    return result
 
