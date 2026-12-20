@@ -1344,6 +1344,51 @@ describe("Intraday Monitor Worker Security (Issue #438)", () => {
       }
     });
 
+    it("does not echo DM transport exception details into the Discord interaction response", async () => {
+      const originalFetch = globalThis.fetch;
+      const internalDetail = "TypeError: fetch failed (socket hang up at 10.0.0.7:443)";
+      globalThis.fetch = vi.fn().mockRejectedValue(new Error(internalDetail));
+      const consoleSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+
+      const env: IntradayEnv = {
+        DISCORD_PUBLIC_KEY: publicKeyHex,
+        DISCORD_BOT_TOKEN: "mock_bot_token_868"
+      };
+
+      try {
+        const testAlertReq = createSignedInteractionRequest({
+          type: 2,
+          member: { user: { id: "555666777888", username: "network_failure_user" } },
+          data: {
+            name: "midgley",
+            options: [
+              {
+                name: "test-alert",
+                type: 1,
+                options: [{ name: "locale", type: 3, value: "Cincinnati" }]
+              }
+            ]
+          }
+        });
+        const res = await handleDiscordInteraction(testAlertReq, env, {});
+        expect(res.status).toBe(200);
+        const rawBody = await res.text();
+        const body = JSON.parse(rawBody);
+        expect(body.type).toBe(4);
+        expect(body.data.flags).toBe(64);
+        expect(body.data.content).toContain("Unexpected error while sending Discord DM");
+        expect(body.data.embeds.length).toBe(1);
+        expect(rawBody).not.toContain("socket hang up");
+        expect(rawBody).not.toContain("10.0.0.7");
+
+        const logged = consoleSpy.mock.calls.map((args) => args.join(" ")).join("\n");
+        expect(logged).toContain(internalDetail);
+      } finally {
+        globalThis.fetch = originalFetch;
+        consoleSpy.mockRestore();
+      }
+    });
+
     it("supports 5-digit US ZIP code subscriptions & forecasts and records out-of-metro ZIPs in telemetry", async () => {
       const originalFetch = globalThis.fetch;
       globalThis.fetch = vi.fn().mockImplementation(async (url: string) => {

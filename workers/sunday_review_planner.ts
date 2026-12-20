@@ -94,6 +94,10 @@ export interface SundayPlannerRunResult {
   error?: string;
 }
 
+/** Client-safe message returned when the planner fails unexpectedly; details are logged server-side. */
+export const SUNDAY_PLANNER_INTERNAL_ERROR_MESSAGE =
+  "Sunday review planner failed due to an internal error. Check worker logs for details.";
+
 const MEMORY_RUNS = new Map<string, { run_date_key: string; action_count: number }>();
 const MEMORY_ACTIONS = new Map<string, WeeklyActionItem>();
 
@@ -721,7 +725,12 @@ export async function postActionItemToDiscord(
 export async function runSundayWeeklyReviewPlanner(
   env: SundayReviewEnv,
   _ctx?: any,
-  options: { force?: boolean; now?: Date } = {}
+  options: {
+    force?: boolean;
+    now?: Date;
+    /** Server-side error sink (e.g. Sentry) that receives the full, unredacted error. */
+    onError?: (err: unknown, extra: Record<string, any>) => unknown;
+  } = {}
 ): Promise<SundayPlannerRunResult> {
   const now = options.now || new Date();
   const sched = isSundayNineAmCentral(now);
@@ -815,11 +824,20 @@ export async function runSundayWeeklyReviewPlanner(
       executive_summary: plan.executive_summary
     };
   } catch (err: any) {
-    console.error(`[SundayReviewPlanner] Error: ${err?.message || String(err)}`);
+    // Full detail (message + stack) stays server-side; the returned result can be
+    // serialised into an HTTP response, so it only carries a generic message.
+    console.error(`[SundayReviewPlanner] Error: ${err?.stack || err?.message || String(err)}`);
+    if (options.onError) {
+      try {
+        await options.onError(err, { component: "sunday_review_planner", run_date_key: sched.localDateKey });
+      } catch {
+        // Error reporting must never mask the planner's own failure result.
+      }
+    }
     return {
       status: "error",
       run_date_key: sched.localDateKey,
-      error: err?.message || String(err)
+      error: SUNDAY_PLANNER_INTERNAL_ERROR_MESSAGE
     };
   }
 }

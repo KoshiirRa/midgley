@@ -8,6 +8,7 @@ import {
   saveWeeklyActionItem,
   loadWeeklyActionItem,
   _resetSundayPlannerMemoryForTests,
+  SUNDAY_PLANNER_INTERNAL_ERROR_MESSAGE,
   WeeklyActionItem
 } from "../workers/sunday_review_planner";
 import worker from "../workers/intraday_monitor_worker";
@@ -351,5 +352,69 @@ describe("Sunday Weekly Self-Review Action Planner", () => {
     });
     const res = await worker.fetch(req, { ADMIN_TOKEN: "secret-admin" } as any, {});
     expect(res.status).toBe(401);
+  });
+
+  it("does not expose exception messages or stack traces from POST /run-sunday-review (CodeQL js/stack-trace-exposure)", async () => {
+    const internalDetail = "connect ECONNREFUSED internal-host.example:5432";
+    const sentryBodies: string[] = [];
+    globalThis.fetch = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = String(input);
+      if (new URL(url).hostname === "sentry.example.com") {
+        sentryBodies.push(String(init?.body || ""));
+        return new Response("{}", { status: 200 });
+      }
+      throw new Error(internalDetail);
+    }) as any;
+    const consoleSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+
+    const req = new Request("https://worker.example.com/run-sunday-review", {
+      method: "POST",
+      headers: { "Authorization": "Bearer secret-admin", "Content-Type": "application/json" },
+      body: JSON.stringify({ force: true })
+    });
+    const env = {
+      ADMIN_TOKEN: "secret-admin",
+      GH_PAT: "gh-test-token",
+      SENTRY_DSN: "https://publickey@sentry.example.com/42"
+    };
+    const res = await worker.fetch(req, env as any, {});
+
+    // Response shape preserved for callers: 500 + { status: "error", run_date_key, error }
+    expect(res.status).toBe(500);
+    const rawBody = await res.text();
+    const body = JSON.parse(rawBody);
+    expect(body.status).toBe("error");
+    expect(typeof body.run_date_key).toBe("string");
+    expect(body.error).toBe(SUNDAY_PLANNER_INTERNAL_ERROR_MESSAGE);
+    expect(rawBody).not.toContain(internalDetail);
+    expect(rawBody).not.toMatch(/\n\s+at /);
+
+    // Server-side diagnostics still receive the full error.
+    const logged = consoleSpy.mock.calls.map((args) => args.join(" ")).join("\n");
+    expect(logged).toContain(internalDetail);
+    expect(sentryBodies).toHaveLength(1);
+    const sentryEvent = JSON.parse(sentryBodies[0]);
+    expect(sentryEvent.exception.values[0].value).toBe(internalDetail);
+    expect(sentryEvent.extra.pathname).toBe("/run-sunday-review");
+  });
+
+  it("returns a generic planner error while forwarding the original error to onError", async () => {
+    const thrown = new Error("Gemini upstream exploded: key=abc123");
+    globalThis.fetch = vi.fn(async () => {
+      throw thrown;
+    }) as any;
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const onError = vi.fn();
+
+    const result = await runSundayWeeklyReviewPlanner({ GH_PAT: "gh-test-token" }, undefined, {
+      force: true,
+      onError
+    });
+
+    expect(result.status).toBe("error");
+    expect(result.error).toBe(SUNDAY_PLANNER_INTERNAL_ERROR_MESSAGE);
+    expect(JSON.stringify(result)).not.toContain("abc123");
+    expect(onError).toHaveBeenCalledTimes(1);
+    expect(onError.mock.calls[0][0]).toBe(thrown);
   });
 });
