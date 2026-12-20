@@ -4520,8 +4520,9 @@
     "error": "HTTP Error 429: TOO MANY REQUESTS"
   },
   "https://news.google.com/rss/articles/CBMiaEFVX3lxTE9STXB4RVA4Um9HUTZwWS16bmY5MUN1bWFTaDRycWZMQVl4SVV3ZkpIcUp4UllKM2x3SXBESWgxLWc3V1dtR0FxeTg3LUo0MXR1RkQ2dG9ob3NMRGpFVmpBVlA2bG1RWllU?oc=5": {
-    "timestamp": "2026-09-20T15:42:47.462792",
+    "timestamp": "2026-12-20T19:52:28.807955+00:00",
     "status": "FALLBACK_PENDING",
+    "http_status": 429,
     "url": "https://news.google.com/rss/articles/CBMiaEFVX3lxTE9STXB4RVA4Um9HUTZwWS16bmY5MUN1bWFTaDRycWZMQVl4SVV3ZkpIcUp4UllKM2x3SXBESWgxLWc3V1dtR0FxeTg3LUo0MXR1RkQ2dG9ob3NMRGpFVmpBVlA2bG1RWllU?oc=5",
     "canonical_url": "https://news.google.com/rss/articles/CBMiaEFVX3lxTE9STXB4RVA4Um9HUTZwWS16bmY5MUN1bWFTaDRycWZMQVl4SVV3ZkpIcUp4UllKM2x3SXBESWgxLWc3V1dtR0FxeTg3LUo0MXR1RkQ2dG9ob3NMRGpFVmpBVlA2bG1RWllU?oc=5",
     "headline": "2026 Volkswagen Jetta – Trim Comparison - Critical Differences That Cost Thousands - driving.ca",
@@ -31261,5 +31262,59 @@
     "headline": "Takeaways From The Times’s Investigation of Colossal Biosciences",
     "archive_url": "https://web.archive.org/web/*/https://www.nytimes.com/2026/12/18/climate/colossal-biosciences-investigation-takeaways.html",
     "error": "HTTP Error 429: TOO MANY REQUESTS"
+  },
+  "https://news.google.com/rss/articles/CBMi4gFBVV95cUxNUDlNbGZWdUQ1TE1SODFzX0lOWlVyQV9JbENYSHNialotNlRObEh3clo3Tjh2OWhiZGJaR0VHRkN0enVsVHZ0aGx6czVaTHFYZ1pGbDFSOVI4WVFoNmxxdlByUHNkMG8xZ3cyc3BicDJiTEJsZ3BGSTFwQkJRaVdUQl9YcUxDV01Udlp4QVUzbWlERjBxQkdwVGNyMW5DbUdOYUJfdnBoekF5d0ZObzNtbkhCWUtpTDgxeEtVTm5ENGw1NWtlMnk3THRKcE1KUjFGRkt5WUZ6Y2xrUU5HYXRueV9n?oc=5": {
+    "timestamp": "2026-12-20T19:51:45.507317+00:00",
+    "status": "FALLBACK_PENDING",
+    "url": "https://news.google.com/rss/articles/CBMi4gFBVV95cUxNUDlNbGZWdUQ1TE1SODFzX0lOWlVyQV9JbENYSHNialotNlRObEh3clo3Tjh2OWhiZGJaR0VHRkN0enVsVHZ0aGx6czVaTHFYZ1pGbDFSOVI4WVFoNmxxdlByUHNkMG8xZ3cyc3BicDJiTEJsZ3BGSTFwQkJRaVdUQl9YcUxDV01Udlp4QVUzbWlERjBxQkdwVGNyMW5DbUdOYUJfdnBoekF5d0ZObzNtbkhCWUtpTDgxeEtVTm5ENGw1NWtlMnk3THRKcE1KUjFGRkt5WUZ6Y2xrUU5HYXRueV9n?oc=5",
+    "canonical_url": "https://news.google.com/rss/articles/CBMi4gFBVV95cUxNUDlNbGZWdUQ1TE1SODFzX0lOWlVyQV9JbENYSHNialotNlRObEh3clo3Tjh2OWhiZGJaR0VHRkN0enVsVHZ0aGx6czVaTHFYZ1pGbDFSOVI4WVFoNmxxdlByUHNkMG8xZ3cyc3BicDJiTEJsZ3BGSTFwQkJRaVdUQl9YcUxDV01Udlp4QVUzbWlERjBxQkdwVGNyMW5DbUdOYUJfdnBoekF5d0ZObzNtbkhCWUtpTDgxeEtVTm5ENGw1NWtlMnk3THRKcE1KUjFGRkt5WUZ6Y2xrUU5HYXRueV9n?oc=5",
+    "headline": "Where to find the cheapest fuel in Lismore - The Daily Telegraph",
+    "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMi4gFBVV95cUxNUDlNbGZWdUQ1TE1SODFzX0lOWlVyQV9JbENYSHNialotNlRObEh3clo3Tjh2OWhiZGJaR0VHRkN0enVsVHZ0aGx6czVaTHFYZ1pGbDFSOVI4WVFoNmxxdlByUHNkMG8xZ3cyc3BicDJiTEJsZ3BGSTFwQkJRaVdUQl9YcUxDV01Udlp4QVUzbWlERjBxQkdwVGNyMW5DbUdOYUJfdnBoekF5d0ZObzNtbkhCWUtpTDgxeEtVTm5ENGw1NWtlMnk3THRKcE1KUjFGRkt5WUZ6Y2xrUU5HYXRueV9n?oc=5",
+    "error": "The read operation timed out"
+  },
+  "https://news.google.com/rss/articles/CBMidkFVX3lxTE80cnhTSU85MFZPUDFlN3RGRFU5TE1DeExiOVh4WFVjTDJ2LXVJSFhxWmVFWVVDcXdqc2pKdlJ3azRTYk1oNWlXRUtXWWZSR25MVW5QUEd0V2xKam9weXUtNkE5WDE1dFV6aWNRZUY0eUNSbG9oN3c?oc=5": {
+    "timestamp": "2026-12-20T19:51:57.204036+00:00",
+    "status": "FALLBACK_PENDING",
+    "url": "https://news.google.com/rss/articles/CBMidkFVX3lxTE80cnhTSU85MFZPUDFlN3RGRFU5TE1DeExiOVh4WFVjTDJ2LXVJSFhxWmVFWVVDcXdqc2pKdlJ3azRTYk1oNWlXRUtXWWZSR25MVW5QUEd0V2xKam9weXUtNkE5WDE1dFV6aWNRZUY0eUNSbG9oN3c?oc=5",
+    "canonical_url": "https://news.google.com/rss/articles/CBMidkFVX3lxTE80cnhTSU85MFZPUDFlN3RGRFU5TE1DeExiOVh4WFVjTDJ2LXVJSFhxWmVFWVVDcXdqc2pKdlJ3azRTYk1oNWlXRUtXWWZSR25MVW5QUEd0V2xKam9weXUtNkE5WDE1dFV6aWNRZUY0eUNSbG9oN3c?oc=5",
+    "headline": "Fuel prices unchanged for 14th consecutive week - Taipei Times",
+    "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMidkFVX3lxTE80cnhTSU85MFZPUDFlN3RGRFU5TE1DeExiOVh4WFVjTDJ2LXVJSFhxWmVFWVVDcXdqc2pKdlJ3azRTYk1oNWlXRUtXWWZSR25MVW5QUEd0V2xKam9weXUtNkE5WDE1dFV6aWNRZUY0eUNSbG9oN3c?oc=5",
+    "error": "The read operation timed out"
+  },
+  "https://news.google.com/rss/articles/CBMiqwFBVV95cUxPdFI2MUlZSjRYMkhnUnlFVENfRFJvVV91bkJoSzMyaWJtbDVRR1FNNXlvdFptZWFGcFNvSnhjdjI0WTVDUGtsOFI1ZzlKcW1lS1E0U3MzNzZUSmFtMnJKcFFvb3A2d09qejRGMnVDRVZmUVhQRlVTLTlBcWJXdWhYel9sNlBiRTJyUTNnNVhqaXlHVGF6NGdwNEplN0pCc291NlVyN0N4V0RIcHM?oc=5": {
+    "timestamp": "2026-12-20T19:52:04.302407+00:00",
+    "status": "FALLBACK_PENDING",
+    "url": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxPdFI2MUlZSjRYMkhnUnlFVENfRFJvVV91bkJoSzMyaWJtbDVRR1FNNXlvdFptZWFGcFNvSnhjdjI0WTVDUGtsOFI1ZzlKcW1lS1E0U3MzNzZUSmFtMnJKcFFvb3A2d09qejRGMnVDRVZmUVhQRlVTLTlBcWJXdWhYel9sNlBiRTJyUTNnNVhqaXlHVGF6NGdwNEplN0pCc291NlVyN0N4V0RIcHM?oc=5",
+    "canonical_url": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxPdFI2MUlZSjRYMkhnUnlFVENfRFJvVV91bkJoSzMyaWJtbDVRR1FNNXlvdFptZWFGcFNvSnhjdjI0WTVDUGtsOFI1ZzlKcW1lS1E0U3MzNzZUSmFtMnJKcFFvb3A2d09qejRGMnVDRVZmUVhQRlVTLTlBcWJXdWhYel9sNlBiRTJyUTNnNVhqaXlHVGF6NGdwNEplN0pCc291NlVyN0N4V0RIcHM?oc=5",
+    "headline": "Only People Who Grew Up in the 1970s Can Identify These 7 Gas Station Items - FODMAP Everyday",
+    "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMiqwFBVV95cUxPdFI2MUlZSjRYMkhnUnlFVENfRFJvVV91bkJoSzMyaWJtbDVRR1FNNXlvdFptZWFGcFNvSnhjdjI0WTVDUGtsOFI1ZzlKcW1lS1E0U3MzNzZUSmFtMnJKcFFvb3A2d09qejRGMnVDRVZmUVhQRlVTLTlBcWJXdWhYel9sNlBiRTJyUTNnNVhqaXlHVGF6NGdwNEplN0pCc291NlVyN0N4V0RIcHM?oc=5",
+    "error": "The read operation timed out"
+  },
+  "https://news.google.com/rss/articles/CBMiiwFBVV95cUxQMHhrSWJqWnNYWlp4MThhMDhhVEt5MG4zckhNVG5IOGRkUWtJdlFselJYSmlRT1Nvb3ZmTnI2NUJONFRDanU4V3RNLTFES0RhMGg1ZlJRb0c5NnloWTcwQW9xRUNkQ2dMa3Nmc0M2UXJGQXIwVVlWa2REX3AzRm15MGxkRVpVdTBzVERB?oc=5": {
+    "timestamp": "2026-12-20T19:52:13.281164+00:00",
+    "status": "FALLBACK_PENDING",
+    "url": "https://news.google.com/rss/articles/CBMiiwFBVV95cUxQMHhrSWJqWnNYWlp4MThhMDhhVEt5MG4zckhNVG5IOGRkUWtJdlFselJYSmlRT1Nvb3ZmTnI2NUJONFRDanU4V3RNLTFES0RhMGg1ZlJRb0c5NnloWTcwQW9xRUNkQ2dMa3Nmc0M2UXJGQXIwVVlWa2REX3AzRm15MGxkRVpVdTBzVERB?oc=5",
+    "canonical_url": "https://news.google.com/rss/articles/CBMiiwFBVV95cUxQMHhrSWJqWnNYWlp4MThhMDhhVEt5MG4zckhNVG5IOGRkUWtJdlFselJYSmlRT1Nvb3ZmTnI2NUJONFRDanU4V3RNLTFES0RhMGg1ZlJRb0c5NnloWTcwQW9xRUNkQ2dMa3Nmc0M2UXJGQXIwVVlWa2REX3AzRm15MGxkRVpVdTBzVERB?oc=5",
+    "headline": "DeSoto County Gas Prices Near $3 Ahead of Christmas Travel - DeSoto County News",
+    "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMiiwFBVV95cUxQMHhrSWJqWnNYWlp4MThhMDhhVEt5MG4zckhNVG5IOGRkUWtJdlFselJYSmlRT1Nvb3ZmTnI2NUJONFRDanU4V3RNLTFES0RhMGg1ZlJRb0c5NnloWTcwQW9xRUNkQ2dMa3Nmc0M2UXJGQXIwVVlWa2REX3AzRm15MGxkRVpVdTBzVERB?oc=5",
+    "error": "The read operation timed out"
+  },
+  "https://news.google.com/rss/articles/CBMipAFBVV95cUxNSm5DbjQyeW56VXhUT0NwNm5jRlozU25GTXJCT29ZWE1lbERNUHczTDY3YXBERTlTVHhjcjQxWm5meGROVmx4cGxYS3FfWkdUcHNib1V6bjN4ZUY5NjRQYmo5OEhVNk1kWHl3VHpjN1U3TDh1WGk4aHBBOHVBdmRGS2J5UjJNMVJsRFRGbm5ha2ZKcy1aaEJZcVpUdEd4dXF1cU01dw?oc=5": {
+    "timestamp": "2026-12-20T19:52:20.251318+00:00",
+    "status": "FALLBACK_PENDING",
+    "url": "https://news.google.com/rss/articles/CBMipAFBVV95cUxNSm5DbjQyeW56VXhUT0NwNm5jRlozU25GTXJCT29ZWE1lbERNUHczTDY3YXBERTlTVHhjcjQxWm5meGROVmx4cGxYS3FfWkdUcHNib1V6bjN4ZUY5NjRQYmo5OEhVNk1kWHl3VHpjN1U3TDh1WGk4aHBBOHVBdmRGS2J5UjJNMVJsRFRGbm5ha2ZKcy1aaEJZcVpUdEd4dXF1cU01dw?oc=5",
+    "canonical_url": "https://news.google.com/rss/articles/CBMipAFBVV95cUxNSm5DbjQyeW56VXhUT0NwNm5jRlozU25GTXJCT29ZWE1lbERNUHczTDY3YXBERTlTVHhjcjQxWm5meGROVmx4cGxYS3FfWkdUcHNib1V6bjN4ZUY5NjRQYmo5OEhVNk1kWHl3VHpjN1U3TDh1WGk4aHBBOHVBdmRGS2J5UjJNMVJsRFRGbm5ha2ZKcy1aaEJZcVpUdEd4dXF1cU01dw?oc=5",
+    "headline": "House ethics panel refers Rep. Cory Mills to DOJ over $450,000 in cash - KATU",
+    "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMipAFBVV95cUxNSm5DbjQyeW56VXhUT0NwNm5jRlozU25GTXJCT29ZWE1lbERNUHczTDY3YXBERTlTVHhjcjQxWm5meGROVmx4cGxYS3FfWkdUcHNib1V6bjN4ZUY5NjRQYmo5OEhVNk1kWHl3VHpjN1U3TDh1WGk4aHBBOHVBdmRGS2J5UjJNMVJsRFRGbm5ha2ZKcy1aaEJZcVpUdEd4dXF1cU01dw?oc=5",
+    "error": "The read operation timed out"
+  },
+  "https://news.google.com/rss/articles/CBMifkFVX3lxTFBHdzR3d3hmOGhERFUzeEtYMUkwQTFRQ0E4YlNuUy1ZWlpWU0hJQ2dtVFQzQl9UcHNibkdmc0VkcFh6ckQzRlFLNXhKQ3hqUTFpWGo4RTh0SjBFcWo5ZG5vNUlJZmFNcWN1eHJPTXdGQTNqMHhmbm1rZVdDYVdBUQ?oc=5": {
+    "timestamp": "2026-12-20T19:52:27.609036+00:00",
+    "status": "FALLBACK_PENDING",
+    "url": "https://news.google.com/rss/articles/CBMifkFVX3lxTFBHdzR3d3hmOGhERFUzeEtYMUkwQTFRQ0E4YlNuUy1ZWlpWU0hJQ2dtVFQzQl9UcHNibkdmc0VkcFh6ckQzRlFLNXhKQ3hqUTFpWGo4RTh0SjBFcWo5ZG5vNUlJZmFNcWN1eHJPTXdGQTNqMHhmbm1rZVdDYVdBUQ?oc=5",
+    "canonical_url": "https://news.google.com/rss/articles/CBMifkFVX3lxTFBHdzR3d3hmOGhERFUzeEtYMUkwQTFRQ0E4YlNuUy1ZWlpWU0hJQ2dtVFQzQl9UcHNibkdmc0VkcFh6ckQzRlFLNXhKQ3hqUTFpWGo4RTh0SjBFcWo5ZG5vNUlJZmFNcWN1eHJPTXdGQTNqMHhmbm1rZVdDYVdBUQ?oc=5",
+    "headline": "Iowa lead scare has a warning for what's in our gasoline | Opinion - AOL.com",
+    "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMifkFVX3lxTFBHdzR3d3hmOGhERFUzeEtYMUkwQTFRQ0E4YlNuUy1ZWlpWU0hJQ2dtVFQzQl9UcHNibkdmc0VkcFh6ckQzRlFLNXhKQ3hqUTFpWGo4RTh0SjBFcWo5ZG5vNUlJZmFNcWN1eHJPTXdGQTNqMHhmbm1rZVdDYVdBUQ?oc=5",
+    "error": "The read operation timed out"
   }
 }

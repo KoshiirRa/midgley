@@ -18363,7 +18363,7 @@
     }
   },
   {
-    "as_of": "2026-12-20 01:22:21",
+    "as_of": "2026-12-20 19:52:46",
     "valid_date": "2026-12-20",
     "corridor_key": "bay_area",
     "composite_seismic_risk_index": 0.0,
@@ -18372,7 +18372,7 @@
     "data": {
       "status": "SUCCESS",
       "source": "USGS Earthquake Hazards Program (earthquake.usgs.gov)",
-      "timestamp": "2026-12-20 01:22:21",
+      "timestamp": "2026-12-20 19:52:46",
       "filtered_corridor": "bay_area",
       "temporal_window_days": 30,
       "events": [],
