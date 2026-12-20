@@ -1,6 +1,6 @@
 {
   "status": "success",
-  "timestamp": "2026-12-19T18:03:23.168043",
+  "timestamp": "2026-12-20T00:36:11.681569",
   "locale": {
     "code": "charlotte",
     "region_id": "Charlotte_NC",
@@ -8,7 +8,7 @@
     "padd_region": "PADD 1C South Atlantic"
   },
   "live_lookup": {
-    "current_price_per_gal": 3.135,
+    "current_price_per_gal": 3.117,
     "source": "AAA Metro Daily CSV (Charlotte-Gastonia-Rock Hill (NC only), NC)",
     "provenance": {
       "source": "AAA Metro Daily CSV (Charlotte-Gastonia-Rock Hill (NC only), NC)",
@@ -18,7 +18,7 @@
       "served_granularity": "METRO",
       "is_fallback_granularity": false,
       "cache_status": "HIT_FRESH",
-      "timestamp": "2026-12-19T18:02:04Z"
+      "timestamp": "2026-12-20T00:35:41Z"
     },
     "cache_hit": false,
     "cache_age_seconds": 0.0,
@@ -28,23 +28,23 @@
     "model_version": "v1.6 Ipatieff",
     "forecast_horizon_days": 5,
     "target_date": "2026-12-28",
-    "current_base_price": 3.135,
-    "predicted_price_per_gal": 3.123,
+    "current_base_price": 3.117,
+    "predicted_price_per_gal": 3.105,
     "expected_change_dollars": -0.012,
     "expected_change_percent": -0.38,
     "projected_direction": "DOWN",
-    "prediction_lower_95ci": 2.725,
-    "prediction_upper_95ci": 3.521,
+    "prediction_lower_95ci": 2.707,
+    "prediction_upper_95ci": 3.503,
     "calibration_method": "conformal",
     "calibration_sample_size": 75,
     "directional_hit_rate_historical": 0.7561,
     "historical_mae_dollars": 0.1504,
     "evaluation_sample_size": 41,
-    "day_1_price": 3.131,
-    "day_2_price": 3.136,
-    "day_3_price": 3.133,
-    "day_4_price": 3.129,
-    "day_5_price": 3.123,
+    "day_1_price": 3.113,
+    "day_2_price": 3.118,
+    "day_3_price": 3.115,
+    "day_4_price": 3.111,
+    "day_5_price": 3.105,
     "feature_attributions": {
       "regional_logistics": {
         "name": "Regional Logistics & Hub Delivery",

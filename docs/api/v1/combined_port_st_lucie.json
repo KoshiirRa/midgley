@@ -1,6 +1,6 @@
 {
   "status": "success",
-  "timestamp": "2026-12-19T18:03:23.752003",
+  "timestamp": "2026-12-20T00:36:12.181263",
   "locale": {
     "code": "port_st_lucie",
     "region_id": "Port_St_Lucie_FL",
@@ -8,7 +8,7 @@
     "padd_region": "PADD 1C South Atlantic"
   },
   "live_lookup": {
-    "current_price_per_gal": 3.346,
+    "current_price_per_gal": 3.301,
     "source": "AAA Metro Daily CSV (Port St. Lucie, FL)",
     "provenance": {
       "source": "AAA Metro Daily CSV (Port St. Lucie, FL)",
@@ -18,7 +18,7 @@
       "served_granularity": "METRO",
       "is_fallback_granularity": false,
       "cache_status": "HIT_FRESH",
-      "timestamp": "2026-12-19T18:02:04Z"
+      "timestamp": "2026-12-20T00:35:41Z"
     },
     "cache_hit": false,
     "cache_age_seconds": 0.0,
@@ -28,23 +28,23 @@
     "model_version": "v1.6 Ipatieff",
     "forecast_horizon_days": 5,
     "target_date": "2026-12-28",
-    "current_base_price": 3.346,
-    "predicted_price_per_gal": 3.334,
+    "current_base_price": 3.301,
+    "predicted_price_per_gal": 3.289,
     "expected_change_dollars": -0.012,
     "expected_change_percent": -0.36,
     "projected_direction": "DOWN",
-    "prediction_lower_95ci": 2.99,
-    "prediction_upper_95ci": 3.678,
+    "prediction_lower_95ci": 2.945,
+    "prediction_upper_95ci": 3.633,
     "calibration_method": "conformal",
     "calibration_sample_size": 75,
     "directional_hit_rate_historical": 0.4634,
     "historical_mae_dollars": 0.1303,
     "evaluation_sample_size": 41,
-    "day_1_price": 3.342,
-    "day_2_price": 3.347,
-    "day_3_price": 3.344,
-    "day_4_price": 3.34,
-    "day_5_price": 3.334,
+    "day_1_price": 3.297,
+    "day_2_price": 3.302,
+    "day_3_price": 3.299,
+    "day_4_price": 3.295,
+    "day_5_price": 3.289,
     "feature_attributions": {
       "regional_logistics": {
         "name": "Regional Logistics & Hub Delivery",

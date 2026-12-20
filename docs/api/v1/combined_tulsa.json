@@ -1,6 +1,6 @@
 {
   "status": "success",
-  "timestamp": "2026-12-19T18:03:20.645114",
+  "timestamp": "2026-12-20T00:36:09.489471",
   "locale": {
     "code": "tulsa",
     "region_id": "Tulsa_OK",
@@ -8,7 +8,7 @@
     "padd_region": "PADD 2 Midwest"
   },
   "live_lookup": {
-    "current_price_per_gal": 2.603,
+    "current_price_per_gal": 2.605,
     "source": "AAA Metro Daily CSV (Tulsa, OK)",
     "provenance": {
       "source": "AAA Metro Daily CSV (Tulsa, OK)",
@@ -18,7 +18,7 @@
       "served_granularity": "METRO",
       "is_fallback_granularity": false,
       "cache_status": "HIT_FRESH",
-      "timestamp": "2026-12-19T18:02:03Z"
+      "timestamp": "2026-12-20T00:35:38Z"
     },
     "cache_hit": false,
     "cache_age_seconds": 0.0,
@@ -28,23 +28,23 @@
     "model_version": "v1.6 Ipatieff",
     "forecast_horizon_days": 5,
     "target_date": "2026-12-28",
-    "current_base_price": 2.603,
-    "predicted_price_per_gal": 2.594,
+    "current_base_price": 2.605,
+    "predicted_price_per_gal": 2.596,
     "expected_change_dollars": -0.009,
     "expected_change_percent": -0.35,
     "projected_direction": "DOWN",
-    "prediction_lower_95ci": 2.021,
-    "prediction_upper_95ci": 3.167,
+    "prediction_lower_95ci": 2.023,
+    "prediction_upper_95ci": 3.169,
     "calibration_method": "conformal",
     "calibration_sample_size": 75,
     "directional_hit_rate_historical": 0.4634,
     "historical_mae_dollars": 0.2802,
     "evaluation_sample_size": 41,
-    "day_1_price": 2.6,
-    "day_2_price": 2.604,
-    "day_3_price": 2.601,
-    "day_4_price": 2.599,
-    "day_5_price": 2.594,
+    "day_1_price": 2.602,
+    "day_2_price": 2.606,
+    "day_3_price": 2.603,
+    "day_4_price": 2.601,
+    "day_5_price": 2.596,
     "feature_attributions": {
       "regional_logistics": {
         "name": "Regional Logistics & Hub Delivery",

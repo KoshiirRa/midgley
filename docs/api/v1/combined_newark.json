@@ -1,6 +1,6 @@
 {
   "status": "success",
-  "timestamp": "2026-12-19T18:03:21.825617",
+  "timestamp": "2026-12-20T00:36:10.505884",
   "locale": {
     "code": "newark",
     "region_id": "Newark_DE",
@@ -8,7 +8,7 @@
     "padd_region": "PADD 1B Central Atlantic"
   },
   "live_lookup": {
-    "current_price_per_gal": 3.236,
+    "current_price_per_gal": 3.23,
     "source": "AAA Metro Daily CSV (Wilmington-Newark (DE only), DE)",
     "provenance": {
       "source": "AAA Metro Daily CSV (Wilmington-Newark (DE only), DE)",
@@ -18,7 +18,7 @@
       "served_granularity": "METRO",
       "is_fallback_granularity": false,
       "cache_status": "HIT_FRESH",
-      "timestamp": "2026-12-19T18:02:03Z"
+      "timestamp": "2026-12-20T00:35:39Z"
     },
     "cache_hit": false,
     "cache_age_seconds": 0.0,
@@ -28,23 +28,23 @@
     "model_version": "v1.6 Ipatieff",
     "forecast_horizon_days": 5,
     "target_date": "2026-12-28",
-    "current_base_price": 3.236,
-    "predicted_price_per_gal": 3.23,
+    "current_base_price": 3.23,
+    "predicted_price_per_gal": 3.224,
     "expected_change_dollars": -0.006,
     "expected_change_percent": -0.19,
     "projected_direction": "DOWN",
-    "prediction_lower_95ci": 2.703,
-    "prediction_upper_95ci": 3.757,
+    "prediction_lower_95ci": 2.697,
+    "prediction_upper_95ci": 3.751,
     "calibration_method": "conformal",
     "calibration_sample_size": 75,
     "directional_hit_rate_historical": 0.3171,
     "historical_mae_dollars": 0.2508,
     "evaluation_sample_size": 41,
-    "day_1_price": 3.234,
-    "day_2_price": 3.236,
-    "day_3_price": 3.235,
-    "day_4_price": 3.233,
-    "day_5_price": 3.23,
+    "day_1_price": 3.228,
+    "day_2_price": 3.23,
+    "day_3_price": 3.229,
+    "day_4_price": 3.227,
+    "day_5_price": 3.224,
     "feature_attributions": {
       "refining_crack_margin": {
         "name": "Refining Yield & Crack Spread",
