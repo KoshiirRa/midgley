@@ -384,7 +384,11 @@ def _resolve_genuine_oos_retail_series(
     trading_dates = pd.DatetimeIndex(dt_series.dropna().unique()).sort_values()
     as_of_cutoff_dt = trading_dates.max() if len(trading_dates) > 0 else pd.NaT
 
-    def _empty_result(source_label: str, uses_unshifted: bool = True) -> Dict[str, Any]:
+    def _empty_result(
+        source_label: str,
+        uses_unshifted: bool = True,
+        training_series_is_genuine: bool = False,
+    ) -> Dict[str, Any]:
         empty_f = pd.Series(np.nan, index=trading_dates, dtype=float)
         empty_dt = pd.Series(pd.NaT, index=trading_dates, dtype="datetime64[ns]")
         return {
@@ -396,6 +400,7 @@ def _resolve_genuine_oos_retail_series(
             "as_of_cutoff_date": as_of_cutoff_dt,
             "uses_unshifted_eval_space": uses_unshifted,
             "has_genuine_observations": False,
+            "training_series_is_genuine": bool(training_series_is_genuine),
             "source": source_label,
         }
 
@@ -403,7 +408,11 @@ def _resolve_genuine_oos_retail_series(
         ret_by_date = _build_date_indexed_series(dt_series, retail_series).reindex(trading_dates)
         valid_vals = ret_by_date.dropna().to_numpy(dtype=float)
         if len(valid_vals) < 2 or float(np.var(valid_vals)) < 1e-6:
-            return _empty_result("constant_series_rejected", uses_unshifted=False)
+            return _empty_result(
+                "constant_series_rejected",
+                uses_unshifted=False,
+                training_series_is_genuine=False,
+            )
 
         obs_mask_col = f"{matched_col}_is_observed" if matched_col else None
         if obs_mask_col and obs_mask_col in market_df.columns:
@@ -422,6 +431,7 @@ def _resolve_genuine_oos_retail_series(
                 "as_of_cutoff_date": as_of_cutoff_dt,
                 "uses_unshifted_eval_space": False,
                 "has_genuine_observations": bool(tgt_vals.notna().any()),
+                "training_series_is_genuine": True,
                 "source": "explicit_masked_observed",
             }
 
@@ -436,6 +446,7 @@ def _resolve_genuine_oos_retail_series(
             "as_of_cutoff_date": as_of_cutoff_dt,
             "uses_unshifted_eval_space": False,
             "has_genuine_observations": True,
+            "training_series_is_genuine": True,
             "source": source_label,
         }
 
@@ -467,6 +478,7 @@ def _resolve_genuine_oos_retail_series(
                     "as_of_cutoff_date": as_of_cutoff_dt,
                     "uses_unshifted_eval_space": bool(prov.get("uses_unshifted_eval_space", False)),
                     "has_genuine_observations": bool(tgt_vals.notna().any()),
+                    "training_series_is_genuine": True,
                     "source": "explicit_test_observed",
                 }
             return _resolve_explicit_daily_series("explicit_test_observed")
@@ -491,11 +503,12 @@ def _resolve_genuine_oos_retail_series(
                 "as_of_cutoff_date": as_of_cutoff_dt,
                 "uses_unshifted_eval_space": True,
                 "has_genuine_observations": bool(tgt_vals.notna().any()),
+                "training_series_is_genuine": True,
                 "source": prov.get("retail_source", "eia_weekly_observed"),
             }
 
-        # Proxy/static/isolated-PADD/broader-FRED/snapshot fallback: never score the proxy series;
-        # check strictly verified genuine local AAA/primary observations
+        # Proxy/static/isolated-PADD/broader-FRED/snapshot fallback: never score or train production ECM
+        # on the proxy `retail_series`; check strictly verified genuine local AAA/primary observations.
         obs_dict, obs_pub_dates, obs_src = get_observed_regional_retail_observations_with_metadata(
             region_key,
             market_dates,
@@ -524,14 +537,23 @@ def _resolve_genuine_oos_retail_series(
                 "as_of_cutoff_date": as_of_cutoff_dt,
                 "uses_unshifted_eval_space": True,
                 "has_genuine_observations": bool(tgt_vals.notna().any()),
+                "training_series_is_genuine": False,
                 "source": obs_src,
             }
 
-        return _empty_result("unavailable_proxy_rejected", uses_unshifted=True)
+        return _empty_result(
+            "unavailable_proxy_rejected",
+            uses_unshifted=True,
+            training_series_is_genuine=False,
+        )
 
     # Fail closed when provenance is missing/unverified unless explicitly opted-in by isolated unit tests
     if not allow_explicit_observed_series:
-        return _empty_result("missing_provenance_rejected", uses_unshifted=True)
+        return _empty_result(
+            "missing_provenance_rejected",
+            uses_unshifted=True,
+            training_series_is_genuine=False,
+        )
 
     return _resolve_explicit_daily_series("explicit_observed_series")
 
@@ -666,40 +688,47 @@ def _evaluate_historical_ecm_and_oos_maes(
             as_of_cutoff_date=as_of_cutoff_dt,
         )
 
-    # 2. Strictly causal historical backfill trajectories (NEVER uses full_ecm_model; always includes hist_tax_vals)
-    if oos_ecm_pred_s is not None:
-        if uses_unshifted and eval_base_vals is not None:
+    # 2. Strictly causal historical backfill trajectories (NEVER uses full_ecm_model; always includes hist_tax_vals).
+    # When `uses_unshifted` is True, NEVER fall back to shifted/bfilled `prop_hist_pred` / `prop_hist_quant`:
+    # rows without a finite causal base in `causal_base_by_date` (including pre-first-observation rows and
+    # all rows when `has_genuine_observations` is False) MUST remain `np.nan` (zero future leakage).
+    if uses_unshifted:
+        if has_genuine_obs and "causal_base_by_date" in oos_retail_info:
+            cb_vals = (
+                eval_base_vals
+                if eval_base_vals is not None
+                else oos_retail_info["causal_base_by_date"].reindex(test_dts_norm).to_numpy(dtype=float)
+            )
             causal_prop_pred = pd.Series(
-                eval_base_vals + (whl_delta_hybrid_hist * ca_mult) + hist_tax_vals,
+                cb_vals + (whl_delta_hybrid_hist * ca_mult) + hist_tax_vals,
                 index=h_test_dates.index,
                 dtype=float,
-            ).fillna(prop_hist_pred)
+            )
             causal_prop_quant = pd.Series(
-                eval_base_vals + (whl_delta_quant_hist * ca_mult) + hist_tax_vals,
+                cb_vals + (whl_delta_quant_hist * ca_mult) + hist_tax_vals,
                 index=h_test_dates.index,
                 dtype=float,
-            ).fillna(prop_hist_quant)
+            )
+            if oos_ecm_pred_s is not None:
+                hist_pred = oos_ecm_pred_s.fillna(causal_prop_pred)
+                hist_quant = (
+                    oos_ecm_quant_s.fillna(causal_prop_quant)
+                    if oos_ecm_quant_s is not None
+                    else causal_prop_quant
+                )
+            else:
+                hist_pred = causal_prop_pred
+                hist_quant = causal_prop_quant
         else:
-            causal_prop_pred = prop_hist_pred
-            causal_prop_quant = prop_hist_quant
-        hist_pred = oos_ecm_pred_s.fillna(causal_prop_pred)
+            hist_pred = pd.Series(np.nan, index=h_test_dates.index, dtype=float)
+            hist_quant = pd.Series(np.nan, index=h_test_dates.index, dtype=float)
+    elif oos_ecm_pred_s is not None:
+        hist_pred = oos_ecm_pred_s.fillna(prop_hist_pred)
         hist_quant = (
-            oos_ecm_quant_s.fillna(causal_prop_quant)
+            oos_ecm_quant_s.fillna(prop_hist_quant)
             if oos_ecm_quant_s is not None
-            else causal_prop_quant
+            else prop_hist_quant
         )
-    elif uses_unshifted and has_genuine_obs and "causal_base_by_date" in oos_retail_info:
-        cb_vals = oos_retail_info["causal_base_by_date"].reindex(test_dts_norm).to_numpy(dtype=float)
-        hist_pred = pd.Series(
-            cb_vals + (whl_delta_hybrid_hist * ca_mult) + hist_tax_vals,
-            index=h_test_dates.index,
-            dtype=float,
-        ).fillna(prop_hist_pred)
-        hist_quant = pd.Series(
-            cb_vals + (whl_delta_quant_hist * ca_mult) + hist_tax_vals,
-            index=h_test_dates.index,
-            dtype=float,
-        ).fillna(prop_hist_quant)
     else:
         hist_pred = prop_hist_pred
         hist_quant = prop_hist_quant
@@ -956,15 +985,33 @@ def run_regional_pipeline(
         history_df=_hist_once,
     )
 
+    # NEVER fit production `ecm_model` on a proxy or unverified `retail_series` (Issue #900).
+    # - Genuine non-proxy `retail_series`: fit `ecm_model` on `retail_series`.
+    # - Proxy/fallback `retail_series` with recovered genuine AAA/primary observations: fit `ecm_model`
+    #   strictly on `causal_base_aligned` (same genuine series as `eval_ecm_model`), disabling if
+    #   fitting or Engle-Granger cointegration fails.
+    # - Neither genuine training series nor genuine observations: disable both `ecm_model` and `eval_ecm_model`.
     ecm_model = None
-    if primary_oos_retail_info.get("source") != "unavailable_proxy_rejected":
+    primary_train_genuine = bool(primary_oos_retail_info.get("training_series_is_genuine", False))
+    primary_has_genuine_obs = bool(primary_oos_retail_info.get("has_genuine_observations", False))
+    if primary_train_genuine:
+        primary_ecm_fit_series = retail_series
+    elif primary_has_genuine_obs:
+        primary_ecm_fit_series = primary_oos_retail_info["causal_base_aligned"]
+    else:
+        primary_ecm_fit_series = None
+
+    if primary_ecm_fit_series is not None:
         try:
-            ecm_model = AsymmetricECM(wholesale_lags=3, retail_lags=2)
-            ecm_model.fit(retail_data=retail_series, wholesale_series=wholesale_series)
+            cand_ecm = AsymmetricECM(wholesale_lags=3, retail_lags=2)
+            cand_ecm.fit(retail_data=primary_ecm_fit_series, wholesale_series=wholesale_series)
+            if primary_train_genuine or getattr(cand_ecm, "is_cointegrated", False):
+                ecm_model = cand_ecm
         except Exception as e:
             logger.debug(f"AsymmetricECM fitting skipped for {logger_region_key}: {e}")
+            ecm_model = None
 
-    if primary_oos_retail_info["has_genuine_observations"]:
+    if primary_has_genuine_obs:
         eval_fit_series = (
             primary_oos_retail_info["causal_base_aligned"]
             if primary_oos_retail_info["uses_unshifted_eval_space"]
@@ -1033,15 +1080,26 @@ def run_regional_pipeline(
             sec_oos_retail_infos[sec_key] = sec_oos_info
 
             sec_ecm = None
-            if sec_oos_info.get("source") != "unavailable_proxy_rejected":
+            sec_train_genuine = bool(sec_oos_info.get("training_series_is_genuine", False))
+            sec_has_genuine_obs = bool(sec_oos_info.get("has_genuine_observations", False))
+            if sec_train_genuine:
+                sec_ecm_fit_series = sec_retail_series
+            elif sec_has_genuine_obs:
+                sec_ecm_fit_series = sec_oos_info["causal_base_aligned"]
+            else:
+                sec_ecm_fit_series = None
+
+            if sec_ecm_fit_series is not None:
                 try:
                     cand_ecm = AsymmetricECM(wholesale_lags=3, retail_lags=2)
-                    cand_ecm.fit(retail_data=sec_retail_series, wholesale_series=wholesale_series_sec)
-                    sec_ecm = cand_ecm
+                    cand_ecm.fit(retail_data=sec_ecm_fit_series, wholesale_series=wholesale_series_sec)
+                    if sec_train_genuine or getattr(cand_ecm, "is_cointegrated", False):
+                        sec_ecm = cand_ecm
                 except Exception as e:
                     logger.debug(f"Dedicated AsymmetricECM fitting skipped for secondary {sec_key}: {e}")
+                    sec_ecm = None
             sec_ecm_models[sec_key] = sec_ecm
-            if sec_oos_info["has_genuine_observations"]:
+            if sec_has_genuine_obs:
                 sec_eval_fit_series = (
                     sec_oos_info["causal_base_aligned"]
                     if sec_oos_info["uses_unshifted_eval_space"]
@@ -1120,18 +1178,19 @@ def run_regional_pipeline(
             else None
         )
 
-        backfill_base = hist_base
-        if (
-            primary_oos_retail_info.get("uses_unshifted_eval_space")
-            and primary_oos_retail_info.get("has_genuine_observations")
-            and "causal_base_by_date" in primary_oos_retail_info
-        ):
-            _cb_primary = primary_oos_retail_info["causal_base_by_date"].reindex(
-                pd.to_datetime(h_test_dates, errors="coerce").dt.normalize()
-            )
-            backfill_base = pd.Series(_cb_primary.to_numpy(dtype=float), index=h_test_dates.index, dtype=float).fillna(
-                pd.to_numeric(hist_base, errors="coerce")
-            )
+        if primary_oos_retail_info.get("uses_unshifted_eval_space"):
+            if (
+                primary_oos_retail_info.get("has_genuine_observations")
+                and "causal_base_by_date" in primary_oos_retail_info
+            ):
+                _cb_primary = primary_oos_retail_info["causal_base_by_date"].reindex(
+                    pd.to_datetime(h_test_dates, errors="coerce").dt.normalize()
+                )
+                backfill_base = pd.Series(_cb_primary.to_numpy(dtype=float), index=h_test_dates.index, dtype=float)
+            else:
+                backfill_base = pd.Series(np.nan, index=h_test_dates.index, dtype=float)
+        else:
+            backfill_base = hist_base
 
         try:
             backfill_new_region_history(
@@ -1286,7 +1345,10 @@ def run_regional_pipeline(
                 sec_base_price = sec_cached_prices.get(sec_key, sec_default)
                 sec_ecm = sec_ecm_models.get(sec_key)
                 sec_eval_ecm = sec_eval_ecm_models.get(sec_key)
-                sec_oos_info_cur = sec_oos_retail_infos.get(sec_key, {"has_genuine_observations": False})
+                sec_oos_info_cur = sec_oos_retail_infos.get(
+                    sec_key,
+                    {"has_genuine_observations": False, "uses_unshifted_eval_space": True},
+                )
                 sec_ecm_has_eval = bool(
                     sec_oos_info_cur.get("has_genuine_observations")
                     and sec_eval_ecm is not None
@@ -1332,18 +1394,19 @@ def run_regional_pipeline(
                     full_ecm_model=sec_ecm,
                 )
 
-                sec_backfill_base = sec_hist_base
-                if (
-                    sec_oos_info_cur.get("uses_unshifted_eval_space")
-                    and sec_oos_info_cur.get("has_genuine_observations")
-                    and "causal_base_by_date" in sec_oos_info_cur
-                ):
-                    _cb_sec = sec_oos_info_cur["causal_base_by_date"].reindex(
-                        pd.to_datetime(h_test_dates, errors="coerce").dt.normalize()
-                    )
-                    sec_backfill_base = pd.Series(_cb_sec.to_numpy(dtype=float), index=h_test_dates.index, dtype=float).fillna(
-                        pd.to_numeric(sec_hist_base, errors="coerce")
-                    )
+                if sec_oos_info_cur.get("uses_unshifted_eval_space"):
+                    if (
+                        sec_oos_info_cur.get("has_genuine_observations")
+                        and "causal_base_by_date" in sec_oos_info_cur
+                    ):
+                        _cb_sec = sec_oos_info_cur["causal_base_by_date"].reindex(
+                            pd.to_datetime(h_test_dates, errors="coerce").dt.normalize()
+                        )
+                        sec_backfill_base = pd.Series(_cb_sec.to_numpy(dtype=float), index=h_test_dates.index, dtype=float)
+                    else:
+                        sec_backfill_base = pd.Series(np.nan, index=h_test_dates.index, dtype=float)
+                else:
+                    sec_backfill_base = sec_hist_base
 
                 try:
                     backfill_new_region_history(

@@ -1763,6 +1763,21 @@ def backfill_new_region_history(
         log_dict['llm_supply_disruption'] = getattr(llm_supply_disruptions, 'values', llm_supply_disruptions)
 
     pred_log_df = pd.DataFrame(log_dict)
+    base_num = pd.to_numeric(pred_log_df['current_price'], errors='coerce')
+    pred_num = pd.to_numeric(pred_log_df['predicted_5d_price'], errors='coerce')
+    finite_mask = (
+        base_num.notna()
+        & pred_num.notna()
+        & np.isfinite(base_num.to_numpy(dtype=float, na_value=np.nan))
+        & np.isfinite(pred_num.to_numpy(dtype=float, na_value=np.nan))
+    )
+    pred_log_df = pred_log_df.loc[finite_mask].reset_index(drop=True)
+    if pred_log_df.empty:
+        logger.debug(
+            f"Skipping historical backfill for {region} ({forecast_horizon_days}d): "
+            "no rows with finite causal base and predicted prices."
+        )
+        return 0
     
     n_logged = log_predictions(
         pred_log_df, 

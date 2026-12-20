@@ -505,14 +505,22 @@ def get_known_future_tax_deltas(
             continue
 
         try:
-            # Strict point-in-time announcement gate: never leak events not yet announced on as_of_dt (Issue #900)
+            # Strict fail-closed point-in-time announcement gate: reject events with missing,
+            # empty, unparseable, or future `announced_on` (Issue #900).
             announced_str = ev.get("announced_on")
-            if announced_str:
-                announced_dt = pd.to_datetime(announced_str).date()
-                if announced_dt > as_of_dt:
-                    continue
+            if not announced_str or not str(announced_str).strip():
+                continue
+            announced_ts = pd.to_datetime(announced_str, errors="coerce")
+            if pd.isna(announced_ts):
+                continue
+            announced_dt = announced_ts.date()
+            if announced_dt > as_of_dt:
+                continue
 
-            eff_dt = pd.to_datetime(ev.get("effective_date")).date()
+            eff_ts = pd.to_datetime(ev.get("effective_date"), errors="coerce")
+            if pd.isna(eff_ts):
+                continue
+            eff_dt = eff_ts.date()
             if as_of_dt < eff_dt <= target_dt:
                 delta = float(ev.get("delta_tax_dollars", 0.0))
                 total_delta += delta
@@ -618,15 +626,20 @@ def resolve_point_in_time_tax_rate(
         if not matches_region:
             continue
 
-        # Point-in-time check: event announcement must not be in the future relative to as_of
+        # Strict fail-closed point-in-time check: reject events with missing, empty,
+        # unparseable, or future `announced_on` relative to as_of_dt (Issue #900).
         announced_on = ev.get("announced_on")
-        if announced_on:
-            try:
-                ann_dt = pd.to_datetime(announced_on).date()
-                if ann_dt > as_of_dt:
-                    continue  # Leakage prevention: unannounced future event
-            except Exception:
-                pass
+        if not announced_on or not str(announced_on).strip():
+            continue
+        try:
+            ann_ts = pd.to_datetime(announced_on, errors="coerce")
+            if pd.isna(ann_ts):
+                continue
+            ann_dt = ann_ts.date()
+            if ann_dt > as_of_dt:
+                continue  # Leakage prevention: unannounced future event
+        except Exception:
+            continue
 
         ev_type = str(ev.get("event_type", "")).upper()
         delta_val = float(ev.get("delta_tax_dollars", 0.0))
@@ -660,6 +673,12 @@ def resolve_point_in_time_tax_rate(
                             continue
                         if "RESTORATION" in str(rest_ev.get("event_type", "")).upper():
                             try:
+                                rest_ann = rest_ev.get("announced_on")
+                                if not rest_ann or not str(rest_ann).strip():
+                                    continue
+                                rest_ann_ts = pd.to_datetime(rest_ann, errors="coerce")
+                                if pd.isna(rest_ann_ts) or rest_ann_ts.date() > as_of_dt:
+                                    continue
                                 rest_eff = pd.to_datetime(rest_ev.get("effective_date")).date()
                                 if t_dt >= rest_eff:
                                     is_restored = True

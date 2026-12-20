@@ -57,6 +57,7 @@ from src.models import (  # noqa: E402
     apply_regional_ecm_validation_gating,
 )
 from src.prediction_logger import (  # noqa: E402
+    classify_price_direction,
     compute_rolling_scoreboard_metrics,
     filter_evaluated_history_by_window,
     read_prediction_history,
@@ -208,14 +209,20 @@ def audit_offline_data_inventory(history_df: pd.DataFrame) -> None:
             cur.execute("SELECT key, value FROM lookup_cache WHERE key LIKE 'eia_retail_series_%' ORDER BY key")
             eia_rows = cur.fetchall()
             print(f"\nSQLite lookup_cache EIA retail series keys ({len(eia_rows)}):")
+            meta_keys = {k for k, _ in eia_rows if k.startswith("eia_retail_series_meta_")}
             for k, raw_v in eia_rows:
+                if k.startswith("eia_retail_series_meta_"):
+                    continue
+                sid = k.replace("eia_retail_series_", "", 1)
+                has_meta = f"eia_retail_series_meta_{sid}" in meta_keys
+                meta_tag = "verified meta" if has_meta else "no companion meta -> rejected as unverified legacy cache"
                 try:
                     parsed = json.loads(raw_v)
                     n_dates = len(parsed) if isinstance(parsed, dict) else 0
                     sample_dates = sorted(parsed.keys())[:3] if isinstance(parsed, dict) else []
-                    print(f"  {k:<35}: {n_dates:>4d} survey date(s) {sample_dates}")
+                    print(f"  {k:<35}: {n_dates:>4d} cached date(s) {sample_dates} [{meta_tag}]")
                 except Exception:
-                    print(f"  {k:<35}: unparseable")
+                    print(f"  {k:<35}: unparseable [{meta_tag}]")
 
             cur.execute("SELECT key, value FROM lookup_cache WHERE key LIKE 'aaa_daily_csv_table_%' ORDER BY key")
             aaa_metro_rows = cur.fetchall()
@@ -287,26 +294,113 @@ def audit_offline_data_inventory(history_df: pd.DataFrame) -> None:
         )
 
 
+def _match_national_backward_only(
+    reg_df: pd.DataFrame,
+    nat_df: pd.DataFrame,
+) -> Tuple[pd.DataFrame, int]:
+    """
+    Strictly causal backward-only intraday National matching:
+    Matches each regional row to the latest National issuance on the exact same
+    `(origin_date, forecast_target_date, forecast_horizon_days)` whose
+    `nat.log_timestamp <= reg.log_timestamp` (never a later intraday National revision).
+
+    Returns `(matched_df_sorted_chronologically, unmatched_count)`.
+    """
+    if reg_df.empty or nat_df.empty:
+        return pd.DataFrame(), len(reg_df)
+
+    nat_work = nat_df.copy()
+    nat_work["nat_log_ts"] = pd.to_datetime(nat_work["log_timestamp"], errors="coerce")
+    nat_work["nat_origin_date"] = nat_work["nat_log_ts"].dt.strftime("%Y-%m-%d")
+    nat_work["nat_target_date"] = nat_work["forecast_target_date"].astype(str).str[:10]
+    nat_work["nat_horizon"] = nat_work["forecast_horizon_days"].astype(int)
+    nat_work["nat_whl_base"] = nat_work["current_base_price"].astype(float)
+    nat_work["nat_whl_pred"] = nat_work["predicted_5d_price"].astype(float)
+    nat_work["nat_whl_delta"] = nat_work["nat_whl_pred"] - nat_work["nat_whl_base"]
+    nat_work["nat_whl_ret"] = nat_work["nat_whl_delta"] / nat_work["nat_whl_base"]
+    nat_work = nat_work[nat_work["nat_log_ts"].notna()].sort_values("nat_log_ts")
+
+    nat_by_key: Dict[Tuple[str, str, int], List[Tuple[pd.Timestamp, float, float, float]]] = {}
+    for row in nat_work[
+        ["nat_origin_date", "nat_target_date", "nat_horizon", "nat_log_ts", "nat_whl_base", "nat_whl_delta", "nat_whl_ret"]
+    ].itertuples(index=False):
+        key = (row.nat_origin_date, row.nat_target_date, int(row.nat_horizon))
+        nat_by_key.setdefault(key, []).append(
+            (row.nat_log_ts, float(row.nat_whl_base), float(row.nat_whl_delta), float(row.nat_whl_ret))
+        )
+
+    matched_records: List[Dict[str, Any]] = []
+    unmatched = 0
+    for ledger_idx, reg_row in reg_df.iterrows():
+        reg_ts = pd.to_datetime(reg_row.get("log_timestamp"), errors="coerce")
+        if pd.isna(reg_ts):
+            unmatched += 1
+            continue
+        origin_date = reg_ts.strftime("%Y-%m-%d")
+        target_date = str(reg_row.get("forecast_target_date", ""))[:10]
+        horizon = int(reg_row.get("forecast_horizon_days", 5))
+        cands = nat_by_key.get((origin_date, target_date, horizon), [])
+        causal_cands = [c for c in cands if c[0] <= reg_ts]
+        if not causal_cands:
+            unmatched += 1
+            continue
+        nat_ts, whl_base, whl_delta, whl_ret = causal_cands[-1]
+        rec = reg_row.to_dict()
+        rec["ledger_idx"] = ledger_idx
+        rec["origin_date"] = origin_date
+        rec["reg_log_ts"] = reg_ts
+        rec["nat_log_ts"] = nat_ts
+        rec["whl_base"] = whl_base
+        rec["whl_delta"] = whl_delta
+        rec["whl_ret"] = whl_ret
+        matched_records.append(rec)
+
+    if not matched_records:
+        return pd.DataFrame(), unmatched
+
+    matched_df = pd.DataFrame(matched_records)
+    matched_df = matched_df.sort_values(
+        ["reg_log_ts", "forecast_horizon_days", "ledger_idx"],
+        kind="mergesort",
+    ).reset_index(drop=True)
+    if not (matched_df["nat_log_ts"] <= matched_df["reg_log_ts"]).all():
+        raise RuntimeError("Causal timestamp invariant violated: matched future National issuance!")
+    return matched_df, unmatched
+
+
 def _replay_causal_remediation(
     matched_df: pd.DataFrame,
     full_region_eval_df: pd.DataFrame,
     region: str,
-) -> np.ndarray:
+    *,
+    closed_loop_feedback: bool = False,
+) -> Tuple[np.ndarray, np.ndarray]:
     """
     Strictly causal replay of PR #901 Stage-2 live ECM suppression + severity-adaptive
     live guardrail + 1:1 additive wholesale pass-through over matched prospective rows.
 
+    Iterates chronologically by `(reg_log_ts, forecast_horizon_days)`.
     For each row issued on `origin_date` at horizon `h`:
     - Builds a strictly causal prior 14-day live scoreboard using ONLY matured prospective
-      evaluations whose `forecast_target_date < origin_date` (zero lookahead).
+      evaluations whose `forecast_target_date <= origin_date - 1d` (zero lookahead).
     - Prefers exact-horizon `h` scoreboard when `n >= 10`, else pooled scoreboard.
     - Passes `(prod_pred, additive_pt_pred)` through `apply_regional_ecm_validation_gating()`
       (with `ecm_validation_available=False` for isolated-basis `Honolulu_HI` lacking genuine
       EIA/AAA training history, and `True` for EIA-backed mainland hubs) followed by
       `apply_live_skill_guardrail(..., adaptive_persistence_alpha=True)`.
+    - When `closed_loop_feedback=True`, writes each row's remediated `predicted_5d_price`,
+      `quant_baseline_5d_price`, `error_dollars`, and recomputed `directional_hit` back into
+      the rolling working copy of `full_region_eval_df` so later origins evaluate against
+      remediated prior predictions rather than un-remediated historical production outputs.
     """
     is_isolated_unvalidated = region == "Honolulu_HI"
-    remediated = np.zeros(len(matched_df), dtype=float)
+    working_df = full_region_eval_df.copy()
+    for col in ("predicted_direction", "actual_direction"):
+        if col in working_df.columns:
+            working_df[col] = working_df[col].astype(object)
+
+    remediated_h = np.zeros(len(matched_df), dtype=float)
+    remediated_q = np.zeros(len(matched_df), dtype=float)
 
     for idx, row in enumerate(matched_df.itertuples(index=False)):
         orig_dt = pd.Timestamp(row.origin_date)
@@ -317,7 +411,7 @@ def _replay_causal_remediation(
             window_days=14,
             region=region,
             include_retroactive=False,
-            df=full_region_eval_df,
+            df=working_df,
             as_of_date=as_of_prior,
         )
         sb_h = compute_rolling_scoreboard_metrics(
@@ -325,7 +419,7 @@ def _replay_causal_remediation(
             region=region,
             horizon_days=h_int,
             include_retroactive=False,
-            df=full_region_eval_df,
+            df=working_df,
             as_of_date=as_of_prior,
         )
         active_sb = sb_h if int(sb_h.get("total_evaluations", 0)) >= 10 else sb_pooled
@@ -345,61 +439,77 @@ def _replay_causal_remediation(
             live_scoreboard=active_sb,
             ecm_validation_available=not is_isolated_unvalidated,
         )
-        final_p, _ = apply_live_skill_guardrail(
+        final_p, guard_meta = apply_live_skill_guardrail(
             raw_hybrid_price=gated_h,
             raw_quant_price=gated_q,
             current_base_price=base_p,
             live_scoreboard=active_sb,
             adaptive_persistence_alpha=True,
         )
-        remediated[idx] = float(final_p)
+        final_q = float(guard_meta.get("gated_quant_price", gated_q))
+        remediated_h[idx] = float(final_p)
+        remediated_q[idx] = final_q
 
-    return remediated
+        if closed_loop_feedback:
+            ledger_idx = row.ledger_idx
+            if ledger_idx in working_df.index:
+                act_p = float(working_df.at[ledger_idx, "actual_5d_price"])
+                pred_dir = classify_price_direction(float(final_p), base_p)
+                act_dir = classify_price_direction(act_p, base_p)
+                working_df.at[ledger_idx, "predicted_5d_price"] = float(final_p)
+                working_df.at[ledger_idx, "quant_baseline_5d_price"] = final_q
+                working_df.at[ledger_idx, "error_dollars"] = round(abs(act_p - float(final_p)), 4)
+                working_df.at[ledger_idx, "predicted_direction"] = pred_dir
+                working_df.at[ledger_idx, "actual_direction"] = act_dir
+                working_df.at[ledger_idx, "directional_hit"] = 1.0 if pred_dir == act_dir else 0.0
+
+    return remediated_h, remediated_q
 
 
-def audit_matched_prospective_comparison(history_df: pd.DataFrame) -> None:
-    print("\n" + "=" * 96)
-    print("4. REPRODUCIBLE MATCHED PROSPECTIVE ORIGIN COMPARISON (2026-11-18..2026-12-18)")
-    print("=" * 96)
-    print(
-        "Each regional row is matched 1:1 on (origin_date, forecast_target_date, horizon) with\n"
-        "National RB=F forecasts. Cohorts split rows into Active-ECM (|prod - mult_pt| > $0.005)\n"
-        "vs Pass-Through-Aligned (<= $0.005). Paired SEs are row-level (multi-horizon rows overlap;\n"
-        "unique target dates and unique actual prices are reported alongside row counts)."
-    )
+def audit_matched_prospective_comparison(history_df: pd.DataFrame) -> Dict[str, Any]:
+    print("\n" + "=" * 112)
+    print("4. REPRODUCIBLE MATCHED PROSPECTIVE ORIGIN COMPARISON (2026-11-18..2026-12-18, STRICT BACKWARD-ONLY MATCH)")
+    print("=" * 112)
 
     nat_30 = filter_evaluated_history_by_window(
         history_df, window_days=30, region="National", include_retroactive=False, as_of_date="2026-12-18"
     ).copy()
-    nat_30["origin_date"] = pd.to_datetime(nat_30["log_timestamp"]).dt.strftime("%Y-%m-%d")
-    nat_30["whl_base"] = nat_30["current_base_price"].astype(float)
-    nat_30["whl_pred"] = nat_30["predicted_5d_price"].astype(float)
-    nat_30["whl_delta"] = nat_30["whl_pred"] - nat_30["whl_base"]
-    nat_30["whl_ret"] = nat_30["whl_delta"] / nat_30["whl_base"]
-    nat_keys = nat_30.groupby(
-        ["origin_date", "forecast_target_date", "forecast_horizon_days"], as_index=False
-    ).agg(
-        whl_base=("whl_base", "last"),
-        whl_delta=("whl_delta", "last"),
-        whl_ret=("whl_ret", "last"),
+
+    win_all_reg = filter_evaluated_history_by_window(
+        history_df, window_days=30, include_retroactive=False, as_of_date="2026-12-18"
     )
+    win_audited = win_all_reg[win_all_reg["region"].astype(str).isin(REGIONAL_HUBS)]
+    gen_ts_total = int(len(win_audited))
+    if "actual_generation_timestamp" in win_audited.columns:
+        gen_ts_nonnull = int(
+            win_audited["actual_generation_timestamp"]
+            .astype(str)
+            .str.strip()
+            .replace({"": np.nan, "nan": np.nan, "NaN": np.nan, "None": np.nan, "NaT": np.nan})
+            .notna()
+            .sum()
+        )
+    else:
+        gen_ts_nonnull = 0
 
     print(
-        f"\n{'Region':<14} {'N':>4} {'UniqD':>5} {'UniqP':>5} {'ECM/PT':>9} "
-        f"{'Naive':>7} {'Prod (Up%)':>16} {'MultPT (Up%)':>16} {'AddPT (Up%)':>16} "
-        f"{'CausalRem (Up%)':>18} {'Add-Mult (±SE)':>16}"
+        "Each regional row is matched causally backward-only to the latest National RB=F issuance on the\n"
+        "same (origin_date, forecast_target_date, horizon) with nat.log_timestamp <= reg.log_timestamp\n"
+        "(never matching a later intraday National revision). Cohorts split rows into Active-ECM\n"
+        "(|prod - mult_pt| > $0.005) vs Pass-Through-Aligned (<= $0.005). Paired SEs are row-level\n"
+        "(multi-horizon rows overlap; unique target dates and unique actual prices are reported).\n"
+        f"Maturity disclosure: actual_generation_timestamp is populated on {gen_ts_nonnull}/{gen_ts_total}\n"
+        "audited regional ledger rows in this historical window; prior-scoreboard maturity therefore\n"
+        "uses forecast_target_date <= origin_date - 1d."
     )
+
+    hub_results: List[Dict[str, Any]] = []
     for reg in REGIONAL_HUBS:
         full_reg = history_df[history_df["region"].astype(str) == reg].copy()
         sub = filter_evaluated_history_by_window(
             history_df, window_days=30, region=reg, include_retroactive=False, as_of_date="2026-12-18"
         ).copy()
-        sub["origin_date"] = pd.to_datetime(sub["log_timestamp"]).dt.strftime("%Y-%m-%d")
-        matched = sub.merge(
-            nat_keys,
-            on=["origin_date", "forecast_target_date", "forecast_horizon_days"],
-            how="inner",
-        )
+        matched, unmatched = _match_national_backward_only(sub, nat_30)
         if matched.empty:
             continue
 
@@ -410,53 +520,42 @@ def audit_matched_prospective_comparison(history_df: pd.DataFrame) -> None:
         add_pred = base + matched["whl_delta"].to_numpy()
         matched["add_pred"] = add_pred
 
-        rem_pred = _replay_causal_remediation(matched, full_reg, reg)
+        static_rem_pred, _ = _replay_causal_remediation(
+            matched, full_reg, reg, closed_loop_feedback=False
+        )
+        feedback_rem_pred, _ = _replay_causal_remediation(
+            matched, full_reg, reg, closed_loop_feedback=True
+        )
 
         e_naive = np.abs(act - base)
         e_prod = np.abs(act - prod)
         e_mult = np.abs(act - mult_pred)
         e_add = np.abs(act - add_pred)
-        e_rem = np.abs(act - rem_pred)
+        e_static = np.abs(act - static_rem_pred)
+        e_fb = np.abs(act - feedback_rem_pred)
 
-        n_ecm = int((np.abs(prod - mult_pred) > 0.005).sum())
-        n_pt = len(matched) - n_ecm
+        ecm_mask = np.abs(prod - mult_pred) > 0.005
+        pt_mask = ~ecm_mask
+        n_ecm = int(ecm_mask.sum())
+        n_pt = int(pt_mask.sum())
         add_mult_d, add_mult_se = _paired_mean_se(e_add - e_mult)
+        pt_add_mult_d, pt_add_mult_se = (
+            _paired_mean_se(e_add[pt_mask] - e_mult[pt_mask]) if pt_mask.any() else (None, None)
+        )
+        ecm_static_d, ecm_static_se = (
+            _paired_mean_se(e_static[ecm_mask] - e_prod[ecm_mask]) if ecm_mask.any() else (None, None)
+        )
+        ecm_fb_d, ecm_fb_se = (
+            _paired_mean_se(e_fb[ecm_mask] - e_prod[ecm_mask]) if ecm_mask.any() else (None, None)
+        )
 
         m_naive = float(np.mean(e_naive))
         m_prod = float(np.mean(e_prod))
         m_mult = float(np.mean(e_mult))
         m_add = float(np.mean(e_add))
-        m_rem = float(np.mean(e_rem))
+        m_static = float(np.mean(e_static))
+        m_fb = float(np.mean(e_fb))
 
-        print(
-            f"{reg:<14} {len(matched):>4d} {matched['forecast_target_date'].nunique():>5d} "
-            f"{matched['actual_5d_price'].nunique():>5d} {f'{n_ecm}/{n_pt}':>9} "
-            f"{m_naive:>7.4f} "
-            f"{m_prod:>6.4f} ({_uplift_pct(m_prod, m_naive):+6.2f}%) "
-            f"{m_mult:>6.4f} ({_uplift_pct(m_mult, m_naive):+6.2f}%) "
-            f"{m_add:>6.4f} ({_uplift_pct(m_add, m_naive):+6.2f}%) "
-            f"{m_rem:>6.4f} ({_uplift_pct(m_rem, m_naive):+6.2f}%) "
-            f"{add_mult_d:>+7.4f}±{add_mult_se:.4f}"
-        )
-
-        # Cohort breakdown (Active-ECM vs Pass-Through-Aligned)
-        ecm_mask = np.abs(prod - mult_pred) > 0.005
-        pt_mask = ~ecm_mask
-        parts = []
-        if ecm_mask.any():
-            d_r, se_r = _paired_mean_se(e_rem[ecm_mask] - e_prod[ecm_mask])
-            parts.append(
-                f"Active-ECM (n={int(ecm_mask.sum())}): prod={np.mean(e_prod[ecm_mask]):.4f}, "
-                f"add={np.mean(e_add[ecm_mask]):.4f}, rem={np.mean(e_rem[ecm_mask]):.4f} "
-                f"(rem-prod={d_r:+.4f}±{se_r:.4f})"
-            )
-        if pt_mask.any():
-            d_pt, se_pt = _paired_mean_se(e_add[pt_mask] - e_mult[pt_mask])
-            parts.append(
-                f"PT-Aligned (n={int(pt_mask.sum())}): prod={np.mean(e_prod[pt_mask]):.4f}, "
-                f"mult={np.mean(e_mult[pt_mask]):.4f}, add={np.mean(e_add[pt_mask]):.4f} "
-                f"(add-mult={d_pt:+.4f}±{se_pt:.4f})"
-            )
         prov_counts = (
             matched["data_source_provenance"]
             .astype(str)
@@ -464,30 +563,165 @@ def audit_matched_prospective_comparison(history_df: pd.DataFrame) -> None:
             .value_counts()
             .to_dict()
         )
-        print(f"    prov={prov_counts} | " + " ; ".join(parts))
 
-    print("\nMainland Additive-vs-Multiplicative & Closed-Loop Live Gating Trade-Off Disclosure:")
+        hub_results.append({
+            "region": reg,
+            "total_rows": len(sub),
+            "matched": len(matched),
+            "unmatched": unmatched,
+            "uniq_days": int(matched["forecast_target_date"].nunique()),
+            "uniq_prices": int(matched["actual_5d_price"].nunique()),
+            "n_ecm": n_ecm,
+            "n_pt": n_pt,
+            "m_naive": m_naive,
+            "m_prod": m_prod,
+            "m_mult": m_mult,
+            "m_add": m_add,
+            "m_static": m_static,
+            "m_fb": m_fb,
+            "up_prod": _uplift_pct(m_prod, m_naive),
+            "up_mult": _uplift_pct(m_mult, m_naive),
+            "up_add": _uplift_pct(m_add, m_naive),
+            "up_static": _uplift_pct(m_static, m_naive),
+            "up_fb": _uplift_pct(m_fb, m_naive),
+            "add_mult_d": add_mult_d,
+            "add_mult_se": add_mult_se,
+            "pt_add_mult_d": pt_add_mult_d,
+            "pt_add_mult_se": pt_add_mult_se,
+            "ecm_prod_mae": float(np.mean(e_prod[ecm_mask])) if ecm_mask.any() else None,
+            "ecm_add_mae": float(np.mean(e_add[ecm_mask])) if ecm_mask.any() else None,
+            "ecm_static_mae": float(np.mean(e_static[ecm_mask])) if ecm_mask.any() else None,
+            "ecm_fb_mae": float(np.mean(e_fb[ecm_mask])) if ecm_mask.any() else None,
+            "ecm_static_d": ecm_static_d,
+            "ecm_static_se": ecm_static_se,
+            "ecm_fb_d": ecm_fb_d,
+            "ecm_fb_se": ecm_fb_se,
+            "pt_prod_mae": float(np.mean(e_prod[pt_mask])) if pt_mask.any() else None,
+            "pt_mult_mae": float(np.mean(e_mult[pt_mask])) if pt_mask.any() else None,
+            "pt_add_mae": float(np.mean(e_add[pt_mask])) if pt_mask.any() else None,
+            "prov_counts": prov_counts,
+        })
+
+    print("\n--- Table 4A: Prior-Issuance Static-History Replay vs. Closed-Loop Feedback Replay (Side-by-Side) ---")
     print(
-        "  - Across ALL 8 hubs on all matched rows, 1:1 additive wholesale pass-through yields lower\n"
-        "    MAE than legacy multiplicative scaling (Add-Mult from -$0.0013 to -$0.0077/gal), with the\n"
-        "    clearest benefit on high-basis Honolulu_HI (where fixed taxes/margins were amplified ~2.3x).\n"
-        "  - On the Pass-Through-Aligned cohort alone, additive vs multiplicative differences are small\n"
-        "    and mixed across mainland hubs (Houston +$0.0008±$0.0002, Boston +$0.0007±$0.0005,\n"
-        "    Chicago +$0.0002±$0.0004, Denver -$0.0002±$0.0004, Newark DE +$0.0053±$0.0021).\n"
-        "  - Gating directional hit-rate collapse strictly inside `live_uplift_pct < -2.0%` (matching\n"
-        "    `apply_live_skill_guardrail`) preserves MAE-winning healthy mainland ECMs during noisy\n"
-        "    step-function EIA intervals (Houston_TX +42.75%->+43.14%, Boston_MA +42.50%->+43.22%,\n"
-        "    Chicago_IL +11.33%->+13.57%, Denver_CO +0.74%->+1.88%) while improving degraded hubs\n"
-        "    (Cincinnati_OH -59.90%->-26.29%, Honolulu_HI -52.03%->+20.67%, Newark_DE -5.49%->-4.46%,\n"
-        "    Cincinnati_KY -1.95%->-0.47%). Live full-history EIA OOS validation cannot be replayed\n"
-        "    offline and must be monitored post-deploy."
+        f"{'Region':<14} {'Match/Tot':>9} {'UniqD':>5} {'UniqP':>5} {'ECM/PT':>9} "
+        f"{'Naive':>7} {'Prod (Up%)':>16} {'AddPT (Up%)':>16} "
+        f"{'StaticRem (Up%)':>18} {'FeedbackRem (Up%)':>19}"
     )
+    for r in hub_results:
+        match_str = f"{r['matched']}/{r['total_rows']}"
+        ecm_pt_str = f"{r['n_ecm']}/{r['n_pt']}"
+        print(
+            f"{r['region']:<14} {match_str:>9} {r['uniq_days']:>5d} "
+            f"{r['uniq_prices']:>5d} {ecm_pt_str:>9} "
+            f"{r['m_naive']:>7.4f} "
+            f"{r['m_prod']:>6.4f} ({r['up_prod']:+6.2f}%) "
+            f"{r['m_add']:>6.4f} ({r['up_add']:+6.2f}%) "
+            f"{r['m_static']:>6.4f} ({r['up_static']:+6.2f}%) "
+            f"{r['m_fb']:>6.4f} ({r['up_fb']:+6.2f}%)"
+        )
+
+    print("\n--- Table 4B: Multiplicative vs. Additive Pass-Through & Cohort Breakdown ---")
+    print(
+        f"{'Region':<14} {'Unmatched':>9} {'MultPT (Up%)':>16} {'AddPT (Up%)':>16} {'Add-Mult (±SE)':>16}"
+    )
+    for r in hub_results:
+        print(
+            f"{r['region']:<14} {r['unmatched']:>9d} "
+            f"{r['m_mult']:>6.4f} ({r['up_mult']:+6.2f}%) "
+            f"{r['m_add']:>6.4f} ({r['up_add']:+6.2f}%) "
+            f"{r['add_mult_d']:>+7.4f}±{r['add_mult_se']:.4f}"
+        )
+        parts = []
+        if r["n_ecm"] > 0:
+            parts.append(
+                f"Active-ECM (n={r['n_ecm']}): prod={r['ecm_prod_mae']:.4f}, add={r['ecm_add_mae']:.4f}, "
+                f"static={r['ecm_static_mae']:.4f} ({r['ecm_static_d']:+.4f}±{r['ecm_static_se']:.4f}), "
+                f"feedback={r['ecm_fb_mae']:.4f} ({r['ecm_fb_d']:+.4f}±{r['ecm_fb_se']:.4f})"
+            )
+        if r["n_pt"] > 0:
+            parts.append(
+                f"PT-Aligned (n={r['n_pt']}): prod={r['pt_prod_mae']:.4f}, mult={r['pt_mult_mae']:.4f}, "
+                f"add={r['pt_add_mae']:.4f} (add-mult={r['pt_add_mult_d']:+.4f}±{r['pt_add_mult_se']:.4f})"
+            )
+        print(f"    prov={r['prov_counts']} | " + " ; ".join(parts))
+
+    # Dynamically compute every summary figure and trade-off disclosure from measured results
+    add_better_all = [r for r in hub_results if r["m_add"] < r["m_mult"]]
+    add_deltas = [r["add_mult_d"] for r in hub_results]
+    static_improved = [r for r in hub_results if r["m_static"] < r["m_prod"]]
+    static_not_improved = [r for r in hub_results if r["m_static"] >= r["m_prod"]]
+    fb_improved = [r for r in hub_results if r["m_fb"] < r["m_prod"]]
+    fb_not_improved = [r for r in hub_results if r["m_fb"] >= r["m_prod"]]
+    total_matched = sum(r["matched"] for r in hub_results)
+    total_unmatched = sum(r["unmatched"] for r in hub_results)
+
+    pt_mainland_parts = [
+        f"{r['region']} {r['pt_add_mult_d']:+.4f}±{r['pt_add_mult_se']:.4f}"
+        for r in hub_results
+        if r["region"] != "Honolulu_HI" and r["n_pt"] > 0 and r["pt_add_mult_d"] is not None
+    ]
+    static_summary_parts = [
+        f"{r['region']} {r['up_prod']:+.2f}%->{r['up_static']:+.2f}%"
+        for r in hub_results
+    ]
+    fb_summary_parts = [
+        f"{r['region']} {r['up_prod']:+.2f}%->{r['up_fb']:+.2f}%"
+        for r in hub_results
+    ]
+
+    print("\nMeasured Additive-vs-Multiplicative & Closed-Loop Live Gating Disclosure (Computed Dynamically):")
+    print(
+        f"  - Strict backward-only matching paired {total_matched} regional rows with prior/equal National\n"
+        f"    issuances ({total_unmatched} unmatched regional rows excluded; zero future intraday matches).\n"
+        f"  - Overall on matched rows, 1:1 additive wholesale pass-through yields lower MAE than legacy\n"
+        f"    multiplicative scaling on {len(add_better_all)}/{len(hub_results)} hubs "
+        f"(Add-Mult range {min(add_deltas):+.4f} to {max(add_deltas):+.4f}/gal).\n"
+        f"  - On the Pass-Through-Aligned mainland cohort alone, Add-Mult differences are small/mixed:\n"
+        f"    {', '.join(pt_mainland_parts) if pt_mainland_parts else 'N/A'}.\n"
+        f"  - Prior-issuance static-history replay improves {len(static_improved)}/{len(hub_results)} hubs:\n"
+        f"    {', '.join(static_summary_parts)}."
+    )
+    if static_not_improved:
+        non_imp_s = ", ".join(
+            f"{r['region']} ({r['up_prod']:+.2f}%->{r['up_static']:+.2f}%)" for r in static_not_improved
+        )
+        print(f"    Static-history non-improved hub(s): {non_imp_s}.")
+    print(
+        f"  - Closed-loop feedback replay (feeding remediated predictions/quant/hits back into rolling\n"
+        f"    14d scoreboards) improves {len(fb_improved)}/{len(hub_results)} hubs:\n"
+        f"    {', '.join(fb_summary_parts)}."
+    )
+    if fb_not_improved:
+        non_imp_fb = ", ".join(
+            f"{r['region']} ({r['up_prod']:+.2f}%->{r['up_fb']:+.2f}%)" for r in fb_not_improved
+        )
+        print(
+            f"    Closed-loop feedback non-improved hub(s): {non_imp_fb} "
+            "(disclosed explicitly; live full-history EIA OOS validation cannot be replayed offline)."
+        )
+
+    return {
+        "hub_results": hub_results,
+        "gen_ts_nonnull": gen_ts_nonnull,
+        "gen_ts_total": gen_ts_total,
+        "total_matched": total_matched,
+        "total_unmatched": total_unmatched,
+        "static_improved_count": len(static_improved),
+        "fb_improved_count": len(fb_improved),
+        "fb_not_improved": [
+            (r["region"], r["up_prod"], r["up_fb"]) for r in fb_not_improved
+        ],
+    }
 
 
-def audit_newark_basis_wedge_and_scope_limits(history_df: pd.DataFrame) -> None:
-    print("\n" + "=" * 96)
+def audit_newark_basis_wedge_and_scope_limits(
+    history_df: pd.DataFrame,
+    replay_summary: Dict[str, Any],
+) -> None:
+    print("\n" + "=" * 112)
     print("5. NEWARK DE BASIS WEDGE & HONEST OFFLINE VERIFICATION SCOPE")
-    print("=" * 96)
+    print("=" * 112)
     sub_30 = filter_evaluated_history_by_window(
         history_df, window_days=30, region="Newark_DE", include_retroactive=False, as_of_date="2026-12-18"
     )
@@ -503,31 +737,44 @@ def audit_newark_basis_wedge_and_scope_limits(history_df: pd.DataFrame) -> None:
             f"{wedge.mean():+.4f}/gal (median {wedge.median():+.4f}, range [{wedge.min():+.4f}, {wedge.max():+.4f}])"
         )
 
+    hub_results = replay_summary["hub_results"]
+    n_hubs = len(hub_results)
+    static_cnt = replay_summary["static_improved_count"]
+    fb_cnt = replay_summary["fb_improved_count"]
+    fb_non = replay_summary["fb_not_improved"]
+    fb_non_str = (
+        "; non-improved under closed-loop feedback: "
+        + ", ".join(f"{reg} ({up0:+.2f}%->{up1:+.2f}%)" for reg, up0, up1 in fb_non)
+        if fb_non
+        else ""
+    )
+
     print("\nVerified Offline vs. Pending Live/Full-History Verification:")
     print(
         "  [VERIFIED OFFLINE]\n"
-        "    1. Exact ledger reconciliation for both Nov 18–Dec 18 (n=199) and Nov 19–Dec 19 (n=191).\n"
+        "    1. Exact ledger reconciliation for both Nov 18–Dec 18 and Nov 19–Dec 19 30-day windows.\n"
         "    2. Zero regional retail/rack/tax proxy columns enter wholesale RidgeCV feature matrices.\n"
-        "    3. Fail-closed explicit provenance, holiday-aware EIA publication dates, strict AAA\n"
-        "       timestamp/CSV-date/region-token checks, honest FRED/snapshot geography rejection,\n"
-        "       strictly causal backfill invariance, conservative proxy-ECM disabling, zero-error\n"
-        "       persistence gating, cutoff-anchored 30d/10d windows, and trading-calendar tax/target alignment.\n"
-        "    4. Matched prospective ledger replay showing additive pass-through < multiplicative\n"
-        "       pass-through across all 8 hubs overall (with mixed sub-cent PT-cohort mainland\n"
-        "       differences disclosed above), and causal closed-loop live gating (hit-rate collapse\n"
-        "       checked strictly when live MAE uplift < -2.0%) improving all 8 audited hubs in the\n"
-        "       offline replay (Cincinnati_OH -59.90%->-26.29%, Honolulu_HI -52.03%->+20.67%,\n"
-        "       Newark_DE -5.49%->-4.46%, Cincinnati_KY -1.95%->-0.47%, Denver_CO +0.74%->+1.88%,\n"
-        "       Chicago_IL +11.33%->+13.57%, Houston_TX +42.75%->+43.14%, Boston_MA +42.50%->+43.22%).\n"
+        "    3. Fail-closed explicit provenance (requiring positive retail_source/region/bool-flag verification),\n"
+        "       positive lookup_cache provenance verification (rejecting unverified legacy cache entries,\n"
+        "       broader-geography FRED fallbacks, and snapshot fallbacks across both OOS validation and\n"
+        "       ground-truth lookup), holiday-aware EIA publication dates, intraday UTC AAA timestamp checks,\n"
+        "       zero-leak causal historical backfills (dropping non-finite rows), no proxy-trained production\n"
+        "       ECMs, zero-error persistence gating (including missing quant history and IEEE-754 boundary\n"
+        "       tolerance), cutoff-anchored 30d/10d windows, and fail-closed `announced_on` tax gates.\n"
+        f"    4. Strictly backward-only matched prospective ledger replay ({replay_summary['total_matched']} matched,\n"
+        f"       {replay_summary['total_unmatched']} unmatched; actual_generation_timestamp populated on\n"
+        f"       {replay_summary['gen_ts_nonnull']}/{replay_summary['gen_ts_total']} rows so maturity uses\n"
+        f"       forecast_target_date <= origin_date - 1d): static-history replay improves {static_cnt}/{n_hubs}\n"
+        f"       audited hubs and closed-loop feedback replay improves {fb_cnt}/{n_hubs} audited hubs{fb_non_str}.\n"
         "  [NOT VERIFIABLE OFFLINE — REQUIRES LIVE / FULL-HISTORY RUN]\n"
         "    1. Full 4-year walk-forward validation of train-split-only AsymmetricECM and RidgeCV\n"
-        "       alpha_ selection (local lookup_cache.sqlite stores only 1 survey date across 4 EIA\n"
-        "       series and 4 populated AAA CSV dates; full EIA/NYMEX histories require network fetch).\n"
+        "       alpha_ selection (local lookup_cache.sqlite stores only 4 unverified single-date EIA\n"
+        "       entries and 4 populated AAA CSV dates; full EIA/NYMEX histories require network fetch).\n"
         "    2. Post-deploy live scoreboard recovery across Cincinnati_OH, Honolulu_HI, Denver_CO,\n"
-        "       Chicago_IL, and Newark_DE.\n"
-        "    3. Newark_DE's structural +$0.27–$0.32/gal EIA PADD 1B vs AAA Delaware evaluation basis\n"
-        "       wedge is NOT altered by PR #901; aligning Newark_DE evaluation ground truth to\n"
-        "       same-source AAA Delaware remains a separate ground-truth scope decision."
+        "       Chicago_IL, Cincinnati_KY, and Newark_DE.\n"
+        "    3. Newark_DE's structural EIA PADD 1B vs AAA Delaware evaluation basis wedge is NOT altered\n"
+        "       by PR #901; aligning Newark_DE evaluation ground truth to same-source AAA Delaware\n"
+        "       remains a separate ground-truth scope decision."
     )
 
 
@@ -539,8 +786,8 @@ def main() -> int:
     audit_ledger_reconciliation(history_df)
     audit_ridge_feature_whitelist()
     audit_offline_data_inventory(history_df)
-    audit_matched_prospective_comparison(history_df)
-    audit_newark_basis_wedge_and_scope_limits(history_df)
+    replay_summary = audit_matched_prospective_comparison(history_df)
+    audit_newark_basis_wedge_and_scope_limits(history_df, replay_summary)
     return 0
 
 

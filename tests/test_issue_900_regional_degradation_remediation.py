@@ -475,6 +475,18 @@ def test_runner_cincinnati_horizon5_live_degradation_suppresses_ecm_cliff():
         "cincinnati_oh_retail_gasoline": oh_ret,
         "cincinnati_ky_retail_gasoline": ky_ret,
     })
+    market_df.attrs["retail_history_provenance"] = {
+        "cincinnati_oh_retail_gasoline": {
+            "region": "Cincinnati_OH",
+            "retail_source": "explicit_test_observed",
+            "is_proxy_or_fallback": False,
+        },
+        "cincinnati_ky_retail_gasoline": {
+            "region": "Cincinnati_KY",
+            "retail_source": "explicit_test_observed",
+            "is_proxy_or_fallback": False,
+        },
+    }
     test_df = market_df.tail(52).reset_index(drop=True)
     dummy_model = MagicMock()
     dummy_model.predict.return_value = np.array([float(rbob[-1])])
@@ -1405,13 +1417,33 @@ def test_p1_3_causal_backfill_invariance_and_no_ecm_fallback_tax_parity():
     np.testing.assert_allclose(hq_clean.to_numpy()[prior_mask], hq_pert.to_numpy()[prior_mask], rtol=0.0, atol=0.0)
 
     # 2. No-ECM fallback path MUST include announced forward tax deltas on BOTH hist_pred and hist_quant
+    #    when valid causal bases exist, and MUST stay NaN when `uses_unshifted_eval_space=True` has no genuine obs.
     base_s = pd.Series(np.full(5, 3.20))
     d_test = pd.Series(pd.bdate_range("2026-10-01", periods=5))
     rbob_s = pd.Series(np.full(5, 2.30))
     dh = np.full(5, 0.04)
     dq = np.full(5, 0.02)
+    causal_base_valid = pd.Series(np.full(5, 3.20), index=pd.DatetimeIndex(d_test).normalize(), dtype=float)
     with patch("src.locations.runner.get_known_future_tax_deltas", return_value=-0.385):
         p_no_ecm, q_no_ecm, _ = _evaluate_historical_ecm_and_oos_maes(
+            region_key="Cincinnati_OH",
+            horizon_days=5,
+            h_test_dates=d_test,
+            rbob_hist=rbob_s,
+            whl_delta_hybrid_hist=dh,
+            whl_delta_quant_hist=dq,
+            hist_base=base_s,
+            ca_mult=1.0,
+            is_ca=False,
+            oos_retail_info={
+                "has_genuine_observations": True,
+                "uses_unshifted_eval_space": True,
+                "causal_base_by_date": causal_base_valid,
+            },
+            eval_ecm_model=None,
+            full_ecm_model=None,
+        )
+        p_no_obs, q_no_obs, _ = _evaluate_historical_ecm_and_oos_maes(
             region_key="Cincinnati_OH",
             horizon_days=5,
             h_test_dates=d_test,
@@ -1427,6 +1459,8 @@ def test_p1_3_causal_backfill_invariance_and_no_ecm_fallback_tax_parity():
         )
     np.testing.assert_allclose(p_no_ecm.to_numpy(), 3.20 + 0.04 - 0.385, rtol=0.0, atol=1e-12)
     np.testing.assert_allclose(q_no_ecm.to_numpy(), 3.20 + 0.02 - 0.385, rtol=0.0, atol=1e-12)
+    assert p_no_obs.isna().all()
+    assert q_no_obs.isna().all()
 
 
 def test_p2_5_proxy_trained_and_unvalidated_ecm_disabled_without_live_scoreboard():
@@ -1839,3 +1873,1008 @@ def test_p2_8_trading_calendar_target_alignment_with_missing_row_and_tax_pit_saf
     assert get_known_future_tax_deltas("Charlotte_NC", "2026-10-07", horizon_days=5) == 0.0
     assert get_known_future_tax_deltas("Charlotte_NC", "2026-10-08", horizon_days=5) == pytest.approx(-0.410, abs=1e-6)
     assert get_known_future_tax_deltas("Cincinnati_OH", "2026-12-31", horizon_days=1) == pytest.approx(+0.385, abs=1e-6)
+
+
+# ---------------------------------------------------------------------------
+# Pass 3 Regression Tests (Codex Re-Review P1-1..P1-4, P2-5..P2-7, P3-8)
+# ---------------------------------------------------------------------------
+
+
+def test_pass3_p1_1_proxy_retail_never_trains_production_ecm_even_with_aaa_obs():
+    """
+    Pass 3 P1-1:
+    Reproduces Codex's 250-session Honolulu fixture: isolated-PADD `retail_series`
+    (wholesale slope ~1.0) paired with genuine AAA ledger observations (wholesale slope ~0.02).
+    1. `_resolve_genuine_oos_retail_series()` MUST mark `training_series_is_genuine=False`
+       even when `source == "aaa_daily_observed"` and `has_genuine_observations=True`.
+    2. `run_regional_pipeline("honolulu_hi")` MUST NEVER fit production `ecm_model` on the
+       PADD-derived `retail_series`: every fitted ECM must reflect genuine AAA dynamics
+       (`|beta| < 0.25`) or be disabled cleanly to 1:1 additive wholesale pass-through.
+    3. Unmarked DataFrames (`missing_provenance_rejected`) MUST disable BOTH `ecm_model` and
+       `eval_ecm_model` on both primary and secondary anchors (`AsymmetricECM.fit` never called).
+    """
+    from src.asymmetric_ecm import AsymmetricECM
+
+    rng = np.random.default_rng(311)
+    n = 250
+    dates = pd.bdate_range("2025-06-02", periods=n)
+    rbob = np.clip(2.40 + np.cumsum(rng.normal(0.0, 0.025, n)), 1.90, 3.20)
+
+    # Isolated-PADD fallback tracks RBOB ~1:1 (slope ~1.0)
+    padd_dict = {
+        d.strftime("%Y-%m-%d"): round(float(1.0 * rbob[i] + 1.50 + rng.normal(0.0, 0.005)), 4)
+        for i, d in enumerate(dates)
+        if i % 5 == 0
+    }
+    padd_feed = MagicMock()
+    padd_feed.fetch_series_history.side_effect = lambda sid: {} if sid == "GASREGWHI" else padd_dict
+
+    mkt_hnl = pd.DataFrame({"date": dates, "gasoline_rbob": rbob})
+    attach_retail_history_column(
+        mkt_hnl,
+        "honolulu_hi_retail_gasoline",
+        get_regional_retail_history("Honolulu_HI", mkt_hnl["date"], live_price=5.45, feed=padd_feed),
+        alias_cols=["honolulu_retail_gasoline"],
+    )
+
+    # Genuine AAA ledger observations with weak ~0.02 wholesale pass-through slope (stationary around 5.45)
+    aaa_prices = np.zeros(n, dtype=float)
+    aaa_prices[0] = 5.45
+    for t in range(1, n):
+        eq = 5.40 + 0.02 * rbob[t - 1]
+        aaa_prices[t] = aaa_prices[t - 1] - 0.15 * (aaa_prices[t - 1] - eq) + 0.02 * (rbob[t] - rbob[t - 1]) + rng.normal(0.0, 0.003)
+
+    aaa_ledger = pd.DataFrame([
+        {
+            "region": "Honolulu_HI",
+            "forecast_target_date": d.strftime("%Y-%m-%d"),
+            "actual_5d_price": round(float(aaa_prices[i]), 4),
+            "data_source_provenance": f"aaa_daily_csv:Honolulu_HI:{d.strftime('%Y-%m-%d')}",
+            "actual_generation_timestamp": f"{d.strftime('%Y-%m-%d')}T14:00:00Z",
+        }
+        for i, d in enumerate(dates)
+    ])
+
+    with patch("src.lookup_cache.global_cache.get", return_value=None):
+        oos_hnl = _resolve_genuine_oos_retail_series(
+            "Honolulu_HI",
+            mkt_hnl["date"],
+            mkt_hnl["honolulu_hi_retail_gasoline"],
+            "honolulu_hi_retail_gasoline",
+            mkt_hnl,
+            history_df=aaa_ledger,
+        )
+    assert oos_hnl["source"] == "aaa_daily_observed"
+    assert oos_hnl["has_genuine_observations"] is True
+    assert oos_hnl["training_series_is_genuine"] is False
+
+    test_df = mkt_hnl.tail(50).reset_index(drop=True)
+    last_rbob = float(rbob[-1])
+    dummy_model = MagicMock(predict=MagicMock(return_value=np.array([last_rbob + 0.25])))
+    multi_h = {
+        h: {
+            "splits": {
+                "test_df": test_df,
+                "X_test_hybrid": pd.DataFrame({"f1": np.ones(len(test_df))}),
+                "X_test_quant": pd.DataFrame({"f1": np.ones(len(test_df))}),
+                "X_live_hybrid": pd.DataFrame({"f1": [1.0]}),
+                "X_live_quant": pd.DataFrame({"f1": [1.0]}),
+                "live_current_price": last_rbob,
+            },
+            "model_hybrid": dummy_model,
+            "model_quant": dummy_model,
+            "predictions_hybrid": pd.Series(test_df["gasoline_rbob"].to_numpy() + 0.02),
+            "predictions_quant": pd.Series(test_df["gasoline_rbob"].to_numpy() + 0.02),
+            "live_pred_price": last_rbob + 0.25,
+            "live_pred_quant_price": last_rbob + 0.25,
+        }
+        for h in (1, 2, 3, 4, 5)
+    }
+
+    fitted_betas = []
+    orig_fit = AsymmetricECM.fit
+
+    def spy_fit(self, retail_data, wholesale_series=None, **kw):
+        res = orig_fit(self, retail_data, wholesale_series=wholesale_series, **kw)
+        fitted_betas.append(float(self.beta))
+        return res
+
+    logged_hnl = []
+    with patch("src.locations.honolulu.regional.fetch_honolulu_market_data", return_value=mkt_hnl), \
+         patch("src.locations.honolulu.regional.get_honolulu_regional_events", return_value=[]), \
+         patch("src.locations.runner.train_multi_horizon_models", return_value=multi_h), \
+         patch("src.locations.runner.backfill_new_region_history"), \
+         patch("src.locations.runner.log_predictions", side_effect=lambda df_in, **kw: logged_hnl.append((df_in.iloc[0].to_dict(), kw))), \
+         patch("src.locations.runner.backfill_actual_prices_and_evaluate"), \
+         patch("src.locations.runner.get_known_future_tax_deltas", return_value=0.0), \
+         patch("src.lookup_cache.global_cache.get", return_value=None), \
+         patch("src.prediction_logger.read_prediction_history", return_value=aaa_ledger), \
+         patch("src.prediction_logger.compute_rolling_scoreboard_metrics", return_value={"total_evaluations": 0}), \
+         patch.object(AsymmetricECM, "fit", spy_fit):
+        run_regional_pipeline("honolulu_hi", live_pump_price=5.45)
+
+    # Every fitted ECM MUST reflect genuine AAA dynamics (~0.02 slope), NEVER the ~1.0 PADD proxy!
+    assert len(fitted_betas) >= 1
+    assert all(abs(b) < 0.25 for b in fitted_betas), f"Proxy-trained PADD slope leaked into ECM fit: {fitted_betas}"
+    assert len(logged_hnl) == 5
+
+    # Non-cointegrated AAA observations (pure independent trend decoupled from RBOB):
+    # production `ecm_model` MUST be disabled (no -ECM- tag, exact 1:1 additive pass-through +$0.25 -> $5.70)
+    non_coint_prices = np.linspace(5.20, 5.70, n)
+    non_coint_ledger = pd.DataFrame([
+        {
+            "region": "Honolulu_HI",
+            "forecast_target_date": d.strftime("%Y-%m-%d"),
+            "actual_5d_price": round(float(non_coint_prices[i]), 4),
+            "data_source_provenance": f"aaa_daily_csv:Honolulu_HI:{d.strftime('%Y-%m-%d')}",
+            "actual_generation_timestamp": f"{d.strftime('%Y-%m-%d')}T14:00:00Z",
+        }
+        for i, d in enumerate(dates)
+    ])
+    logged_noncoint = []
+    with patch("src.locations.honolulu.regional.fetch_honolulu_market_data", return_value=mkt_hnl), \
+         patch("src.locations.honolulu.regional.get_honolulu_regional_events", return_value=[]), \
+         patch("src.locations.runner.train_multi_horizon_models", return_value=multi_h), \
+         patch("src.locations.runner.backfill_new_region_history"), \
+         patch("src.locations.runner.log_predictions", side_effect=lambda df_in, **kw: logged_noncoint.append((df_in.iloc[0].to_dict(), kw))), \
+         patch("src.locations.runner.backfill_actual_prices_and_evaluate"), \
+         patch("src.locations.runner.get_known_future_tax_deltas", return_value=0.0), \
+         patch("src.lookup_cache.global_cache.get", return_value=None), \
+         patch("src.prediction_logger.read_prediction_history", return_value=non_coint_ledger), \
+         patch("src.prediction_logger.compute_rolling_scoreboard_metrics", return_value={"total_evaluations": 0}):
+        run_regional_pipeline("honolulu_hi", live_pump_price=5.45)
+    assert len(logged_noncoint) == 5
+    for row_nc, kw_nc in logged_noncoint:
+        assert "-ECM-" not in str(kw_nc.get("model_version", ""))
+        assert float(row_nc["predicted_5d_price"]) == pytest.approx(5.7000, abs=1e-4)
+
+    # Unmarked DataFrame (missing provenance) on primary + secondary anchors -> AsymmetricECM.fit NEVER called!
+    mkt_unmarked = pd.DataFrame({
+        "date": dates,
+        "gasoline_rbob": rbob,
+        "cincinnati_oh_retail_gasoline": rbob + 0.90 + 0.05 * np.sin(np.linspace(0, 8 * np.pi, n)),
+        "cincinnati_ky_retail_gasoline": rbob + 0.80 + 0.05 * np.cos(np.linspace(0, 8 * np.pi, n)),
+    })
+    test_unm = mkt_unmarked.tail(40).reset_index(drop=True)
+    mh_unm = {
+        h: {
+            **multi_h[h],
+            "splits": {
+                **multi_h[h]["splits"],
+                "test_df": test_unm,
+                "X_test_hybrid": pd.DataFrame({"f1": np.ones(len(test_unm))}),
+                "X_test_quant": pd.DataFrame({"f1": np.ones(len(test_unm))}),
+            },
+            "predictions_hybrid": pd.Series(test_unm["gasoline_rbob"].to_numpy() + 0.01),
+            "predictions_quant": pd.Series(test_unm["gasoline_rbob"].to_numpy() + 0.01),
+        }
+        for h in (1, 2, 3, 4, 5)
+    }
+    with patch("src.locations.cincinnati.regional.fetch_cincinnati_market_data", return_value=mkt_unmarked), \
+         patch("src.locations.cincinnati.regional.get_cincinnati_regional_events", return_value=[]), \
+         patch("src.locations.runner.train_multi_horizon_models", return_value=mh_unm), \
+         patch("src.locations.runner.backfill_new_region_history"), \
+         patch("src.locations.runner.log_predictions"), \
+         patch("src.locations.runner.backfill_actual_prices_and_evaluate"), \
+         patch("src.locations.runner.get_known_future_tax_deltas", return_value=0.0), \
+         patch("src.locations.runner.fetch_live_metro_retail_price", return_value={"price": 3.20}), \
+         patch("src.prediction_logger.read_prediction_history", return_value=pd.DataFrame()), \
+         patch.object(AsymmetricECM, "fit") as spy_unmarked_fit:
+        run_regional_pipeline("cincinnati_oh", live_pump_price=3.30)
+    spy_unmarked_fit.assert_not_called()
+
+
+def test_pass3_p1_2_historical_backfill_zero_future_leak_all_four_probes(tmp_path):
+    """
+    Pass 3 P1-2:
+    Perturbing only the final weekly retail observation by +$0.50 (and live_price by +$0.50)
+    MUST produce `max_delta == 0.0` across all earlier historical backfill rows for:
+    (a) normal genuine EIA with causal bases,
+    (b) Honolulu rejected PADD fallback (all historical preds & bases NaN; 0 rows logged),
+    (c) genuine EIA with test rows BEFORE the first published observation (pre-first rows NaN,
+        dropped before `log_predictions`, 0 leak),
+    (d) secondary dual-anchor (`Cincinnati_KY`) in `run_regional_pipeline`.
+    """
+    from src.prediction_logger import backfill_new_region_history
+
+    rng = np.random.default_rng(312)
+    dates = pd.bdate_range("2026-06-01", periods=60)
+    rbob = 2.40 + np.cumsum(rng.normal(0.0, 0.015, len(dates)))
+    mon_dts = [d for d in dates if d.weekday() == 0]
+
+    # (a) Normal genuine EIA with causal bases
+    eia_a = {d.strftime("%Y-%m-%d"): round(float(rbob[dates.get_loc(d)] + 0.90), 4) for d in mon_dts}
+    eia_a_pert = dict(eia_a)
+    last_mon_a = mon_dts[-1]
+    eia_a_pert[last_mon_a.strftime("%Y-%m-%d")] = round(eia_a_pert[last_mon_a.strftime("%Y-%m-%d")] + 0.50, 4)
+
+    test_dates_a = pd.Series(dates[-15:])
+    rbob_t = pd.Series(rbob[-15:])
+    dh = np.full(15, 0.02)
+    dq = np.full(15, 0.01)
+
+    def _run_probe_a(dmap, lp):
+        mf = MagicMock()
+        mf.fetch_series_history.side_effect = lambda sid: dmap if sid == "GASREGWOH" else {}
+        mkt = pd.DataFrame({"date": dates, "gasoline_rbob": rbob})
+        attach_retail_history_column(mkt, "cincinnati_oh_retail_gasoline", get_regional_retail_history("Cincinnati_OH", dates, live_price=lp, feed=mf))
+        oos = _resolve_genuine_oos_retail_series("Cincinnati_OH", mkt["date"], mkt["cincinnati_oh_retail_gasoline"], "cincinnati_oh_retail_gasoline", mkt)
+        with patch("src.locations.runner.get_known_future_tax_deltas", return_value=0.0):
+            return _evaluate_historical_ecm_and_oos_maes(
+                "Cincinnati_OH", 5, test_dates_a, rbob_t, dh, dq,
+                mkt["cincinnati_oh_retail_gasoline"].iloc[-15:].reset_index(drop=True),
+                1.0, False, oos, None, None,
+            )
+
+    hp_a0, hq_a0, _ = _run_probe_a(eia_a, 3.30)
+    hp_a1, hq_a1, _ = _run_probe_a(eia_a_pert, 3.80)
+    last_pub_a = compute_eia_weekly_publication_date(last_mon_a)
+    earlier_a = (pd.to_datetime(test_dates_a).dt.normalize() < last_pub_a).to_numpy(dtype=bool)
+    assert int(earlier_a.sum()) >= 10
+    assert float(np.max(np.abs(hp_a0.to_numpy()[earlier_a] - hp_a1.to_numpy()[earlier_a]))) == 0.0
+    assert float(np.max(np.abs(hq_a0.to_numpy()[earlier_a] - hq_a1.to_numpy()[earlier_a]))) == 0.0
+
+    # (b) Honolulu rejected PADD fallback -> ALL 15 rows strictly NaN, 0 rows logged by backfill_new_region_history
+    padd_b = {d.strftime("%Y-%m-%d"): round(float(3.90 + 0.02 * i), 4) for i, d in enumerate(mon_dts)}
+    padd_b_pert = dict(padd_b)
+    padd_b_pert[mon_dts[-1].strftime("%Y-%m-%d")] = round(padd_b_pert[mon_dts[-1].strftime("%Y-%m-%d")] + 0.50, 4)
+
+    def _run_probe_b(dmap, lp):
+        mf = MagicMock()
+        mf.fetch_series_history.side_effect = lambda sid: {} if sid == "GASREGWHI" else dmap
+        mkt = pd.DataFrame({"date": dates, "gasoline_rbob": rbob})
+        attach_retail_history_column(mkt, "honolulu_hi_retail_gasoline", get_regional_retail_history("Honolulu_HI", dates, live_price=lp, feed=mf))
+        with patch("src.lookup_cache.global_cache.get", return_value=None):
+            oos = _resolve_genuine_oos_retail_series("Honolulu_HI", mkt["date"], mkt["honolulu_hi_retail_gasoline"], "honolulu_hi_retail_gasoline", mkt)
+        with patch("src.locations.runner.get_known_future_tax_deltas", return_value=0.0):
+            return _evaluate_historical_ecm_and_oos_maes(
+                "Honolulu_HI", 5, test_dates_a, rbob_t, dh, dq,
+                mkt["honolulu_hi_retail_gasoline"].iloc[-15:].reset_index(drop=True),
+                1.0, False, oos, None, None,
+            )
+
+    hp_b0, hq_b0, _ = _run_probe_b(padd_b, 5.45)
+    hp_b1, hq_b1, _ = _run_probe_b(padd_b_pert, 5.95)
+    assert hp_b0.isna().all() and hp_b1.isna().all()
+    assert hq_b0.isna().all() and hq_b1.isna().all()
+
+    with patch("src.prediction_logger.HISTORY_CSV_PATH", str(tmp_path / "hist.csv")), \
+         patch("src.prediction_logger.log_predictions") as spy_log_b, \
+         patch("src.prediction_logger.backfill_actual_prices_and_evaluate") as spy_eval_b:
+        n_b = backfill_new_region_history(
+            test_dates=test_dates_a,
+            base_prices=pd.Series(np.nan, index=test_dates_a.index),
+            predicted_prices=hp_b0,
+            region="Honolulu_HI",
+            model_version="v1.6-Ipatieff-HonoluluHI-Ridge",
+            forecast_horizon_days=5,
+            quant_baseline_prices=hq_b0,
+        )
+    assert n_b == 0
+    spy_log_b.assert_not_called()
+    spy_eval_b.assert_not_called()
+
+    # (c) Genuine EIA before first published observation -> pre-first row NaN (zero bfill/live_price leak)
+    # Only include the last 3 Mondays so the first rows of the 15-day test window precede the first published EIA obs!
+    late_mons_c = mon_dts[-3:]
+    first_pub_c = compute_eia_weekly_publication_date(late_mons_c[0])
+    last_pub_c = compute_eia_weekly_publication_date(late_mons_c[-1])
+    eia_c = {d.strftime("%Y-%m-%d"): round(float(3.20 + 0.05 * i), 4) for i, d in enumerate(late_mons_c)}
+    eia_c_pert = dict(eia_c)
+    eia_c_pert[late_mons_c[-1].strftime("%Y-%m-%d")] = round(eia_c_pert[late_mons_c[-1].strftime("%Y-%m-%d")] + 0.50, 4)
+
+    test_dates_c = pd.Series(dates[-18:-3])  # starts BEFORE first_pub_c!
+    pre_first_mask = (pd.to_datetime(test_dates_c).dt.normalize() < first_pub_c).to_numpy(dtype=bool)
+    between_mask = (
+        (pd.to_datetime(test_dates_c).dt.normalize() >= first_pub_c)
+        & (pd.to_datetime(test_dates_c).dt.normalize() < last_pub_c)
+    ).to_numpy(dtype=bool)
+    assert int(pre_first_mask.sum()) >= 1
+    assert int(between_mask.sum()) >= 1
+
+    def _run_probe_c(dmap, lp):
+        mf = MagicMock()
+        mf.fetch_series_history.side_effect = lambda sid: dmap if sid == "GASREGWOH" else {}
+        mkt = pd.DataFrame({"date": dates, "gasoline_rbob": rbob})
+        attach_retail_history_column(mkt, "cincinnati_oh_retail_gasoline", get_regional_retail_history("Cincinnati_OH", dates, live_price=lp, feed=mf))
+        oos = _resolve_genuine_oos_retail_series("Cincinnati_OH", mkt["date"], mkt["cincinnati_oh_retail_gasoline"], "cincinnati_oh_retail_gasoline", mkt)
+        with patch("src.locations.runner.get_known_future_tax_deltas", return_value=0.0):
+            hp, hq, _ = _evaluate_historical_ecm_and_oos_maes(
+                "Cincinnati_OH", 5, test_dates_c, pd.Series(rbob[-18:-3]), dh, dq,
+                mkt["cincinnati_oh_retail_gasoline"].iloc[-18:-3].reset_index(drop=True),
+                1.0, False, oos, None, None,
+            )
+        cb = oos["causal_base_by_date"].reindex(pd.to_datetime(test_dates_c).dt.normalize())
+        return hp, hq, pd.Series(cb.to_numpy(dtype=float), index=test_dates_c.index)
+
+    hp_c0, hq_c0, cb_c0 = _run_probe_c(eia_c, 3.30)
+    hp_c1, hq_c1, cb_c1 = _run_probe_c(eia_c_pert, 3.80)
+    assert hp_c0.to_numpy()[pre_first_mask].size >= 1 and np.isnan(hp_c0.to_numpy()[pre_first_mask]).all()
+    assert np.isnan(hp_c1.to_numpy()[pre_first_mask]).all()
+    assert np.isnan(cb_c0.to_numpy()[pre_first_mask]).all()
+    assert float(np.max(np.abs(hp_c0.to_numpy()[between_mask] - hp_c1.to_numpy()[between_mask]))) == 0.0
+    assert float(np.max(np.abs(hq_c0.to_numpy()[between_mask] - hq_c1.to_numpy()[between_mask]))) == 0.0
+
+    # Verify backfill_new_region_history drops the pre-first NaN rows and logs ONLY finite rows
+    logged_dfs_c = []
+    with patch("src.prediction_logger.HISTORY_CSV_PATH", str(tmp_path / "hist_c.csv")), \
+         patch("src.prediction_logger.log_predictions", side_effect=lambda df_in, **kw: (logged_dfs_c.append(df_in.copy()), len(df_in))[1]), \
+         patch("src.prediction_logger.backfill_actual_prices_and_evaluate"):
+        n_c = backfill_new_region_history(
+            test_dates=test_dates_c,
+            base_prices=cb_c0,
+            predicted_prices=hp_c0,
+            region="Cincinnati_OH",
+            model_version="v1.6-Ipatieff-CincinnatiOH-Ridge",
+            forecast_horizon_days=5,
+            quant_baseline_prices=hq_c0,
+        )
+    assert n_c == int((~pre_first_mask).sum())
+    assert len(logged_dfs_c) == 1
+    assert logged_dfs_c[0]["current_price"].notna().all()
+    assert logged_dfs_c[0]["predicted_5d_price"].notna().all()
+
+    # (d) Secondary anchor (`Cincinnati_KY` in `run_regional_pipeline`) with pre-first-observation EIA rows
+    captured_sec = {}
+
+    def _run_probe_d(ky_map, ky_lp, label):
+        mf_oh = MagicMock()
+        mf_oh.fetch_series_history.side_effect = lambda sid: eia_a if sid == "GASREGWOH" else {}
+        mf_ky = MagicMock()
+        mf_ky.fetch_series_history.side_effect = lambda sid: ky_map if sid == "GASREGWMW" else {}
+        mkt = pd.DataFrame({"date": dates, "gasoline_rbob": rbob})
+        attach_retail_history_column(mkt, "cincinnati_oh_retail_gasoline", get_regional_retail_history("Cincinnati_OH", dates, live_price=3.30, feed=mf_oh))
+        attach_retail_history_column(mkt, "cincinnati_ky_retail_gasoline", get_regional_retail_history("Cincinnati_KY", dates, live_price=ky_lp, feed=mf_ky))
+        test_sub = mkt.iloc[-18:-3].reset_index(drop=True)
+        dummy_m = MagicMock(predict=MagicMock(return_value=np.array([float(rbob[-1]) + 0.01])))
+        mh = {
+            5: {
+                "splits": {
+                    "test_df": test_sub,
+                    "X_test_hybrid": pd.DataFrame({"f1": np.ones(len(test_sub))}),
+                    "X_test_quant": pd.DataFrame({"f1": np.ones(len(test_sub))}),
+                    "X_live_hybrid": pd.DataFrame({"f1": [1.0]}),
+                    "X_live_quant": pd.DataFrame({"f1": [1.0]}),
+                    "live_current_price": float(rbob[-1]),
+                },
+                "model_hybrid": dummy_m,
+                "model_quant": dummy_m,
+                "predictions_hybrid": pd.Series(test_sub["gasoline_rbob"].to_numpy() + 0.02),
+                "predictions_quant": pd.Series(test_sub["gasoline_rbob"].to_numpy() + 0.01),
+                "live_pred_price": float(rbob[-1]) + 0.02,
+                "live_pred_quant_price": float(rbob[-1]) + 0.01,
+            }
+        }
+
+        def spy_bf(**kw):
+            if kw.get("region") == "Cincinnati_KY":
+                captured_sec[label] = (
+                    pd.Series(kw["base_prices"]).to_numpy(dtype=float),
+                    pd.Series(kw["predicted_prices"]).to_numpy(dtype=float),
+                )
+            return 0
+
+        with patch("src.locations.cincinnati.regional.fetch_cincinnati_market_data", return_value=mkt), \
+             patch("src.locations.cincinnati.regional.get_cincinnati_regional_events", return_value=[]), \
+             patch("src.locations.runner.train_multi_horizon_models", return_value=mh), \
+             patch("src.locations.runner.backfill_new_region_history", side_effect=spy_bf), \
+             patch("src.locations.runner.log_predictions"), \
+             patch("src.locations.runner.backfill_actual_prices_and_evaluate"), \
+             patch("src.locations.runner.get_known_future_tax_deltas", return_value=0.0), \
+             patch("src.locations.runner.fetch_live_metro_retail_price", return_value={"price": ky_lp}), \
+             patch("src.prediction_logger.read_prediction_history", return_value=pd.DataFrame()):
+            run_regional_pipeline("cincinnati_oh", live_pump_price=3.30)
+
+    _run_probe_d(eia_c, 3.20, "clean")
+    _run_probe_d(eia_c_pert, 3.70, "pert")
+    sec_b0, sec_p0 = captured_sec["clean"]
+    sec_b1, sec_p1 = captured_sec["pert"]
+    assert np.isnan(sec_b0[pre_first_mask]).all() and np.isnan(sec_b1[pre_first_mask]).all()
+    assert np.isnan(sec_p0[pre_first_mask]).all() and np.isnan(sec_p1[pre_first_mask]).all()
+    assert float(np.max(np.abs(sec_b0[between_mask] - sec_b1[between_mask]))) == 0.0
+    assert float(np.max(np.abs(sec_p0[between_mask] - sec_p1[between_mask]))) == 0.0
+
+
+def test_pass3_p1_3_legacy_cache_broader_fred_snapshot_and_incomplete_provenance_rejected(tmp_path):
+    """
+    Pass 3 P1-3:
+    1. Legacy `lookup_cache` entries without verified companion `eia_retail_series_meta_*`
+       (reproducing the checkout's 4 cached EIA keys in an isolated temp cache) are tagged
+       `is_unverified_legacy_cache=True` and rejected by OOS collector, `get_regional_retail_history()`,
+       and `get_retail_price_for_date()`.
+    2. All 6 `BROADER_GEOGRAPHY_FRED_FALLBACKS` and `eia_retail_vintages.json` snapshot fallbacks
+       return `None` from `get_retail_price_for_date()` and are never logged as actuals by
+       `backfill_actual_prices_and_evaluate()`.
+    3. `lookup_retail_history_provenance()` rejects incomplete provenance dicts (including
+       `{"raw_observed_prices": ...}` without `retail_source`, `region`, and bool `is_proxy_or_fallback`)
+       and yields 0 accepted OOS targets.
+    """
+    from src.eia_retail_feed import (
+        BROADER_GEOGRAPHY_FRED_FALLBACKS,
+        lookup_retail_history_provenance,
+    )
+    from src.prediction_logger import backfill_actual_prices_and_evaluate
+
+    # 1. Legacy lookup_cache entries (reproducing the checkout's 4 Sept 22 cached keys in isolated dict)
+    legacy_cache = {
+        "eia_retail_series_GASREGW01C": {"2026-09-22": 3.11},
+        "eia_retail_series_GASREGWFL": {"2026-09-22": 3.20},
+        "eia_retail_series_GASREGWMW": {"2026-09-22": 3.07},
+        "eia_retail_series_GASREGWSF": {"2026-09-22": 4.77},
+    }
+    sept_dates = pd.bdate_range("2026-09-14", "2026-09-28")
+    with patch.dict(os.environ, {"TESTING": "1", "TEST_EIA_FORCE": "1", "EIA_API_KEY": ""}), \
+         patch("src.lookup_cache.global_cache.get", side_effect=lambda k, **kw: legacy_cache.get(k)), \
+         patch("src.lookup_cache.global_cache.set"), \
+         patch("src.eia_api_client.get_eia_client", side_effect=RuntimeError("offline")), \
+         patch("urllib.request.urlopen", side_effect=OSError("offline")):
+        feed_leg = EIARetailFeed()
+        for reg, sid in (
+            ("Charlotte_NC", "GASREGW01C"),
+            ("Port_St_Lucie_FL", "GASREGWFL"),
+            ("Tulsa_OK", "GASREGWMW"),
+            ("Oakland_CA", "GASREGWSF"),
+        ):
+            _, meta = feed_leg.fetch_series_history_with_metadata(sid)
+            assert meta["is_unverified_legacy_cache"] is True
+            assert meta["actual_source"] == "legacy_lookup_cache_unverified"
+            assert feed_leg.get_retail_price_for_date(reg, "2026-09-22") is None
+            obs, _, src = get_observed_regional_retail_observations_with_metadata(
+                reg, sept_dates, feed=feed_leg, include_cached_aaa=False
+            )
+            assert obs == {}
+            assert src == "none"
+            hist_s = get_regional_retail_history(reg, sept_dates, live_price=3.20, feed=feed_leg)
+            assert hist_s.attrs["retail_history_meta"]["is_proxy_or_fallback"] is True
+            assert hist_s.attrs["retail_history_meta"]["is_unverified_legacy_cache"] is True
+            assert hist_s.attrs["retail_history_meta"]["raw_observed_prices"] == {}
+
+    # Positive control: verified companion metadata IS accepted
+    verified_cache = {
+        "eia_retail_series_GASREGWMW": {"2026-09-21": 3.07},
+        "eia_retail_series_meta_GASREGWMW": {
+            "actual_source": "eia_api_v2",
+            "actual_series_id": "EMM_EPMR_PTE_R20_DPG",
+            "is_broader_geography_fallback": False,
+            "is_snapshot_fallback": False,
+        },
+    }
+    with patch.dict(os.environ, {"TESTING": "1", "TEST_EIA_FORCE": "1", "EIA_API_KEY": ""}), \
+         patch("src.lookup_cache.global_cache.get", side_effect=lambda k, **kw: verified_cache.get(k)), \
+         patch("src.lookup_cache.global_cache.set"):
+        feed_ok = EIARetailFeed()
+        _, meta_ok = feed_ok.fetch_series_history_with_metadata("GASREGWMW")
+        assert meta_ok["is_unverified_legacy_cache"] is False
+        assert feed_ok.get_retail_price_for_date("Tulsa_OK", "2026-09-21") == pytest.approx(3.07, abs=1e-4)
+
+    # 2. All 6 BROADER_GEOGRAPHY_FRED_FALLBACKS + snapshot fallback rejected by get_retail_price_for_date
+    #    and NOT logged as actuals by backfill_actual_prices_and_evaluate()
+    assert len(BROADER_GEOGRAPHY_FRED_FALLBACKS) == 6
+    broader_region_cases = [
+        ("Boston_MA", "GASREGW01A", "GASREGECW"),
+        ("Newark_DE", "GASREGW01B", "GASREGECW"),
+        ("Charlotte_NC", "GASREGW01C", "GASREGECW"),
+        ("Boston_ULSD", "GASDESW01A", "GASDESECW"),
+        ("Newark_ULSD", "GASDESW01B", "GASDESECW"),
+        ("Charlotte_ULSD", "GASDESW01C", "GASDESECW"),
+    ]
+    for reg, req_sid, fred_sid in broader_region_cases:
+        assert (req_sid, fred_sid) in BROADER_GEOGRAPHY_FRED_FALLBACKS
+        fred_csv = f"observation_date,{fred_sid}\n2026-09-07,3.35\n2026-09-14,3.39\n".encode("utf-8")
+
+        def _make_fred_urlopen(expected_sid, payload):
+            def _u(req, timeout=8):
+                url = req.full_url if hasattr(req, "full_url") else str(req)
+                if "fred.stlouisfed.org" in url and f"id={expected_sid}" in url:
+                    r = MagicMock()
+                    r.status = 200
+                    r.read.return_value = payload
+                    r.__enter__.return_value = r
+                    return r
+                raise OSError("EIA unavailable")
+            return _u
+
+        feed_bg = EIARetailFeed()
+        with patch.dict(os.environ, {"TESTING": "1", "TEST_EIA_FORCE": "1", "EIA_API_KEY": ""}), \
+             patch("src.lookup_cache.global_cache.get", return_value=None), \
+             patch("src.lookup_cache.global_cache.set"), \
+             patch("src.eia_api_client.get_eia_client", side_effect=RuntimeError("no v2")), \
+             patch("urllib.request.urlopen", side_effect=_make_fred_urlopen(fred_sid, fred_csv)), \
+             patch.object(feed_bg, "load_eia_retail_vintages", return_value=[]):
+            assert feed_bg.get_retail_price_for_date(reg, "2026-09-14") is None
+
+    # End-to-end backfill_actual_prices_and_evaluate() must leave actual_5d_price as NaN for
+    # broader-geography FRED fallback, snapshot fallback, and unverified legacy cache
+    csv_file = tmp_path / "p1_3_history.csv"
+    pd.DataFrame([
+        {
+            "forecast_id": "newark_bg",
+            "log_timestamp": "2026-09-08 06:00:00",
+            "forecast_target_date": "2026-09-14",
+            "forecast_horizon_days": 5,
+            "region": "Newark_DE",
+            "model_version": "v1.6-Ipatieff",
+            "run_type": "LIVE_PROSPECTIVE",
+            "current_base_price": 3.30,
+            "predicted_5d_price": 3.32,
+            "predicted_direction": "UP",
+            "actual_5d_price": np.nan,
+            "actual_direction": "",
+            "error_dollars": np.nan,
+            "directional_hit": np.nan,
+            "within_95ci_hit": np.nan,
+            "prediction_lower_95ci": 3.10,
+            "prediction_upper_95ci": 3.55,
+            "data_source_provenance": "",
+            "is_retroactive_backtest": False,
+        },
+        {
+            "forecast_id": "tulsa_legacy",
+            "log_timestamp": "2026-09-16 06:00:00",
+            "forecast_target_date": "2026-09-22",
+            "forecast_horizon_days": 5,
+            "region": "Tulsa_OK",
+            "model_version": "v1.6-Ipatieff",
+            "run_type": "LIVE_PROSPECTIVE",
+            "current_base_price": 3.05,
+            "predicted_5d_price": 3.08,
+            "predicted_direction": "UP",
+            "actual_5d_price": np.nan,
+            "actual_direction": "",
+            "error_dollars": np.nan,
+            "directional_hit": np.nan,
+            "within_95ci_hit": np.nan,
+            "prediction_lower_95ci": 2.85,
+            "prediction_upper_95ci": 3.30,
+            "data_source_provenance": "",
+            "is_retroactive_backtest": False,
+        },
+    ]).to_csv(csv_file, index=False)
+
+    snap_vintages = [{"valid_date": "2026-09-14", "regional_retail_prices": {"Newark_DE": 3.36}}]
+    feed_eval = EIARetailFeed()
+    with patch.dict(os.environ, {"TESTING": "1", "TEST_EIA_FORCE": "1", "EIA_API_KEY": ""}), \
+         patch("src.lookup_cache.global_cache.get", side_effect=lambda k, **kw: legacy_cache.get(k)), \
+         patch("src.lookup_cache.global_cache.set"), \
+         patch("src.eia_api_client.get_eia_client", side_effect=RuntimeError("offline")), \
+         patch("urllib.request.urlopen", side_effect=OSError("offline")), \
+         patch.object(feed_eval, "load_eia_retail_vintages", return_value=snap_vintages):
+        assert feed_eval.get_retail_price_for_date("Newark_DE", "2026-09-14") is None
+        updated = backfill_actual_prices_and_evaluate(
+            eia_feed_override=feed_eval, csv_path=str(csv_file), force_eval=True
+        )
+    assert updated["actual_5d_price"].isna().all()
+
+    # 3. Incomplete provenance dicts rejected by lookup_retail_history_provenance() -> 0 OOS targets
+    bad_metas = [
+        {"raw_observed_prices": {"2026-09-07": 3.50, "2026-09-14": 3.55}},
+        {"retail_source": "", "region": "Cincinnati_OH", "is_proxy_or_fallback": False},
+        {"retail_source": "eia_weekly_filled", "region": "Cincinnati_OH"},
+        {"retail_source": "eia_weekly_filled", "is_proxy_or_fallback": False},
+        {"retail_source": "eia_weekly_filled", "region": "Cincinnati_OH", "is_proxy_or_fallback": "False"},
+        {"retail_source": "explicit_test_observed", "region": "Newark_DE"},
+    ]
+    for bm in bad_metas:
+        s_bad = pd.Series([3.40, 3.45, 3.50], index=range(3))
+        s_bad.attrs["retail_history_meta"] = bm
+        assert lookup_retail_history_provenance("Cincinnati_OH", series=s_bad) is None
+
+    mkt_bad_prov = pd.DataFrame({
+        "date": pd.bdate_range("2026-09-07", periods=10),
+        "gasoline_rbob": np.full(10, 2.40),
+        "cincinnati_oh_retail_gasoline": np.linspace(3.40, 3.55, 10),
+    })
+    mkt_bad_prov.attrs["retail_history_provenance"] = {
+        "cincinnati_oh_retail_gasoline": {"raw_observed_prices": {"2026-09-07": 3.40, "2026-09-14": 3.50}}
+    }
+    oos_bad = _resolve_genuine_oos_retail_series(
+        "Cincinnati_OH",
+        mkt_bad_prov["date"],
+        mkt_bad_prov["cincinnati_oh_retail_gasoline"],
+        "cincinnati_oh_retail_gasoline",
+        mkt_bad_prov,
+    )
+    assert oos_bad["has_genuine_observations"] is False
+    assert oos_bad["training_series_is_genuine"] is False
+    assert oos_bad["source"] == "missing_provenance_rejected"
+    assert int(oos_bad["observed_target_by_date"].notna().sum()) == 0
+
+
+def test_pass3_p1_4_audit_replay_backward_only_matching_and_closed_loop_feedback():
+    """
+    Pass 3 P1-4:
+    1. `_match_national_backward_only()` strictly matches each regional row to the latest
+       National issuance with `nat.log_timestamp <= reg.log_timestamp` (never a later intraday
+       revision) and honestly reports unmatched regional rows.
+    2. `_replay_causal_remediation(..., closed_loop_feedback=True)` feeds remediated predictions,
+       quant baselines, and recomputed directional hits back into the rolling scoreboard so later
+       origins evaluate against remediated prior predictions rather than un-remediated history.
+    """
+    from scripts.audit_issue_900_regional_remediation import (
+        _match_national_backward_only,
+        _replay_causal_remediation,
+    )
+
+    # 1. Intraday backward-only timestamp matching (Nov 14 reproduction)
+    nat_df = pd.DataFrame([
+        {
+            "log_timestamp": "2026-11-14 02:36:06",
+            "forecast_target_date": "2026-11-18",
+            "forecast_horizon_days": 3,
+            "current_base_price": 2.40,
+            "predicted_5d_price": 2.45,  # +$0.05 (early issuance)
+        },
+        {
+            "log_timestamp": "2026-11-14 18:50:50",
+            "forecast_target_date": "2026-11-18",
+            "forecast_horizon_days": 3,
+            "current_base_price": 2.40,
+            "predicted_5d_price": 2.20,  # -$0.20 (later intraday revision — MUST NOT leak!)
+        },
+    ])
+    reg_df = pd.DataFrame([
+        {
+            "forecast_id": "reg_too_early",
+            "log_timestamp": "2026-11-14 01:00:00",  # before any National issuance -> unmatched!
+            "forecast_target_date": "2026-11-18",
+            "forecast_horizon_days": 3,
+            "current_base_price": 3.10,
+            "predicted_5d_price": 3.12,
+            "actual_5d_price": 3.15,
+        },
+        {
+            "forecast_id": "reg_morning",
+            "log_timestamp": "2026-11-14 02:43:59",  # MUST match 02:36:06 (+0.05), NOT 18:50:50!
+            "forecast_target_date": "2026-11-18",
+            "forecast_horizon_days": 3,
+            "current_base_price": 3.10,
+            "predicted_5d_price": 3.12,
+            "actual_5d_price": 3.15,
+        },
+        {
+            "forecast_id": "reg_evening",
+            "log_timestamp": "2026-11-14 18:56:23",  # matches 18:50:50 (-0.20)
+            "forecast_target_date": "2026-11-18",
+            "forecast_horizon_days": 3,
+            "current_base_price": 3.10,
+            "predicted_5d_price": 3.00,
+            "actual_5d_price": 3.15,
+        },
+    ])
+    matched, unmatched = _match_national_backward_only(reg_df, nat_df)
+    assert unmatched == 1
+    assert len(matched) == 2
+    assert list(matched["forecast_id"]) == ["reg_morning", "reg_evening"]
+    assert float(matched.loc[0, "whl_delta"]) == pytest.approx(+0.05, abs=1e-6)
+    assert float(matched.loc[1, "whl_delta"]) == pytest.approx(-0.20, abs=1e-6)
+    assert (matched["nat_log_ts"] <= matched["reg_log_ts"]).all()
+
+    # 2. Closed-loop feedback replay diverges from static-history replay once remediated rows mature:
+    # Build 12 early severely degraded prod rows (Honolulu_HI, where remediation replaces degraded ECM
+    # with accurate additive pass-through) followed by a later row whose prior 14d scoreboard is now
+    # healthy under closed-loop feedback vs still degraded under static-history replay!
+    rows = []
+    for i in range(12):
+        orig_d = pd.Timestamp("2026-11-01") + pd.Timedelta(days=i)
+        tgt_d = orig_d + pd.Timedelta(days=1)
+        rows.append({
+            "forecast_id": f"fb_{i}",
+            "log_timestamp": f"{orig_d.strftime('%Y-%m-%d')} 04:00:00",
+            "forecast_target_date": tgt_d.strftime("%Y-%m-%d"),
+            "forecast_horizon_days": 1,
+            "region": "Honolulu_HI",
+            "model_version": "v1.6-Ipatieff",
+            "run_type": "LIVE_PROSPECTIVE",
+            "current_base_price": 5.40,
+            "predicted_5d_price": 5.60,       # Severe prod error ($0.20 vs naive $0.05)
+            "quant_baseline_5d_price": 5.60,
+            "actual_5d_price": 5.45,          # Actual moved +$0.05
+            "error_dollars": 0.15,
+            "directional_hit": 1.0,
+            "within_95ci_hit": 1.0,
+            "data_source_provenance": f"aaa_daily_csv:Honolulu_HI:{tgt_d.strftime('%Y-%m-%d')}",
+            "is_retroactive_backtest": False,
+        })
+    # Day 15 origin (after all 12 rows matured <= 2026-11-14)
+    rows.append({
+        "forecast_id": "fb_late",
+        "log_timestamp": "2026-11-15 04:00:00",
+        "forecast_target_date": "2026-11-16",
+        "forecast_horizon_days": 1,
+        "region": "Honolulu_HI",
+        "model_version": "v1.6-Ipatieff",
+        "run_type": "LIVE_PROSPECTIVE",
+        "current_base_price": 5.40,
+        "predicted_5d_price": 5.60,
+        "quant_baseline_5d_price": 5.60,
+        "actual_5d_price": 5.45,
+        "error_dollars": 0.15,
+        "directional_hit": 1.0,
+        "within_95ci_hit": 1.0,
+        "data_source_provenance": "aaa_daily_csv:Honolulu_HI:2026-11-16",
+        "is_retroactive_backtest": False,
+    })
+    full_fb_df = pd.DataFrame(rows)
+    matched_fb = full_fb_df.copy()
+    matched_fb["ledger_idx"] = matched_fb.index
+    matched_fb["origin_date"] = pd.to_datetime(matched_fb["log_timestamp"]).dt.strftime("%Y-%m-%d")
+    matched_fb["reg_log_ts"] = pd.to_datetime(matched_fb["log_timestamp"])
+    matched_fb["add_pred"] = 5.45  # Exact additive pass-through matches actual ($0.00 error!)
+
+    static_preds, _ = _replay_causal_remediation(matched_fb, full_fb_df, "Honolulu_HI", closed_loop_feedback=False)
+    fb_preds, _ = _replay_causal_remediation(matched_fb, full_fb_df, "Honolulu_HI", closed_loop_feedback=True)
+
+    # Under static-history replay, Day 15 still sees the 12 un-remediated degraded rows -> shrinks 5.45 toward 5.40!
+    # Under closed-loop feedback replay, Day 15 sees the 12 remediated $0.00-error rows -> keeps full 5.45!
+    assert static_preds[-1] < 5.44
+    assert fb_preds[-1] == pytest.approx(5.45, abs=1e-4)
+
+
+def test_pass3_p2_5_aaa_intraday_utc_timestamp_precision():
+    """
+    Pass 3 P2-5:
+    AAA timestamp comparisons MUST preserve intraday UTC precision (no `.normalize()` before
+    `<= as_of_cutoff`):
+    - An AAA ledger row or cached CSV with timestamp `2026-09-08T22:00:00Z` is REJECTED under
+      `as_of_cutoff="2026-09-08T08:00:00Z"` and ACCEPTED under `"2026-09-08T23:00:00Z"`.
+    - Date-only cutoffs (`"2026-09-08"` or normalized `pd.Timestamp("2026-09-08")`) treat the
+      cutoff as end-of-day UTC (`23:59:59.999999`) for daily caller compatibility.
+    """
+    from datetime import datetime
+
+    aaa_dates = pd.bdate_range("2026-09-07", "2026-09-10")
+    csv_sep8 = (
+        "State-Name,State-Abbreviation,Metro-Name,Regular,Mid-Grade,Premium,Diesel,Currency,Unit,Date\n"
+        "Hawaii,HI,Honolulu,4.650,4.890,5.090,5.240,U.S Dollar,US Gallon,2026-09-08\n"
+    )
+    fake_cache = {
+        "aaa_daily_csv_table_2026-09-08": {
+            "date": "2026-09-08",
+            "csv_text": csv_sep8,
+            "fetched_at": "2026-09-08T22:00:00Z",
+        },
+        "aaa_daily_csv_table_2026-09-09": {
+            "date": "2026-09-09",
+            "csv_text": csv_sep8.replace("2026-09-08", "2026-09-09"),
+            "fetched_at": "2026-09-09T18:00:00-05:00",  # == 2026-09-09T23:00:00Z
+        },
+    }
+    with patch("src.lookup_cache.global_cache.get", side_effect=lambda k, **kw: fake_cache.get(k)):
+        obs_early, _, _ = get_observed_regional_retail_observations_with_metadata(
+            "Honolulu_HI", aaa_dates, include_cached_aaa=True, as_of_cutoff="2026-09-08T08:00:00Z"
+        )
+        obs_early_dt, _, _ = get_observed_regional_retail_observations_with_metadata(
+            "Honolulu_HI", aaa_dates, include_cached_aaa=True, as_of_cutoff=datetime(2026, 9, 8, 8, 0, 0)
+        )
+        obs_late, _, _ = get_observed_regional_retail_observations_with_metadata(
+            "Honolulu_HI", aaa_dates, include_cached_aaa=True, as_of_cutoff="2026-09-08T23:00:00Z"
+        )
+        obs_date_only, _, _ = get_observed_regional_retail_observations_with_metadata(
+            "Honolulu_HI", aaa_dates, include_cached_aaa=True, as_of_cutoff="2026-09-08"
+        )
+        obs_ts_norm, _, _ = get_observed_regional_retail_observations_with_metadata(
+            "Honolulu_HI", aaa_dates, include_cached_aaa=True, as_of_cutoff=pd.Timestamp("2026-09-08")
+        )
+        obs_tz_reject, _, _ = get_observed_regional_retail_observations_with_metadata(
+            "Honolulu_HI", aaa_dates, include_cached_aaa=True, as_of_cutoff="2026-09-09T20:00:00Z"
+        )
+    assert "2026-09-08" not in obs_early
+    assert "2026-09-08" not in obs_early_dt
+    assert obs_late["2026-09-08"] == pytest.approx(4.650, abs=1e-4)
+    assert obs_date_only["2026-09-08"] == pytest.approx(4.650, abs=1e-4)
+    assert obs_ts_norm["2026-09-08"] == pytest.approx(4.650, abs=1e-4)
+    assert "2026-09-09" not in obs_tz_reject  # 18:00-05:00 == 23:00Z > 20:00Z
+
+    # Ledger row with actual_generation_timestamp="2026-09-08T22:00:00Z"
+    ledger_df = pd.DataFrame([
+        {
+            "region": "Honolulu_HI",
+            "forecast_target_date": "2026-09-08",
+            "actual_5d_price": 4.710,
+            "data_source_provenance": "aaa_daily_csv:Honolulu_HI:2026-09-08",
+            "actual_generation_timestamp": "2026-09-08T22:00:00Z",
+        }
+    ])
+    with patch("src.lookup_cache.global_cache.get", return_value=None):
+        led_early, _, _ = get_observed_regional_retail_observations_with_metadata(
+            "Honolulu_HI", aaa_dates, include_cached_aaa=True, history_df=ledger_df, as_of_cutoff="2026-09-08T08:00:00Z"
+        )
+        led_late, _, _ = get_observed_regional_retail_observations_with_metadata(
+            "Honolulu_HI", aaa_dates, include_cached_aaa=True, history_df=ledger_df, as_of_cutoff="2026-09-08T23:00:00Z"
+        )
+        led_daily, _, _ = get_observed_regional_retail_observations_with_metadata(
+            "Honolulu_HI", aaa_dates, include_cached_aaa=True, history_df=ledger_df, as_of_cutoff="2026-09-08"
+        )
+    assert "2026-09-08" not in led_early
+    assert led_late["2026-09-08"] == pytest.approx(4.710, abs=1e-4)
+    assert led_daily["2026-09-08"] == pytest.approx(4.710, abs=1e-4)
+
+
+def test_pass3_p2_6_missing_quant_history_zero_error_persistence_guardrail():
+    """
+    Pass 3 P2-6:
+    End-to-end `compute_rolling_scoreboard_metrics()` -> `apply_live_skill_guardrail(..., adaptive_persistence_alpha=True)`
+    with 12 evaluated rows, `naive_persistence_mae=0.0`, `mae_dollars=0.08`, and all
+    `quant_baseline_5d_price=NaN` (`quant_compared_evaluations=0`) MUST NOT treat fallback
+    `quant_baseline_mae=0.0` as genuine quant history; MUST trigger 90% persistence blending
+    (`effective_uplift_pct == -100.0`, `effective_guardrail_alpha == 0.90`).
+    """
+    from src.prediction_logger import compute_rolling_scoreboard_metrics
+
+    rows = pd.DataFrame([
+        {
+            "forecast_id": f"noq_{i}",
+            "log_timestamp": f"2026-11-{i + 1:02d} 04:00:00",
+            "forecast_target_date": f"2026-11-{i + 6:02d}",
+            "forecast_horizon_days": 5,
+            "region": "Cincinnati_OH",
+            "model_version": "v1.6-Ipatieff",
+            "run_type": "LIVE_PROSPECTIVE",
+            "current_base_price": 3.00,
+            "predicted_5d_price": 3.08,
+            "quant_baseline_5d_price": np.nan,
+            "actual_5d_price": 3.00,
+            "error_dollars": 0.08,
+            "directional_hit": 0.0,
+            "within_95ci_hit": 1.0,
+            "data_source_provenance": "eia_retail_feed:Cincinnati_OH",
+            "is_retroactive_backtest": False,
+        }
+        for i in range(12)
+    ])
+    sb = compute_rolling_scoreboard_metrics(
+        window_days=30, region="Cincinnati_OH", include_retroactive=False, df=rows, as_of_date="2026-11-30"
+    )
+    assert sb["total_evaluations"] == 12
+    assert sb["quant_compared_evaluations"] == 0
+    assert sb["naive_persistence_mae"] == 0.0
+    assert sb["mae_dollars"] == pytest.approx(0.08, abs=1e-4)
+
+    gated_p, meta = apply_live_skill_guardrail(
+        raw_hybrid_price=3.10,
+        raw_quant_price=3.08,
+        current_base_price=3.00,
+        live_scoreboard=sb,
+        adaptive_persistence_alpha=True,
+    )
+    assert meta["persistence_blended"] is True
+    assert meta["effective_uplift_pct"] == pytest.approx(-100.0, abs=1e-2)
+    assert meta["effective_guardrail_alpha"] == pytest.approx(0.90, abs=1e-4)
+    assert gated_p == pytest.approx(3.0100, abs=1e-4)
+
+
+def test_pass3_p2_7_ieee754_exact_minus_2pct_uplift_boundary():
+    """
+    Pass 3 P2-7:
+    Exact -2.0% degradation (`naive=0.0200, mae=0.0204`, whose raw float ratio is
+    `-2.0000000000000053`) MUST NOT cross `< -2.0` due to IEEE-754 rounding, while
+    `mae=0.02041` (`-2.05%`) triggers both live ECM suppression and persistence blending cleanly.
+    """
+    sb_exact = {
+        "total_evaluations": 20,
+        "quant_compared_evaluations": 20,
+        "mae_dollars": 0.0204,
+        "quant_baseline_mae": 0.0204,
+        "naive_persistence_mae": 0.0200,
+        "model_uplift_mae_pct": -2.0,
+        "directional_hit_rate_pct": 15.0,
+    }
+    _, _, ecm_meta_eq = apply_regional_ecm_validation_gating(
+        ecm_hybrid_price=3.10,
+        ecm_quant_price=3.10,
+        prop_hybrid_price=3.02,
+        prop_quant_price=3.02,
+        base_price=3.00,
+        ecm_is_cointegrated=True,
+        live_scoreboard=sb_exact,
+    )
+    assert ecm_meta_eq["ecm_weight"] == 1.0
+    assert ecm_meta_eq["live_ecm_suppressed"] is False
+
+    _, guard_meta_eq = apply_live_skill_guardrail(
+        raw_hybrid_price=3.10,
+        raw_quant_price=3.10,
+        current_base_price=3.00,
+        live_scoreboard=sb_exact,
+        adaptive_persistence_alpha=True,
+    )
+    assert guard_meta_eq["persistence_blended"] is False
+
+    sb_worse = {**sb_exact, "mae_dollars": 0.02041, "quant_baseline_mae": 0.02041, "model_uplift_mae_pct": -2.05}
+    _, _, ecm_meta_bad = apply_regional_ecm_validation_gating(
+        ecm_hybrid_price=3.10,
+        ecm_quant_price=3.10,
+        prop_hybrid_price=3.02,
+        prop_quant_price=3.02,
+        base_price=3.00,
+        ecm_is_cointegrated=True,
+        live_scoreboard=sb_worse,
+    )
+    assert ecm_meta_bad["live_ecm_suppressed"] is True
+    assert ecm_meta_bad["ecm_weight"] == 0.0
+
+    _, guard_meta_bad = apply_live_skill_guardrail(
+        raw_hybrid_price=3.10,
+        raw_quant_price=3.10,
+        current_base_price=3.00,
+        live_scoreboard=sb_worse,
+        adaptive_persistence_alpha=True,
+    )
+    assert guard_meta_bad["persistence_blended"] is True
+
+
+def test_pass3_p3_8_fail_closed_missing_announced_on_tax_gate(tmp_path):
+    """
+    Pass 3 P3-8:
+    `get_known_future_tax_deltas()` and `resolve_point_in_time_tax_rate()` MUST fail closed
+    whenever `announced_on` is missing, empty, or unparseable (never leaking +$0.385 or tax relief).
+    """
+    import json
+    from src.rvp_regulations import get_known_future_tax_deltas, resolve_point_in_time_tax_rate
+
+    events_file = tmp_path / "unannounced_events.json"
+    events_file.write_text(
+        json.dumps([
+            {
+                "effective_date": "2026-10-04",
+                "expiration_date": "2026-10-20",
+                "region": "Cincinnati_OH",
+                "event_type": "EXCISE_TAX_HOLIDAY",
+                "delta_tax_dollars": 0.385,
+                "description": "Injected Ohio event omitting announced_on",
+            },
+            {
+                "effective_date": "2026-10-04",
+                "expiration_date": "2026-10-20",
+                "announced_on": "",
+                "region": "Cincinnati_OH",
+                "event_type": "EXCISE_TAX_HOLIDAY",
+                "delta_tax_dollars": 0.385,
+                "description": "Injected Ohio event with empty announced_on",
+            },
+            {
+                "effective_date": "2026-10-04",
+                "expiration_date": "2026-10-20",
+                "announced_on": "not-a-valid-date",
+                "region": "Cincinnati_OH",
+                "event_type": "EXCISE_TAX_HOLIDAY",
+                "delta_tax_dollars": 0.385,
+                "description": "Injected Ohio event with unparseable announced_on",
+            },
+        ]),
+        encoding="utf-8",
+    )
+
+    assert get_known_future_tax_deltas("Cincinnati_OH", "2026-10-01", horizon_days=5, events_path=str(events_file)) == 0.0
+    assert resolve_point_in_time_tax_rate(
+        "Cincinnati_OH",
+        baseline_tax_rate=0.385,
+        target_date="2026-10-10",
+        as_of_date="2026-10-05",
+        events_path=str(events_file),
+    ) == pytest.approx(0.385, abs=1e-6)
+
+    # Positive control: same event WITH valid announced_on <= as_of_date applies cleanly
+    valid_file = tmp_path / "announced_events.json"
+    valid_file.write_text(
+        json.dumps([
+            {
+                "effective_date": "2026-10-04",
+                "expiration_date": "2026-10-20",
+                "announced_on": "2026-09-18",
+                "region": "Cincinnati_OH",
+                "event_type": "EXCISE_TAX_HOLIDAY",
+                "delta_tax_dollars": -0.385,
+                "description": "Announced Ohio holiday",
+            }
+        ]),
+        encoding="utf-8",
+    )
+    assert get_known_future_tax_deltas("Cincinnati_OH", "2026-10-01", horizon_days=5, events_path=str(valid_file)) == pytest.approx(-0.385, abs=1e-6)
+    assert resolve_point_in_time_tax_rate(
+        "Cincinnati_OH",
+        baseline_tax_rate=0.385,
+        target_date="2026-10-10",
+        as_of_date="2026-10-05",
+        events_path=str(valid_file),
+    ) == pytest.approx(0.0, abs=1e-6)

@@ -924,6 +924,12 @@ def compute_causal_stage1_gated_wholesale_predictions(
     return gated_hyb, gated_q, event_weights, model_weights
 
 
+# Floating-point tolerance for strict percentage uplift boundary checks (`< threshold`),
+# preventing exact IEEE-754 ratios such as ((0.0200 - 0.0204) / 0.0200) * 100.0 == -2.0000000000000053
+# from spuriously triggering `< -2.0` degradation thresholds (Issue #900).
+_UPLIFT_BOUNDARY_EPS = 1e-9
+
+
 def apply_regional_ecm_validation_gating(
     ecm_hybrid_price: float,
     ecm_quant_price: float,
@@ -1004,7 +1010,7 @@ def apply_regional_ecm_validation_gating(
             else:
                 raw_up = live_scoreboard.get("model_uplift_mae_pct")
                 live_uplift_pct = float(raw_up) if (raw_up is not None and np.isfinite(float(raw_up))) else 0.0
-            if live_uplift_pct < -2.0:
+            if live_uplift_pct < (-2.0 - _UPLIFT_BOUNDARY_EPS):
                 live_w = float(max(0.0, 1.0 - ((-2.0 - live_uplift_pct) / 8.0)))
                 if live_w < ecm_weight:
                     live_ecm_suppressed = True
@@ -1131,20 +1137,31 @@ def apply_live_skill_guardrail(
     if n_eval < min_evaluations:
         return round(hyb_p, 4), meta
 
+    raw_quant_compared = live_scoreboard.get("quant_compared_evaluations")
+    quant_comparison_available = True
+    if raw_quant_compared is not None:
+        try:
+            quant_comparison_available = int(raw_quant_compared) > 0
+        except (TypeError, ValueError):
+            quant_comparison_available = False
+
     raw_hyb_mae = live_scoreboard.get("mae_dollars")
     raw_quant_mae = live_scoreboard.get("quant_baseline_mae")
     raw_naive_mae = live_scoreboard.get("naive_persistence_mae")
     has_hyb_mae = _is_valid_nonneg_mae(raw_hyb_mae)
-    has_quant_mae = _is_valid_nonneg_mae(raw_quant_mae)
+    has_quant_mae = quant_comparison_available and _is_valid_nonneg_mae(raw_quant_mae)
     has_naive_mae = _is_valid_nonneg_mae(raw_naive_mae)
 
-    active_evals = int(live_scoreboard.get("llm_active_evaluations", 0) or 0)
-    raw_active_win_rate = live_scoreboard.get("llm_active_win_rate_pct")
-    if raw_active_win_rate is not None and active_evals >= min_evaluations:
-        live_win_rate = float(raw_active_win_rate)
+    if not quant_comparison_available:
+        live_win_rate = None
     else:
-        raw_win_rate = live_scoreboard.get("llm_vs_quant_win_rate_pct")
-        live_win_rate = float(raw_win_rate) if raw_win_rate is not None else None
+        active_evals = int(live_scoreboard.get("llm_active_evaluations", 0) or 0)
+        raw_active_win_rate = live_scoreboard.get("llm_active_win_rate_pct")
+        if raw_active_win_rate is not None and active_evals >= min_evaluations:
+            live_win_rate = float(raw_active_win_rate)
+        else:
+            raw_win_rate = live_scoreboard.get("llm_vs_quant_win_rate_pct")
+            live_win_rate = float(raw_win_rate) if raw_win_rate is not None else None
 
     # Stage 1: Shrink harmful LLM augmentation delta toward pure quant baseline (Issues #778, #789, #864, #900)
     mae_weight = 1.0
@@ -1190,7 +1207,7 @@ def apply_live_skill_guardrail(
         raw_up = live_scoreboard.get("model_uplift_mae_pct")
         eff_uplift_pct = float(raw_up) if (raw_up is not None and np.isfinite(float(raw_up))) else 0.0
 
-    persistence_blended = eff_uplift_pct < persistence_uplift_threshold_pct
+    persistence_blended = eff_uplift_pct < (persistence_uplift_threshold_pct - _UPLIFT_BOUNDARY_EPS)
     eff_guardrail_alpha = 0.0
     if persistence_blended:
         eff_guardrail_alpha = float(guardrail_alpha)

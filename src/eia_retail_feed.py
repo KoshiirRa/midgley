@@ -20,6 +20,7 @@ and bitemporal persistence in data/eia_retail_vintages.json.
 """
 
 import os
+import re
 import json
 import logging
 import urllib.request
@@ -155,6 +156,18 @@ BROADER_GEOGRAPHY_FRED_FALLBACKS = frozenset({
     ("GASDESW01A", "GASDESECW"),
     ("GASDESW01B", "GASDESECW"),
     ("GASDESW01C", "GASDESECW"),
+})
+
+# Upstream sources eligible for positive cache provenance verification on `lookup_cache` reads.
+# Cached EIA retail series lacking verified companion metadata with one of these sources and
+# explicit boolean fallback flags are tagged `is_unverified_legacy_cache=True` and rejected
+# from ground-truth evaluation and OOS validation (Issue #900).
+VERIFIED_CACHE_ACTUAL_SOURCES = frozenset({
+    "eia_api_v2",
+    "eia_dnav",
+    "fred_csv",
+    "vintage_store",
+    "vintages_json_history",
 })
 
 # Mapping of Midgley regional metro identifier to primary & fallback EIA / FRED series
@@ -490,6 +503,7 @@ class EIARetailFeed:
         actual_series_id: Optional[str] = None,
         is_broader_geography_fallback: bool = False,
         is_snapshot_fallback: bool = False,
+        is_unverified_legacy_cache: bool = False,
         obs_availability_dates: Optional[Dict[str, str]] = None,
     ) -> Dict[str, Any]:
         return {
@@ -498,6 +512,7 @@ class EIARetailFeed:
             "actual_series_id": str(actual_series_id or series_id),
             "is_broader_geography_fallback": bool(is_broader_geography_fallback),
             "is_snapshot_fallback": bool(is_snapshot_fallback),
+            "is_unverified_legacy_cache": bool(is_unverified_legacy_cache),
             "obs_availability_dates": dict(obs_availability_dates or {}),
         }
 
@@ -555,18 +570,48 @@ class EIARetailFeed:
                 and all(_is_plausible_fuel_price(v) for v in cached.values())
             ):
                 cached_meta = global_cache.get(meta_cache_key)
-                if isinstance(cached_meta, dict):
+                meta_is_verified = (
+                    isinstance(cached_meta, dict)
+                    and isinstance(cached_meta.get("actual_source"), str)
+                    and cached_meta.get("actual_source") in VERIFIED_CACHE_ACTUAL_SOURCES
+                    and isinstance(cached_meta.get("is_broader_geography_fallback"), bool)
+                    and isinstance(cached_meta.get("is_snapshot_fallback"), bool)
+                )
+                if meta_is_verified:
                     resolved_meta = self._default_series_meta(
                         series_id,
-                        actual_source=str(cached_meta.get("actual_source", "lookup_cache")),
-                        actual_series_id=str(cached_meta.get("actual_series_id", series_id)),
-                        is_broader_geography_fallback=bool(cached_meta.get("is_broader_geography_fallback", False)),
-                        is_snapshot_fallback=bool(cached_meta.get("is_snapshot_fallback", False)),
+                        actual_source=cached_meta["actual_source"],
+                        actual_series_id=str(cached_meta.get("actual_series_id") or series_id),
+                        is_broader_geography_fallback=cached_meta["is_broader_geography_fallback"],
+                        is_snapshot_fallback=cached_meta["is_snapshot_fallback"],
+                        is_unverified_legacy_cache=bool(cached_meta.get("is_unverified_legacy_cache", False)),
                         obs_availability_dates=cached_meta.get("obs_availability_dates"),
                     )
                 else:
                     resolved_meta = self._default_series_meta(
-                        series_id, actual_source="lookup_cache", actual_series_id=series_id
+                        series_id,
+                        actual_source="legacy_lookup_cache_unverified",
+                        actual_series_id=str(
+                            cached_meta.get("actual_series_id", series_id)
+                            if isinstance(cached_meta, dict)
+                            else series_id
+                        ),
+                        is_broader_geography_fallback=bool(
+                            cached_meta.get("is_broader_geography_fallback", False)
+                            if isinstance(cached_meta, dict)
+                            else False
+                        ),
+                        is_snapshot_fallback=bool(
+                            cached_meta.get("is_snapshot_fallback", False)
+                            if isinstance(cached_meta, dict)
+                            else False
+                        ),
+                        is_unverified_legacy_cache=True,
+                        obs_availability_dates=(
+                            cached_meta.get("obs_availability_dates")
+                            if isinstance(cached_meta, dict)
+                            else None
+                        ),
                     )
                 self._series_cache[series_id] = cached
                 self._series_meta_cache[series_id] = resolved_meta
@@ -596,7 +641,6 @@ class EIARetailFeed:
 
         # 2. Query official U.S. EIA DNAV public historical series page (zero-API-key required)
         if not date_map and eia_v2_id and eia_v2_id.startswith(("EMM_", "EMD_")):
-            import re
             dnav_candidates = [EIA_DNAV_SERIES_ALIASES.get(eia_v2_id, eia_v2_id)]
             if eia_v2_id not in dnav_candidates:
                 dnav_candidates.append(eia_v2_id)
@@ -802,11 +846,26 @@ class EIARetailFeed:
         # Issue #774: Isolated-basis / non-contiguous markets must not substitute
         # PADD-level retail averages (e.g., GASREGW5XCA or GASREGWGC) as local
         # ground truth when their primary local/state/territory series is absent.
+        # Issue #900: Also reject national GASREGW/GASDESW for non-national hubs,
+        # broader-geography FRED fallbacks, snapshot fallbacks, and unverified legacy cache entries.
+        is_national = region in ("National", "National_ULSD", "National_Diesel")
         eval_series_configs = series_configs[:1] if region in ISOLATED_BASIS_REGIONS else series_configs
 
         for series_id, _ in eval_series_configs:
+            if not is_national and series_id in ("GASREGW", "GASDESW"):
+                continue
             history = self.fetch_series_history(series_id)
             if not history:
+                continue
+            s_meta = self.get_series_metadata(series_id)
+            if (
+                s_meta.get("is_broader_geography_fallback")
+                or s_meta.get("is_snapshot_fallback")
+                or s_meta.get("is_unverified_legacy_cache")
+            ):
+                continue
+            actual_sid = str(s_meta.get("actual_series_id") or series_id)
+            if not is_national and actual_sid in ("GASREGW", "GASDESW"):
                 continue
 
             if target_date_str in history:
@@ -1001,33 +1060,86 @@ def lookup_retail_history_provenance(
     if meta is None:
         return None
 
+    retail_source = meta.get("retail_source")
+    if not isinstance(retail_source, str) or not retail_source.strip():
+        return None
+    retail_source_clean = retail_source.strip()
+
     meta_region = meta.get("region")
-    if (
-        meta_region is not None
-        and region
-        and str(meta_region) != str(region)
-        and meta.get("retail_source") != "explicit_test_observed"
-    ):
+    if retail_source_clean == "explicit_test_observed":
+        if meta_region is not None:
+            if not isinstance(meta_region, str) or not meta_region.strip():
+                return None
+            if region and meta_region.strip() != str(region).strip():
+                return None
+        return meta
+
+    if not isinstance(meta_region, str) or not meta_region.strip():
+        return None
+    if not region or meta_region.strip() != str(region).strip():
+        return None
+    if not isinstance(meta.get("is_proxy_or_fallback"), bool):
         return None
     return meta
 
 
-def _parse_normalized_timestamp_date(raw_val: Any) -> Optional[pd.Timestamp]:
-    """Parses a date/timestamp value into a tz-naive normalized pd.Timestamp, or None if invalid."""
+def _parse_utc_timestamp(
+    raw_val: Any,
+    *,
+    date_only_end_of_day: bool = False,
+) -> Optional[pd.Timestamp]:
+    """
+    Parses a date/timestamp value into a tz-naive UTC pd.Timestamp while preserving
+    intraday time-of-day precision (Issue #900).
+
+    - Explicit time-of-day values (e.g., `'2026-09-08T08:00:00Z'`, `'2026-09-08 22:00:00'`,
+      tz-aware datetimes, or non-midnight `datetime`/`pd.Timestamp`) retain exact UTC precision.
+    - Date-only values (`'2026-09-08'`, `datetime.date`, or tz-naive midnight `pd.Timestamp`
+      such as `trading_dates.max()`) resolve to `00:00:00` by default, or `23:59:59.999999`
+      when `date_only_end_of_day=True` (for daily `as_of_cutoff` callers).
+    """
     if raw_val is None or isinstance(raw_val, bool):
         return None
-    text = str(raw_val).strip()
-    if not text or text.lower() in ("nan", "nat", "none"):
-        return None
     try:
-        ts = pd.to_datetime(text, errors="coerce")
-        if pd.isna(ts):
-            return None
-        if getattr(ts, "tzinfo", None) is not None:
-            ts = ts.tz_convert("UTC").tz_localize(None)
-        return ts.normalize()
+        is_date_only = False
+        if isinstance(raw_val, date) and not isinstance(raw_val, datetime):
+            ts = pd.Timestamp(raw_val)
+            is_date_only = True
+        elif isinstance(raw_val, (datetime, pd.Timestamp)):
+            ts = pd.Timestamp(raw_val)
+            if pd.isna(ts):
+                return None
+            if ts.tzinfo is not None:
+                ts = ts.tz_convert("UTC").tz_localize(None)
+            elif (
+                ts.hour == 0
+                and ts.minute == 0
+                and ts.second == 0
+                and ts.microsecond == 0
+                and ts.nanosecond == 0
+            ):
+                is_date_only = True
+        else:
+            text = str(raw_val).strip()
+            if not text or text.lower() in ("nan", "nat", "none"):
+                return None
+            is_date_only = (":" not in text) and (re.search(r"\d[Tt]\d", text) is None)
+            ts = pd.to_datetime(text, errors="coerce")
+            if pd.isna(ts):
+                return None
+            if getattr(ts, "tzinfo", None) is not None:
+                ts = ts.tz_convert("UTC").tz_localize(None)
+        if is_date_only and date_only_end_of_day:
+            ts = ts.normalize() + pd.Timedelta(hours=23, minutes=59, seconds=59, microseconds=999999)
+        return ts
     except Exception:
         return None
+
+
+def _parse_normalized_timestamp_date(raw_val: Any) -> Optional[pd.Timestamp]:
+    """Parses a date/timestamp value into a tz-naive normalized calendar-date pd.Timestamp, or None if invalid."""
+    ts = _parse_utc_timestamp(raw_val, date_only_end_of_day=False)
+    return ts.normalize() if ts is not None else None
 
 
 def get_observed_regional_retail_observations_with_metadata(
@@ -1068,11 +1180,15 @@ def get_observed_regional_retail_observations_with_metadata(
     min_str = pd.Timestamp(valid_dts.min()).strftime("%Y-%m-%d")
     max_str = pd.Timestamp(valid_dts.max()).strftime("%Y-%m-%d")
     date_strs = sorted({pd.Timestamp(d).strftime("%Y-%m-%d") for d in valid_dts})
-    cutoff_dt = (
-        _parse_normalized_timestamp_date(as_of_cutoff)
-        if as_of_cutoff is not None
-        else pd.Timestamp(valid_dts.max()).normalize()
+    default_cutoff_dt = (
+        pd.Timestamp(valid_dts.max()).normalize()
+        + pd.Timedelta(hours=23, minutes=59, seconds=59, microseconds=999999)
     )
+    if as_of_cutoff is not None:
+        parsed_cutoff = _parse_utc_timestamp(as_of_cutoff, date_only_end_of_day=True)
+        cutoff_dt = parsed_cutoff if parsed_cutoff is not None else default_cutoff_dt
+    else:
+        cutoff_dt = default_cutoff_dt
 
     # 1. Check genuine local daily AAA historical CSV snapshots (strictly local cache + exact-date ledger rows)
     #    Prioritized for AAA_DAILY_GROUND_TRUTH_REGIONS (Phoenix_AZ, Anchorage_AK, Honolulu_HI) which lack EIA weekly surveys.
@@ -1139,7 +1255,8 @@ def get_observed_regional_retail_observations_with_metadata(
                         if parsed_p is None or not _is_plausible_fuel_price(parsed_p):
                             continue
 
-                        # Verified collection/publication timestamp check; default conservative +1d when absent
+                        # Verified collection/publication UTC timestamp check (preserving intraday precision);
+                        # default conservative +1d when absent.
                         ts_candidates: List[Any] = [
                             cached.get(k)
                             for k in ("fetched_at", "collected_at", "published_at", "as_of", "timestamp")
@@ -1149,7 +1266,7 @@ def get_observed_regional_retail_observations_with_metadata(
                         verified_ts: Optional[pd.Timestamp] = None
                         invalid_explicit_ts = False
                         for cand_ts in ts_candidates:
-                            parsed_ts = _parse_normalized_timestamp_date(cand_ts)
+                            parsed_ts = _parse_utc_timestamp(cand_ts, date_only_end_of_day=False)
                             if parsed_ts is None:
                                 invalid_explicit_ts = True
                                 break
@@ -1210,11 +1327,11 @@ def get_observed_regional_retail_observations_with_metadata(
                         if obs_ts is None:
                             continue
 
-                        # Strict actual_generation_timestamp availability check
+                        # Strict actual_generation_timestamp UTC availability check (preserving intraday precision)
                         raw_gen_ts = r.get("actual_generation_timestamp") if has_gen_ts_col else None
                         raw_gen_str = str(raw_gen_ts).strip() if raw_gen_ts is not None else ""
                         if raw_gen_str and raw_gen_str.lower() not in ("nan", "nat", "none"):
-                            gen_ts = _parse_normalized_timestamp_date(raw_gen_str)
+                            gen_ts = _parse_utc_timestamp(raw_gen_str, date_only_end_of_day=False)
                             if gen_ts is None or gen_ts < obs_ts:
                                 continue
                             if cutoff_dt is not None and gen_ts > cutoff_dt:
@@ -1252,7 +1369,11 @@ def get_observed_regional_retail_observations_with_metadata(
         if not raw_hist or not isinstance(raw_hist, dict):
             continue
         s_meta = _get_feed_series_meta(active_feed, sid)
-        if s_meta.get("is_broader_geography_fallback") or s_meta.get("is_snapshot_fallback"):
+        if (
+            s_meta.get("is_broader_geography_fallback")
+            or s_meta.get("is_snapshot_fallback")
+            or s_meta.get("is_unverified_legacy_cache")
+        ):
             continue
         obs_avail_map = s_meta.get("obs_availability_dates") or {}
         obs: Dict[str, float] = {}
@@ -1392,12 +1513,14 @@ def get_regional_retail_history(
     is_national_for_local = (not is_national) and (selected_sid in ("GASREGW", "GASDESW"))
     is_broader_geo_fallback = bool(selected_meta.get("is_broader_geography_fallback", False))
     is_snapshot_fallback = bool(selected_meta.get("is_snapshot_fallback", False))
+    is_unverified_legacy_cache = bool(selected_meta.get("is_unverified_legacy_cache", False))
     is_proxy_or_fallback = bool(
         is_static_fallback
         or is_isolated_padd_fallback
         or is_national_for_local
         or is_broader_geo_fallback
         or is_snapshot_fallback
+        or is_unverified_legacy_cache
     )
 
     if is_static_fallback:
@@ -1410,6 +1533,8 @@ def get_regional_retail_history(
         retail_source = "fred_broader_geography_fallback"
     elif is_snapshot_fallback:
         retail_source = "eia_snapshot_fallback"
+    elif is_unverified_legacy_cache:
+        retail_source = "legacy_lookup_cache_unverified"
     else:
         retail_source = "eia_weekly_filled"
 
@@ -1437,6 +1562,7 @@ def get_regional_retail_history(
         "actual_series_id": str(selected_meta.get("actual_series_id", selected_sid)),
         "is_broader_geography_fallback": is_broader_geo_fallback,
         "is_snapshot_fallback": is_snapshot_fallback,
+        "is_unverified_legacy_cache": is_unverified_legacy_cache,
         "is_proxy_or_fallback": is_proxy_or_fallback,
         "live_price_offset": float(offset),
         "raw_observed_prices": raw_obs_prices,

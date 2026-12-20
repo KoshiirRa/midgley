@@ -258,6 +258,13 @@ def test_runner_bay_area_routes_live_bayarea_price_and_reuses_retail_history():
         rbob,
         {"oakland_retail_gasoline": oak_ret, "bayarea_avg_retail_gasoline": bay_ret},
     )
+    market_df.attrs["retail_history_provenance"] = {
+        "bayarea_avg_retail_gasoline": {
+            "region": "BayArea_CA",
+            "retail_source": "explicit_test_observed",
+            "is_proxy_or_fallback": False,
+        }
+    }
 
     captured_fetch_kwargs = {}
 
