@@ -37,6 +37,7 @@ PREDICTION_HISTORY_DTYPES = {
     "predicted_direction": str,
     "actual_direction": str,
     "data_source_provenance": str,
+    "actual_generation_timestamp": str,
 }
 
 
@@ -1441,6 +1442,7 @@ def backfill_actual_prices_and_evaluate(
         
         actual_price = None
         source_prov = None
+        actual_gen_ts = None
 
         if reg == "National":
             # Wholesale RBOB Futures Ground Truth (RB=F)
@@ -1451,28 +1453,63 @@ def backfill_actual_prices_and_evaluate(
                     source_prov = "yfinance:RB=F"
             # Strict segregation: Never substitute retail GASREGW for wholesale National target (Issue #427)
         else:
-            # Regional metro ground-truth lookup via EIA weekly retail feed (Issue #403, #391, #392, #427)
+            # Regional metro ground-truth lookup via EIA weekly retail feed (Issue #403, #391, #392, #427, #900)
             if eia_feed:
-                candidate_price = eia_feed.get_retail_price_for_date(reg, target_date_str)
-                if candidate_price is not None and validate_price_plausibility(candidate_price, reg, is_retail=True):
-                    actual_price = candidate_price
-                    source_prov = f"eia_retail_feed:{reg}"
+                from src.eia_retail_feed import (
+                    EIARetailFeed,
+                    _DEFAULT_GET_RETAIL_PRICE_FOR_DATE,
+                )
+                if (
+                    isinstance(eia_feed, EIARetailFeed)
+                    and "get_retail_price_for_date" not in getattr(eia_feed, "__dict__", {})
+                    and type(eia_feed).get_retail_price_for_date is _DEFAULT_GET_RETAIL_PRICE_FOR_DATE
+                ):
+                    eia_res = eia_feed.get_retail_price_with_metadata_for_date(reg, target_date_str)
+                    if eia_res is not None:
+                        candidate_price, cand_gen_ts = eia_res
+                        if validate_price_plausibility(candidate_price, reg, is_retail=True):
+                            actual_price = candidate_price
+                            source_prov = f"eia_retail_feed:{reg}"
+                            actual_gen_ts = cand_gen_ts
+                else:
+                    candidate_price = eia_feed.get_retail_price_for_date(reg, target_date_str)
+                    if candidate_price is not None and validate_price_plausibility(candidate_price, reg, is_retail=True):
+                        actual_price = candidate_price
+                        source_prov = f"eia_retail_feed:{reg}"
             # Isolated-basis US-50 metros (Phoenix_AZ, Anchorage_AK, Honolulu_HI) lack EIA weekly
             # state/metro surveys; use daily AAA CSV archives with explicit provenance (v0.8.7).
             # Territorial hubs (Guam_GU, San_Juan_PR) remain strictly on GEO/DACO surveys.
             if actual_price is None:
                 try:
-                    from src.live_fuel_feed import AAA_DAILY_GROUND_TRUTH_REGIONS, fetch_aaa_csv_price_for_date
-                    if reg in AAA_DAILY_GROUND_TRUTH_REGIONS:
+                    from src import live_fuel_feed as _lff
+                    if reg in _lff.AAA_DAILY_GROUND_TRUTH_REGIONS:
                         aaa_key = (reg, target_date_str)
                         if aaa_key not in aaa_gt_cache:
-                            aaa_gt_cache[aaa_key] = fetch_aaa_csv_price_for_date(reg, target_date_str)
+                            use_compat_wrapper = (
+                                _lff.fetch_aaa_csv_price_for_date
+                                is not _lff._DEFAULT_FETCH_AAA_CSV_PRICE_FOR_DATE
+                                and _lff.fetch_aaa_csv_price_with_metadata_for_date
+                                is _lff._DEFAULT_FETCH_AAA_CSV_PRICE_WITH_METADATA_FOR_DATE
+                            )
+                            if use_compat_wrapper:
+                                aaa_gt_cache[aaa_key] = _lff.fetch_aaa_csv_price_for_date(
+                                    reg, target_date_str
+                                )
+                            else:
+                                aaa_gt_cache[aaa_key] = _lff.fetch_aaa_csv_price_with_metadata_for_date(
+                                    reg, target_date_str
+                                )
                         aaa_res = aaa_gt_cache[aaa_key]
                         if aaa_res is not None:
-                            cand_price, cand_prov = aaa_res
+                            if len(aaa_res) >= 3:
+                                cand_price, cand_prov, cand_gen_ts = aaa_res[0], aaa_res[1], aaa_res[2]
+                            else:
+                                cand_price, cand_prov = aaa_res[0], aaa_res[1]
+                                cand_gen_ts = None
                             if validate_price_plausibility(cand_price, reg, is_retail=True):
                                 actual_price = cand_price
                                 source_prov = cand_prov
+                                actual_gen_ts = cand_gen_ts
                 except Exception as aaa_err:
                     logger.debug(f"AAA daily ground-truth lookup notice for {reg} on {target_date_str}: {aaa_err}")
 
@@ -1509,6 +1546,12 @@ def backfill_actual_prices_and_evaluate(
             history_df.at[idx, 'within_95ci_hit'] = ci_hit
             if source_prov:
                 history_df.at[idx, 'data_source_provenance'] = source_prov
+            if actual_gen_ts:
+                if 'actual_generation_timestamp' not in history_df.columns:
+                    history_df['actual_generation_timestamp'] = pd.Series(np.nan, index=history_df.index, dtype=object)
+                elif history_df['actual_generation_timestamp'].dtype != object:
+                    history_df['actual_generation_timestamp'] = history_df['actual_generation_timestamp'].astype(object)
+                history_df.at[idx, 'actual_generation_timestamp'] = str(actual_gen_ts)
             evaluated_rows_indices.append(idx)
             updated = True
             
@@ -1519,7 +1562,10 @@ def backfill_actual_prices_and_evaluate(
             except Exception:
                 disk_df = history_df.copy()
 
-            for str_col in ['actual_direction', 'predicted_direction', 'data_source_provenance']:
+            if 'actual_generation_timestamp' in history_df.columns and 'actual_generation_timestamp' not in disk_df.columns:
+                disk_df['actual_generation_timestamp'] = pd.Series(np.nan, index=disk_df.index, dtype=object)
+
+            for str_col in ['actual_direction', 'predicted_direction', 'data_source_provenance', 'actual_generation_timestamp']:
                 if str_col in disk_df.columns:
                     disk_df[str_col] = disk_df[str_col].astype(object)
 
@@ -1528,6 +1574,7 @@ def backfill_actual_prices_and_evaluate(
                 eval_cols = [
                     'actual_5d_price', 'actual_direction', 'error_dollars',
                     'directional_hit', 'within_95ci_hit', 'data_source_provenance',
+                    'actual_generation_timestamp',
                     'prediction_lower_95ci', 'prediction_upper_95ci'
                 ]
                 newly_evaluated_df = history_df.loc[evaluated_rows_indices]
@@ -1545,6 +1592,7 @@ def backfill_actual_prices_and_evaluate(
                 eval_cols = [
                     'actual_5d_price', 'actual_direction', 'error_dollars',
                     'directional_hit', 'within_95ci_hit', 'data_source_provenance',
+                    'actual_generation_timestamp',
                     'prediction_lower_95ci', 'prediction_upper_95ci'
                 ]
                 newly_evaluated_df = history_df.loc[evaluated_rows_indices]
@@ -1763,6 +1811,21 @@ def backfill_new_region_history(
         log_dict['llm_supply_disruption'] = getattr(llm_supply_disruptions, 'values', llm_supply_disruptions)
 
     pred_log_df = pd.DataFrame(log_dict)
+    base_num = pd.to_numeric(pred_log_df['current_price'], errors='coerce')
+    pred_num = pd.to_numeric(pred_log_df['predicted_5d_price'], errors='coerce')
+    finite_mask = (
+        base_num.notna()
+        & pred_num.notna()
+        & np.isfinite(base_num.to_numpy(dtype=float, na_value=np.nan))
+        & np.isfinite(pred_num.to_numpy(dtype=float, na_value=np.nan))
+    )
+    pred_log_df = pred_log_df.loc[finite_mask].reset_index(drop=True)
+    if pred_log_df.empty:
+        logger.debug(
+            f"Skipping historical backfill for {region} ({forecast_horizon_days}d): "
+            "no rows with finite causal base and predicted prices."
+        )
+        return 0
     
     n_logged = log_predictions(
         pred_log_df, 
@@ -1788,7 +1851,7 @@ def _normalize_as_of_timestamp(as_of_date: Optional[Union[str, pd.Timestamp]]) -
     if pd.isna(ts):
         return pd.NaT
     if getattr(ts, 'tzinfo', None) is not None:
-        ts = ts.tz_localize(None)
+        ts = ts.tz_convert('UTC').tz_localize(None)
     return ts.normalize()
 
 
@@ -1949,8 +2012,35 @@ def filter_evaluated_history_by_window(
     eval_df = eval_df.dropna(subset=['target_dt']).sort_values('target_dt')
 
     as_of_ts = _normalize_as_of_timestamp(as_of_date)
+    as_of_cutoff_ts: Optional[pd.Timestamp] = None
+    if as_of_date is not None:
+        from src.eia_retail_feed import _parse_utc_timestamp
+        as_of_cutoff_ts = _parse_utc_timestamp(as_of_date, date_only_end_of_day=True)
+
     if pd.notna(as_of_ts) and not eval_df.empty:
         eval_df = eval_df[eval_df['target_dt'] <= as_of_ts]
+        if (
+            not eval_df.empty
+            and as_of_cutoff_ts is not None
+            and 'actual_generation_timestamp' in eval_df.columns
+        ):
+            def _gen_ts_is_available(raw_val: Any) -> bool:
+                if raw_val is None:
+                    return True
+                try:
+                    if pd.isna(raw_val):
+                        return True
+                except Exception:
+                    pass
+                s_val = str(raw_val).strip()
+                if not s_val or s_val.lower() in ("nan", "nat", "none"):
+                    return True
+                parsed_gen = _parse_utc_timestamp(raw_val, date_only_end_of_day=False)
+                if parsed_gen is None:
+                    return False
+                return bool(parsed_gen <= as_of_cutoff_ts)
+
+            eval_df = eval_df[eval_df['actual_generation_timestamp'].apply(_gen_ts_is_available)]
 
     if eval_df.empty:
         return eval_df
@@ -2027,11 +2117,14 @@ def _compute_scoreboard_metrics_from_filtered(
             "llm_active_evaluations": 0,
             "llm_tie_evaluations": 0,
             "mae_dollars": 0.0,
+            "mae_dollars_exact": 0.0,
             "rmse_dollars": 0.0,
             "mape_pct": 0.0,
             "directional_hit_rate_pct": 0.0,
             "naive_persistence_mae": 0.0,
+            "naive_persistence_mae_exact": 0.0,
             "quant_baseline_mae": 0.0,
+            "quant_baseline_mae_exact": 0.0,
             "model_uplift_mae_pct": 0.0,
             "llm_mae_uplift_pct": 0.0,
             "model_vs_persistence_win_rate_pct": 0.0,
@@ -2065,6 +2158,8 @@ def _compute_scoreboard_metrics_from_filtered(
 
     if naive_mae > 0:
         model_uplift = float(((naive_mae - mae) / naive_mae) * 100.0)
+    elif n_eval > 0 and mae > 1e-12:
+        model_uplift = -100.0
     else:
         model_uplift = 0.0
 
@@ -2073,6 +2168,7 @@ def _compute_scoreboard_metrics_from_filtered(
     model_vs_pers_win_rate = float((pers_wins / n_eval) * 100.0)
 
     quant_compared_evaluations = 0
+    q_hybrid_mae: Optional[float] = None
     llm_active_evaluations = 0
     llm_tie_evaluations = 0
     llm_active_win_rate = 0.0
@@ -2096,11 +2192,12 @@ def _compute_scoreboard_metrics_from_filtered(
         quant_compared_evaluations = int(len(q_quant))
         quant_mae = float(np.mean(q_quant_errors)) if quant_compared_evaluations > 0 else mae
         q_hybrid_mae = float(np.mean(q_hybrid_errors)) if quant_compared_evaluations > 0 else mae
-        llm_mae_uplift_pct = (
-            float(((quant_mae - q_hybrid_mae) / quant_mae) * 100.0)
-            if quant_mae > 0
-            else 0.0
-        )
+        if quant_mae > 0:
+            llm_mae_uplift_pct = float(((quant_mae - q_hybrid_mae) / quant_mae) * 100.0)
+        elif quant_compared_evaluations > 0 and q_hybrid_mae > 1e-12:
+            llm_mae_uplift_pct = -100.0
+        else:
+            llm_mae_uplift_pct = 0.0
 
         llm_wins = int((q_hybrid_errors <= q_quant_errors).sum())
         llm_vs_quant_win_rate = float((llm_wins / quant_compared_evaluations) * 100.0)
@@ -2129,11 +2226,16 @@ def _compute_scoreboard_metrics_from_filtered(
         "llm_active_evaluations": llm_active_evaluations,
         "llm_tie_evaluations": llm_tie_evaluations,
         "mae_dollars": round(mae, 4),
+        "mae_dollars_exact": float(mae),
         "rmse_dollars": round(rmse, 4),
         "mape_pct": round(mape, 2),
         "directional_hit_rate_pct": round(hit_rate, 2),
         "naive_persistence_mae": round(naive_mae, 4),
+        "naive_persistence_mae_exact": float(naive_mae),
         "quant_baseline_mae": round(quant_mae, 4),
+        "quant_baseline_mae_exact": float(quant_mae),
+        "quant_compared_hybrid_mae": round(q_hybrid_mae, 4) if q_hybrid_mae is not None else None,
+        "quant_compared_hybrid_mae_exact": float(q_hybrid_mae) if q_hybrid_mae is not None else None,
         "model_uplift_mae_pct": round(model_uplift, 2),
         "llm_mae_uplift_pct": round(llm_mae_uplift_pct, 2),
         "model_vs_persistence_win_rate_pct": round(model_vs_pers_win_rate, 2),

@@ -1596,13 +1596,14 @@
     "error": "The read operation timed out"
   },
   "https://news.google.com/rss/articles/CBMirwFBVV95cUxPaC1NcXQtTU1pa0V3QTQ3eW9CMThMVUVWXzBVLUpkTlNCekpxQkxiQi1XZzI0X1VzZ2hNdXRjUzF5MVlzcm9zcnJRb3pRanp1TGJ1Mm02T0NDWXU0MXI1R3JmNHNKb3lnOWx2R0dpQjR2Rk9aNGowb0NNcXRpVWdQRmVoN1pndGhaLUxXc3d5d2R6RVlhVHlNbHd6c1RnZUdUNFp5YUl3OGF4VURrTjg00gG0AUFVX3lxTE5IUDFROHpDMGhZM1pRelFZelItOFlhYTk4ZlpZaVpwWjBuYUZoN2l4MFM2bjRFMDBjMEtyNXFsSF93eFBzcU43TW16XzNacEh1b0Vja0xRZkp5LTFMaE4wUUlfd1o4RUNsNkN0aWVtb1hQTHZELUtvR2N0QVROTjN2dF9JZW9QUVl6NzNTRVJFSDRKYy15WHRUMGxDNWNabzFvZGFSNlhHcnBtWlN3TnloUFZlbQ?oc=5": {
-    "timestamp": "2026-12-05T13:04:57.090608+00:00",
+    "timestamp": "2026-12-20T14:11:43.020511+00:00",
     "status": "FALLBACK_PENDING",
+    "http_status": 520,
     "url": "https://news.google.com/rss/articles/CBMirwFBVV95cUxPaC1NcXQtTU1pa0V3QTQ3eW9CMThMVUVWXzBVLUpkTlNCekpxQkxiQi1XZzI0X1VzZ2hNdXRjUzF5MVlzcm9zcnJRb3pRanp1TGJ1Mm02T0NDWXU0MXI1R3JmNHNKb3lnOWx2R0dpQjR2Rk9aNGowb0NNcXRpVWdQRmVoN1pndGhaLUxXc3d5d2R6RVlhVHlNbHd6c1RnZUdUNFp5YUl3OGF4VURrTjg00gG0AUFVX3lxTE5IUDFROHpDMGhZM1pRelFZelItOFlhYTk4ZlpZaVpwWjBuYUZoN2l4MFM2bjRFMDBjMEtyNXFsSF93eFBzcU43TW16XzNacEh1b0Vja0xRZkp5LTFMaE4wUUlfd1o4RUNsNkN0aWVtb1hQTHZELUtvR2N0QVROTjN2dF9JZW9QUVl6NzNTRVJFSDRKYy15WHRUMGxDNWNabzFvZGFSNlhHcnBtWlN3TnloUFZlbQ?oc=5",
     "canonical_url": "https://news.google.com/rss/articles/CBMirwFBVV95cUxPaC1NcXQtTU1pa0V3QTQ3eW9CMThMVUVWXzBVLUpkTlNCekpxQkxiQi1XZzI0X1VzZ2hNdXRjUzF5MVlzcm9zcnJRb3pRanp1TGJ1Mm02T0NDWXU0MXI1R3JmNHNKb3lnOWx2R0dpQjR2Rk9aNGowb0NNcXRpVWdQRmVoN1pndGhaLUxXc3d5d2R6RVlhVHlNbHd6c1RnZUdUNFp5YUl3OGF4VURrTjg00gG0AUFVX3lxTE5IUDFROHpDMGhZM1pRelFZelItOFlhYTk4ZlpZaVpwWjBuYUZoN2l4MFM2bjRFMDBjMEtyNXFsSF93eFBzcU43TW16XzNacEh1b0Vja0xRZkp5LTFMaE4wUUlfd1o4RUNsNkN0aWVtb1hQTHZELUtvR2N0QVROTjN2dF9JZW9QUVl6NzNTRVJFSDRKYy15WHRUMGxDNWNabzFvZGFSNlhHcnBtWlN3TnloUFZlbQ?oc=5",
     "headline": "Trump administration pays out milestone $100 billion in tariff refunds - ABC News - Breaking News, Latest News and Videos",
     "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMirwFBVV95cUxPaC1NcXQtTU1pa0V3QTQ3eW9CMThMVUVWXzBVLUpkTlNCekpxQkxiQi1XZzI0X1VzZ2hNdXRjUzF5MVlzcm9zcnJRb3pRanp1TGJ1Mm02T0NDWXU0MXI1R3JmNHNKb3lnOWx2R0dpQjR2Rk9aNGowb0NNcXRpVWdQRmVoN1pndGhaLUxXc3d5d2R6RVlhVHlNbHd6c1RnZUdUNFp5YUl3OGF4VURrTjg00gG0AUFVX3lxTE5IUDFROHpDMGhZM1pRelFZelItOFlhYTk4ZlpZaVpwWjBuYUZoN2l4MFM2bjRFMDBjMEtyNXFsSF93eFBzcU43TW16XzNacEh1b0Vja0xRZkp5LTFMaE4wUUlfd1o4RUNsNkN0aWVtb1hQTHZELUtvR2N0QVROTjN2dF9JZW9QUVl6NzNTRVJFSDRKYy15WHRUMGxDNWNabzFvZGFSNlhHcnBtWlN3TnloUFZlbQ?oc=5",
-    "error": "<urlopen error timed out>"
+    "error": "HTTP Error 520: UNKNOWN"
   },
   "https://news.google.com/rss/articles/CBMihwFBVV95cUxPazVvcTlXX0ZUbUNyVGwyRzlwVUFSNXZXbnJHN3FhZGwxbDB5dkFhOGJDeGFkNWVwbkdVT2JmamMzWGQ1eXo0NTNZa0QyMVg4S0UwVDJ6NVZRbGRWeEVWM1d0a3lBQU0wSzdONlB3c0g1bWZXNFZldXNPSm1qRmdvdDZmdnZ5MmM?oc=5": {
     "timestamp": "2026-09-07T21:15:07.740298",
@@ -4519,8 +4520,9 @@
     "error": "HTTP Error 429: TOO MANY REQUESTS"
   },
   "https://news.google.com/rss/articles/CBMiaEFVX3lxTE9STXB4RVA4Um9HUTZwWS16bmY5MUN1bWFTaDRycWZMQVl4SVV3ZkpIcUp4UllKM2x3SXBESWgxLWc3V1dtR0FxeTg3LUo0MXR1RkQ2dG9ob3NMRGpFVmpBVlA2bG1RWllU?oc=5": {
-    "timestamp": "2026-09-20T15:42:47.462792",
+    "timestamp": "2026-12-20T19:52:28.807955+00:00",
     "status": "FALLBACK_PENDING",
+    "http_status": 429,
     "url": "https://news.google.com/rss/articles/CBMiaEFVX3lxTE9STXB4RVA4Um9HUTZwWS16bmY5MUN1bWFTaDRycWZMQVl4SVV3ZkpIcUp4UllKM2x3SXBESWgxLWc3V1dtR0FxeTg3LUo0MXR1RkQ2dG9ob3NMRGpFVmpBVlA2bG1RWllU?oc=5",
     "canonical_url": "https://news.google.com/rss/articles/CBMiaEFVX3lxTE9STXB4RVA4Um9HUTZwWS16bmY5MUN1bWFTaDRycWZMQVl4SVV3ZkpIcUp4UllKM2x3SXBESWgxLWc3V1dtR0FxeTg3LUo0MXR1RkQ2dG9ob3NMRGpFVmpBVlA2bG1RWllU?oc=5",
     "headline": "2026 Volkswagen Jetta – Trim Comparison - Critical Differences That Cost Thousands - driving.ca",
@@ -9858,13 +9860,14 @@
     "error": "HTTP Error 429: TOO MANY REQUESTS"
   },
   "https://news.google.com/rss/articles/CBMirgFBVV95cUxPT2ZjVEF5T1NJZFZpeWJ2cXhtbVhvZ19uLUUxaFRjUWFNcGg0eURTcnpTeGNtZFEwY2xzLVdjR09BWk5QdzZSR0VCM0d3bkFpTG5KLUlBWGJPeGhNVWlRZHZONU91bU10cnlHbThRbWh4Rmk4My1GUkFERkxkR0FUT3pkbWxuQjlQUVhfWVYtTkRNSHRUSVlQb2JNLVJGY0U2c1hyU2V2VnJQaXFCaFE?oc=5": {
-    "timestamp": "2026-11-01T00:48:48.146600+00:00",
+    "timestamp": "2026-12-20T14:11:48.209734+00:00",
     "status": "FALLBACK_PENDING",
+    "http_status": 520,
     "url": "https://news.google.com/rss/articles/CBMirgFBVV95cUxPT2ZjVEF5T1NJZFZpeWJ2cXhtbVhvZ19uLUUxaFRjUWFNcGg0eURTcnpTeGNtZFEwY2xzLVdjR09BWk5QdzZSR0VCM0d3bkFpTG5KLUlBWGJPeGhNVWlRZHZONU91bU10cnlHbThRbWh4Rmk4My1GUkFERkxkR0FUT3pkbWxuQjlQUVhfWVYtTkRNSHRUSVlQb2JNLVJGY0U2c1hyU2V2VnJQaXFCaFE?oc=5",
     "canonical_url": "https://news.google.com/rss/articles/CBMirgFBVV95cUxPT2ZjVEF5T1NJZFZpeWJ2cXhtbVhvZ19uLUUxaFRjUWFNcGg0eURTcnpTeGNtZFEwY2xzLVdjR09BWk5QdzZSR0VCM0d3bkFpTG5KLUlBWGJPeGhNVWlRZHZONU91bU10cnlHbThRbWh4Rmk4My1GUkFERkxkR0FUT3pkbWxuQjlQUVhfWVYtTkRNSHRUSVlQb2JNLVJGY0U2c1hyU2V2VnJQaXFCaFE?oc=5",
     "headline": "Kuwait’s KPC Signs $16 Billion Lease and Leaseback Deal for Oil Pipeline Network - EnergyNow.com",
     "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMirgFBVV95cUxPT2ZjVEF5T1NJZFZpeWJ2cXhtbVhvZ19uLUUxaFRjUWFNcGg0eURTcnpTeGNtZFEwY2xzLVdjR09BWk5QdzZSR0VCM0d3bkFpTG5KLUlBWGJPeGhNVWlRZHZONU91bU10cnlHbThRbWh4Rmk4My1GUkFERkxkR0FUT3pkbWxuQjlQUVhfWVYtTkRNSHRUSVlQb2JNLVJGY0U2c1hyU2V2VnJQaXFCaFE?oc=5",
-    "error": "<urlopen error timed out>"
+    "error": "HTTP Error 520: UNKNOWN"
   },
   "https://news.google.com/rss/articles/CBMisgFBVV95cUxON3JHSk96cTF6V0JhNG1wclRibURsYVhpeHhzUWNhZ1hxRTJaWVg3aG1IZi1lMTVNcDR0c2xObUR0a1NQX2g4VWJxU2U0aXc2QmkxdC1sUWpwMGJONk9KZUJabzZ1TU1fcER2UzByUlhxemdJR2dfdzZNRzdfTmFPeldaSE83djl5U2tVWEF3LTVTalVpbG90THVGMkY5NUV3S0xqSm12N0NWeXZYLVVCRTVn0gGwAUFVX3lxTE1OLXVwQVd5ME1tNDU1SXl0alZFRGdEc1czM2pLX3BMdHBCMEtycHV5YmpjZVYwLXpubHYzRFlsWFFKLUQ4MkFZQlpYYUozTmRja25qU3hXRlQwcjJxTGxFaTA0NkNndjFDeXRyVkhFWnNGdTYyU3FNcFNHMWFFQ0t4M3RGUllkV1BpU0VqT2NyZDVhTzZNU0NlM2otNFZ4Z0NzVEhzbklUaUFjamJfUDNh?oc=5": {
     "timestamp": "2026-10-02T05:15:11.358613",
@@ -13900,13 +13903,14 @@
     "error": "<urlopen error timed out>"
   },
   "https://news.google.com/rss/articles/CBMiY0FVX3lxTE9xNEFYdktldnN2V2ttdHhZUE81bXV5ellTUkpMRS1pTnZma3YtTi1SNnNUVUpZV2NBQWJsQmFoLTZlNVladF82b1RNTk5aR1cycEFZODlibVVWSTh5VUhCcXdoSQ?oc=5": {
-    "timestamp": "2026-12-09T17:45:51.673578+00:00",
+    "timestamp": "2026-12-20T07:45:14.143100+00:00",
     "status": "FALLBACK_PENDING",
+    "http_status": 520,
     "url": "https://news.google.com/rss/articles/CBMiY0FVX3lxTE9xNEFYdktldnN2V2ttdHhZUE81bXV5ellTUkpMRS1pTnZma3YtTi1SNnNUVUpZV2NBQWJsQmFoLTZlNVladF82b1RNTk5aR1cycEFZODlibVVWSTh5VUhCcXdoSQ?oc=5",
     "canonical_url": "https://news.google.com/rss/articles/CBMiY0FVX3lxTE9xNEFYdktldnN2V2ttdHhZUE81bXV5ellTUkpMRS1pTnZma3YtTi1SNnNUVUpZV2NBQWJsQmFoLTZlNVladF82b1RNTk5aR1cycEFZODlibVVWSTh5VUhCcXdoSQ?oc=5",
     "headline": "Woman Takes Her Toyota Corolla ‘Out Of Retirement’ After A Year Of Sitting. Then She Tries To Start It - Motor1.com",
     "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMiY0FVX3lxTE9xNEFYdktldnN2V2ttdHhZUE81bXV5ellTUkpMRS1pTnZma3YtTi1SNnNUVUpZV2NBQWJsQmFoLTZlNVladF82b1RNTk5aR1cycEFZODlibVVWSTh5VUhCcXdoSQ?oc=5",
-    "error": "<urlopen error timed out>"
+    "error": "HTTP Error 520: UNKNOWN"
   },
   "https://news.google.com/rss/articles/CBMigAFBVV95cUxQZHpUbHFCYnNuUndnQXNyWEx5cmk4UFI4aTFrNzNNX2ppYnZFS2ktb0lkcjE1Qm9JTEVuQW11QnhlN3ZmTlozN29hTXZFWkVFdmY1bTB2VVlRV0VETTVQVjBwVjFKZm5hYTlsejh2bW1vZHFlbHJrc3NWR1lZUXh2Uw?oc=5": {
     "timestamp": "2026-10-19T12:33:49.090951+00:00",
@@ -16250,13 +16254,14 @@
     "error": "<urlopen error timed out>"
   },
   "https://news.google.com/rss/articles/CBMiowFBVV95cUxQYmE1LVdxU3NHOFhXZF9JMlRkZTNzS2Q5d2lJNFF6SHdkQVhlc0xXZXh0RmJIV3FNelY2bkNqRnQ3RVAyMXg0UWtsa0hPZDRoV3l1V1JGZHNGZ1BqeHpyeS1DWl8yUzhnQm4yeU10alU4eGFjNXFfQmFvbXdXb2ZQYm92QUJ1cWVpVEtxRDg2VEtaaE9Hb050NndpaWRsdUxvQmlr0gGoAUFVX3lxTFBydm1zNjZicG9hd2dqaTg1dXV6TDVzUUVncHRCUWh6aXluTnQtS1U2cTJlWGxNZFZRc3pzMng5X1R2czg3eEc3SkU1X2ZXWkZLTjFPUHdmYkI5VmpEWmw3MFN4Vkp1Vm9ha2FrcnVza2p1THlYam9OdUtjOTdVZ044MkQ5OW12X3FScG5RVVpTaVBEVWFfTk9mVlpFUERQT1pvNHlUSEU2Vw?oc=5": {
-    "timestamp": "2026-10-25T13:02:33.300267+00:00",
+    "timestamp": "2026-12-20T14:12:09.089984+00:00",
     "status": "FALLBACK_PENDING",
+    "http_status": 520,
     "url": "https://news.google.com/rss/articles/CBMiowFBVV95cUxQYmE1LVdxU3NHOFhXZF9JMlRkZTNzS2Q5d2lJNFF6SHdkQVhlc0xXZXh0RmJIV3FNelY2bkNqRnQ3RVAyMXg0UWtsa0hPZDRoV3l1V1JGZHNGZ1BqeHpyeS1DWl8yUzhnQm4yeU10alU4eGFjNXFfQmFvbXdXb2ZQYm92QUJ1cWVpVEtxRDg2VEtaaE9Hb050NndpaWRsdUxvQmlr0gGoAUFVX3lxTFBydm1zNjZicG9hd2dqaTg1dXV6TDVzUUVncHRCUWh6aXluTnQtS1U2cTJlWGxNZFZRc3pzMng5X1R2czg3eEc3SkU1X2ZXWkZLTjFPUHdmYkI5VmpEWmw3MFN4Vkp1Vm9ha2FrcnVza2p1THlYam9OdUtjOTdVZ044MkQ5OW12X3FScG5RVVpTaVBEVWFfTk9mVlpFUERQT1pvNHlUSEU2Vw?oc=5",
     "canonical_url": "https://news.google.com/rss/articles/CBMiowFBVV95cUxQYmE1LVdxU3NHOFhXZF9JMlRkZTNzS2Q5d2lJNFF6SHdkQVhlc0xXZXh0RmJIV3FNelY2bkNqRnQ3RVAyMXg0UWtsa0hPZDRoV3l1V1JGZHNGZ1BqeHpyeS1DWl8yUzhnQm4yeU10alU4eGFjNXFfQmFvbXdXb2ZQYm92QUJ1cWVpVEtxRDg2VEtaaE9Hb050NndpaWRsdUxvQmlr0gGoAUFVX3lxTFBydm1zNjZicG9hd2dqaTg1dXV6TDVzUUVncHRCUWh6aXluTnQtS1U2cTJlWGxNZFZRc3pzMng5X1R2czg3eEc3SkU1X2ZXWkZLTjFPUHdmYkI5VmpEWmw3MFN4Vkp1Vm9ha2FrcnVza2p1THlYam9OdUtjOTdVZ044MkQ5OW12X3FScG5RVVpTaVBEVWFfTk9mVlpFUERQT1pvNHlUSEU2Vw?oc=5",
     "headline": "Trump stands by Russia diesel plan despite backlash: 'I made the right choice' - ABC News - Breaking News, Latest News and Videos",
     "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMiowFBVV95cUxQYmE1LVdxU3NHOFhXZF9JMlRkZTNzS2Q5d2lJNFF6SHdkQVhlc0xXZXh0RmJIV3FNelY2bkNqRnQ3RVAyMXg0UWtsa0hPZDRoV3l1V1JGZHNGZ1BqeHpyeS1DWl8yUzhnQm4yeU10alU4eGFjNXFfQmFvbXdXb2ZQYm92QUJ1cWVpVEtxRDg2VEtaaE9Hb050NndpaWRsdUxvQmlr0gGoAUFVX3lxTFBydm1zNjZicG9hd2dqaTg1dXV6TDVzUUVncHRCUWh6aXluTnQtS1U2cTJlWGxNZFZRc3pzMng5X1R2czg3eEc3SkU1X2ZXWkZLTjFPUHdmYkI5VmpEWmw3MFN4Vkp1Vm9ha2FrcnVza2p1THlYam9OdUtjOTdVZ044MkQ5OW12X3FScG5RVVpTaVBEVWFfTk9mVlpFUERQT1pvNHlUSEU2Vw?oc=5",
-    "error": "The read operation timed out"
+    "error": "HTTP Error 520: UNKNOWN"
   },
   "https://news.google.com/rss/articles/CBMiqAFBVV95cUxPRjM0Zmp2X1VzcHJJS1JvaE1ZQXJsbUhyUlg1MWxXTFZWT3dCR2R4cEJPcVpiSksyWlY4NXFHSjQ0UG5EQ2dQLUkzZHVPTWtFZXpDQjR1YmdkNlJqelpYcEJpWmJORDBmcndqUkZJTUxwSXZSbVJyQmoxVDhGWkdZNERKeGp4dllwb2k2R1ZkVWVTd1BZa24xWTBBblgtUmpWa0V0MGhMMkE?oc=5": {
     "timestamp": "2026-10-25T13:02:43.766041+00:00",
@@ -30996,6 +31001,357 @@
     "canonical_url": "https://news.google.com/rss/articles/CBMimAFBVV95cUxPbUh4YWhual9lbjhhRXJ3V1ltc0o2Z2xqdHY1M2dPcnV6NjZ2SW0xU0hIeUUwUF9Xd2o5bDFPbW5xaUNuR0dwcjd0ZFkxeTFya1hGNGZJcWptQk1yVDg5U21fbWNLT2FxcjJiTHFHRnN4WjFKb2s5MVUxTUtMRmNpbXd0aVlIREMtelQxUmV1WnM4UGdqaVBXaQ?oc=5",
     "headline": "| Seymour Telegraph - Seymour Telegraph",
     "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMimAFBVV95cUxPbUh4YWhual9lbjhhRXJ3V1ltc0o2Z2xqdHY1M2dPcnV6NjZ2SW0xU0hIeUUwUF9Xd2o5bDFPbW5xaUNuR0dwcjd0ZFkxeTFya1hGNGZJcWptQk1yVDg5U21fbWNLT2FxcjJiTHFHRnN4WjFKb2s5MVUxTUtMRmNpbXd0aVlIREMtelQxUmV1WnM4UGdqaVBXaQ?oc=5",
+    "error": "HTTP Error 429: TOO MANY REQUESTS"
+  },
+  "https://news.google.com/rss/articles/CBMi6gFBVV95cUxNSjZfdG8xZnBPY3VyRGVlMVA5cTU2Qk0zWVpnVFA1MEVpbnRSamhsb0VWU0JMc2lBell1dy1hd215NlZ0TndtbFh3ckN0QlRpWEwydlFJS0hQT3VmcFJuRkFETGViQ01iX3hpZWMyeUp0R1NFWGJ1MWxzLWVQSEJURTlPNXg0SFJNeU5CQUcyT1FoaWkydUpUM2V5czMtLUJXbXVaN2R5blF5cmpMODVPWlgyaWNIYWU2QlVERFJhdHcwNWJlaERxWFdyMWlLR2ptY2dYN1IyRHU3bHFic05wdzRDcEJpV0xYaXc?oc=5": {
+    "timestamp": "2026-12-20T07:44:55.552830+00:00",
+    "status": "FALLBACK_PENDING",
+    "url": "https://news.google.com/rss/articles/CBMi6gFBVV95cUxNSjZfdG8xZnBPY3VyRGVlMVA5cTU2Qk0zWVpnVFA1MEVpbnRSamhsb0VWU0JMc2lBell1dy1hd215NlZ0TndtbFh3ckN0QlRpWEwydlFJS0hQT3VmcFJuRkFETGViQ01iX3hpZWMyeUp0R1NFWGJ1MWxzLWVQSEJURTlPNXg0SFJNeU5CQUcyT1FoaWkydUpUM2V5czMtLUJXbXVaN2R5blF5cmpMODVPWlgyaWNIYWU2QlVERFJhdHcwNWJlaERxWFdyMWlLR2ptY2dYN1IyRHU3bHFic05wdzRDcEJpV0xYaXc?oc=5",
+    "canonical_url": "https://news.google.com/rss/articles/CBMi6gFBVV95cUxNSjZfdG8xZnBPY3VyRGVlMVA5cTU2Qk0zWVpnVFA1MEVpbnRSamhsb0VWU0JMc2lBell1dy1hd215NlZ0TndtbFh3ckN0QlRpWEwydlFJS0hQT3VmcFJuRkFETGViQ01iX3hpZWMyeUp0R1NFWGJ1MWxzLWVQSEJURTlPNXg0SFJNeU5CQUcyT1FoaWkydUpUM2V5czMtLUJXbXVaN2R5blF5cmpMODVPWlgyaWNIYWU2QlVERFJhdHcwNWJlaERxWFdyMWlLR2ptY2dYN1IyRHU3bHFic05wdzRDcEJpV0xYaXc?oc=5",
+    "headline": "Where to find the cheapest fuel in Byron Bay - The Daily Telegraph",
+    "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMi6gFBVV95cUxNSjZfdG8xZnBPY3VyRGVlMVA5cTU2Qk0zWVpnVFA1MEVpbnRSamhsb0VWU0JMc2lBell1dy1hd215NlZ0TndtbFh3ckN0QlRpWEwydlFJS0hQT3VmcFJuRkFETGViQ01iX3hpZWMyeUp0R1NFWGJ1MWxzLWVQSEJURTlPNXg0SFJNeU5CQUcyT1FoaWkydUpUM2V5czMtLUJXbXVaN2R5blF5cmpMODVPWlgyaWNIYWU2QlVERFJhdHcwNWJlaERxWFdyMWlLR2ptY2dYN1IyRHU3bHFic05wdzRDcEJpV0xYaXc?oc=5",
+    "error": "The read operation timed out"
+  },
+  "https://news.google.com/rss/articles/CBMi6AFBVV95cUxNRVZranNDTmU1WVM5R3FJRXR0UzhLVGtka1BoYjZxc3BEUGlMZElVNlpFN3hHZWRSU3V1Q2pSTUl3MEhaRlFaMHNUeFRZY0tTeFJqRGNIc3J1cTV5Q1FBaTNLTXdvYzBQUUstSTl4eC1mRWF2Y3g3aDJDZGUwVWRWU3FEVlhubTF0MUtlTTNFZzBJeG9acjQ2TmxUREw0dWtyb1hNLVZhcnYtdTMtQWNqbFd1ZmozRy14MnFkd0pJdEoxZk1kUXV3bVptTnNrN3lCWE5JUEx5R1pSVE1MZmVrdmZNanBrdU9M?oc=5": {
+    "timestamp": "2026-12-20T07:45:02.481637+00:00",
+    "status": "FALLBACK_PENDING",
+    "url": "https://news.google.com/rss/articles/CBMi6AFBVV95cUxNRVZranNDTmU1WVM5R3FJRXR0UzhLVGtka1BoYjZxc3BEUGlMZElVNlpFN3hHZWRSU3V1Q2pSTUl3MEhaRlFaMHNUeFRZY0tTeFJqRGNIc3J1cTV5Q1FBaTNLTXdvYzBQUUstSTl4eC1mRWF2Y3g3aDJDZGUwVWRWU3FEVlhubTF0MUtlTTNFZzBJeG9acjQ2TmxUREw0dWtyb1hNLVZhcnYtdTMtQWNqbFd1ZmozRy14MnFkd0pJdEoxZk1kUXV3bVptTnNrN3lCWE5JUEx5R1pSVE1MZmVrdmZNanBrdU9M?oc=5",
+    "canonical_url": "https://news.google.com/rss/articles/CBMi6AFBVV95cUxNRVZranNDTmU1WVM5R3FJRXR0UzhLVGtka1BoYjZxc3BEUGlMZElVNlpFN3hHZWRSU3V1Q2pSTUl3MEhaRlFaMHNUeFRZY0tTeFJqRGNIc3J1cTV5Q1FBaTNLTXdvYzBQUUstSTl4eC1mRWF2Y3g3aDJDZGUwVWRWU3FEVlhubTF0MUtlTTNFZzBJeG9acjQ2TmxUREw0dWtyb1hNLVZhcnYtdTMtQWNqbFd1ZmozRy14MnFkd0pJdEoxZk1kUXV3bVptTnNrN3lCWE5JUEx5R1pSVE1MZmVrdmZNanBrdU9M?oc=5",
+    "headline": "Where to find the cheapest fuel in Mosman - The Daily Telegraph",
+    "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMi6AFBVV95cUxNRVZranNDTmU1WVM5R3FJRXR0UzhLVGtka1BoYjZxc3BEUGlMZElVNlpFN3hHZWRSU3V1Q2pSTUl3MEhaRlFaMHNUeFRZY0tTeFJqRGNIc3J1cTV5Q1FBaTNLTXdvYzBQUUstSTl4eC1mRWF2Y3g3aDJDZGUwVWRWU3FEVlhubTF0MUtlTTNFZzBJeG9acjQ2TmxUREw0dWtyb1hNLVZhcnYtdTMtQWNqbFd1ZmozRy14MnFkd0pJdEoxZk1kUXV3bVptTnNrN3lCWE5JUEx5R1pSVE1MZmVrdmZNanBrdU9M?oc=5",
+    "error": "The read operation timed out"
+  },
+  "https://news.google.com/rss/articles/CBMiZkFVX3lxTFB4T01RR2pKNThDcXdFTUo3UngtTmw4T1hoSFc2TXQtMzhhem8yT0RyVXhtSGoxX3dST2NrSmIxOFE1Rm9VOHZQbi1rU3RISktYQzBvVkxEdXppcVpQV0ExQ0pUZjhFQQ?oc=5": {
+    "timestamp": "2026-12-20T07:45:03.529965+00:00",
+    "status": "FALLBACK_PENDING",
+    "http_status": 520,
+    "url": "https://news.google.com/rss/articles/CBMiZkFVX3lxTFB4T01RR2pKNThDcXdFTUo3UngtTmw4T1hoSFc2TXQtMzhhem8yT0RyVXhtSGoxX3dST2NrSmIxOFE1Rm9VOHZQbi1rU3RISktYQzBvVkxEdXppcVpQV0ExQ0pUZjhFQQ?oc=5",
+    "canonical_url": "https://news.google.com/rss/articles/CBMiZkFVX3lxTFB4T01RR2pKNThDcXdFTUo3UngtTmw4T1hoSFc2TXQtMzhhem8yT0RyVXhtSGoxX3dST2NrSmIxOFE1Rm9VOHZQbi1rU3RISktYQzBvVkxEdXppcVpQV0ExQ0pUZjhFQQ?oc=5",
+    "headline": "2024 Kia Seltos – Trim Comparison - Critical Differences That Cost Thousands - driving.ca",
+    "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMiZkFVX3lxTFB4T01RR2pKNThDcXdFTUo3UngtTmw4T1hoSFc2TXQtMzhhem8yT0RyVXhtSGoxX3dST2NrSmIxOFE1Rm9VOHZQbi1rU3RISktYQzBvVkxEdXppcVpQV0ExQ0pUZjhFQQ?oc=5",
+    "error": "HTTP Error 520: UNKNOWN"
+  },
+  "https://news.google.com/rss/articles/CBMic0FVX3lxTE9BNC0xLWY1ci16RFJ6ZlNyWW55UHcta1JTb2hra1ZuVklWa1ltRFhtcG1YUzJHT01vcGxRZTM1YlBmZ0doTV80Nlg3dUVJTTZ4d09SZDlSaHJHSTYwbWdzQldxeXB0N1NFNldXbWU4ZFhXZk0?oc=5": {
+    "timestamp": "2026-12-20T07:45:07.053519+00:00",
+    "status": "FALLBACK_PENDING",
+    "http_status": 520,
+    "url": "https://news.google.com/rss/articles/CBMic0FVX3lxTE9BNC0xLWY1ci16RFJ6ZlNyWW55UHcta1JTb2hra1ZuVklWa1ltRFhtcG1YUzJHT01vcGxRZTM1YlBmZ0doTV80Nlg3dUVJTTZ4d09SZDlSaHJHSTYwbWdzQldxeXB0N1NFNldXbWU4ZFhXZk0?oc=5",
+    "canonical_url": "https://news.google.com/rss/articles/CBMic0FVX3lxTE9BNC0xLWY1ci16RFJ6ZlNyWW55UHcta1JTb2hra1ZuVklWa1ltRFhtcG1YUzJHT01vcGxRZTM1YlBmZ0doTV80Nlg3dUVJTTZ4d09SZDlSaHJHSTYwbWdzQldxeXB0N1NFNldXbWU4ZFhXZk0?oc=5",
+    "headline": "2026 Chery Tiggo 4 Hybrid review - https://henryman.net/",
+    "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMic0FVX3lxTE9BNC0xLWY1ci16RFJ6ZlNyWW55UHcta1JTb2hra1ZuVklWa1ltRFhtcG1YUzJHT01vcGxRZTM1YlBmZ0doTV80Nlg3dUVJTTZ4d09SZDlSaHJHSTYwbWdzQldxeXB0N1NFNldXbWU4ZFhXZk0?oc=5",
+    "error": "HTTP Error 520: UNKNOWN"
+  },
+  "https://news.google.com/rss/articles/CBMieEFVX3lxTFBBNXcyWHB1Y2kxZXRXNkxzeVhDVUZjN2pzekQtUEdpaHFIQmF4cW9WR2gyRGtVM0dtYk9BeXVnTmZDcUhZT2piNW1qNG95bzNlVHBFUTB5ckdZMXlGWGpTem1FSnV6SDVYeHpBcFJMZ0FJb3hzeGthXw?oc=5": {
+    "timestamp": "2026-12-20T07:45:10.564471+00:00",
+    "status": "FALLBACK_PENDING",
+    "http_status": 520,
+    "url": "https://news.google.com/rss/articles/CBMieEFVX3lxTFBBNXcyWHB1Y2kxZXRXNkxzeVhDVUZjN2pzekQtUEdpaHFIQmF4cW9WR2gyRGtVM0dtYk9BeXVnTmZDcUhZT2piNW1qNG95bzNlVHBFUTB5ckdZMXlGWGpTem1FSnV6SDVYeHpBcFJMZ0FJb3hzeGthXw?oc=5",
+    "canonical_url": "https://news.google.com/rss/articles/CBMieEFVX3lxTFBBNXcyWHB1Y2kxZXRXNkxzeVhDVUZjN2pzekQtUEdpaHFIQmF4cW9WR2gyRGtVM0dtYk9BeXVnTmZDcUhZT2piNW1qNG95bzNlVHBFUTB5ckdZMXlGWGpTem1FSnV6SDVYeHpBcFJMZ0FJb3hzeGthXw?oc=5",
+    "headline": "Could Santa save thousands by swapping his sleigh for an electric car? - Carwow",
+    "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMieEFVX3lxTFBBNXcyWHB1Y2kxZXRXNkxzeVhDVUZjN2pzekQtUEdpaHFIQmF4cW9WR2gyRGtVM0dtYk9BeXVnTmZDcUhZT2piNW1qNG95bzNlVHBFUTB5ckdZMXlGWGpTem1FSnV6SDVYeHpBcFJMZ0FJb3hzeGthXw?oc=5",
+    "error": "HTTP Error 520: UNKNOWN"
+  },
+  "https://news.google.com/rss/articles/CBMiYEFVX3lxTE84SDBBNElVMFJYT2hpaEgzZ1lSUUJLeF84ZkJWYjNpUkJYc1czTFQxd253cmdiTldscjdCbV9USlB0WTdCRndvVUZYRWI1SFRqTWRSb21ocU4xWnpON3VYVQ?oc=5": {
+    "timestamp": "2026-12-20T07:45:23.948545+00:00",
+    "status": "FALLBACK_PENDING",
+    "url": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE84SDBBNElVMFJYT2hpaEgzZ1lSUUJLeF84ZkJWYjNpUkJYc1czTFQxd253cmdiTldscjdCbV9USlB0WTdCRndvVUZYRWI1SFRqTWRSb21ocU4xWnpON3VYVQ?oc=5",
+    "canonical_url": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE84SDBBNElVMFJYT2hpaEgzZ1lSUUJLeF84ZkJWYjNpUkJYc1czTFQxd253cmdiTldscjdCbV9USlB0WTdCRndvVUZYRWI1SFRqTWRSb21ocU4xWnpON3VYVQ?oc=5",
+    "headline": "Misc. Edible Preparations of Heading 2106: Part I - U.S. Customs and Border Protection (.gov)",
+    "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMiYEFVX3lxTE84SDBBNElVMFJYT2hpaEgzZ1lSUUJLeF84ZkJWYjNpUkJYc1czTFQxd253cmdiTldscjdCbV9USlB0WTdCRndvVUZYRWI1SFRqTWRSb21ocU4xWnpON3VYVQ?oc=5",
+    "error": "<urlopen error timed out>"
+  },
+  "https://news.google.com/rss/articles/CBMivAFBVV95cUxPUXRhMVFGNTZlajR1UU1BWkR0NzVNR25GSXNXSW5DUUhibWVpSi1TSkZWZVZxWnE5MU5xeEZRbnlmSzJWODNaVXFsODNuY1NLQkl3UWM5NU51STZLQ3V4SHhHNXRpcHRJZ0t6TTdrd1c2TUY1cWc0ZzRhS29RZUlwVlpFYW1vLWcyTExzMGx5RTlhbXFLeU9ZVzhFMW0xVUVlTjduS3g2azB3Zlhic3JYZUFrV0xDVmdBX2RDdQ?oc=5": {
+    "timestamp": "2026-12-20T07:45:31.081516+00:00",
+    "status": "FALLBACK_PENDING",
+    "url": "https://news.google.com/rss/articles/CBMivAFBVV95cUxPUXRhMVFGNTZlajR1UU1BWkR0NzVNR25GSXNXSW5DUUhibWVpSi1TSkZWZVZxWnE5MU5xeEZRbnlmSzJWODNaVXFsODNuY1NLQkl3UWM5NU51STZLQ3V4SHhHNXRpcHRJZ0t6TTdrd1c2TUY1cWc0ZzRhS29RZUlwVlpFYW1vLWcyTExzMGx5RTlhbXFLeU9ZVzhFMW0xVUVlTjduS3g2azB3Zlhic3JYZUFrV0xDVmdBX2RDdQ?oc=5",
+    "canonical_url": "https://news.google.com/rss/articles/CBMivAFBVV95cUxPUXRhMVFGNTZlajR1UU1BWkR0NzVNR25GSXNXSW5DUUhibWVpSi1TSkZWZVZxWnE5MU5xeEZRbnlmSzJWODNaVXFsODNuY1NLQkl3UWM5NU51STZLQ3V4SHhHNXRpcHRJZ0t6TTdrd1c2TUY1cWc0ZzRhS29RZUlwVlpFYW1vLWcyTExzMGx5RTlhbXFLeU9ZVzhFMW0xVUVlTjduS3g2azB3Zlhic3JYZUFrV0xDVmdBX2RDdQ?oc=5",
+    "headline": "Ticker: Trump’s 50% tariff threat hangs over Canada’s auto sector as deadline nears - Boston Herald",
+    "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMivAFBVV95cUxPUXRhMVFGNTZlajR1UU1BWkR0NzVNR25GSXNXSW5DUUhibWVpSi1TSkZWZVZxWnE5MU5xeEZRbnlmSzJWODNaVXFsODNuY1NLQkl3UWM5NU51STZLQ3V4SHhHNXRpcHRJZ0t6TTdrd1c2TUY1cWc0ZzRhS29RZUlwVlpFYW1vLWcyTExzMGx5RTlhbXFLeU9ZVzhFMW0xVUVlTjduS3g2azB3Zlhic3JYZUFrV0xDVmdBX2RDdQ?oc=5",
+    "error": "<urlopen error timed out>"
+  },
+  "https://news.google.com/rss/articles/CBMiXkFVX3lxTFBwLXhkREVyUEhGekJaNXc3MndvTURCQTVzU3lpSnVTbnREcUtmUXNPT2dBODM4RUhhVFRGTWZhNnR3R0JqSG5WenFDQVV3dnFSOVlGajMzNXdlRW5xY2c?oc=5": {
+    "timestamp": "2026-12-20T07:45:37.917242+00:00",
+    "status": "FALLBACK_PENDING",
+    "url": "https://news.google.com/rss/articles/CBMiXkFVX3lxTFBwLXhkREVyUEhGekJaNXc3MndvTURCQTVzU3lpSnVTbnREcUtmUXNPT2dBODM4RUhhVFRGTWZhNnR3R0JqSG5WenFDQVV3dnFSOVlGajMzNXdlRW5xY2c?oc=5",
+    "canonical_url": "https://news.google.com/rss/articles/CBMiXkFVX3lxTFBwLXhkREVyUEhGekJaNXc3MndvTURCQTVzU3lpSnVTbnREcUtmUXNPT2dBODM4RUhhVFRGTWZhNnR3R0JqSG5WenFDQVV3dnFSOVlGajMzNXdlRW5xY2c?oc=5",
+    "headline": "U.S. Democratic senator introduces bill to end China's trade status ahead of Trump-Xi meeting - 朝日新聞",
+    "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMiXkFVX3lxTFBwLXhkREVyUEhGekJaNXc3MndvTURCQTVzU3lpSnVTbnREcUtmUXNPT2dBODM4RUhhVFRGTWZhNnR3R0JqSG5WenFDQVV3dnFSOVlGajMzNXdlRW5xY2c?oc=5",
+    "error": "<urlopen error timed out>"
+  },
+  "https://news.google.com/rss/articles/CBMi1wFBVV95cUxOVjhsdC03ZVp5T3prMDJwUWZqVmtySTR5UGdRSFYzY0RzQ3lhcW84elVLb29XQnhuNVhhQWkxU3VsMUVjOWpmQmg2VVFZelNabkdVUW9Xa25fbnJtWURIcWVIOEFhWmltVF94Z3dobWlXSzVISGR5aW5jbEVWcmE1Q0d4ekppZGtjcTI5OEVzdWtIWjZaamdlSlBqS3FnT25SX1AtLXNHM2tQREVLeDZLWXFwTnNwek1CUFQyczgzYnFYTXVRT1QxWi1aSEp5T18yVnpTbVRsY9IB3AFBVV95cUxOZFJXejc5SHJ1RVRRXzJ0eUFWUm4zbjJzTnBGVGtGeFFpMWlWWEZiNGlfLVQ3YnF0U1ZCYkxlNkFFaHRRVVNZalZzTFozT2ZuT1BYNzlPcXNVazY3SW5USUVnaUtscWZ6TFNLN1R0M3M5M1g1YUI5bFBlaGMzNXpVejYxVnJBdVJvWnNPbHBSVHNsckZ5RE0tUmtieUgzdDNFVlYzV0Z3R0huMTR2SjVYenJ3aF9FdEhnU2RyQ3NnV2ZtRURCQkM4N0c0QkhiazZFMWdEQXNCLW9yOTk4?oc=5": {
+    "timestamp": "2026-12-20T07:45:45.007146+00:00",
+    "status": "FALLBACK_PENDING",
+    "url": "https://news.google.com/rss/articles/CBMi1wFBVV95cUxOVjhsdC03ZVp5T3prMDJwUWZqVmtySTR5UGdRSFYzY0RzQ3lhcW84elVLb29XQnhuNVhhQWkxU3VsMUVjOWpmQmg2VVFZelNabkdVUW9Xa25fbnJtWURIcWVIOEFhWmltVF94Z3dobWlXSzVISGR5aW5jbEVWcmE1Q0d4ekppZGtjcTI5OEVzdWtIWjZaamdlSlBqS3FnT25SX1AtLXNHM2tQREVLeDZLWXFwTnNwek1CUFQyczgzYnFYTXVRT1QxWi1aSEp5T18yVnpTbVRsY9IB3AFBVV95cUxOZFJXejc5SHJ1RVRRXzJ0eUFWUm4zbjJzTnBGVGtGeFFpMWlWWEZiNGlfLVQ3YnF0U1ZCYkxlNkFFaHRRVVNZalZzTFozT2ZuT1BYNzlPcXNVazY3SW5USUVnaUtscWZ6TFNLN1R0M3M5M1g1YUI5bFBlaGMzNXpVejYxVnJBdVJvWnNPbHBSVHNsckZ5RE0tUmtieUgzdDNFVlYzV0Z3R0huMTR2SjVYenJ3aF9FdEhnU2RyQ3NnV2ZtRURCQkM4N0c0QkhiazZFMWdEQXNCLW9yOTk4?oc=5",
+    "canonical_url": "https://news.google.com/rss/articles/CBMi1wFBVV95cUxOVjhsdC03ZVp5T3prMDJwUWZqVmtySTR5UGdRSFYzY0RzQ3lhcW84elVLb29XQnhuNVhhQWkxU3VsMUVjOWpmQmg2VVFZelNabkdVUW9Xa25fbnJtWURIcWVIOEFhWmltVF94Z3dobWlXSzVISGR5aW5jbEVWcmE1Q0d4ekppZGtjcTI5OEVzdWtIWjZaamdlSlBqS3FnT25SX1AtLXNHM2tQREVLeDZLWXFwTnNwek1CUFQyczgzYnFYTXVRT1QxWi1aSEp5T18yVnpTbVRsY9IB3AFBVV95cUxOZFJXejc5SHJ1RVRRXzJ0eUFWUm4zbjJzTnBGVGtGeFFpMWlWWEZiNGlfLVQ3YnF0U1ZCYkxlNkFFaHRRVVNZalZzTFozT2ZuT1BYNzlPcXNVazY3SW5USUVnaUtscWZ6TFNLN1R0M3M5M1g1YUI5bFBlaGMzNXpVejYxVnJBdVJvWnNPbHBSVHNsckZ5RE0tUmtieUgzdDNFVlYzV0Z3R0huMTR2SjVYenJ3aF9FdEhnU2RyQ3NnV2ZtRURCQkM4N0c0QkhiazZFMWdEQXNCLW9yOTk4?oc=5",
+    "headline": "FTAs open new growth avenues for India's electronics, digital services: ESC - Business Standard",
+    "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMi1wFBVV95cUxOVjhsdC03ZVp5T3prMDJwUWZqVmtySTR5UGdRSFYzY0RzQ3lhcW84elVLb29XQnhuNVhhQWkxU3VsMUVjOWpmQmg2VVFZelNabkdVUW9Xa25fbnJtWURIcWVIOEFhWmltVF94Z3dobWlXSzVISGR5aW5jbEVWcmE1Q0d4ekppZGtjcTI5OEVzdWtIWjZaamdlSlBqS3FnT25SX1AtLXNHM2tQREVLeDZLWXFwTnNwek1CUFQyczgzYnFYTXVRT1QxWi1aSEp5T18yVnpTbVRsY9IB3AFBVV95cUxOZFJXejc5SHJ1RVRRXzJ0eUFWUm4zbjJzTnBGVGtGeFFpMWlWWEZiNGlfLVQ3YnF0U1ZCYkxlNkFFaHRRVVNZalZzTFozT2ZuT1BYNzlPcXNVazY3SW5USUVnaUtscWZ6TFNLN1R0M3M5M1g1YUI5bFBlaGMzNXpVejYxVnJBdVJvWnNPbHBSVHNsckZ5RE0tUmtieUgzdDNFVlYzV0Z3R0huMTR2SjVYenJ3aF9FdEhnU2RyQ3NnV2ZtRURCQkM4N0c0QkhiazZFMWdEQXNCLW9yOTk4?oc=5",
+    "error": "<urlopen error timed out>"
+  },
+  "https://news.google.com/rss/articles/CBMiX0FVX3lxTFBlMlJXNVZzR2hqeGY5cDZGYzVqSlZnMERLckMwZ2R0NVJVYWE2X1pUX2RVeGhzRm84NE51b01CdWJybWJqVmNrRjA5N0Q2Z1RKUzh5OF82eDVwd2ozc0d3?oc=5": {
+    "timestamp": "2026-12-20T07:45:52.073082+00:00",
+    "status": "FALLBACK_PENDING",
+    "url": "https://news.google.com/rss/articles/CBMiX0FVX3lxTFBlMlJXNVZzR2hqeGY5cDZGYzVqSlZnMERLckMwZ2R0NVJVYWE2X1pUX2RVeGhzRm84NE51b01CdWJybWJqVmNrRjA5N0Q2Z1RKUzh5OF82eDVwd2ozc0d3?oc=5",
+    "canonical_url": "https://news.google.com/rss/articles/CBMiX0FVX3lxTFBlMlJXNVZzR2hqeGY5cDZGYzVqSlZnMERLckMwZ2R0NVJVYWE2X1pUX2RVeGhzRm84NE51b01CdWJybWJqVmNrRjA5N0Q2Z1RKUzh5OF82eDVwd2ozc0d3?oc=5",
+    "headline": "Gold, Copper, and Oil: The Commodities Outlook for 2027｜Goldman Sachs: The Markets - finance.biggo.com",
+    "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMiX0FVX3lxTFBlMlJXNVZzR2hqeGY5cDZGYzVqSlZnMERLckMwZ2R0NVJVYWE2X1pUX2RVeGhzRm84NE51b01CdWJybWJqVmNrRjA5N0Q2Z1RKUzh5OF82eDVwd2ozc0d3?oc=5",
+    "error": "<urlopen error timed out>"
+  },
+  "https://news.google.com/rss/articles/CBMijgJBVV95cUxOTy1Vd052b0xVZEZraFp4WkhFSWtZZEYtVnhVMUtIYVotaG9PbnozY0EzTU5zUnZVYnVUbzJUeHlXaHhUX0twbW5IbmFvVVhZcG90cmxRY05zYVFORG1nTXQ5aXZxeUFpU1RSTjNpN25BVjRYeWllV1J0NTh2RHFVd0NPV1hQeFA5UGNzcUNhaWxya0d6ZlpTWS1FaUVzczZBSUxkWURhNE1vODJSbFkxX05PSHVXUEQ2MzVLUkhzNTZ2SHUxZ3dDUzZIT2N2SE44a3I3aE8yd0hOU0h5d1NkdDFMTkRnNTVkTDZRS0RhaVdHMWlUamFWNUxGUGkzVWhOcGFQUzJIeEY2cWNOcmc?oc=5": {
+    "timestamp": "2026-12-20T07:46:01.047998+00:00",
+    "status": "FALLBACK_PENDING",
+    "url": "https://news.google.com/rss/articles/CBMijgJBVV95cUxOTy1Vd052b0xVZEZraFp4WkhFSWtZZEYtVnhVMUtIYVotaG9PbnozY0EzTU5zUnZVYnVUbzJUeHlXaHhUX0twbW5IbmFvVVhZcG90cmxRY05zYVFORG1nTXQ5aXZxeUFpU1RSTjNpN25BVjRYeWllV1J0NTh2RHFVd0NPV1hQeFA5UGNzcUNhaWxya0d6ZlpTWS1FaUVzczZBSUxkWURhNE1vODJSbFkxX05PSHVXUEQ2MzVLUkhzNTZ2SHUxZ3dDUzZIT2N2SE44a3I3aE8yd0hOU0h5d1NkdDFMTkRnNTVkTDZRS0RhaVdHMWlUamFWNUxGUGkzVWhOcGFQUzJIeEY2cWNOcmc?oc=5",
+    "canonical_url": "https://news.google.com/rss/articles/CBMijgJBVV95cUxOTy1Vd052b0xVZEZraFp4WkhFSWtZZEYtVnhVMUtIYVotaG9PbnozY0EzTU5zUnZVYnVUbzJUeHlXaHhUX0twbW5IbmFvVVhZcG90cmxRY05zYVFORG1nTXQ5aXZxeUFpU1RSTjNpN25BVjRYeWllV1J0NTh2RHFVd0NPV1hQeFA5UGNzcUNhaWxya0d6ZlpTWS1FaUVzczZBSUxkWURhNE1vODJSbFkxX05PSHVXUEQ2MzVLUkhzNTZ2SHUxZ3dDUzZIT2N2SE44a3I3aE8yd0hOU0h5d1NkdDFMTkRnNTVkTDZRS0RhaVdHMWlUamFWNUxGUGkzVWhOcGFQUzJIeEY2cWNOcmc?oc=5",
+    "headline": "Trump stated at the G20 closing that they don't need Canadian cars - Turkville",
+    "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMijgJBVV95cUxOTy1Vd052b0xVZEZraFp4WkhFSWtZZEYtVnhVMUtIYVotaG9PbnozY0EzTU5zUnZVYnVUbzJUeHlXaHhUX0twbW5IbmFvVVhZcG90cmxRY05zYVFORG1nTXQ5aXZxeUFpU1RSTjNpN25BVjRYeWllV1J0NTh2RHFVd0NPV1hQeFA5UGNzcUNhaWxya0d6ZlpTWS1FaUVzczZBSUxkWURhNE1vODJSbFkxX05PSHVXUEQ2MzVLUkhzNTZ2SHUxZ3dDUzZIT2N2SE44a3I3aE8yd0hOU0h5d1NkdDFMTkRnNTVkTDZRS0RhaVdHMWlUamFWNUxGUGkzVWhOcGFQUzJIeEY2cWNOcmc?oc=5",
+    "error": "<urlopen error timed out>"
+  },
+  "https://news.google.com/rss/articles/CBMi4gFBVV95cUxNU05kTEZsMXhsd1Uzb2lVT2tIZE9YRWlsbHNpbGR5S0x2TTFnSm1pNmlZRUVRNUR1VzRqOE1jVkltXzdSdi1PY0JJY0VCN1lMNTZYaDJGNkMwRVhTdm9MZHFJNXg1WHFxTjdwSEg1Q0JyTGdOTlRqV2VRZTkyWFlSeWJKMEZDVktTaUYtNWdUY0JWbE11UXR5RlVYZXJDTTRkTF9SdmtER0h0d0VTSW5uczFEejhNbGsxWVZMVFFzVHdMMXZabURZWGE3S1pwdjZoSWgydzgzRGJzX3JHeGhQak1B0gHnAUFVX3lxTFB4VkFud1VVc05BM29kbURiZmtMc3BtYTA2eC1qNVZyMDhTb1k2UjZDd3ZDN3VRN201bDNkU1U1OGU3Wjg5QTY3RGlRVXk3UEVIMC1UbUFncFMtMGpGTE5CeFFEN3pGVXBhUlFzM3l2Rm9TaWRtVHZSbFZmbkFrTGxfdWFsNzl2VFNLZ3hrU0lxWll0c2RZYW9yYkJDLUZyYUpQQzZGQm02Q3RQa1d5aGVaMkJtQUVYaWJpLTBXNmRVQlkyNFlzYXlmVG5zU2J6NmtETEx0VzdnejJENVpYay1laFJPckNhQQ?oc=5": {
+    "timestamp": "2026-12-20T07:46:08.195419+00:00",
+    "status": "FALLBACK_PENDING",
+    "url": "https://news.google.com/rss/articles/CBMi4gFBVV95cUxNU05kTEZsMXhsd1Uzb2lVT2tIZE9YRWlsbHNpbGR5S0x2TTFnSm1pNmlZRUVRNUR1VzRqOE1jVkltXzdSdi1PY0JJY0VCN1lMNTZYaDJGNkMwRVhTdm9MZHFJNXg1WHFxTjdwSEg1Q0JyTGdOTlRqV2VRZTkyWFlSeWJKMEZDVktTaUYtNWdUY0JWbE11UXR5RlVYZXJDTTRkTF9SdmtER0h0d0VTSW5uczFEejhNbGsxWVZMVFFzVHdMMXZabURZWGE3S1pwdjZoSWgydzgzRGJzX3JHeGhQak1B0gHnAUFVX3lxTFB4VkFud1VVc05BM29kbURiZmtMc3BtYTA2eC1qNVZyMDhTb1k2UjZDd3ZDN3VRN201bDNkU1U1OGU3Wjg5QTY3RGlRVXk3UEVIMC1UbUFncFMtMGpGTE5CeFFEN3pGVXBhUlFzM3l2Rm9TaWRtVHZSbFZmbkFrTGxfdWFsNzl2VFNLZ3hrU0lxWll0c2RZYW9yYkJDLUZyYUpQQzZGQm02Q3RQa1d5aGVaMkJtQUVYaWJpLTBXNmRVQlkyNFlzYXlmVG5zU2J6NmtETEx0VzdnejJENVpYay1laFJPckNhQQ?oc=5",
+    "canonical_url": "https://news.google.com/rss/articles/CBMi4gFBVV95cUxNU05kTEZsMXhsd1Uzb2lVT2tIZE9YRWlsbHNpbGR5S0x2TTFnSm1pNmlZRUVRNUR1VzRqOE1jVkltXzdSdi1PY0JJY0VCN1lMNTZYaDJGNkMwRVhTdm9MZHFJNXg1WHFxTjdwSEg1Q0JyTGdOTlRqV2VRZTkyWFlSeWJKMEZDVktTaUYtNWdUY0JWbE11UXR5RlVYZXJDTTRkTF9SdmtER0h0d0VTSW5uczFEejhNbGsxWVZMVFFzVHdMMXZabURZWGE3S1pwdjZoSWgydzgzRGJzX3JHeGhQak1B0gHnAUFVX3lxTFB4VkFud1VVc05BM29kbURiZmtMc3BtYTA2eC1qNVZyMDhTb1k2UjZDd3ZDN3VRN201bDNkU1U1OGU3Wjg5QTY3RGlRVXk3UEVIMC1UbUFncFMtMGpGTE5CeFFEN3pGVXBhUlFzM3l2Rm9TaWRtVHZSbFZmbkFrTGxfdWFsNzl2VFNLZ3hrU0lxWll0c2RZYW9yYkJDLUZyYUpQQzZGQm02Q3RQa1d5aGVaMkJtQUVYaWJpLTBXNmRVQlkyNFlzYXlmVG5zU2J6NmtETEx0VzdnejJENVpYay1laFJPckNhQQ?oc=5",
+    "headline": "Partnership over pressure: Why the EU-India trade deal succeeds where US tariffs fail - The Hans India",
+    "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMi4gFBVV95cUxNU05kTEZsMXhsd1Uzb2lVT2tIZE9YRWlsbHNpbGR5S0x2TTFnSm1pNmlZRUVRNUR1VzRqOE1jVkltXzdSdi1PY0JJY0VCN1lMNTZYaDJGNkMwRVhTdm9MZHFJNXg1WHFxTjdwSEg1Q0JyTGdOTlRqV2VRZTkyWFlSeWJKMEZDVktTaUYtNWdUY0JWbE11UXR5RlVYZXJDTTRkTF9SdmtER0h0d0VTSW5uczFEejhNbGsxWVZMVFFzVHdMMXZabURZWGE3S1pwdjZoSWgydzgzRGJzX3JHeGhQak1B0gHnAUFVX3lxTFB4VkFud1VVc05BM29kbURiZmtMc3BtYTA2eC1qNVZyMDhTb1k2UjZDd3ZDN3VRN201bDNkU1U1OGU3Wjg5QTY3RGlRVXk3UEVIMC1UbUFncFMtMGpGTE5CeFFEN3pGVXBhUlFzM3l2Rm9TaWRtVHZSbFZmbkFrTGxfdWFsNzl2VFNLZ3hrU0lxWll0c2RZYW9yYkJDLUZyYUpQQzZGQm02Q3RQa1d5aGVaMkJtQUVYaWJpLTBXNmRVQlkyNFlzYXlmVG5zU2J6NmtETEx0VzdnejJENVpYay1laFJPckNhQQ?oc=5",
+    "error": "<urlopen error timed out>"
+  },
+  "https://news.google.com/rss/articles/CBMingFBVV95cUxNLU5GS2drbTR4eEZBOFROQWpqVWxXN0c1TDZ3UTB3VmFMNG1ELVQ3c242YmVodENlal9tRUlsVUVNWS1nVUdfcTFsOE1nQWNodUNHbkp3QWlnd2pMTnlIUG0yYV9adXZzT0ZZc1RvTmVTemxpN0dja0JFTTB3LXBWWEZZUmVTZkVXOTJaVUV2TDQ3aG5wcDZlZmx3U1JDQQ?oc=5": {
+    "timestamp": "2026-12-20T07:46:18.705683+00:00",
+    "status": "FALLBACK_PENDING",
+    "url": "https://news.google.com/rss/articles/CBMingFBVV95cUxNLU5GS2drbTR4eEZBOFROQWpqVWxXN0c1TDZ3UTB3VmFMNG1ELVQ3c242YmVodENlal9tRUlsVUVNWS1nVUdfcTFsOE1nQWNodUNHbkp3QWlnd2pMTnlIUG0yYV9adXZzT0ZZc1RvTmVTemxpN0dja0JFTTB3LXBWWEZZUmVTZkVXOTJaVUV2TDQ3aG5wcDZlZmx3U1JDQQ?oc=5",
+    "canonical_url": "https://news.google.com/rss/articles/CBMingFBVV95cUxNLU5GS2drbTR4eEZBOFROQWpqVWxXN0c1TDZ3UTB3VmFMNG1ELVQ3c242YmVodENlal9tRUlsVUVNWS1nVUdfcTFsOE1nQWNodUNHbkp3QWlnd2pMTnlIUG0yYV9adXZzT0ZZc1RvTmVTemxpN0dja0JFTTB3LXBWWEZZUmVTZkVXOTJaVUV2TDQ3aG5wcDZlZmx3U1JDQQ?oc=5",
+    "headline": "Canada races a New Year tariff cliff as Carney says no deal yet - Daily Voice Of Asia",
+    "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMingFBVV95cUxNLU5GS2drbTR4eEZBOFROQWpqVWxXN0c1TDZ3UTB3VmFMNG1ELVQ3c242YmVodENlal9tRUlsVUVNWS1nVUdfcTFsOE1nQWNodUNHbkp3QWlnd2pMTnlIUG0yYV9adXZzT0ZZc1RvTmVTemxpN0dja0JFTTB3LXBWWEZZUmVTZkVXOTJaVUV2TDQ3aG5wcDZlZmx3U1JDQQ?oc=5",
+    "error": "<urlopen error timed out>"
+  },
+  "https://truthsocial.com/post/8718190": {
+    "timestamp": "2026-12-20T07:46:27.233156+00:00",
+    "status": "FALLBACK_PENDING",
+    "url": "https://truthsocial.com/post/8718190",
+    "canonical_url": "https://truthsocial.com/post/8718190",
+    "headline": "Forget TACO. Trump’s Best Mexican Food Acronym is TAMALES: Russell - EnergyNow.com",
+    "archive_url": "https://web.archive.org/web/*/https://truthsocial.com/post/8718190",
+    "error": "<urlopen error timed out>"
+  },
+  "https://news.google.com/rss/articles/CBMilwFBVV95cUxQTWtkMS1EZXNRbHZpZnN2dXU3SWJXODc2ZGVZN2NQdWRYMXY1ZmRDYWN0eXAtZUIzT3REaVM5MzAyeEZHYUdrbHZDQVFNRjB3NnBWNGppR3NQck1sYUgxMmlXT29yNm9MQ3VBcW8zdEd1QmNuUEptYlF6ZGkxMFA4M3ItVzZGQWxaYTdPVHNlQWJUUF9IZndv?oc=5": {
+    "timestamp": "2026-12-20T07:46:34.439405+00:00",
+    "status": "FALLBACK_PENDING",
+    "url": "https://news.google.com/rss/articles/CBMilwFBVV95cUxQTWtkMS1EZXNRbHZpZnN2dXU3SWJXODc2ZGVZN2NQdWRYMXY1ZmRDYWN0eXAtZUIzT3REaVM5MzAyeEZHYUdrbHZDQVFNRjB3NnBWNGppR3NQck1sYUgxMmlXT29yNm9MQ3VBcW8zdEd1QmNuUEptYlF6ZGkxMFA4M3ItVzZGQWxaYTdPVHNlQWJUUF9IZndv?oc=5",
+    "canonical_url": "https://news.google.com/rss/articles/CBMilwFBVV95cUxQTWtkMS1EZXNRbHZpZnN2dXU3SWJXODc2ZGVZN2NQdWRYMXY1ZmRDYWN0eXAtZUIzT3REaVM5MzAyeEZHYUdrbHZDQVFNRjB3NnBWNGppR3NQck1sYUgxMmlXT29yNm9MQ3VBcW8zdEd1QmNuUEptYlF6ZGkxMFA4M3ItVzZGQWxaYTdPVHNlQWJUUF9IZndv?oc=5",
+    "headline": "Bab al-Mandab Strait: The Red Sea Chokepoint Explained",
+    "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMilwFBVV95cUxQTWtkMS1EZXNRbHZpZnN2dXU3SWJXODc2ZGVZN2NQdWRYMXY1ZmRDYWN0eXAtZUIzT3REaVM5MzAyeEZHYUdrbHZDQVFNRjB3NnBWNGppR3NQck1sYUgxMmlXT29yNm9MQ3VBcW8zdEd1QmNuUEptYlF6ZGkxMFA4M3ItVzZGQWxaYTdPVHNlQWJUUF9IZndv?oc=5",
+    "error": "<urlopen error timed out>"
+  },
+  "https://news.google.com/rss/articles/CBMigAFBVV95cUxOYU5uY0N0N1Z3XzlndVJXcXFraFhRY3pieFJFX0I5NlJqMnQxdDRETzN5ZkVQb18yamxhU1E3N0pHalVOMG50dWJpNGFtMnMzUkk3ZkNLMmczMGppSDZGcEZxUGlnWXFMTUJ0Zy1kR0RvM1Z3Wks1aUZKY2hzaGtrZw?oc=5": {
+    "timestamp": "2026-12-20T07:46:41.341902+00:00",
+    "status": "FALLBACK_PENDING",
+    "url": "https://news.google.com/rss/articles/CBMigAFBVV95cUxOYU5uY0N0N1Z3XzlndVJXcXFraFhRY3pieFJFX0I5NlJqMnQxdDRETzN5ZkVQb18yamxhU1E3N0pHalVOMG50dWJpNGFtMnMzUkk3ZkNLMmczMGppSDZGcEZxUGlnWXFMTUJ0Zy1kR0RvM1Z3Wks1aUZKY2hzaGtrZw?oc=5",
+    "canonical_url": "https://news.google.com/rss/articles/CBMigAFBVV95cUxOYU5uY0N0N1Z3XzlndVJXcXFraFhRY3pieFJFX0I5NlJqMnQxdDRETzN5ZkVQb18yamxhU1E3N0pHalVOMG50dWJpNGFtMnMzUkk3ZkNLMmczMGppSDZGcEZxUGlnWXFMTUJ0Zy1kR0RvM1Z3Wks1aUZKY2hzaGtrZw?oc=5",
+    "headline": "INSIGHT: Why is the Bab el-Mandeb Strait so Important?",
+    "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMigAFBVV95cUxOYU5uY0N0N1Z3XzlndVJXcXFraFhRY3pieFJFX0I5NlJqMnQxdDRETzN5ZkVQb18yamxhU1E3N0pHalVOMG50dWJpNGFtMnMzUkk3ZkNLMmczMGppSDZGcEZxUGlnWXFMTUJ0Zy1kR0RvM1Z3Wks1aUZKY2hzaGtrZw?oc=5",
+    "error": "<urlopen error timed out>"
+  },
+  "https://news.google.com/rss/articles/CBMiowFBVV95cUxPcTVaNG1ab2hJcVZsYWJCYjdKYTh3c1d6TU9DMVFnWWFZeER1SWlvd3BMX2R0Rm40dEphaGlmbXRjQXJjS3BmMEZIS1ZON0pZLVFDaVhnekNDcVNxRERLYWNyb1d1SWJMMjFfYkpTS0ZBd0pSeHNHSUhQZ3RsM0MzMU9BQ1RFa1NNZHljTjFDSmx2Y1BSRkh5OFd1blRNMGpXVXU0?oc=5": {
+    "timestamp": "2026-12-20T14:10:49.805023+00:00",
+    "status": "FALLBACK_PENDING",
+    "url": "https://news.google.com/rss/articles/CBMiowFBVV95cUxPcTVaNG1ab2hJcVZsYWJCYjdKYTh3c1d6TU9DMVFnWWFZeER1SWlvd3BMX2R0Rm40dEphaGlmbXRjQXJjS3BmMEZIS1ZON0pZLVFDaVhnekNDcVNxRERLYWNyb1d1SWJMMjFfYkpTS0ZBd0pSeHNHSUhQZ3RsM0MzMU9BQ1RFa1NNZHljTjFDSmx2Y1BSRkh5OFd1blRNMGpXVXU0?oc=5",
+    "canonical_url": "https://news.google.com/rss/articles/CBMiowFBVV95cUxPcTVaNG1ab2hJcVZsYWJCYjdKYTh3c1d6TU9DMVFnWWFZeER1SWlvd3BMX2R0Rm40dEphaGlmbXRjQXJjS3BmMEZIS1ZON0pZLVFDaVhnekNDcVNxRERLYWNyb1d1SWJMMjFfYkpTS0ZBd0pSeHNHSUhQZ3RsM0MzMU9BQ1RFa1NNZHljTjFDSmx2Y1BSRkh5OFd1blRNMGpXVXU0?oc=5",
+    "headline": "US intelligence links deadly Serbian factory blasts to Russia's GRU - KATU",
+    "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMiowFBVV95cUxPcTVaNG1ab2hJcVZsYWJCYjdKYTh3c1d6TU9DMVFnWWFZeER1SWlvd3BMX2R0Rm40dEphaGlmbXRjQXJjS3BmMEZIS1ZON0pZLVFDaVhnekNDcVNxRERLYWNyb1d1SWJMMjFfYkpTS0ZBd0pSeHNHSUhQZ3RsM0MzMU9BQ1RFa1NNZHljTjFDSmx2Y1BSRkh5OFd1blRNMGpXVXU0?oc=5",
+    "error": "The read operation timed out"
+  },
+  "https://news.google.com/rss/articles/CBMi4gFBVV95cUxNTnRGMmhvdWRpTjRqWHVGVkpJV1FuNVV0eTlLaWNBekJfS3FDa09adTVMXzdNNHAwWTYwTGl1ZnZGQXY2eWxNcTVoajkyaEtYRUQ3ZWtfek1fT0l2SzZPZWh4ODRTWHQ5ZW1vZEFrblVUU3pnLWlHLVctN0NfR1A2UmJRVjhxR3BlNEdPNHNTZXo1M2hwd3EzT2V5MzA2cGJZOVZGT043TE1acGx3SHZodnNNYVc4WDlQSWlISFg1T0VuSmhKQ0ltVm1tNUFhWjM2eF9NLTNMcXk5c055UE9fWUN3?oc=5": {
+    "timestamp": "2026-12-20T14:11:00.305176+00:00",
+    "status": "FALLBACK_PENDING",
+    "url": "https://news.google.com/rss/articles/CBMi4gFBVV95cUxNTnRGMmhvdWRpTjRqWHVGVkpJV1FuNVV0eTlLaWNBekJfS3FDa09adTVMXzdNNHAwWTYwTGl1ZnZGQXY2eWxNcTVoajkyaEtYRUQ3ZWtfek1fT0l2SzZPZWh4ODRTWHQ5ZW1vZEFrblVUU3pnLWlHLVctN0NfR1A2UmJRVjhxR3BlNEdPNHNTZXo1M2hwd3EzT2V5MzA2cGJZOVZGT043TE1acGx3SHZodnNNYVc4WDlQSWlISFg1T0VuSmhKQ0ltVm1tNUFhWjM2eF9NLTNMcXk5c055UE9fWUN3?oc=5",
+    "canonical_url": "https://news.google.com/rss/articles/CBMi4gFBVV95cUxNTnRGMmhvdWRpTjRqWHVGVkpJV1FuNVV0eTlLaWNBekJfS3FDa09adTVMXzdNNHAwWTYwTGl1ZnZGQXY2eWxNcTVoajkyaEtYRUQ3ZWtfek1fT0l2SzZPZWh4ODRTWHQ5ZW1vZEFrblVUU3pnLWlHLVctN0NfR1A2UmJRVjhxR3BlNEdPNHNTZXo1M2hwd3EzT2V5MzA2cGJZOVZGT043TE1acGx3SHZodnNNYVc4WDlQSWlISFg1T0VuSmhKQ0ltVm1tNUFhWjM2eF9NLTNMcXk5c055UE9fWUN3?oc=5",
+    "headline": "Where to find the cheapest fuel in Ballina - The Daily Telegraph",
+    "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMi4gFBVV95cUxNTnRGMmhvdWRpTjRqWHVGVkpJV1FuNVV0eTlLaWNBekJfS3FDa09adTVMXzdNNHAwWTYwTGl1ZnZGQXY2eWxNcTVoajkyaEtYRUQ3ZWtfek1fT0l2SzZPZWh4ODRTWHQ5ZW1vZEFrblVUU3pnLWlHLVctN0NfR1A2UmJRVjhxR3BlNEdPNHNTZXo1M2hwd3EzT2V5MzA2cGJZOVZGT043TE1acGx3SHZodnNNYVc4WDlQSWlISFg1T0VuSmhKQ0ltVm1tNUFhWjM2eF9NLTNMcXk5c055UE9fWUN3?oc=5",
+    "error": "The read operation timed out"
+  },
+  "https://news.google.com/rss/articles/CBMixgFBVV95cUxNYUVjT2I3OHBkNTZpQ19WeXNrMXJJMXZrQjh5b0xNRk5xSHJHQ0FhenlRUVFCdFhCZzM2TUZFR0RsUG1pbVBNcDlZT2ppbmJLaU96WWpVd0hTeWlhQU9QQjFybXJDNU0yQW1Rc3VkUlFxSzFmZ0xOZXNSZlJRN05aZjVZc0RMbmxKS3JNTlhHNHFBWUhraG4xNFp3dk5FMnJhUDRWSmEwNGJaUkhsTE9vdHF5YWpJclFLM3NCaGRuV2V2NUVxaXc?oc=5": {
+    "timestamp": "2026-12-20T14:11:10.755737+00:00",
+    "status": "FALLBACK_PENDING",
+    "url": "https://news.google.com/rss/articles/CBMixgFBVV95cUxNYUVjT2I3OHBkNTZpQ19WeXNrMXJJMXZrQjh5b0xNRk5xSHJHQ0FhenlRUVFCdFhCZzM2TUZFR0RsUG1pbVBNcDlZT2ppbmJLaU96WWpVd0hTeWlhQU9QQjFybXJDNU0yQW1Rc3VkUlFxSzFmZ0xOZXNSZlJRN05aZjVZc0RMbmxKS3JNTlhHNHFBWUhraG4xNFp3dk5FMnJhUDRWSmEwNGJaUkhsTE9vdHF5YWpJclFLM3NCaGRuV2V2NUVxaXc?oc=5",
+    "canonical_url": "https://news.google.com/rss/articles/CBMixgFBVV95cUxNYUVjT2I3OHBkNTZpQ19WeXNrMXJJMXZrQjh5b0xNRk5xSHJHQ0FhenlRUVFCdFhCZzM2TUZFR0RsUG1pbVBNcDlZT2ppbmJLaU96WWpVd0hTeWlhQU9QQjFybXJDNU0yQW1Rc3VkUlFxSzFmZ0xOZXNSZlJRN05aZjVZc0RMbmxKS3JNTlhHNHFBWUhraG4xNFp3dk5FMnJhUDRWSmEwNGJaUkhsTE9vdHF5YWpJclFLM3NCaGRuV2V2NUVxaXc?oc=5",
+    "headline": "Taxi drivers bracing themselves for higher fuel bills as government plans 7.64p duty increase - TaxiPoint Taxi News",
+    "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMixgFBVV95cUxNYUVjT2I3OHBkNTZpQ19WeXNrMXJJMXZrQjh5b0xNRk5xSHJHQ0FhenlRUVFCdFhCZzM2TUZFR0RsUG1pbVBNcDlZT2ppbmJLaU96WWpVd0hTeWlhQU9QQjFybXJDNU0yQW1Rc3VkUlFxSzFmZ0xOZXNSZlJRN05aZjVZc0RMbmxKS3JNTlhHNHFBWUhraG4xNFp3dk5FMnJhUDRWSmEwNGJaUkhsTE9vdHF5YWpJclFLM3NCaGRuV2V2NUVxaXc?oc=5",
+    "error": "The read operation timed out"
+  },
+  "https://news.google.com/rss/articles/CBMijwFBVV95cUxPZkxCMjFZemctbEpRR3dhQlhpenp1dFo4ZTBUYkoyelo4XzRtMW5xbmdBUy0tZzR6X3kwNE1xYm42MTNEcVlLWmRMMVFTRjlxelFkSUUxWE0teFdMS0xKYk5RYWZwYW1DV1F4R1pkNEJRVGowcEM4SEIzOEZpeEdCR3BIVXlGSXRxcGJYa3ptTQ?oc=5": {
+    "timestamp": "2026-12-20T14:11:21.576426+00:00",
+    "status": "FALLBACK_PENDING",
+    "url": "https://news.google.com/rss/articles/CBMijwFBVV95cUxPZkxCMjFZemctbEpRR3dhQlhpenp1dFo4ZTBUYkoyelo4XzRtMW5xbmdBUy0tZzR6X3kwNE1xYm42MTNEcVlLWmRMMVFTRjlxelFkSUUxWE0teFdMS0xKYk5RYWZwYW1DV1F4R1pkNEJRVGowcEM4SEIzOEZpeEdCR3BIVXlGSXRxcGJYa3ptTQ?oc=5",
+    "canonical_url": "https://news.google.com/rss/articles/CBMijwFBVV95cUxPZkxCMjFZemctbEpRR3dhQlhpenp1dFo4ZTBUYkoyelo4XzRtMW5xbmdBUy0tZzR6X3kwNE1xYm42MTNEcVlLWmRMMVFTRjlxelFkSUUxWE0teFdMS0xKYk5RYWZwYW1DV1F4R1pkNEJRVGowcEM4SEIzOEZpeEdCR3BIVXlGSXRxcGJYa3ptTQ?oc=5",
+    "headline": "Rip City Wrap-Up: Blazers beat Hornets, 119-108 - KATU",
+    "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMijwFBVV95cUxPZkxCMjFZemctbEpRR3dhQlhpenp1dFo4ZTBUYkoyelo4XzRtMW5xbmdBUy0tZzR6X3kwNE1xYm42MTNEcVlLWmRMMVFTRjlxelFkSUUxWE0teFdMS0xKYk5RYWZwYW1DV1F4R1pkNEJRVGowcEM4SEIzOEZpeEdCR3BIVXlGSXRxcGJYa3ptTQ?oc=5",
+    "error": "The read operation timed out"
+  },
+  "https://news.google.com/rss/articles/CBMiiwJBVV95cUxPT1FWXzcxeTJYeklPRmRKWWZWUy10WERCRURjT2p4eWtEY3JnQUdmczdyMjJLWjhpTFU2QnQ4Mkw3UloyZFNpZkRpV3poR1czd3E0RUZpbXZkZEZlWGllaW00ZFJ5eVFPeXFxeTFyVHBINENNTjQ0WGdMdXNqT1pOT2hBQlVzdUtPYzZPajBMOENEa3VQa0hGOEh5cXhFVldZZWw0N2liYVRIZ1diQlI3b1pyNk9UUWxHLWpkVndFZlhfbDdiM0p1T2RYMDNMWkhXd2QzTG1KeV95STdpS01Kdzlodmt0VjhHSlhiX1J4ZF8teEZFeWdqdEE3YWxxRV9DYThvc3Q2NW5kbzg?oc=5": {
+    "timestamp": "2026-12-20T14:11:26.193235+00:00",
+    "status": "FALLBACK_PENDING",
+    "http_status": 520,
+    "url": "https://news.google.com/rss/articles/CBMiiwJBVV95cUxPT1FWXzcxeTJYeklPRmRKWWZWUy10WERCRURjT2p4eWtEY3JnQUdmczdyMjJLWjhpTFU2QnQ4Mkw3UloyZFNpZkRpV3poR1czd3E0RUZpbXZkZEZlWGllaW00ZFJ5eVFPeXFxeTFyVHBINENNTjQ0WGdMdXNqT1pOT2hBQlVzdUtPYzZPajBMOENEa3VQa0hGOEh5cXhFVldZZWw0N2liYVRIZ1diQlI3b1pyNk9UUWxHLWpkVndFZlhfbDdiM0p1T2RYMDNMWkhXd2QzTG1KeV95STdpS01Kdzlodmt0VjhHSlhiX1J4ZF8teEZFeWdqdEE3YWxxRV9DYThvc3Q2NW5kbzg?oc=5",
+    "canonical_url": "https://news.google.com/rss/articles/CBMiiwJBVV95cUxPT1FWXzcxeTJYeklPRmRKWWZWUy10WERCRURjT2p4eWtEY3JnQUdmczdyMjJLWjhpTFU2QnQ4Mkw3UloyZFNpZkRpV3poR1czd3E0RUZpbXZkZEZlWGllaW00ZFJ5eVFPeXFxeTFyVHBINENNTjQ0WGdMdXNqT1pOT2hBQlVzdUtPYzZPajBMOENEa3VQa0hGOEh5cXhFVldZZWw0N2liYVRIZ1diQlI3b1pyNk9UUWxHLWpkVndFZlhfbDdiM0p1T2RYMDNMWkhXd2QzTG1KeV95STdpS01Kdzlodmt0VjhHSlhiX1J4ZF8teEZFeWdqdEE3YWxxRV9DYThvc3Q2NW5kbzg?oc=5",
+    "headline": "Man arrested after allegedly threatening people with knife at Bend store - KATU",
+    "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMiiwJBVV95cUxPT1FWXzcxeTJYeklPRmRKWWZWUy10WERCRURjT2p4eWtEY3JnQUdmczdyMjJLWjhpTFU2QnQ4Mkw3UloyZFNpZkRpV3poR1czd3E0RUZpbXZkZEZlWGllaW00ZFJ5eVFPeXFxeTFyVHBINENNTjQ0WGdMdXNqT1pOT2hBQlVzdUtPYzZPajBMOENEa3VQa0hGOEh5cXhFVldZZWw0N2liYVRIZ1diQlI3b1pyNk9UUWxHLWpkVndFZlhfbDdiM0p1T2RYMDNMWkhXd2QzTG1KeV95STdpS01Kdzlodmt0VjhHSlhiX1J4ZF8teEZFeWdqdEE3YWxxRV9DYThvc3Q2NW5kbzg?oc=5",
+    "error": "HTTP Error 520: UNKNOWN"
+  },
+  "https://news.google.com/rss/articles/CBMi0AFBVV95cUxNVjZMVWllN1pzQWN2RUdJUldkUHFtSk5PNUJFMXg5cEt1eHBJanZEeWV6YWY2dkxRQ1lXYXdOb2cxWEU4VFdKMGI1V2h2eS0wR1FYb0tZSzNBU0FmdFoyZEtiOXpzRXNaaGdOVjVaNWFIUXJkNEk3UGtDb09Jekp3NDNOTEU0RlhuWnRqdlU3VVRWaEZxUWQwM3EzNVNGa3ZtTG1GS1VXZXBhUldfZDM2SllXU3I1SkNiUXR4aTVzc0RYLThfdUI2S2dIREJ4T3ZG0gHWAUFVX3lxTE4wNUxkWjJheGFZNUFKNWpQaTBqYWdXUWp0MS03SkpWWjhuaTJmSExLQmRIbUN6dm5LUXNlWGJjdGI0R3dRM19LaHNod0pIQU5GeHJYcm9UXzRiWDY3MHQyaHNnUmNwVEVXMEp5RDZhWjVLMlRXN25tcWJHbVFzWkd2d0NCREhJYzdrMnZaMkc3OE1WdTd5UkNPcC0wT0V6RXBZMWJNVWJ3cWR3WnpORUt6V2U0dnFPSUxSODVOVHMxaFIyb2xmUEd6ZnRXLWl5ZXNwVWhLLUE?oc=5": {
+    "timestamp": "2026-12-20T14:11:33.301368+00:00",
+    "status": "FALLBACK_PENDING",
+    "http_status": 520,
+    "url": "https://news.google.com/rss/articles/CBMi0AFBVV95cUxNVjZMVWllN1pzQWN2RUdJUldkUHFtSk5PNUJFMXg5cEt1eHBJanZEeWV6YWY2dkxRQ1lXYXdOb2cxWEU4VFdKMGI1V2h2eS0wR1FYb0tZSzNBU0FmdFoyZEtiOXpzRXNaaGdOVjVaNWFIUXJkNEk3UGtDb09Jekp3NDNOTEU0RlhuWnRqdlU3VVRWaEZxUWQwM3EzNVNGa3ZtTG1GS1VXZXBhUldfZDM2SllXU3I1SkNiUXR4aTVzc0RYLThfdUI2S2dIREJ4T3ZG0gHWAUFVX3lxTE4wNUxkWjJheGFZNUFKNWpQaTBqYWdXUWp0MS03SkpWWjhuaTJmSExLQmRIbUN6dm5LUXNlWGJjdGI0R3dRM19LaHNod0pIQU5GeHJYcm9UXzRiWDY3MHQyaHNnUmNwVEVXMEp5RDZhWjVLMlRXN25tcWJHbVFzWkd2d0NCREhJYzdrMnZaMkc3OE1WdTd5UkNPcC0wT0V6RXBZMWJNVWJ3cWR3WnpORUt6V2U0dnFPSUxSODVOVHMxaFIyb2xmUEd6ZnRXLWl5ZXNwVWhLLUE?oc=5",
+    "canonical_url": "https://news.google.com/rss/articles/CBMi0AFBVV95cUxNVjZMVWllN1pzQWN2RUdJUldkUHFtSk5PNUJFMXg5cEt1eHBJanZEeWV6YWY2dkxRQ1lXYXdOb2cxWEU4VFdKMGI1V2h2eS0wR1FYb0tZSzNBU0FmdFoyZEtiOXpzRXNaaGdOVjVaNWFIUXJkNEk3UGtDb09Jekp3NDNOTEU0RlhuWnRqdlU3VVRWaEZxUWQwM3EzNVNGa3ZtTG1GS1VXZXBhUldfZDM2SllXU3I1SkNiUXR4aTVzc0RYLThfdUI2S2dIREJ4T3ZG0gHWAUFVX3lxTE4wNUxkWjJheGFZNUFKNWpQaTBqYWdXUWp0MS03SkpWWjhuaTJmSExLQmRIbUN6dm5LUXNlWGJjdGI0R3dRM19LaHNod0pIQU5GeHJYcm9UXzRiWDY3MHQyaHNnUmNwVEVXMEp5RDZhWjVLMlRXN25tcWJHbVFzWkd2d0NCREhJYzdrMnZaMkc3OE1WdTd5UkNPcC0wT0V6RXBZMWJNVWJ3cWR3WnpORUt6V2U0dnFPSUxSODVOVHMxaFIyb2xmUEd6ZnRXLWl5ZXNwVWhLLUE?oc=5",
+    "headline": "Ukrenergo announces power outage schedules for December 20: how many queues may be turned off? - ukranews",
+    "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMi0AFBVV95cUxNVjZMVWllN1pzQWN2RUdJUldkUHFtSk5PNUJFMXg5cEt1eHBJanZEeWV6YWY2dkxRQ1lXYXdOb2cxWEU4VFdKMGI1V2h2eS0wR1FYb0tZSzNBU0FmdFoyZEtiOXpzRXNaaGdOVjVaNWFIUXJkNEk3UGtDb09Jekp3NDNOTEU0RlhuWnRqdlU3VVRWaEZxUWQwM3EzNVNGa3ZtTG1GS1VXZXBhUldfZDM2SllXU3I1SkNiUXR4aTVzc0RYLThfdUI2S2dIREJ4T3ZG0gHWAUFVX3lxTE4wNUxkWjJheGFZNUFKNWpQaTBqYWdXUWp0MS03SkpWWjhuaTJmSExLQmRIbUN6dm5LUXNlWGJjdGI0R3dRM19LaHNod0pIQU5GeHJYcm9UXzRiWDY3MHQyaHNnUmNwVEVXMEp5RDZhWjVLMlRXN25tcWJHbVFzWkd2d0NCREhJYzdrMnZaMkc3OE1WdTd5UkNPcC0wT0V6RXBZMWJNVWJ3cWR3WnpORUt6V2U0dnFPSUxSODVOVHMxaFIyb2xmUEd6ZnRXLWl5ZXNwVWhLLUE?oc=5",
+    "error": "HTTP Error 520: UNKNOWN"
+  },
+  "https://news.google.com/rss/articles/CBMigAFBVV95cUxQNGJDQm9MX055ZFMzWV8tM3psbjRqY0p5RVRJTmpKU2pLSmJLWFBHbFUzc2J1RXdpc3I1LXdPb0lrLVFMczJVSlJvblRjTXdneVBaMzZiMVVTOFh4b0lFanFkTFZRWlhORnZXR29oLVJhSXZEYmRfT1NuVXBETnFQUQ?oc=5": {
+    "timestamp": "2026-12-20T14:11:54.692066+00:00",
+    "status": "FALLBACK_PENDING",
+    "http_status": 520,
+    "url": "https://news.google.com/rss/articles/CBMigAFBVV95cUxQNGJDQm9MX055ZFMzWV8tM3psbjRqY0p5RVRJTmpKU2pLSmJLWFBHbFUzc2J1RXdpc3I1LXdPb0lrLVFMczJVSlJvblRjTXdneVBaMzZiMVVTOFh4b0lFanFkTFZRWlhORnZXR29oLVJhSXZEYmRfT1NuVXBETnFQUQ?oc=5",
+    "canonical_url": "https://news.google.com/rss/articles/CBMigAFBVV95cUxQNGJDQm9MX055ZFMzWV8tM3psbjRqY0p5RVRJTmpKU2pLSmJLWFBHbFUzc2J1RXdpc3I1LXdPb0lrLVFMczJVSlJvblRjTXdneVBaMzZiMVVTOFh4b0lFanFkTFZRWlhORnZXR29oLVJhSXZEYmRfT1NuVXBETnFQUQ?oc=5",
+    "headline": "PetroChina LNG deal: Venture Global to supply 1 mtpa for 20 years from 2030 - Oil & Gas Middle East",
+    "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMigAFBVV95cUxQNGJDQm9MX055ZFMzWV8tM3psbjRqY0p5RVRJTmpKU2pLSmJLWFBHbFUzc2J1RXdpc3I1LXdPb0lrLVFMczJVSlJvblRjTXdneVBaMzZiMVVTOFh4b0lFanFkTFZRWlhORnZXR29oLVJhSXZEYmRfT1NuVXBETnFQUQ?oc=5",
+    "error": "HTTP Error 520: UNKNOWN"
+  },
+  "https://news.google.com/rss/articles/CBMi3gFBVV95cUxQTGsxOFBVV1VkdWZ1NEltTDlOcTlIdGJhV3RXQl81a2lYNER1d3JkNlQ3cHVBdlBCSUtTLU5LN1JSOEd3RTBKNkRaQjgxNlFtQWVxWkwxRXRmdk1NQ2RMc0xDdGs0eXRYa2VZZWc5VGFUVkdHZU81eUxTV0RsbU1jaTVJZ052b2VGYXhKQjZ6bzZ4d2hyR29PWWtjbldiR3BPZEozRGF6VXJHRm5jTHhVdDYya2FaV0dSanZRLVk4QnlRQ3dMYWZ3YUlyQ0M2eU15cV8wUjkzSGFtVGxUbHc?oc=5": {
+    "timestamp": "2026-12-20T14:12:02.352825+00:00",
+    "status": "FALLBACK_PENDING",
+    "http_status": 520,
+    "url": "https://news.google.com/rss/articles/CBMi3gFBVV95cUxQTGsxOFBVV1VkdWZ1NEltTDlOcTlIdGJhV3RXQl81a2lYNER1d3JkNlQ3cHVBdlBCSUtTLU5LN1JSOEd3RTBKNkRaQjgxNlFtQWVxWkwxRXRmdk1NQ2RMc0xDdGs0eXRYa2VZZWc5VGFUVkdHZU81eUxTV0RsbU1jaTVJZ052b2VGYXhKQjZ6bzZ4d2hyR29PWWtjbldiR3BPZEozRGF6VXJHRm5jTHhVdDYya2FaV0dSanZRLVk4QnlRQ3dMYWZ3YUlyQ0M2eU15cV8wUjkzSGFtVGxUbHc?oc=5",
+    "canonical_url": "https://news.google.com/rss/articles/CBMi3gFBVV95cUxQTGsxOFBVV1VkdWZ1NEltTDlOcTlIdGJhV3RXQl81a2lYNER1d3JkNlQ3cHVBdlBCSUtTLU5LN1JSOEd3RTBKNkRaQjgxNlFtQWVxWkwxRXRmdk1NQ2RMc0xDdGs0eXRYa2VZZWc5VGFUVkdHZU81eUxTV0RsbU1jaTVJZ052b2VGYXhKQjZ6bzZ4d2hyR29PWWtjbldiR3BPZEozRGF6VXJHRm5jTHhVdDYya2FaV0dSanZRLVk4QnlRQ3dMYWZ3YUlyQ0M2eU15cV8wUjkzSGFtVGxUbHc?oc=5",
+    "headline": "SAYING “NO” WON’T BE EASY FOR CANADA - Mark Carney Said No to Donald Trump. Now He Must Contend With the Economic Fallout - EnergyNow",
+    "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMi3gFBVV95cUxQTGsxOFBVV1VkdWZ1NEltTDlOcTlIdGJhV3RXQl81a2lYNER1d3JkNlQ3cHVBdlBCSUtTLU5LN1JSOEd3RTBKNkRaQjgxNlFtQWVxWkwxRXRmdk1NQ2RMc0xDdGs0eXRYa2VZZWc5VGFUVkdHZU81eUxTV0RsbU1jaTVJZ052b2VGYXhKQjZ6bzZ4d2hyR29PWWtjbldiR3BPZEozRGF6VXJHRm5jTHhVdDYya2FaV0dSanZRLVk4QnlRQ3dMYWZ3YUlyQ0M2eU15cV8wUjkzSGFtVGxUbHc?oc=5",
+    "error": "HTTP Error 520: UNKNOWN"
+  },
+  "https://news.google.com/rss/articles/CBMigAFBVV95cUxQMU1Uc2lWdmFiY2EweVB5VE1nd3hGakZBaXk0RkxtbTRRUEcxNDA3cFI0czVzMDRucTFadzZTZUtYZzA5bHA5cUNMd245TW80VmJUdDhIVnZUOHJWY2Q0SGFPUGZtYVNpRFAySER2N0lpOTE1QlItS3hRTlFmRC1wYg?oc=5": {
+    "timestamp": "2026-12-20T14:12:21.864726+00:00",
+    "status": "FALLBACK_PENDING",
+    "url": "https://news.google.com/rss/articles/CBMigAFBVV95cUxQMU1Uc2lWdmFiY2EweVB5VE1nd3hGakZBaXk0RkxtbTRRUEcxNDA3cFI0czVzMDRucTFadzZTZUtYZzA5bHA5cUNMd245TW80VmJUdDhIVnZUOHJWY2Q0SGFPUGZtYVNpRFAySER2N0lpOTE1QlItS3hRTlFmRC1wYg?oc=5",
+    "canonical_url": "https://news.google.com/rss/articles/CBMigAFBVV95cUxQMU1Uc2lWdmFiY2EweVB5VE1nd3hGakZBaXk0RkxtbTRRUEcxNDA3cFI0czVzMDRucTFadzZTZUtYZzA5bHA5cUNMd245TW80VmJUdDhIVnZUOHJWY2Q0SGFPUGZtYVNpRFAySER2N0lpOTE1QlItS3hRTlFmRC1wYg?oc=5",
+    "headline": "Is trade deal with US risky for India’s economy? - The Daily Inqilab",
+    "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMigAFBVV95cUxQMU1Uc2lWdmFiY2EweVB5VE1nd3hGakZBaXk0RkxtbTRRUEcxNDA3cFI0czVzMDRucTFadzZTZUtYZzA5bHA5cUNMd245TW80VmJUdDhIVnZUOHJWY2Q0SGFPUGZtYVNpRFAySER2N0lpOTE1QlItS3hRTlFmRC1wYg?oc=5",
+    "error": "The read operation timed out"
+  },
+  "https://news.google.com/rss/articles/CBMi9wFBVV95cUxPNXQzRlFmd1FqdmdDVDJyZTlSWHdvdFgyZFdkbFpHcmMzYkVLcmxKZUd0YUtsMHEtdDdLNklyMnVPdkdRdk1DX1FsRHJsVVlmLTVxTWUtb1V3VHQ1LV9NYUhJWFllLW03emQ0MjJjUG9Ib09INjdibTJLa1d1ckh2QUFFVlNCUExuVHJ4NTN5N1VILUNHTTN3V3lBZGRXbkZieVFuV1NPdldxa01NMVRsREFVVzBVQksyZEJ2NlZUNTdRdXM4dlJHMkMyWmJsY2FCaTlxZWxfUzk3YXphVFFfMHpGTXJrbEVRakVrTjRCQnF0V01lSFFF0gH8AUFVX3lxTE0tcVBqSzNoTDljam1JR3JWT3JueGhzblluZnhTWXZqREZvb3JFR0o0VTJ5MXB5WnVEeUxycEsxUmdyY2tscE9EWmg0cE1JdExtRk9FbGdhT180VVJRVUhac3NoOUk5LUM5WktRWWN0YWpfUS1vc1RRdG9nRlhJLVFOMVZTUVQxQkh6N3c1RjdfSmVTb1BCTzBmOTZsR01KNjNHUk42OUxWOVJ3XzUtOG4zMFQ4eWk1aFd5YUJSZlF5ckR3OWVUVnBCWkdWZTJOZFNybkdIOXJRQmZnTldJOU9DZThPZlhaWHg0Mk95XzdRNHItMElvVGhENnBJdg?oc=5": {
+    "timestamp": "2026-12-20T14:12:32.424012+00:00",
+    "status": "FALLBACK_PENDING",
+    "url": "https://news.google.com/rss/articles/CBMi9wFBVV95cUxPNXQzRlFmd1FqdmdDVDJyZTlSWHdvdFgyZFdkbFpHcmMzYkVLcmxKZUd0YUtsMHEtdDdLNklyMnVPdkdRdk1DX1FsRHJsVVlmLTVxTWUtb1V3VHQ1LV9NYUhJWFllLW03emQ0MjJjUG9Ib09INjdibTJLa1d1ckh2QUFFVlNCUExuVHJ4NTN5N1VILUNHTTN3V3lBZGRXbkZieVFuV1NPdldxa01NMVRsREFVVzBVQksyZEJ2NlZUNTdRdXM4dlJHMkMyWmJsY2FCaTlxZWxfUzk3YXphVFFfMHpGTXJrbEVRakVrTjRCQnF0V01lSFFF0gH8AUFVX3lxTE0tcVBqSzNoTDljam1JR3JWT3JueGhzblluZnhTWXZqREZvb3JFR0o0VTJ5MXB5WnVEeUxycEsxUmdyY2tscE9EWmg0cE1JdExtRk9FbGdhT180VVJRVUhac3NoOUk5LUM5WktRWWN0YWpfUS1vc1RRdG9nRlhJLVFOMVZTUVQxQkh6N3c1RjdfSmVTb1BCTzBmOTZsR01KNjNHUk42OUxWOVJ3XzUtOG4zMFQ4eWk1aFd5YUJSZlF5ckR3OWVUVnBCWkdWZTJOZFNybkdIOXJRQmZnTldJOU9DZThPZlhaWHg0Mk95XzdRNHItMElvVGhENnBJdg?oc=5",
+    "canonical_url": "https://news.google.com/rss/articles/CBMi9wFBVV95cUxPNXQzRlFmd1FqdmdDVDJyZTlSWHdvdFgyZFdkbFpHcmMzYkVLcmxKZUd0YUtsMHEtdDdLNklyMnVPdkdRdk1DX1FsRHJsVVlmLTVxTWUtb1V3VHQ1LV9NYUhJWFllLW03emQ0MjJjUG9Ib09INjdibTJLa1d1ckh2QUFFVlNCUExuVHJ4NTN5N1VILUNHTTN3V3lBZGRXbkZieVFuV1NPdldxa01NMVRsREFVVzBVQksyZEJ2NlZUNTdRdXM4dlJHMkMyWmJsY2FCaTlxZWxfUzk3YXphVFFfMHpGTXJrbEVRakVrTjRCQnF0V01lSFFF0gH8AUFVX3lxTE0tcVBqSzNoTDljam1JR3JWT3JueGhzblluZnhTWXZqREZvb3JFR0o0VTJ5MXB5WnVEeUxycEsxUmdyY2tscE9EWmg0cE1JdExtRk9FbGdhT180VVJRVUhac3NoOUk5LUM5WktRWWN0YWpfUS1vc1RRdG9nRlhJLVFOMVZTUVQxQkh6N3c1RjdfSmVTb1BCTzBmOTZsR01KNjNHUk42OUxWOVJ3XzUtOG4zMFQ4eWk1aFd5YUJSZlF5ckR3OWVUVnBCWkdWZTJOZFNybkdIOXJRQmZnTldJOU9DZThPZlhaWHg0Mk95XzdRNHItMElvVGhENnBJdg?oc=5",
+    "headline": "Vijay's Minister Keerthana's Temple Visit Sparks Storm; Aides Accused of Assaulting Journalists - The Times of India",
+    "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMi9wFBVV95cUxPNXQzRlFmd1FqdmdDVDJyZTlSWHdvdFgyZFdkbFpHcmMzYkVLcmxKZUd0YUtsMHEtdDdLNklyMnVPdkdRdk1DX1FsRHJsVVlmLTVxTWUtb1V3VHQ1LV9NYUhJWFllLW03emQ0MjJjUG9Ib09INjdibTJLa1d1ckh2QUFFVlNCUExuVHJ4NTN5N1VILUNHTTN3V3lBZGRXbkZieVFuV1NPdldxa01NMVRsREFVVzBVQksyZEJ2NlZUNTdRdXM4dlJHMkMyWmJsY2FCaTlxZWxfUzk3YXphVFFfMHpGTXJrbEVRakVrTjRCQnF0V01lSFFF0gH8AUFVX3lxTE0tcVBqSzNoTDljam1JR3JWT3JueGhzblluZnhTWXZqREZvb3JFR0o0VTJ5MXB5WnVEeUxycEsxUmdyY2tscE9EWmg0cE1JdExtRk9FbGdhT180VVJRVUhac3NoOUk5LUM5WktRWWN0YWpfUS1vc1RRdG9nRlhJLVFOMVZTUVQxQkh6N3c1RjdfSmVTb1BCTzBmOTZsR01KNjNHUk42OUxWOVJ3XzUtOG4zMFQ4eWk1aFd5YUJSZlF5ckR3OWVUVnBCWkdWZTJOZFNybkdIOXJRQmZnTldJOU9DZThPZlhaWHg0Mk95XzdRNHItMElvVGhENnBJdg?oc=5",
+    "error": "The read operation timed out"
+  },
+  "https://www.nytimes.com/2026/12/20/business/energy-environment/trump-veneuela-oil-betancourt.html": {
+    "timestamp": "2026-12-20T14:12:42.727404+00:00",
+    "status": "FALLBACK_PENDING",
+    "url": "https://www.nytimes.com/2026/12/20/business/energy-environment/trump-veneuela-oil-betancourt.html",
+    "canonical_url": "https://www.nytimes.com/2026/12/20/business/energy-environment/trump-veneuela-oil-betancourt.html",
+    "headline": "Venezuela Gave Trump the Control Over Oil He Has Long Coveted",
+    "archive_url": "https://web.archive.org/web/*/https://www.nytimes.com/2026/12/20/business/energy-environment/trump-veneuela-oil-betancourt.html",
+    "error": "The read operation timed out"
+  },
+  "https://www.nytimes.com/2026/12/18/climate/colossal-biosciences-investigation-takeaways.html": {
+    "timestamp": "2026-12-20T14:12:48.679601+00:00",
+    "status": "FALLBACK_PENDING",
+    "http_status": 429,
+    "url": "https://www.nytimes.com/2026/12/18/climate/colossal-biosciences-investigation-takeaways.html",
+    "canonical_url": "https://www.nytimes.com/2026/12/18/climate/colossal-biosciences-investigation-takeaways.html",
+    "headline": "Takeaways From The Times’s Investigation of Colossal Biosciences",
+    "archive_url": "https://web.archive.org/web/*/https://www.nytimes.com/2026/12/18/climate/colossal-biosciences-investigation-takeaways.html",
+    "error": "HTTP Error 429: TOO MANY REQUESTS"
+  },
+  "https://news.google.com/rss/articles/CBMi4gFBVV95cUxNUDlNbGZWdUQ1TE1SODFzX0lOWlVyQV9JbENYSHNialotNlRObEh3clo3Tjh2OWhiZGJaR0VHRkN0enVsVHZ0aGx6czVaTHFYZ1pGbDFSOVI4WVFoNmxxdlByUHNkMG8xZ3cyc3BicDJiTEJsZ3BGSTFwQkJRaVdUQl9YcUxDV01Udlp4QVUzbWlERjBxQkdwVGNyMW5DbUdOYUJfdnBoekF5d0ZObzNtbkhCWUtpTDgxeEtVTm5ENGw1NWtlMnk3THRKcE1KUjFGRkt5WUZ6Y2xrUU5HYXRueV9n?oc=5": {
+    "timestamp": "2026-12-20T19:51:45.507317+00:00",
+    "status": "FALLBACK_PENDING",
+    "url": "https://news.google.com/rss/articles/CBMi4gFBVV95cUxNUDlNbGZWdUQ1TE1SODFzX0lOWlVyQV9JbENYSHNialotNlRObEh3clo3Tjh2OWhiZGJaR0VHRkN0enVsVHZ0aGx6czVaTHFYZ1pGbDFSOVI4WVFoNmxxdlByUHNkMG8xZ3cyc3BicDJiTEJsZ3BGSTFwQkJRaVdUQl9YcUxDV01Udlp4QVUzbWlERjBxQkdwVGNyMW5DbUdOYUJfdnBoekF5d0ZObzNtbkhCWUtpTDgxeEtVTm5ENGw1NWtlMnk3THRKcE1KUjFGRkt5WUZ6Y2xrUU5HYXRueV9n?oc=5",
+    "canonical_url": "https://news.google.com/rss/articles/CBMi4gFBVV95cUxNUDlNbGZWdUQ1TE1SODFzX0lOWlVyQV9JbENYSHNialotNlRObEh3clo3Tjh2OWhiZGJaR0VHRkN0enVsVHZ0aGx6czVaTHFYZ1pGbDFSOVI4WVFoNmxxdlByUHNkMG8xZ3cyc3BicDJiTEJsZ3BGSTFwQkJRaVdUQl9YcUxDV01Udlp4QVUzbWlERjBxQkdwVGNyMW5DbUdOYUJfdnBoekF5d0ZObzNtbkhCWUtpTDgxeEtVTm5ENGw1NWtlMnk3THRKcE1KUjFGRkt5WUZ6Y2xrUU5HYXRueV9n?oc=5",
+    "headline": "Where to find the cheapest fuel in Lismore - The Daily Telegraph",
+    "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMi4gFBVV95cUxNUDlNbGZWdUQ1TE1SODFzX0lOWlVyQV9JbENYSHNialotNlRObEh3clo3Tjh2OWhiZGJaR0VHRkN0enVsVHZ0aGx6czVaTHFYZ1pGbDFSOVI4WVFoNmxxdlByUHNkMG8xZ3cyc3BicDJiTEJsZ3BGSTFwQkJRaVdUQl9YcUxDV01Udlp4QVUzbWlERjBxQkdwVGNyMW5DbUdOYUJfdnBoekF5d0ZObzNtbkhCWUtpTDgxeEtVTm5ENGw1NWtlMnk3THRKcE1KUjFGRkt5WUZ6Y2xrUU5HYXRueV9n?oc=5",
+    "error": "The read operation timed out"
+  },
+  "https://news.google.com/rss/articles/CBMidkFVX3lxTE80cnhTSU85MFZPUDFlN3RGRFU5TE1DeExiOVh4WFVjTDJ2LXVJSFhxWmVFWVVDcXdqc2pKdlJ3azRTYk1oNWlXRUtXWWZSR25MVW5QUEd0V2xKam9weXUtNkE5WDE1dFV6aWNRZUY0eUNSbG9oN3c?oc=5": {
+    "timestamp": "2026-12-20T19:51:57.204036+00:00",
+    "status": "FALLBACK_PENDING",
+    "url": "https://news.google.com/rss/articles/CBMidkFVX3lxTE80cnhTSU85MFZPUDFlN3RGRFU5TE1DeExiOVh4WFVjTDJ2LXVJSFhxWmVFWVVDcXdqc2pKdlJ3azRTYk1oNWlXRUtXWWZSR25MVW5QUEd0V2xKam9weXUtNkE5WDE1dFV6aWNRZUY0eUNSbG9oN3c?oc=5",
+    "canonical_url": "https://news.google.com/rss/articles/CBMidkFVX3lxTE80cnhTSU85MFZPUDFlN3RGRFU5TE1DeExiOVh4WFVjTDJ2LXVJSFhxWmVFWVVDcXdqc2pKdlJ3azRTYk1oNWlXRUtXWWZSR25MVW5QUEd0V2xKam9weXUtNkE5WDE1dFV6aWNRZUY0eUNSbG9oN3c?oc=5",
+    "headline": "Fuel prices unchanged for 14th consecutive week - Taipei Times",
+    "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMidkFVX3lxTE80cnhTSU85MFZPUDFlN3RGRFU5TE1DeExiOVh4WFVjTDJ2LXVJSFhxWmVFWVVDcXdqc2pKdlJ3azRTYk1oNWlXRUtXWWZSR25MVW5QUEd0V2xKam9weXUtNkE5WDE1dFV6aWNRZUY0eUNSbG9oN3c?oc=5",
+    "error": "The read operation timed out"
+  },
+  "https://news.google.com/rss/articles/CBMiqwFBVV95cUxPdFI2MUlZSjRYMkhnUnlFVENfRFJvVV91bkJoSzMyaWJtbDVRR1FNNXlvdFptZWFGcFNvSnhjdjI0WTVDUGtsOFI1ZzlKcW1lS1E0U3MzNzZUSmFtMnJKcFFvb3A2d09qejRGMnVDRVZmUVhQRlVTLTlBcWJXdWhYel9sNlBiRTJyUTNnNVhqaXlHVGF6NGdwNEplN0pCc291NlVyN0N4V0RIcHM?oc=5": {
+    "timestamp": "2026-12-20T19:52:04.302407+00:00",
+    "status": "FALLBACK_PENDING",
+    "url": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxPdFI2MUlZSjRYMkhnUnlFVENfRFJvVV91bkJoSzMyaWJtbDVRR1FNNXlvdFptZWFGcFNvSnhjdjI0WTVDUGtsOFI1ZzlKcW1lS1E0U3MzNzZUSmFtMnJKcFFvb3A2d09qejRGMnVDRVZmUVhQRlVTLTlBcWJXdWhYel9sNlBiRTJyUTNnNVhqaXlHVGF6NGdwNEplN0pCc291NlVyN0N4V0RIcHM?oc=5",
+    "canonical_url": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxPdFI2MUlZSjRYMkhnUnlFVENfRFJvVV91bkJoSzMyaWJtbDVRR1FNNXlvdFptZWFGcFNvSnhjdjI0WTVDUGtsOFI1ZzlKcW1lS1E0U3MzNzZUSmFtMnJKcFFvb3A2d09qejRGMnVDRVZmUVhQRlVTLTlBcWJXdWhYel9sNlBiRTJyUTNnNVhqaXlHVGF6NGdwNEplN0pCc291NlVyN0N4V0RIcHM?oc=5",
+    "headline": "Only People Who Grew Up in the 1970s Can Identify These 7 Gas Station Items - FODMAP Everyday",
+    "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMiqwFBVV95cUxPdFI2MUlZSjRYMkhnUnlFVENfRFJvVV91bkJoSzMyaWJtbDVRR1FNNXlvdFptZWFGcFNvSnhjdjI0WTVDUGtsOFI1ZzlKcW1lS1E0U3MzNzZUSmFtMnJKcFFvb3A2d09qejRGMnVDRVZmUVhQRlVTLTlBcWJXdWhYel9sNlBiRTJyUTNnNVhqaXlHVGF6NGdwNEplN0pCc291NlVyN0N4V0RIcHM?oc=5",
+    "error": "The read operation timed out"
+  },
+  "https://news.google.com/rss/articles/CBMiiwFBVV95cUxQMHhrSWJqWnNYWlp4MThhMDhhVEt5MG4zckhNVG5IOGRkUWtJdlFselJYSmlRT1Nvb3ZmTnI2NUJONFRDanU4V3RNLTFES0RhMGg1ZlJRb0c5NnloWTcwQW9xRUNkQ2dMa3Nmc0M2UXJGQXIwVVlWa2REX3AzRm15MGxkRVpVdTBzVERB?oc=5": {
+    "timestamp": "2026-12-20T19:52:13.281164+00:00",
+    "status": "FALLBACK_PENDING",
+    "url": "https://news.google.com/rss/articles/CBMiiwFBVV95cUxQMHhrSWJqWnNYWlp4MThhMDhhVEt5MG4zckhNVG5IOGRkUWtJdlFselJYSmlRT1Nvb3ZmTnI2NUJONFRDanU4V3RNLTFES0RhMGg1ZlJRb0c5NnloWTcwQW9xRUNkQ2dMa3Nmc0M2UXJGQXIwVVlWa2REX3AzRm15MGxkRVpVdTBzVERB?oc=5",
+    "canonical_url": "https://news.google.com/rss/articles/CBMiiwFBVV95cUxQMHhrSWJqWnNYWlp4MThhMDhhVEt5MG4zckhNVG5IOGRkUWtJdlFselJYSmlRT1Nvb3ZmTnI2NUJONFRDanU4V3RNLTFES0RhMGg1ZlJRb0c5NnloWTcwQW9xRUNkQ2dMa3Nmc0M2UXJGQXIwVVlWa2REX3AzRm15MGxkRVpVdTBzVERB?oc=5",
+    "headline": "DeSoto County Gas Prices Near $3 Ahead of Christmas Travel - DeSoto County News",
+    "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMiiwFBVV95cUxQMHhrSWJqWnNYWlp4MThhMDhhVEt5MG4zckhNVG5IOGRkUWtJdlFselJYSmlRT1Nvb3ZmTnI2NUJONFRDanU4V3RNLTFES0RhMGg1ZlJRb0c5NnloWTcwQW9xRUNkQ2dMa3Nmc0M2UXJGQXIwVVlWa2REX3AzRm15MGxkRVpVdTBzVERB?oc=5",
+    "error": "The read operation timed out"
+  },
+  "https://news.google.com/rss/articles/CBMipAFBVV95cUxNSm5DbjQyeW56VXhUT0NwNm5jRlozU25GTXJCT29ZWE1lbERNUHczTDY3YXBERTlTVHhjcjQxWm5meGROVmx4cGxYS3FfWkdUcHNib1V6bjN4ZUY5NjRQYmo5OEhVNk1kWHl3VHpjN1U3TDh1WGk4aHBBOHVBdmRGS2J5UjJNMVJsRFRGbm5ha2ZKcy1aaEJZcVpUdEd4dXF1cU01dw?oc=5": {
+    "timestamp": "2026-12-20T19:52:20.251318+00:00",
+    "status": "FALLBACK_PENDING",
+    "url": "https://news.google.com/rss/articles/CBMipAFBVV95cUxNSm5DbjQyeW56VXhUT0NwNm5jRlozU25GTXJCT29ZWE1lbERNUHczTDY3YXBERTlTVHhjcjQxWm5meGROVmx4cGxYS3FfWkdUcHNib1V6bjN4ZUY5NjRQYmo5OEhVNk1kWHl3VHpjN1U3TDh1WGk4aHBBOHVBdmRGS2J5UjJNMVJsRFRGbm5ha2ZKcy1aaEJZcVpUdEd4dXF1cU01dw?oc=5",
+    "canonical_url": "https://news.google.com/rss/articles/CBMipAFBVV95cUxNSm5DbjQyeW56VXhUT0NwNm5jRlozU25GTXJCT29ZWE1lbERNUHczTDY3YXBERTlTVHhjcjQxWm5meGROVmx4cGxYS3FfWkdUcHNib1V6bjN4ZUY5NjRQYmo5OEhVNk1kWHl3VHpjN1U3TDh1WGk4aHBBOHVBdmRGS2J5UjJNMVJsRFRGbm5ha2ZKcy1aaEJZcVpUdEd4dXF1cU01dw?oc=5",
+    "headline": "House ethics panel refers Rep. Cory Mills to DOJ over $450,000 in cash - KATU",
+    "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMipAFBVV95cUxNSm5DbjQyeW56VXhUT0NwNm5jRlozU25GTXJCT29ZWE1lbERNUHczTDY3YXBERTlTVHhjcjQxWm5meGROVmx4cGxYS3FfWkdUcHNib1V6bjN4ZUY5NjRQYmo5OEhVNk1kWHl3VHpjN1U3TDh1WGk4aHBBOHVBdmRGS2J5UjJNMVJsRFRGbm5ha2ZKcy1aaEJZcVpUdEd4dXF1cU01dw?oc=5",
+    "error": "The read operation timed out"
+  },
+  "https://news.google.com/rss/articles/CBMifkFVX3lxTFBHdzR3d3hmOGhERFUzeEtYMUkwQTFRQ0E4YlNuUy1ZWlpWU0hJQ2dtVFQzQl9UcHNibkdmc0VkcFh6ckQzRlFLNXhKQ3hqUTFpWGo4RTh0SjBFcWo5ZG5vNUlJZmFNcWN1eHJPTXdGQTNqMHhmbm1rZVdDYVdBUQ?oc=5": {
+    "timestamp": "2026-12-20T19:52:27.609036+00:00",
+    "status": "FALLBACK_PENDING",
+    "url": "https://news.google.com/rss/articles/CBMifkFVX3lxTFBHdzR3d3hmOGhERFUzeEtYMUkwQTFRQ0E4YlNuUy1ZWlpWU0hJQ2dtVFQzQl9UcHNibkdmc0VkcFh6ckQzRlFLNXhKQ3hqUTFpWGo4RTh0SjBFcWo5ZG5vNUlJZmFNcWN1eHJPTXdGQTNqMHhmbm1rZVdDYVdBUQ?oc=5",
+    "canonical_url": "https://news.google.com/rss/articles/CBMifkFVX3lxTFBHdzR3d3hmOGhERFUzeEtYMUkwQTFRQ0E4YlNuUy1ZWlpWU0hJQ2dtVFQzQl9UcHNibkdmc0VkcFh6ckQzRlFLNXhKQ3hqUTFpWGo4RTh0SjBFcWo5ZG5vNUlJZmFNcWN1eHJPTXdGQTNqMHhmbm1rZVdDYVdBUQ?oc=5",
+    "headline": "Iowa lead scare has a warning for what's in our gasoline | Opinion - AOL.com",
+    "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMifkFVX3lxTFBHdzR3d3hmOGhERFUzeEtYMUkwQTFRQ0E4YlNuUy1ZWlpWU0hJQ2dtVFQzQl9UcHNibkdmc0VkcFh6ckQzRlFLNXhKQ3hqUTFpWGo4RTh0SjBFcWo5ZG5vNUlJZmFNcWN1eHJPTXdGQTNqMHhmbm1rZVdDYVdBUQ?oc=5",
+    "error": "The read operation timed out"
+  },
+  "https://news.google.com/rss/articles/CBMiiAFBVV95cUxPcGVjRlRSYUItbDc4LUlZSmRvcTcyWHE5Z2k2ekJ5Ym82VkFXY21kV1FNRWh5TUV4UTZYRUlqeDVMUk5ibU9fdVYwY0JIejZTXzhfSi02b1JRT1ZNNkNGcktrNXlhblBDY0NsdlpwWW4wcDJOenoxUExpVGhCWTdqMHlDR1VmMDNJ?oc=5": {
+    "timestamp": "2026-12-20T23:11:23.068463+00:00",
+    "status": "FALLBACK_PENDING",
+    "url": "https://news.google.com/rss/articles/CBMiiAFBVV95cUxPcGVjRlRSYUItbDc4LUlZSmRvcTcyWHE5Z2k2ekJ5Ym82VkFXY21kV1FNRWh5TUV4UTZYRUlqeDVMUk5ibU9fdVYwY0JIejZTXzhfSi02b1JRT1ZNNkNGcktrNXlhblBDY0NsdlpwWW4wcDJOenoxUExpVGhCWTdqMHlDR1VmMDNJ?oc=5",
+    "canonical_url": "https://news.google.com/rss/articles/CBMiiAFBVV95cUxPcGVjRlRSYUItbDc4LUlZSmRvcTcyWHE5Z2k2ekJ5Ym82VkFXY21kV1FNRWh5TUV4UTZYRUlqeDVMUk5ibU9fdVYwY0JIejZTXzhfSi02b1JRT1ZNNkNGcktrNXlhblBDY0NsdlpwWW4wcDJOenoxUExpVGhCWTdqMHlDR1VmMDNJ?oc=5",
+    "headline": "Palo Alto Airport Lead Emissions Leave Community Worried - M-A Chronicle",
+    "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMiiAFBVV95cUxPcGVjRlRSYUItbDc4LUlZSmRvcTcyWHE5Z2k2ekJ5Ym82VkFXY21kV1FNRWh5TUV4UTZYRUlqeDVMUk5ibU9fdVYwY0JIejZTXzhfSi02b1JRT1ZNNkNGcktrNXlhblBDY0NsdlpwWW4wcDJOenoxUExpVGhCWTdqMHlDR1VmMDNJ?oc=5",
+    "error": "The read operation timed out"
+  },
+  "https://news.google.com/rss/articles/CBMimgFBVV95cUxQTVRHeHFJOUJTU0hnR3RXbzNFSmw4TE1zeHZYN21peGt6T0pYMThwN0Jfb01pRUtxUThiUVRaalZsV1lYajVlZldSeUZSN0pWRUVDR213ZUg1V1lIakhYdTEyeHlVQlJBc1otcTVPUmV0Z1hDZklhbGlDN19nRlZYNVlKRWloeHdNMDBRUWd1alpUdXFDTjB5UXdB0gGfAUFVX3lxTE1wWW53cjhxVS16SlJSQjExeS1kQ0tsV1FoVFFZNllVQjhNWXA3U2Y4YUtoVk1WcW9sckRhc1U0VlFiN2JqVkp0Zmg5SnFuQVlvWnlqZFNybm9Zb01TNUg0T2kwWnNyV1hBak1WYVdWeGJWbXFZUjQwN2s3NVhkbUF5aVVFYkZqN1FQOFMtT0JTczl5U2paTXZhNzJPNGxrSQ?oc=5": {
+    "timestamp": "2026-12-20T23:11:31.353568+00:00",
+    "status": "FALLBACK_PENDING",
+    "url": "https://news.google.com/rss/articles/CBMimgFBVV95cUxQTVRHeHFJOUJTU0hnR3RXbzNFSmw4TE1zeHZYN21peGt6T0pYMThwN0Jfb01pRUtxUThiUVRaalZsV1lYajVlZldSeUZSN0pWRUVDR213ZUg1V1lIakhYdTEyeHlVQlJBc1otcTVPUmV0Z1hDZklhbGlDN19nRlZYNVlKRWloeHdNMDBRUWd1alpUdXFDTjB5UXdB0gGfAUFVX3lxTE1wWW53cjhxVS16SlJSQjExeS1kQ0tsV1FoVFFZNllVQjhNWXA3U2Y4YUtoVk1WcW9sckRhc1U0VlFiN2JqVkp0Zmg5SnFuQVlvWnlqZFNybm9Zb01TNUg0T2kwWnNyV1hBak1WYVdWeGJWbXFZUjQwN2s3NVhkbUF5aVVFYkZqN1FQOFMtT0JTczl5U2paTXZhNzJPNGxrSQ?oc=5",
+    "canonical_url": "https://news.google.com/rss/articles/CBMimgFBVV95cUxQTVRHeHFJOUJTU0hnR3RXbzNFSmw4TE1zeHZYN21peGt6T0pYMThwN0Jfb01pRUtxUThiUVRaalZsV1lYajVlZldSeUZSN0pWRUVDR213ZUg1V1lIakhYdTEyeHlVQlJBc1otcTVPUmV0Z1hDZklhbGlDN19nRlZYNVlKRWloeHdNMDBRUWd1alpUdXFDTjB5UXdB0gGfAUFVX3lxTE1wWW53cjhxVS16SlJSQjExeS1kQ0tsV1FoVFFZNllVQjhNWXA3U2Y4YUtoVk1WcW9sckRhc1U0VlFiN2JqVkp0Zmg5SnFuQVlvWnlqZFNybm9Zb01TNUg0T2kwWnNyV1hBak1WYVdWeGJWbXFZUjQwN2s3NVhkbUF5aVVFYkZqN1FQOFMtT0JTczl5U2paTXZhNzJPNGxrSQ?oc=5",
+    "headline": "Gas Prices Ease Heading Into Christmas Holiday Week - KWKT - FOX 44",
+    "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMimgFBVV95cUxQTVRHeHFJOUJTU0hnR3RXbzNFSmw4TE1zeHZYN21peGt6T0pYMThwN0Jfb01pRUtxUThiUVRaalZsV1lYajVlZldSeUZSN0pWRUVDR213ZUg1V1lIakhYdTEyeHlVQlJBc1otcTVPUmV0Z1hDZklhbGlDN19nRlZYNVlKRWloeHdNMDBRUWd1alpUdXFDTjB5UXdB0gGfAUFVX3lxTE1wWW53cjhxVS16SlJSQjExeS1kQ0tsV1FoVFFZNllVQjhNWXA3U2Y4YUtoVk1WcW9sckRhc1U0VlFiN2JqVkp0Zmg5SnFuQVlvWnlqZFNybm9Zb01TNUg0T2kwWnNyV1hBak1WYVdWeGJWbXFZUjQwN2s3NVhkbUF5aVVFYkZqN1FQOFMtT0JTczl5U2paTXZhNzJPNGxrSQ?oc=5",
+    "error": "The read operation timed out"
+  },
+  "https://news.google.com/rss/articles/CBMirAFBVV95cUxQMENPWmlrMGpOUG9NY3AtQTZjbmRRVzV4Z2FkUDN6dWdjM3NBcDVQNzlNa3VWM2VGWG90Z1NTVjgtSmlxWFh4TGdTNmNxNFlNcl8wSzNnUjBYTEhVWUhHblFhUlNfd2p5Nk9ScVc2VkNnUUNzTzl5dEpKN3Y1Q0NKQ2lSalUwQV9RYXBoaDJraVE0a1k1TG9yaDZxeE5rTkRlQklPancwRkY0Z2FN?oc=5": {
+    "timestamp": "2026-12-20T23:11:38.448531+00:00",
+    "status": "FALLBACK_PENDING",
+    "url": "https://news.google.com/rss/articles/CBMirAFBVV95cUxQMENPWmlrMGpOUG9NY3AtQTZjbmRRVzV4Z2FkUDN6dWdjM3NBcDVQNzlNa3VWM2VGWG90Z1NTVjgtSmlxWFh4TGdTNmNxNFlNcl8wSzNnUjBYTEhVWUhHblFhUlNfd2p5Nk9ScVc2VkNnUUNzTzl5dEpKN3Y1Q0NKQ2lSalUwQV9RYXBoaDJraVE0a1k1TG9yaDZxeE5rTkRlQklPancwRkY0Z2FN?oc=5",
+    "canonical_url": "https://news.google.com/rss/articles/CBMirAFBVV95cUxQMENPWmlrMGpOUG9NY3AtQTZjbmRRVzV4Z2FkUDN6dWdjM3NBcDVQNzlNa3VWM2VGWG90Z1NTVjgtSmlxWFh4TGdTNmNxNFlNcl8wSzNnUjBYTEhVWUhHblFhUlNfd2p5Nk9ScVc2VkNnUUNzTzl5dEpKN3Y1Q0NKQ2lSalUwQV9RYXBoaDJraVE0a1k1TG9yaDZxeE5rTkRlQklPancwRkY0Z2FN?oc=5",
+    "headline": "'Not the whole truth': Scott raises alarm over Lutnick's China chip testimony - KATU",
+    "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMirAFBVV95cUxQMENPWmlrMGpOUG9NY3AtQTZjbmRRVzV4Z2FkUDN6dWdjM3NBcDVQNzlNa3VWM2VGWG90Z1NTVjgtSmlxWFh4TGdTNmNxNFlNcl8wSzNnUjBYTEhVWUhHblFhUlNfd2p5Nk9ScVc2VkNnUUNzTzl5dEpKN3Y1Q0NKQ2lSalUwQV9RYXBoaDJraVE0a1k1TG9yaDZxeE5rTkRlQklPancwRkY0Z2FN?oc=5",
+    "error": "The read operation timed out"
+  },
+  "https://news.google.com/rss/articles/CBMihAFBVV95cUxNeVlnS2hyOXEyS2RES0pHY3Vtb0l0MzlVN2RjTVZfNy1KNzJSejlIZjR0ZGdzNHcyeTJkV2ZhQTRVbGRuWkxHeUV4RlhpaWViZFF2dVE1T0pyTU5VdlNRcERfN2NFTHh4SWxtNWl1bkFHLWYzZ2xmZWN2V2FaWWRvMEJicW4?oc=5": {
+    "timestamp": "2026-12-20T23:11:39.726775+00:00",
+    "status": "FALLBACK_PENDING",
+    "http_status": 429,
+    "url": "https://news.google.com/rss/articles/CBMihAFBVV95cUxNeVlnS2hyOXEyS2RES0pHY3Vtb0l0MzlVN2RjTVZfNy1KNzJSejlIZjR0ZGdzNHcyeTJkV2ZhQTRVbGRuWkxHeUV4RlhpaWViZFF2dVE1T0pyTU5VdlNRcERfN2NFTHh4SWxtNWl1bkFHLWYzZ2xmZWN2V2FaWWRvMEJicW4?oc=5",
+    "canonical_url": "https://news.google.com/rss/articles/CBMihAFBVV95cUxNeVlnS2hyOXEyS2RES0pHY3Vtb0l0MzlVN2RjTVZfNy1KNzJSejlIZjR0ZGdzNHcyeTJkV2ZhQTRVbGRuWkxHeUV4RlhpaWViZFF2dVE1T0pyTU5VdlNRcERfN2NFTHh4SWxtNWl1bkFHLWYzZ2xmZWN2V2FaWWRvMEJicW4?oc=5",
+    "headline": "Petrol and diesel owners sent December 24 fuel deadline - AOL.com",
+    "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMihAFBVV95cUxNeVlnS2hyOXEyS2RES0pHY3Vtb0l0MzlVN2RjTVZfNy1KNzJSejlIZjR0ZGdzNHcyeTJkV2ZhQTRVbGRuWkxHeUV4RlhpaWViZFF2dVE1T0pyTU5VdlNRcERfN2NFTHh4SWxtNWl1bkFHLWYzZ2xmZWN2V2FaWWRvMEJicW4?oc=5",
     "error": "HTTP Error 429: TOO MANY REQUESTS"
   }
 }

@@ -141,17 +141,12 @@ class NYMEXTradingCalendar:
             cur += timedelta(days=1)
         return cur
 
-    def get_trading_days_range(self, start_date: Union[date, datetime, str], n_days: int) -> List[date]:
+    def get_trading_days_range(self, start_date: Union[date, datetime, str, pd.Timestamp], n_days: int) -> List[date]:
         """
         Generates an array of n_days consecutive trading days starting strictly after start_date.
         Replaces naive pd.bdate_range.
         """
-        if isinstance(start_date, str):
-            cur = datetime.strptime(start_date[:10], "%Y-%m-%d").date()
-        elif isinstance(start_date, datetime):
-            cur = start_date.date()
-        else:
-            cur = start_date
+        cur = self._coerce_date(start_date)
 
         trading_days: List[date] = []
         while len(trading_days) < n_days:
@@ -160,10 +155,17 @@ class NYMEXTradingCalendar:
                 trading_days.append(cur)
         return trading_days
 
-    def get_target_date_for_horizon(self, origin_date: Union[date, datetime, str], horizon: int) -> str:
+    def add_trading_days(self, start_date: Union[date, datetime, str, pd.Timestamp], n_days: int) -> date:
+        """Returns the NYMEX trading `date` exactly `n_days` trading sessions after `start_date`."""
+        cur = self._coerce_date(start_date)
+        steps = int(n_days)
+        if steps <= 0:
+            return cur
+        return self.get_trading_days_range(cur, steps)[-1]
+
+    def get_target_date_for_horizon(self, origin_date: Union[date, datetime, str, pd.Timestamp], horizon: int) -> str:
         """Returns the target date string (YYYY-MM-DD) h trading days after origin_date."""
-        days = self.get_trading_days_range(origin_date, horizon)
-        return days[-1].strftime("%Y-%m-%d")
+        return self.add_trading_days(origin_date, horizon).strftime("%Y-%m-%d")
 
     def get_rbob_contract_expiry(self, delivery_year: int, delivery_month: int) -> date:
         """

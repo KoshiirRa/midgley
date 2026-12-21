@@ -47,7 +47,7 @@ def fetch_guam_market_data(
     logger.info(f"Fetching market data for Guam & PADD 7 region (Live Pump Price: ${live_price:.3f}/gal)...")
 
     from src.data_ingestion import fetch_market_data
-    from src.eia_retail_feed import get_regional_retail_history
+    from src.eia_retail_feed import attach_retail_history_column, get_regional_retail_history
     base_df = fetch_market_data(start_date=start_date, end_date=end_date)
     if base_df is None or base_df.empty or 'gasoline_rbob' not in base_df.columns:
         return _generate_synthetic_guam_data(start_date, end_date, live_price)
@@ -55,8 +55,12 @@ def fetch_guam_market_data(
     market_df = base_df.copy()
 
     # Authentic regional retail series via Guam Energy Office (GEO) or regional fallback
-    market_df['guam_gu_retail_gasoline'] = get_regional_retail_history("Guam_GU", market_df['date'], live_price)
-    market_df['guam_retail_gasoline'] = market_df['guam_gu_retail_gasoline']
+    attach_retail_history_column(
+        market_df,
+        'guam_gu_retail_gasoline',
+        get_regional_retail_history("Guam_GU", market_df['date'], live_price),
+        alias_cols=['guam_retail_gasoline'],
+    )
 
     # Mean of Platts Singapore (MOPS) 92 RON Mogas landed wholesale benchmark at Apra Harbor
     if 'spot_mops_92_rack' not in market_df.columns:

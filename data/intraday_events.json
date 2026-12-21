@@ -11768,5 +11768,55 @@
       "overall_price_pressure": 0.65
     },
     "discord_notified": true
+  },
+  {
+    "timestamp": "2026-12-20T19:52:36.582395",
+    "headline": "Iran says 2 oil tankers hit sea mines in Strait of Hormuz",
+    "source": "Geopolitical_Strait_of_Hormuz",
+    "url": "https://news.google.com/rss/articles/CBMipAFBVV95cUxNS1Uza0VNN1FscGJKd1R3U09TWnFNYUNEYmlqTGpBMm9GQ2xuSDhpdnI2WHpqU1p2WkZYeXdDTlZEV0pHZnBTMUdZdmhseEljSGw2RXRaSjh5UmVCdVRJY284VXRtekRpWTk2M2wtZEp6LTAwcDk1QkxVaXdCaTJhaW44QVNuSW1uN1FkSEJWOXNMWkNjdVpTaTAtM2I0SkZDNXdjTg?oc=5",
+    "raw_url": "https://news.google.com/rss/articles/CBMipAFBVV95cUxNS1Uza0VNN1FscGJKd1R3U09TWnFNYUNEYmlqTGpBMm9GQ2xuSDhpdnI2WHpqU1p2WkZYeXdDTlZEV0pHZnBTMUdZdmhseEljSGw2RXRaSjh5UmVCdVRJY284VXRtekRpWTk2M2wtZEp6LTAwcDk1QkxVaXdCaTJhaW44QVNuSW1uN1FkSEJWOXNMWkNjdVpTaTAtM2I0SkZDNXdjTg?oc=5",
+    "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMipAFBVV95cUxNS1Uza0VNN1FscGJKd1R3U09TWnFNYUNEYmlqTGpBMm9GQ2xuSDhpdnI2WHpqU1p2WkZYeXdDTlZEV0pHZnBTMUdZdmhseEljSGw2RXRaSjh5UmVCdVRJY284VXRtekRpWTk2M2wtZEp6LTAwcDk1QkxVaXdCaTJhaW44QVNuSW1uN1FkSEJWOXNMWkNjdVpTaTAtM2I0SkZDNXdjTg?oc=5",
+    "is_anomaly": true,
+    "target_locales": [
+      "National"
+    ],
+    "discovered_sources": [],
+    "scores": {
+      "geopolitical_risk": 0.85,
+      "supply_disruption": 0.65,
+      "upstream_offshore_shutin": 0.0,
+      "downstream_refinery_damage": 0.65,
+      "demand_sentiment": 0.0,
+      "opec_action": 0.0,
+      "overall_price_pressure": 0.75
+    },
+    "discord_notified": true
+  },
+  {
+    "timestamp": "2026-12-20T23:11:47.775458",
+    "headline": "Four oil tankers hit by explosions in Strait of Hormuz, Iran says",
+    "source": "Geopolitical_Strait_of_Hormuz",
+    "url": "https://news.google.com/rss/articles/CBMinwFBVV95cUxQeE5FNnA0S1VTdHlqMmxhVmpUand0YmNxMENSaHBtbHZRbGl4N3Q5Y0lDV2dUb29XelFYNG54UEZkWTMxZlQ5N3E3UW1nclM4OURNRHFmX09pNWpkSXJkaFFkZ3JVUktSTEtHQkU0RU52dEFWYUk0aW1kZHFSNlo0emg1eHd6dk9wSU0wOW91RlkyaEtFWEdzMHREWDVjdzDSAZ8BQVVfeXFMTi1yY0tDRUQ4eThCX0ZYRERiR2FrQzFUR0hodTBiQS1ubVZpdkp6Q25uQ0tNcnhZLWVyM0Q1S0pydG56R0o1WHpJa19LdWxocVJ5b1VpeFg2eHFIc0ZpREJjQUhwNWxaS0dwdkNBUGdtcjZnN3BwM2tSVm81Z1FvdmtxN09lZEU3RC1ublhPZDdlQk5oUjBtUEs5TnV3bnpJ?oc=5",
+    "raw_url": "https://news.google.com/rss/articles/CBMinwFBVV95cUxQeE5FNnA0S1VTdHlqMmxhVmpUand0YmNxMENSaHBtbHZRbGl4N3Q5Y0lDV2dUb29XelFYNG54UEZkWTMxZlQ5N3E3UW1nclM4OURNRHFmX09pNWpkSXJkaFFkZ3JVUktSTEtHQkU0RU52dEFWYUk0aW1kZHFSNlo0emg1eHd6dk9wSU0wOW91RlkyaEtFWEdzMHREWDVjdzDSAZ8BQVVfeXFMTi1yY0tDRUQ4eThCX0ZYRERiR2FrQzFUR0hodTBiQS1ubVZpdkp6Q25uQ0tNcnhZLWVyM0Q1S0pydG56R0o1WHpJa19LdWxocVJ5b1VpeFg2eHFIc0ZpREJjQUhwNWxaS0dwdkNBUGdtcjZnN3BwM2tSVm81Z1FvdmtxN09lZEU3RC1ublhPZDdlQk5oUjBtUEs5TnV3bnpJ?oc=5",
+    "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMinwFBVV95cUxQeE5FNnA0S1VTdHlqMmxhVmpUand0YmNxMENSaHBtbHZRbGl4N3Q5Y0lDV2dUb29XelFYNG54UEZkWTMxZlQ5N3E3UW1nclM4OURNRHFmX09pNWpkSXJkaFFkZ3JVUktSTEtHQkU0RU52dEFWYUk0aW1kZHFSNlo0emg1eHd6dk9wSU0wOW91RlkyaEtFWEdzMHREWDVjdzDSAZ8BQVVfeXFMTi1yY0tDRUQ4eThCX0ZYRERiR2FrQzFUR0hodTBiQS1ubVZpdkp6Q25uQ0tNcnhZLWVyM0Q1S0pydG56R0o1WHpJa19LdWxocVJ5b1VpeFg2eHFIc0ZpREJjQUhwNWxaS0dwdkNBUGdtcjZnN3BwM2tSVm81Z1FvdmtxN09lZEU3RC1ublhPZDdlQk5oUjBtUEs5TnV3bnpJ?oc=5",
+    "is_anomaly": true,
+    "target_locales": [
+      "National"
+    ],
+    "discovered_sources": [],
+    "scores": {
+      "geopolitical_risk": 0.85,
+      "supply_disruption": 0.65,
+      "upstream_offshore_shutin": 0.0,
+      "downstream_refinery_damage": 0.65,
+      "demand_sentiment": 0.0,
+      "opec_action": 0.0,
+      "overall_price_pressure": 0.75
+    },
+    "pending_review": true,
+    "duplicate_candidate_of": "Iran says 2 oil tankers hit sea mines in Strait of Hormuz",
+    "matched_entity": "Strait Of Hormuz",
+    "similarity": 0.58,
+    "duplicate_review_notified": false
   }
 ]

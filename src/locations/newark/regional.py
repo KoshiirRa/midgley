@@ -35,14 +35,18 @@ def fetch_newark_market_data(
     logger.info(f"Fetching market data for Newark, DE region (Live Pump Price Anchor: ${live_current_price:.2f}/gal)...")
     
     from src.data_ingestion import fetch_market_data
-    from src.eia_retail_feed import get_regional_retail_history
+    from src.eia_retail_feed import attach_retail_history_column, get_regional_retail_history
     base_df = fetch_market_data(start_date=start_date, end_date=end_date)
     if base_df is None or base_df.empty or 'gasoline_rbob' not in base_df.columns:
         return _generate_synthetic_newark_data(start_date, end_date, live_current_price)
         
     market_df = base_df.copy()
     # Authentic regional retail history via EIA PADD 1B survey (Issues #607, #608, #732)
-    market_df['newark_retail_gasoline'] = get_regional_retail_history("Newark_DE", market_df['date'], live_current_price)
+    attach_retail_history_column(
+        market_df,
+        'newark_retail_gasoline',
+        get_regional_retail_history("Newark_DE", market_df['date'], live_current_price),
+    )
     market_df['brent_crude_per_gal'] = market_df['brent_crude'] / 42.0
     market_df['delaware_city_crack_spread'] = market_df['newark_retail_gasoline'] - market_df['brent_crude_per_gal']
     
