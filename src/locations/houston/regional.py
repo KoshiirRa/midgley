@@ -46,7 +46,7 @@ def fetch_houston_market_data(
     logger.info(f"Fetching market data for Houston & USGC region (Live Pump Price: ${live_price:.3f}/gal)...")
 
     from src.data_ingestion import fetch_market_data
-    from src.eia_retail_feed import get_regional_retail_history
+    from src.eia_retail_feed import attach_retail_history_column, get_regional_retail_history
     base_df = fetch_market_data(start_date=start_date, end_date=end_date)
     if base_df is None or base_df.empty or 'gasoline_rbob' not in base_df.columns:
         return _generate_synthetic_houston_data(start_date, end_date, live_price)
@@ -54,8 +54,12 @@ def fetch_houston_market_data(
     market_df = base_df.copy()
 
     # Authentic regional retail series via EIA survey (Weekly Houston All Formulations EMM_EPMR_PTE_Y44HO_DPG)
-    market_df['houston_tx_retail_gasoline'] = get_regional_retail_history("Houston_TX", market_df['date'], live_price)
-    market_df['houston_retail_gasoline'] = market_df['houston_tx_retail_gasoline']
+    attach_retail_history_column(
+        market_df,
+        'houston_tx_retail_gasoline',
+        get_regional_retail_history("Houston_TX", market_df['date'], live_price),
+        alias_cols=['houston_retail_gasoline'],
+    )
 
     # Spot Gulf Coast conventional gasoline benchmark column
     if 'spot_gulf_coast' not in market_df.columns:

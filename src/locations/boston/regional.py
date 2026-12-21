@@ -49,7 +49,7 @@ def fetch_boston_market_data(
     logger.info(f"Fetching market data for Boston region (Live Pump Price: ${live_price:.3f}/gal)...")
 
     from src.data_ingestion import fetch_market_data
-    from src.eia_retail_feed import get_regional_retail_history
+    from src.eia_retail_feed import attach_retail_history_column, get_regional_retail_history
     base_df = fetch_market_data(start_date=start_date, end_date=end_date)
     if base_df is None or base_df.empty or 'gasoline_rbob' not in base_df.columns:
         return _generate_synthetic_boston_data(start_date, end_date, live_price)
@@ -57,8 +57,12 @@ def fetch_boston_market_data(
     market_df = base_df.copy()
 
     # Authentic regional retail series via EIA survey (Weekly Boston All Formulations EMM_EPMR_PTE_Y01BO_DPG / PADD 1A EMM_EPMR_PTE_R1X_DPG)
-    market_df['boston_ma_retail_gasoline'] = get_regional_retail_history("Boston_MA", market_df['date'], live_price)
-    market_df['boston_retail_gasoline'] = market_df['boston_ma_retail_gasoline']
+    attach_retail_history_column(
+        market_df,
+        'boston_ma_retail_gasoline',
+        get_regional_retail_history("Boston_MA", market_df['date'], live_price),
+        alias_cols=['boston_retail_gasoline'],
+    )
 
     # New York Harbor wholesale spot benchmark column with coastal waterborne delivery basis
     if 'spot_ny_harbor' not in market_df.columns:

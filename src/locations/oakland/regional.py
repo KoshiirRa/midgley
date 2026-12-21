@@ -58,7 +58,7 @@ def fetch_oakland_market_data(
     logger.info(f"Fetching market data for Oakland & SF Bay Area region (Live Oakland: ${live_oakland_price:.3f}/gal, Live SF Bay Area Avg: ${live_bayarea_price:.3f}/gal)...")
     
     from src.data_ingestion import fetch_market_data
-    from src.eia_retail_feed import get_regional_retail_history
+    from src.eia_retail_feed import attach_retail_history_column, get_regional_retail_history
     base_df = fetch_market_data(start_date=start_date, end_date=end_date)
     if base_df is None or base_df.empty or 'gasoline_rbob' not in base_df.columns:
         return _generate_synthetic_oakland_data(start_date, end_date, live_oakland_price, live_bayarea_price)
@@ -67,8 +67,16 @@ def fetch_oakland_market_data(
     latest_rbob = market_df['gasoline_rbob'].iloc[-1]
     
     # Authentic regional retail series via EIA survey (Issues #607, #608)
-    market_df['oakland_retail_gasoline'] = get_regional_retail_history("Oakland_CA", market_df['date'], live_oakland_price)
-    market_df['bayarea_avg_retail_gasoline'] = get_regional_retail_history("BayArea_CA", market_df['date'], live_bayarea_price)
+    attach_retail_history_column(
+        market_df,
+        'oakland_retail_gasoline',
+        get_regional_retail_history("Oakland_CA", market_df['date'], live_oakland_price),
+    )
+    attach_retail_history_column(
+        market_df,
+        'bayarea_avg_retail_gasoline',
+        get_regional_retail_history("BayArea_CA", market_df['date'], live_bayarea_price),
+    )
     
     # 9-County Metro Price Variations
     market_df['san_francisco_retail_gasoline'] = market_df['bayarea_avg_retail_gasoline'] + 0.070

@@ -164,18 +164,28 @@ class TestRVPRegulations(unittest.TestCase):
         post_rate = spec_clt.get_effective_tax_rate(target_date="2026-10-25", as_of_date="2026-10-09")
         self.assertEqual(post_rate, 0.410)
 
-        # 4. Forward delta window verification:
-        # Before holiday (2026-10-07), 5-business-day horizon extends to 2026-10-14 (crosses 2026-10-09): delta is -0.410
-        delta_in = get_known_future_tax_deltas("Charlotte_NC", "2026-10-07", horizon_days=5)
+        # 4. Forward delta window verification (strict announced_on <= as_of_date PIT safety):
+        # Before announcement (2026-10-07 < announced_on 2026-10-08): MUST NOT leak the emergency suspension
+        delta_pre = get_known_future_tax_deltas("Charlotte_NC", "2026-10-07", horizon_days=5)
+        self.assertEqual(delta_pre, 0.0)
+
+        # On/after announcement (2026-10-08 == announced_on 2026-10-08): 5-trading-day horizon crosses 2026-10-09 -> -0.410
+        delta_in = get_known_future_tax_deltas("Charlotte_NC", "2026-10-08", horizon_days=5)
         self.assertEqual(delta_in, -0.410)
 
-        # During holiday (2026-10-12), 5-business-day horizon stays inside holiday: delta is 0.0
+        # During holiday (2026-10-12), 5-trading-day horizon stays inside holiday: delta is 0.0
         delta_mid = get_known_future_tax_deltas("Charlotte_NC", "2026-10-12", horizon_days=5)
         self.assertEqual(delta_mid, 0.0)
 
-        # Holiday expiration restoration (2026-10-21), 5-business-day horizon crosses 2026-10-23: delta is +0.410
+        # Holiday expiration restoration (2026-10-21), 5-trading-day horizon crosses 2026-10-23: delta is +0.410
         delta_out = get_known_future_tax_deltas("Charlotte_NC", "2026-10-21", horizon_days=5)
         self.assertEqual(delta_out, 0.410)
+
+        # NYMEX holiday trading-calendar alignment (Issue #900):
+        # On 2026-12-31, next NYMEX trading day is 2027-01-04 (skipping Jan 1 holiday + weekend),
+        # which crosses Ohio's 2027-01-03 statutory gas-tax restoration (+0.385, announced 2026-09-18).
+        delta_oh_ny = get_known_future_tax_deltas("Cincinnati_OH", "2026-12-31", horizon_days=1)
+        self.assertEqual(delta_oh_ny, 0.385)
 
         # 5. Out-of-metro ZIP code resolution inherits dynamic tax rate
         # ZIP 28202 is Charlotte NC

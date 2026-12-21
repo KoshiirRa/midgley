@@ -44,7 +44,7 @@ def fetch_cincinnati_market_data(
     logger.info(f"Fetching market data for Cincinnati OH/KY region (Live OH: ${live_oh_price:.3f}/gal, Live KY: ${live_ky_price:.3f}/gal)...")
     
     from src.data_ingestion import fetch_market_data
-    from src.eia_retail_feed import get_regional_retail_history
+    from src.eia_retail_feed import attach_retail_history_column, get_regional_retail_history
     base_df = fetch_market_data(start_date=start_date, end_date=end_date)
     if base_df is None or base_df.empty or 'gasoline_rbob' not in base_df.columns:
         return _generate_synthetic_cincinnati_data(start_date, end_date, live_oh_price, live_ky_price)
@@ -53,8 +53,16 @@ def fetch_cincinnati_market_data(
     latest_rbob = market_df['gasoline_rbob'].iloc[-1]
     
     # Authentic regional retail series via EIA survey (Issues #607, #608)
-    market_df['cincinnati_oh_retail_gasoline'] = get_regional_retail_history("Cincinnati_OH", market_df['date'], live_oh_price)
-    market_df['cincinnati_ky_retail_gasoline'] = get_regional_retail_history("Cincinnati_KY", market_df['date'], live_ky_price)
+    attach_retail_history_column(
+        market_df,
+        'cincinnati_oh_retail_gasoline',
+        get_regional_retail_history("Cincinnati_OH", market_df['date'], live_oh_price),
+    )
+    attach_retail_history_column(
+        market_df,
+        'cincinnati_ky_retail_gasoline',
+        get_regional_retail_history("Cincinnati_KY", market_df['date'], live_ky_price),
+    )
     market_df['cincinnati_metro_avg_retail'] = (market_df['cincinnati_oh_retail_gasoline'] + market_df['cincinnati_ky_retail_gasoline']) / 2.0
     
     market_df['brent_crude_per_gal'] = market_df['brent_crude'] / 42.0

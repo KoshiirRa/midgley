@@ -456,7 +456,11 @@ def fetch_aaa_csv_prices(region_or_state: str, is_state: bool = False) -> Option
                                 raw_bytes = response.read()
                                 csv_text = raw_bytes.decode('utf-8', errors='ignore')
                                 as_of_date = cand_date
-                                payload = {"date": as_of_date, "csv_text": csv_text}
+                                payload = {
+                                    "date": as_of_date,
+                                    "csv_text": csv_text,
+                                    "fetched_at": now.isoformat(),
+                                }
                                 global_cache.set(
                                     cache_key,
                                     payload,
@@ -618,13 +622,16 @@ AAA_DAILY_GROUND_TRUTH_REGIONS = frozenset({
 CACHE_TTL_AAA_HISTORICAL_CSV = 2592000  # 30 days (immutable daily historical snapshots)
 
 
-def _parse_aaa_regular_from_csv(
+def _parse_aaa_regular_with_metadata(
     csv_text: str,
     region: str,
     is_state: bool = False,
     cache_key: str = "aaa_hist_parse",
-) -> Optional[float]:
-    """Parses Regular unleaded price for a metro region (or multi-metro aggregate) or 2-letter state from AAA CSV text."""
+) -> Optional[Dict[str, Any]]:
+    """
+    Parses Regular unleaded price along with internal CSV row Date(s) and any
+    row-level collection/publication timestamp for strict PIT verification (Issue #900).
+    """
     try:
         rows = _get_parsed_aaa_csv_rows(cache_key, "", csv_text)
         if not rows:
@@ -632,12 +639,47 @@ def _parse_aaa_regular_from_csv(
         meta = REGION_METADATA.get(region, {})
         target_state = region.upper() if len(region) == 2 else meta.get("state", "US")
 
+        def _extract_row_dates_and_ts(matched: List[Dict[str, str]]) -> Tuple[List[str], List[str], bool]:
+            row_dates: List[str] = []
+            row_timestamps: List[str] = []
+            has_date_col = False
+            for r in matched:
+                for k, v in r.items():
+                    if k is None:
+                        continue
+                    k_low = str(k).strip().lower()
+                    v_str = str(v).strip() if v is not None else ""
+                    if k_low in ("date", "as-of-date", "as_of_date", "survey_date"):
+                        has_date_col = True
+                        if v_str:
+                            row_dates.append(v_str)
+                    elif k_low in (
+                        "timestamp",
+                        "collected-at",
+                        "collected_at",
+                        "published-at",
+                        "published_at",
+                        "fetched_at",
+                        "fetched-at",
+                        "as_of",
+                        "as-of",
+                    ):
+                        if v_str:
+                            row_timestamps.append(v_str)
+            return row_dates, row_timestamps, has_date_col
+
         if is_state:
             for r in rows:
                 if r.get("State-Abbreviation", "").strip().upper() == target_state:
                     val = float(r["Regular"])
                     if 1.00 <= val <= 15.00:
-                        return round(val, 3)
+                        r_dates, r_ts, has_dcol = _extract_row_dates_and_ts([r])
+                        return {
+                            "price": round(val, 3),
+                            "row_dates": r_dates,
+                            "row_timestamps": r_ts,
+                            "has_date_column": has_dcol,
+                        }
             return None
 
         keywords = meta.get("aaa_keywords", [region.split("_")[0]])
@@ -649,34 +691,66 @@ def _parse_aaa_regular_from_csv(
         )
         matched_rows = _extract_aaa_metro_matches(state_rows, keywords, aggregate_metros=aggregate_metros)
         vals = []
+        valid_rows: List[Dict[str, str]] = []
         for r in matched_rows:
             try:
                 val = float(r["Regular"])
                 if 1.00 <= val <= 15.00:
                     vals.append(val)
+                    valid_rows.append(r)
             except (ValueError, TypeError):
                 continue
         if vals:
-            return round(sum(vals) / len(vals), 3)
+            r_dates, r_ts, has_dcol = _extract_row_dates_and_ts(valid_rows)
+            return {
+                "price": round(sum(vals) / len(vals), 3),
+                "row_dates": r_dates,
+                "row_timestamps": r_ts,
+                "has_date_column": has_dcol,
+            }
     except Exception as parse_err:
         logger.debug(f"Error parsing historical AAA CSV for {region}: {parse_err}")
     return None
 
 
-def fetch_aaa_csv_price_for_date(
+def _parse_aaa_regular_from_csv(
+    csv_text: str,
+    region: str,
+    is_state: bool = False,
+    cache_key: str = "aaa_hist_parse",
+) -> Optional[float]:
+    """Parses Regular unleaded price for a metro region (or multi-metro aggregate) or 2-letter state from AAA CSV text."""
+    parsed = _parse_aaa_regular_with_metadata(
+        csv_text,
+        region,
+        is_state=is_state,
+        cache_key=cache_key,
+    )
+    return float(parsed["price"]) if parsed is not None else None
+
+
+def fetch_aaa_csv_price_with_metadata_for_date(
     region: str,
     target_date: str,
     max_lookback_days: int = 7,
-) -> Optional[Tuple[float, str]]:
+) -> Optional[Tuple[float, str, Optional[str]]]:
     """
     Point-in-time-safe ground-truth lookup for a specific target_date (YYYY-MM-DD)
-    from lykmapipo/US-Gas-Prices daily AAA CSV archives.
+    from lykmapipo/US-Gas-Prices daily AAA CSV archives, returning
+    `(price, provenance_string, collected_at_utc_iso)` or `None` (Issue #900).
 
-    Strictly searches `cand_date <= target_date` (up to `max_lookback_days` prior, default 7d
-    to align with EIA weekly survey cadence and bridge weekend/holiday/upstream publishing gaps)
-    and never looks forward. Reuses live cached tables when dates match, caches negative sentinels
-    only on HTTP 404, and suppresses live network requests when `TESTING=1`.
-    Returns `(price, provenance_string)` or `None`.
+    Strictly enforces:
+    - Searches `cand_date <= target_date` (up to `max_lookback_days` prior, default 7d)
+      and never looks forward.
+    - Verifies cached dict `date` (when present) matches `cand_date[:10]`.
+    - Verifies internal CSV `Date` column (when present) has non-empty parsed dates and EVERY
+      parsed date equals `cand_date` (rejecting mismatched/late CSV snapshots).
+    - Validates explicit collection/publication timestamps (`fetched_at`, `collected_at`,
+      `published_at`, `as_of`, `timestamp`, plus CSV row-level timestamps) via
+      `_parse_utc_timestamp(..., date_only_end_of_day=False)`, rejecting unparseable timestamps
+      or timestamps preceding `cand_date` midnight UTC, and returning the latest valid UTC ISO
+      string (`%Y-%m-%dT%H:%M:%SZ`) or `None` when absent.
+    - Suppresses live network requests when `TESTING=1`.
     """
     if not target_date:
         return None
@@ -684,6 +758,9 @@ def fetch_aaa_csv_price_for_date(
         base_dt = datetime.strptime(str(target_date)[:10], "%Y-%m-%d")
     except ValueError:
         return None
+
+    import pandas as pd
+    from src.eia_retail_feed import _parse_normalized_timestamp_date, _parse_utc_timestamp
 
     is_testing = os.environ.get("TESTING") == "1"
     meta = REGION_METADATA.get(region, {})
@@ -706,16 +783,23 @@ def fetch_aaa_csv_price_for_date(
         )
         for days_back in range(max_lookback_days + 1):
             cand_date = (base_dt - timedelta(days=days_back)).strftime("%Y-%m-%d")
+            cand_date_midnight = pd.Timestamp(cand_date).normalize()
             cache_key = f"{prefix}_table_{cand_date}"
             cached = global_cache.get(cache_key)
             csv_text = None
+            source_dict: Optional[Dict[str, Any]] = None
 
             if isinstance(cached, dict):
                 if cached.get("missing"):
                     continue
+                if "date" in cached and cached.get("date") is not None:
+                    if str(cached.get("date", "")).strip()[:10] != cand_date:
+                        continue
                 csv_text = cached.get("csv_text")
+                source_dict = cached
             elif live_cached_date == cand_date and isinstance(live_cached, dict):
                 csv_text = live_cached.get("csv_text")
+                source_dict = live_cached
             elif not is_testing:
                 url = url_template.format(date=cand_date)
                 try:
@@ -723,11 +807,18 @@ def fetch_aaa_csv_price_for_date(
                     with urllib.request.urlopen(req, timeout=5) as response:
                         if response.status == 200:
                             csv_text = response.read().decode("utf-8", errors="ignore")
+                            fetched_iso = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+                            fresh_payload = {
+                                "date": cand_date,
+                                "csv_text": csv_text,
+                                "fetched_at": fetched_iso,
+                            }
                             global_cache.set(
                                 cache_key,
-                                {"date": cand_date, "csv_text": csv_text},
+                                fresh_payload,
                                 ttl_seconds=CACHE_TTL_AAA_HISTORICAL_CSV,
                             )
+                            source_dict = fresh_payload
                 except urllib.error.HTTPError as e:
                     logger.debug(f"Historical AAA CSV HTTP {e.code} ({cache_key}): {e}")
                     if e.code == 404:
@@ -740,17 +831,93 @@ def fetch_aaa_csv_price_for_date(
             if not csv_text:
                 continue
 
-            price = _parse_aaa_regular_from_csv(
+            parsed_info = _parse_aaa_regular_with_metadata(
                 csv_text,
                 region,
                 is_state=is_state_mode,
                 cache_key=cache_key,
             )
-            if price is not None:
-                prov_label = f"{prefix}:{state_code if is_state_mode else region}:{cand_date}"
-                return (price, prov_label)
+            if parsed_info is None:
+                continue
+
+            # Strict internal CSV Date column verification: reject mismatched/late rows
+            if parsed_info.get("has_date_column"):
+                row_dates = parsed_info.get("row_dates") or []
+                if not row_dates:
+                    continue
+                date_mismatch = False
+                for rd in row_dates:
+                    rd_ts = _parse_normalized_timestamp_date(rd)
+                    if rd_ts is None or rd_ts.strftime("%Y-%m-%d") != cand_date:
+                        date_mismatch = True
+                        break
+                if date_mismatch:
+                    continue
+
+            price = parsed_info.get("price")
+            if price is None:
+                continue
+
+            ts_candidates: List[Any] = []
+            if isinstance(source_dict, dict):
+                ts_candidates.extend(
+                    source_dict.get(k)
+                    for k in ("fetched_at", "collected_at", "published_at", "as_of", "timestamp")
+                    if source_dict.get(k) is not None
+                )
+            ts_candidates.extend(parsed_info.get("row_timestamps") or [])
+
+            verified_ts: Optional[pd.Timestamp] = None
+            invalid_explicit_ts = False
+            for cand_ts in ts_candidates:
+                parsed_ts = _parse_utc_timestamp(cand_ts, date_only_end_of_day=False)
+                if parsed_ts is None:
+                    invalid_explicit_ts = True
+                    break
+                if verified_ts is None or parsed_ts > verified_ts:
+                    verified_ts = parsed_ts
+            if invalid_explicit_ts:
+                continue
+            now_utc = pd.Timestamp(datetime.now(timezone.utc).replace(tzinfo=None))
+            if verified_ts is not None:
+                if verified_ts < cand_date_midnight:
+                    continue
+                if verified_ts > now_utc:
+                    continue
+
+            collected_at_utc = (
+                verified_ts.strftime("%Y-%m-%dT%H:%M:%SZ")
+                if verified_ts is not None
+                else None
+            )
+            prov_label = f"{prefix}:{state_code if is_state_mode else region}:{cand_date}"
+            return (float(price), prov_label, collected_at_utc)
 
     return None
+
+
+def fetch_aaa_csv_price_for_date(
+    region: str,
+    target_date: str,
+    max_lookback_days: int = 7,
+) -> Optional[Tuple[float, str]]:
+    """
+    Backwards-compatible wrapper around `fetch_aaa_csv_price_with_metadata_for_date()`
+    returning `(price, provenance_string)` or `None`.
+    """
+    res = fetch_aaa_csv_price_with_metadata_for_date(
+        region=region,
+        target_date=target_date,
+        max_lookback_days=max_lookback_days,
+    )
+    if res is None:
+        return None
+    price, prov_label, _ = res
+    return (price, prov_label)
+
+
+_DEFAULT_FETCH_AAA_CSV_PRICE_WITH_METADATA_FOR_DATE = fetch_aaa_csv_price_with_metadata_for_date
+_DEFAULT_FETCH_AAA_CSV_PRICE_FOR_DATE = fetch_aaa_csv_price_for_date
 
 
 def fetch_aaa_cloudflare_browser_run(region_code: str, is_state: bool = False) -> Optional[dict]:
