@@ -11818,5 +11818,28 @@
     "matched_entity": "Strait Of Hormuz",
     "similarity": 0.58,
     "duplicate_review_notified": false
+  },
+  {
+    "timestamp": "2026-12-21T04:40:34.855612",
+    "headline": "Iranian army says another oil tanker caught fire after striking naval mine east of Strait of Hormuz - US Muslims",
+    "source": "RSS_Feed",
+    "url": "https://news.google.com/rss/articles/CBMivAFBVV95cUxOTmRFbnNSaXhJZWRLQ3lvQm5mWV84M29raG9JRS1qdkdVQUVCbU5zYXA2NWJVeXQ2Z3ZqOEhTVE1Vc3FXV3NqQml5WWFBUV9mTUhianl4eEJhUVN0OW5FMTFPSVFTaDJ3RWhraU9oOENtRHI5ZXFPdllaakJWNmtuQjRDdHVEamNMNmNVU20xaWtqc2xqa09uYlZ1QTEyTXlKR0p4R0FyTHlad3U4NlhaTkx4TzNodW1WdDVKRNIBzAFBVV95cUxPOXhxelVZcHA0bHdsX2hfbmowcDNvcS14SjhxMmZtSVpFVkY2SFJJaHRTSnJwY2hrSzJlclVzaExJM1IxelVOa2hNVC1PT0txZGlranJPWE1PSHVuemdrc3JnQTFLdS1ZRjJRNTRqWTY0NTJpeHlnaUNsVW9XLTEtUFhMbnFXMXU3UUFBWHAzN3NUUV95OF9sRFQxTUdPQUtIOEZnRUVwV2p5eURqSDV3Tkh0dURjOVk4Qi1LdWdPakxwRVZfdE9VQ0kwYUc?oc=5",
+    "raw_url": "https://news.google.com/rss/articles/CBMivAFBVV95cUxOTmRFbnNSaXhJZWRLQ3lvQm5mWV84M29raG9JRS1qdkdVQUVCbU5zYXA2NWJVeXQ2Z3ZqOEhTVE1Vc3FXV3NqQml5WWFBUV9mTUhianl4eEJhUVN0OW5FMTFPSVFTaDJ3RWhraU9oOENtRHI5ZXFPdllaakJWNmtuQjRDdHVEamNMNmNVU20xaWtqc2xqa09uYlZ1QTEyTXlKR0p4R0FyTHlad3U4NlhaTkx4TzNodW1WdDVKRNIBzAFBVV95cUxPOXhxelVZcHA0bHdsX2hfbmowcDNvcS14SjhxMmZtSVpFVkY2SFJJaHRTSnJwY2hrSzJlclVzaExJM1IxelVOa2hNVC1PT0txZGlranJPWE1PSHVuemdrc3JnQTFLdS1ZRjJRNTRqWTY0NTJpeHlnaUNsVW9XLTEtUFhMbnFXMXU3UUFBWHAzN3NUUV95OF9sRFQxTUdPQUtIOEZnRUVwV2p5eURqSDV3Tkh0dURjOVk4Qi1LdWdPakxwRVZfdE9VQ0kwYUc?oc=5",
+    "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMivAFBVV95cUxOTmRFbnNSaXhJZWRLQ3lvQm5mWV84M29raG9JRS1qdkdVQUVCbU5zYXA2NWJVeXQ2Z3ZqOEhTVE1Vc3FXV3NqQml5WWFBUV9mTUhianl4eEJhUVN0OW5FMTFPSVFTaDJ3RWhraU9oOENtRHI5ZXFPdllaakJWNmtuQjRDdHVEamNMNmNVU20xaWtqc2xqa09uYlZ1QTEyTXlKR0p4R0FyTHlad3U4NlhaTkx4TzNodW1WdDVKRNIBzAFBVV95cUxPOXhxelVZcHA0bHdsX2hfbmowcDNvcS14SjhxMmZtSVpFVkY2SFJJaHRTSnJwY2hrSzJlclVzaExJM1IxelVOa2hNVC1PT0txZGlranJPWE1PSHVuemdrc3JnQTFLdS1ZRjJRNTRqWTY0NTJpeHlnaUNsVW9XLTEtUFhMbnFXMXU3UUFBWHAzN3NUUV95OF9sRFQxTUdPQUtIOEZnRUVwV2p5eURqSDV3Tkh0dURjOVk4Qi1LdWdPakxwRVZfdE9VQ0kwYUc?oc=5",
+    "is_anomaly": true,
+    "target_locales": [
+      "National"
+    ],
+    "discovered_sources": [],
+    "scores": {
+      "geopolitical_risk": 0.85,
+      "supply_disruption": 0.55,
+      "upstream_offshore_shutin": 0.0,
+      "downstream_refinery_damage": 0.55,
+      "demand_sentiment": 0.0,
+      "opec_action": 0.0,
+      "overall_price_pressure": 0.65
+    },
+    "discord_notified": true
   }
 ]
