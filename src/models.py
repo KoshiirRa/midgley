@@ -1153,18 +1153,24 @@ def apply_live_skill_guardrail(
 
     raw_quant_compared = live_scoreboard.get("quant_compared_evaluations")
     quant_comparison_available = True
+    quant_compared_int: Optional[int] = None
     if raw_quant_compared is not None:
         try:
-            quant_comparison_available = int(raw_quant_compared) > 0
+            quant_compared_int = int(raw_quant_compared)
+            quant_comparison_available = quant_compared_int >= min_evaluations
         except (TypeError, ValueError):
             quant_comparison_available = False
 
     raw_hyb_mae = _get_scoreboard_mae(live_scoreboard, "mae_dollars_exact", "mae_dollars")
+    raw_q_hyb_mae = _get_scoreboard_mae(
+        live_scoreboard, "quant_compared_hybrid_mae_exact", "quant_compared_hybrid_mae"
+    )
     raw_quant_mae = _get_scoreboard_mae(live_scoreboard, "quant_baseline_mae_exact", "quant_baseline_mae")
     raw_naive_mae = _get_scoreboard_mae(
         live_scoreboard, "naive_persistence_mae_exact", "naive_persistence_mae"
     )
     has_hyb_mae = _is_valid_nonneg_mae(raw_hyb_mae)
+    has_q_hyb_mae = _is_valid_nonneg_mae(raw_q_hyb_mae)
     has_quant_mae = quant_comparison_available and _is_valid_nonneg_mae(raw_quant_mae)
     has_naive_mae = _is_valid_nonneg_mae(raw_naive_mae)
 
@@ -1180,9 +1186,13 @@ def apply_live_skill_guardrail(
             live_win_rate = float(raw_win_rate) if raw_win_rate is not None else None
 
     # Stage 1: Shrink harmful LLM augmentation delta toward pure quant baseline (Issues #778, #789, #864, #900)
+    # Use the aligned paired-cohort hybrid MAE (`quant_compared_hybrid_mae*`) when available so partial
+    # quant coverage never compares full-cohort hybrid MAE against a smaller quant subset.
+    stage1_hyb_mae = raw_q_hyb_mae if has_q_hyb_mae else raw_hyb_mae
+    has_stage1_hyb_mae = has_q_hyb_mae or has_hyb_mae
     mae_weight = 1.0
-    if has_hyb_mae and has_quant_mae:
-        live_hyb_mae = float(raw_hyb_mae)
+    if has_stage1_hyb_mae and has_quant_mae:
+        live_hyb_mae = float(stage1_hyb_mae)
         live_quant_mae = float(raw_quant_mae)
         if live_quant_mae == 0.0:
             if live_hyb_mae > 1e-12:
@@ -1205,7 +1215,20 @@ def apply_live_skill_guardrail(
     # Stage 2: Check effective live uplift vs naive persistence (including exact 0.0 persistence MAE)
     eff_live_mae: Optional[float] = None
     if has_hyb_mae and has_quant_mae and live_event_weight < 1.0:
-        eff_live_mae = min(float(raw_hyb_mae), float(raw_quant_mae))
+        if (
+            quant_compared_int is not None
+            and 0 < quant_compared_int < n_eval
+            and has_q_hyb_mae
+        ):
+            paired_hyb = float(raw_q_hyb_mae)
+            paired_q = float(raw_quant_mae)
+            if paired_hyb > paired_q:
+                adj = (paired_hyb - paired_q) * (quant_compared_int / float(n_eval))
+                eff_live_mae = max(0.0, float(raw_hyb_mae) - adj)
+            else:
+                eff_live_mae = float(raw_hyb_mae)
+        else:
+            eff_live_mae = min(float(raw_hyb_mae), float(raw_quant_mae))
     elif has_hyb_mae:
         eff_live_mae = float(raw_hyb_mae)
     elif has_quant_mae and live_event_weight == 0.0:

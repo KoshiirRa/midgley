@@ -5043,3 +5043,287 @@ def test_pass5_p2_7_tax_malformed_expiration_and_chronological_paired_restoratio
         as_of_date="2026-10-20",
         events_path=str(paired_chrono_with_later),
     ) == pytest.approx(0.385, abs=1e-6)
+
+
+def test_pass6_partial_quant_cohort_alignment_and_sample_floor():
+    """
+    Pass 6 regression (P2):
+    - Under-sampled partial quant coverage (`2/12` rows, `< min_evaluations=10`) MUST NOT trigger
+      Stage-1 LLM shrinkage even if full-cohort `mae_dollars` exceeds `quant_baseline_mae`.
+    - When `quant_compared_evaluations >= min_evaluations` (`10/12` rows), Stage 1 MUST compare
+      the aligned paired-cohort `quant_compared_hybrid_mae_exact` against `quant_baseline_mae_exact`
+      rather than comparing full-cohort `mae_dollars` against the quant subset.
+    """
+    from src.models import apply_live_skill_guardrail
+    from src.prediction_logger import compute_rolling_scoreboard_metrics
+
+    # 1. 12 total rows, only 2 with quant_baseline_5d_price where hybrid beats quant ($0.01 vs $0.02)
+    dates = pd.date_range("2026-11-01", periods=12, freq="D")
+    rows = []
+    for i, d in enumerate(dates):
+        if i < 2:
+            rows.append({
+                "region": "Cincinnati_OH",
+                "forecast_target_date": d.strftime("%Y-%m-%d"),
+                "forecast_horizon_days": 5,
+                "is_retroactive_backtest": False,
+                "current_base_price": 3.00,
+                "predicted_5d_price": 3.01,
+                "quant_baseline_5d_price": 3.02,
+                "actual_5d_price": 3.00,
+                "directional_hit": 1.0,
+            })
+        else:
+            rows.append({
+                "region": "Cincinnati_OH",
+                "forecast_target_date": d.strftime("%Y-%m-%d"),
+                "forecast_horizon_days": 5,
+                "is_retroactive_backtest": False,
+                "current_base_price": 3.00,
+                "predicted_5d_price": 3.05,
+                "quant_baseline_5d_price": np.nan,
+                "actual_5d_price": 3.00,
+                "directional_hit": 0.0,
+            })
+    df_partial = pd.DataFrame(rows)
+    sb_partial = compute_rolling_scoreboard_metrics(
+        window_days=30,
+        region="Cincinnati_OH",
+        include_retroactive=False,
+        df=df_partial,
+        as_of_date="2026-11-30",
+    )
+    assert sb_partial["total_evaluations"] == 12
+    assert sb_partial["quant_compared_evaluations"] == 2
+    assert sb_partial["quant_compared_hybrid_mae"] == pytest.approx(0.01, abs=1e-6)
+    assert sb_partial["quant_baseline_mae"] == pytest.approx(0.02, abs=1e-6)
+    assert sb_partial["llm_vs_quant_win_rate_pct"] == pytest.approx(100.0, abs=1e-6)
+
+    _, meta_partial = apply_live_skill_guardrail(
+        raw_hybrid_price=3.05,
+        raw_quant_price=3.02,
+        current_base_price=3.00,
+        live_scoreboard=sb_partial,
+        min_evaluations=10,
+    )
+    assert meta_partial["live_event_weight"] == pytest.approx(1.0, abs=1e-6)
+
+    # 2. 12 total rows, 10 paired rows where hybrid beats quant ($0.01 vs $0.02) while the 2
+    #    unpaired rows have large errors pulling full-cohort `mae_dollars` up above $0.02.
+    rows_aligned = []
+    for i, d in enumerate(dates):
+        if i < 10:
+            rows_aligned.append({
+                "region": "Cincinnati_OH",
+                "forecast_target_date": d.strftime("%Y-%m-%d"),
+                "forecast_horizon_days": 5,
+                "is_retroactive_backtest": False,
+                "current_base_price": 3.00,
+                "predicted_5d_price": 3.01,
+                "quant_baseline_5d_price": 3.02,
+                "actual_5d_price": 3.00,
+                "directional_hit": 1.0,
+            })
+        else:
+            rows_aligned.append({
+                "region": "Cincinnati_OH",
+                "forecast_target_date": d.strftime("%Y-%m-%d"),
+                "forecast_horizon_days": 5,
+                "is_retroactive_backtest": False,
+                "current_base_price": 3.00,
+                "predicted_5d_price": 3.50,
+                "quant_baseline_5d_price": np.nan,
+                "actual_5d_price": 3.00,
+                "directional_hit": 0.0,
+            })
+    df_aligned = pd.DataFrame(rows_aligned)
+    sb_aligned = compute_rolling_scoreboard_metrics(
+        window_days=30,
+        region="Cincinnati_OH",
+        include_retroactive=False,
+        df=df_aligned,
+        as_of_date="2026-11-30",
+    )
+    assert sb_aligned["quant_compared_evaluations"] == 10
+    assert sb_aligned["mae_dollars"] > sb_aligned["quant_baseline_mae"]
+    assert sb_aligned["quant_compared_hybrid_mae_exact"] == pytest.approx(0.01, abs=1e-9)
+
+    _, meta_aligned = apply_live_skill_guardrail(
+        raw_hybrid_price=3.05,
+        raw_quant_price=3.02,
+        current_base_price=3.00,
+        live_scoreboard=sb_aligned,
+        min_evaluations=10,
+    )
+    assert meta_aligned["live_event_weight"] == pytest.approx(1.0, abs=1e-6)
+
+
+def test_pass6_eia_backfill_persists_generation_timestamp_and_blocks_stale_fallback(
+    tmp_path, monkeypatch
+):
+    """
+    Pass 6 regression (P1):
+    1. Real isolated CSV backfill for an EIA May 11 observation published May 20 persists
+       `actual_generation_timestamp='2026-05-20T00:00:00Z'`, keeping it excluded from May 11
+       and May 15 scoreboards while included on May 20+.
+    2. When an exact May 11 survey observation exists but is unpublished (`2099-01-01T00:00:00Z`),
+       `get_retail_price_with_metadata_for_date()` returns `None` instead of falling back to
+       May 4's older `$3.18` survey price.
+    """
+    import src.prediction_logger as pl
+
+    csv_path = tmp_path / "pred_history.csv"
+    monkeypatch.setattr(pl, "HISTORY_CSV_PATH", str(csv_path))
+
+    hist_df = pd.DataFrame([
+        {
+            "forecast_id": "eia-may11-1",
+            "issued_at_utc": "2026-05-06T12:00:00Z",
+            "log_timestamp": "2026-05-06 12:00:00",
+            "forecast_target_date": "2026-05-11",
+            "region": "Newark_DE",
+            "model_version": "v1.6-test",
+            "run_type": "LIVE_PROSPECTIVE",
+            "current_base_price": 3.20,
+            "predicted_5d_price": 3.40,
+            "predicted_direction": "UP",
+            "actual_5d_price": np.nan,
+            "actual_direction": np.nan,
+            "error_dollars": np.nan,
+            "directional_hit": np.nan,
+            "within_95ci_hit": np.nan,
+            "prediction_lower_95ci": 3.00,
+            "prediction_upper_95ci": 3.80,
+            "data_source_provenance": np.nan,
+            "forecast_horizon_days": 5,
+            "is_retroactive_backtest": False,
+        }
+    ])
+    hist_df.to_csv(csv_path, index=False)
+
+    feed_may20 = EIARetailFeed()
+    feed_may20._series_cache["GASREGW01B"] = {"2026-05-04": 3.18, "2026-05-11": 3.45}
+    feed_may20._series_meta_cache["GASREGW01B"] = EIARetailFeed._default_series_meta(
+        "GASREGW01B",
+        actual_source="eia_api_v2",
+        actual_series_id="GASREGW01B",
+        obs_availability_dates={"2026-05-11": "2026-05-20T00:00:00Z"},
+    )
+
+    out_df = pl.backfill_actual_prices_and_evaluate(
+        target_region="Newark_DE",
+        eia_feed_override=feed_may20,
+    )
+    assert out_df.loc[0, "actual_5d_price"] == pytest.approx(3.45, abs=1e-4)
+    assert out_df.loc[0, "actual_generation_timestamp"] == "2026-05-20T00:00:00Z"
+
+    assert pl.filter_evaluated_history_by_window(
+        out_df, window_days=30, region="Newark_DE", as_of_date="2026-05-11"
+    ).empty
+    assert pl.filter_evaluated_history_by_window(
+        out_df, window_days=30, region="Newark_DE", as_of_date="2026-05-15"
+    ).empty
+    assert len(pl.filter_evaluated_history_by_window(
+        out_df, window_days=30, region="Newark_DE", as_of_date="2026-05-20"
+    )) == 1
+
+    # Exact May 11 observation unpublished until 2099 must NOT settle using May 4's $3.18
+    feed_2099 = EIARetailFeed()
+    feed_2099._series_cache["GASREGW01B"] = {"2026-05-04": 3.18, "2026-05-11": 3.45}
+    feed_2099._series_meta_cache["GASREGW01B"] = EIARetailFeed._default_series_meta(
+        "GASREGW01B",
+        actual_source="eia_api_v2",
+        actual_series_id="GASREGW01B",
+        obs_availability_dates={"2026-05-11": "2099-01-01T00:00:00Z"},
+    )
+    assert feed_2099.get_retail_price_with_metadata_for_date("Newark_DE", "2026-05-11") is None
+    assert feed_2099.get_retail_price_for_date("Newark_DE", "2026-05-11") is None
+
+
+def test_pass6_contradictory_region_cache_json_and_nondict_availability(tmp_path, monkeypatch):
+    """
+    Pass 6 regression (P1):
+    1. Cold SQLite cache metadata for `GASREGW01B` claiming `region="Oakland_CA"` is rejected by
+       both `EIARetailFeed` and `_query_local_lookup_cache_inventory_ro()`.
+    2. `vintages_json_history` records with contradictory `actual_source="synthetic"`,
+       `actual_series_id="GASDESMWW"`, or `region="Oakland_CA"` are rejected cleanly.
+    3. Non-dict `obs_availability_dates` container fails closed across normalization and lookup.
+    """
+    import importlib.util
+    from src.lookup_cache import LookupCache
+
+    cache_db = tmp_path / "lookup_cache_pass6.sqlite"
+    cache = LookupCache(db_path=str(cache_db))
+    cache.set(
+        "eia_retail_series_GASREGW01B",
+        {"2026-05-04": 3.25, "2026-05-11": 3.32},
+        ttl_seconds=86400,
+    )
+    cache.set(
+        "eia_retail_series_meta_GASREGW01B",
+        {
+            "actual_source": "eia_api_v2",
+            "actual_series_id": "GASREGW01B",
+            "region": "Oakland_CA",
+            "is_broader_geography_fallback": False,
+            "is_snapshot_fallback": False,
+        },
+        ttl_seconds=86400,
+    )
+
+    import src.lookup_cache as lc_mod
+    monkeypatch.setattr(lc_mod, "global_cache", cache)
+
+    with patch.dict(os.environ, {"TESTING": "1", "TEST_EIA_FORCE": "1"}):
+        cold_feed = EIARetailFeed()
+        _ = cold_feed.fetch_series_history("GASREGW01B")
+        meta = cold_feed.get_series_metadata("GASREGW01B")
+        assert meta["is_unverified_legacy_cache"] is True
+        assert cold_feed.get_retail_price_for_date("Newark_DE", "2026-05-11") is None
+
+    audit_path = os.path.join(
+        os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+        "scripts",
+        "audit_issue_900_regional_remediation.py",
+    )
+    spec = importlib.util.spec_from_file_location("audit_mod_pass6", audit_path)
+    audit_mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(audit_mod)
+    inv = audit_mod._query_local_lookup_cache_inventory_ro(cache_db)
+    assert inv["eia_series_total"] == 1
+    assert inv["eia_series_verified"] == 0
+    assert inv["eia_series_unverified"] == 1
+
+    # 2. Contradictory vintages_json_history record rejected
+    empty_cache = LookupCache(db_path=str(tmp_path / "empty_cache_pass6.sqlite"))
+    monkeypatch.setattr(lc_mod, "global_cache", empty_cache)
+    bad_vintages = [
+        {
+            "series_id": "GASREGW01B",
+            "actual_source": "synthetic",
+            "actual_series_id": "GASDESMWW",
+            "region": "Oakland_CA",
+            "history": {"2026-05-04": 3.49, "2026-05-11": 3.55},
+        }
+    ]
+    with patch.dict(os.environ, {"TESTING": "1", "TEST_EIA_FORCE": "1"}), \
+         patch.object(EIARetailFeed, "load_eia_retail_vintages", return_value=bad_vintages), \
+         patch("src.eia_api_client.get_eia_client", side_effect=RuntimeError("offline")), \
+         patch("urllib.request.urlopen", side_effect=RuntimeError("offline")):
+        jfeed = EIARetailFeed()
+        assert jfeed.fetch_series_history("GASREGW01B") == {}
+        assert jfeed.get_retail_price_for_date("Newark_DE", "2026-05-11") is None
+
+    # 3. Non-dict obs_availability_dates fails closed
+    nondict_feed = EIARetailFeed()
+    nondict_feed._series_cache["GASREGW01B"] = {"2026-05-04": 3.25, "2026-05-11": 3.32}
+    nondict_feed._series_meta_cache["GASREGW01B"] = {
+        "requested_series_id": "GASREGW01B",
+        "actual_source": "eia_api_v2",
+        "actual_series_id": "GASREGW01B",
+        "is_broader_geography_fallback": False,
+        "is_snapshot_fallback": False,
+        "obs_availability_dates": ["2026-05-12"],
+    }
+    assert nondict_feed.get_series_metadata("GASREGW01B")["is_unverified_legacy_cache"] is True
+    assert nondict_feed.get_retail_price_for_date("Newark_DE", "2026-05-11") is None

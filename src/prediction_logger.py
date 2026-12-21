@@ -1453,12 +1453,29 @@ def backfill_actual_prices_and_evaluate(
                     source_prov = "yfinance:RB=F"
             # Strict segregation: Never substitute retail GASREGW for wholesale National target (Issue #427)
         else:
-            # Regional metro ground-truth lookup via EIA weekly retail feed (Issue #403, #391, #392, #427)
+            # Regional metro ground-truth lookup via EIA weekly retail feed (Issue #403, #391, #392, #427, #900)
             if eia_feed:
-                candidate_price = eia_feed.get_retail_price_for_date(reg, target_date_str)
-                if candidate_price is not None and validate_price_plausibility(candidate_price, reg, is_retail=True):
-                    actual_price = candidate_price
-                    source_prov = f"eia_retail_feed:{reg}"
+                from src.eia_retail_feed import (
+                    EIARetailFeed,
+                    _DEFAULT_GET_RETAIL_PRICE_FOR_DATE,
+                )
+                if (
+                    isinstance(eia_feed, EIARetailFeed)
+                    and "get_retail_price_for_date" not in getattr(eia_feed, "__dict__", {})
+                    and type(eia_feed).get_retail_price_for_date is _DEFAULT_GET_RETAIL_PRICE_FOR_DATE
+                ):
+                    eia_res = eia_feed.get_retail_price_with_metadata_for_date(reg, target_date_str)
+                    if eia_res is not None:
+                        candidate_price, cand_gen_ts = eia_res
+                        if validate_price_plausibility(candidate_price, reg, is_retail=True):
+                            actual_price = candidate_price
+                            source_prov = f"eia_retail_feed:{reg}"
+                            actual_gen_ts = cand_gen_ts
+                else:
+                    candidate_price = eia_feed.get_retail_price_for_date(reg, target_date_str)
+                    if candidate_price is not None and validate_price_plausibility(candidate_price, reg, is_retail=True):
+                        actual_price = candidate_price
+                        source_prov = f"eia_retail_feed:{reg}"
             # Isolated-basis US-50 metros (Phoenix_AZ, Anchorage_AK, Honolulu_HI) lack EIA weekly
             # state/metro surveys; use daily AAA CSV archives with explicit provenance (v0.8.7).
             # Territorial hubs (Guam_GU, San_Juan_PR) remain strictly on GEO/DACO surveys.
@@ -2151,6 +2168,7 @@ def _compute_scoreboard_metrics_from_filtered(
     model_vs_pers_win_rate = float((pers_wins / n_eval) * 100.0)
 
     quant_compared_evaluations = 0
+    q_hybrid_mae: Optional[float] = None
     llm_active_evaluations = 0
     llm_tie_evaluations = 0
     llm_active_win_rate = 0.0
@@ -2216,6 +2234,8 @@ def _compute_scoreboard_metrics_from_filtered(
         "naive_persistence_mae_exact": float(naive_mae),
         "quant_baseline_mae": round(quant_mae, 4),
         "quant_baseline_mae_exact": float(quant_mae),
+        "quant_compared_hybrid_mae": round(q_hybrid_mae, 4) if q_hybrid_mae is not None else None,
+        "quant_compared_hybrid_mae_exact": float(q_hybrid_mae) if q_hybrid_mae is not None else None,
         "model_uplift_mae_pct": round(model_uplift, 2),
         "llm_mae_uplift_pct": round(llm_mae_uplift_pct, 2),
         "model_vs_persistence_win_rate_pct": round(model_vs_pers_win_rate, 2),
