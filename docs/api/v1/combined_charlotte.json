@@ -1,6 +1,6 @@
 {
   "status": "success",
-  "timestamp": "2026-12-21T14:40:58.419373",
+  "timestamp": "2026-12-22T03:40:26.995301",
   "locale": {
     "code": "charlotte",
     "region_id": "Charlotte_NC",
@@ -8,7 +8,7 @@
     "padd_region": "PADD 1C South Atlantic"
   },
   "live_lookup": {
-    "current_price_per_gal": 3.108,
+    "current_price_per_gal": 3.096,
     "source": "AAA Metro Daily CSV (Charlotte-Gastonia-Rock Hill (NC only), NC)",
     "provenance": {
       "source": "AAA Metro Daily CSV (Charlotte-Gastonia-Rock Hill (NC only), NC)",
@@ -18,7 +18,7 @@
       "served_granularity": "METRO",
       "is_fallback_granularity": false,
       "cache_status": "HIT_FRESH",
-      "timestamp": "2026-12-21T14:40:31Z"
+      "timestamp": "2026-12-22T03:40:17Z"
     },
     "cache_hit": false,
     "cache_age_seconds": 0.0,
@@ -27,29 +27,29 @@
   "forecast": {
     "model_version": "v1.6 Ipatieff",
     "forecast_horizon_days": 5,
-    "target_date": "2026-12-28",
-    "current_base_price": 3.108,
-    "predicted_price_per_gal": 3.101,
-    "expected_change_dollars": -0.007,
-    "expected_change_percent": -0.23,
+    "target_date": "2026-12-29",
+    "current_base_price": 3.096,
+    "predicted_price_per_gal": 3.09,
+    "expected_change_dollars": -0.006,
+    "expected_change_percent": -0.19,
     "projected_direction": "DOWN",
-    "prediction_lower_95ci": 2.703,
-    "prediction_upper_95ci": 3.499,
+    "prediction_lower_95ci": 2.692,
+    "prediction_upper_95ci": 3.488,
     "calibration_method": "conformal",
     "calibration_sample_size": 75,
     "directional_hit_rate_historical": 0.7561,
     "historical_mae_dollars": 0.1504,
     "evaluation_sample_size": 41,
-    "day_1_price": 3.107,
-    "day_2_price": 3.109,
-    "day_3_price": 3.105,
-    "day_4_price": 3.102,
-    "day_5_price": 3.101,
+    "day_1_price": 3.095,
+    "day_2_price": 3.096,
+    "day_3_price": 3.096,
+    "day_4_price": 3.091,
+    "day_5_price": 3.09,
     "feature_attributions": {
       "regional_logistics": {
         "name": "Regional Logistics & Hub Delivery",
         "category": "regional_logistics",
-        "delta_dollars": -0.003,
+        "delta_dollars": -0.002,
         "share_pct": 40.0,
         "direction": "DOWN",
         "description": "Ecodeveloped pipeline loading flows"
@@ -96,13 +96,13 @@
       }
     },
     "driver_breakdown": {
-      "summary_text": "Charlotte NC forecast $-0.007/gal (-0.23%): Driven primarily by Regional Logistics & Hub Delivery ($-0.003/gal), Futures & Commodity Benchmark ($-0.002/gal).",
+      "summary_text": "Charlotte NC forecast $-0.006/gal (-0.19%): Driven primarily by Regional Logistics & Hub Delivery ($-0.002/gal), Futures & Commodity Benchmark ($-0.002/gal).",
       "key_drivers": [
         {
           "category": "Regional Logistics & Hub Delivery",
           "description": "Ecodeveloped pipeline loading flows",
-          "impact_dollars": -0.003,
-          "impact_pct": -0.1,
+          "impact_dollars": -0.002,
+          "impact_pct": -0.06,
           "share_pct": 40.0,
           "direction": "DOWN"
         },
@@ -153,8 +153,8 @@
     {
       "category": "Regional Logistics & Hub Delivery",
       "description": "Ecodeveloped pipeline loading flows",
-      "impact_dollars": -0.003,
-      "impact_pct": -0.1,
+      "impact_dollars": -0.002,
+      "impact_pct": -0.06,
       "share_pct": 40.0,
       "direction": "DOWN"
     },
@@ -200,12 +200,12 @@
     }
   ],
   "driver_breakdown": {
-    "summary_text": "Charlotte NC forecast $-0.007/gal (-0.23%): Driven primarily by Regional Logistics & Hub Delivery ($-0.003/gal), Futures & Commodity Benchmark ($-0.002/gal).",
+    "summary_text": "Charlotte NC forecast $-0.006/gal (-0.19%): Driven primarily by Regional Logistics & Hub Delivery ($-0.002/gal), Futures & Commodity Benchmark ($-0.002/gal).",
     "components": {
       "regional_logistics": {
         "name": "Regional Logistics & Hub Delivery",
         "category": "regional_logistics",
-        "delta_dollars": -0.003,
+        "delta_dollars": -0.002,
         "share_pct": 40.0,
         "direction": "DOWN",
         "description": "Ecodeveloped pipeline loading flows"
