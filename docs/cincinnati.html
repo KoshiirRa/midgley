@@ -219,7 +219,7 @@
                         <span class="px-2 py-0.5 rounded bg-blue-500/10 text-blue-300 border border-blue-500/20">Tax: 26.0¢/gal</span>
                     </div>
                     <p class="text-3xl font-extrabold text-white">$2.832 <span class="text-xs font-normal text-slate-400">/gal base</span></p>
-                    <p class="text-xs text-slate-400">5-Day Forecast: <strong class="text-blue-300">$2.826/gal</strong></p>
+                    <p class="text-xs text-slate-400">5-Day Forecast: <strong class="text-blue-300">$2.823/gal</strong></p>
                 </div>
 
                 <!-- Model Accuracy -->
@@ -256,13 +256,13 @@
             window.addEventListener('DOMContentLoaded', () => {
                 const canvasEl = document.getElementById('cincinnatiChart');
                 if (!canvasEl || typeof Chart === 'undefined') return;
-                const chartLabels = ["2026-11-16", "2026-11-17", "2026-11-18", "2026-11-19", "2026-11-20", "2026-11-23", "2026-11-24", "2026-11-25", "2026-11-27", "2026-11-30", "2026-12-01", "2026-12-02", "2026-12-03", "2026-12-04", "2026-12-07", "2026-12-08", "2026-12-09", "2026-12-10", "2026-12-11", "2026-12-14", "2026-12-15", "2026-12-16", "2026-12-17", "2026-12-18", "2026-12-21", "2026-12-22", "2026-12-23", "2026-12-24", "2026-12-28", "2026-12-29"];
+                const chartLabels = ["2026-11-17", "2026-11-18", "2026-11-19", "2026-11-20", "2026-11-23", "2026-11-24", "2026-11-25", "2026-11-27", "2026-11-30", "2026-12-01", "2026-12-02", "2026-12-03", "2026-12-04", "2026-12-07", "2026-12-08", "2026-12-09", "2026-12-10", "2026-12-11", "2026-12-14", "2026-12-15", "2026-12-16", "2026-12-17", "2026-12-18", "2026-12-21", "2026-12-22", "2026-12-23", "2026-12-24", "2026-12-28", "2026-12-29", "2026-12-30"];
                 if (!chartLabels.length) return;
                 new Chart(canvasEl.getContext('2d'), {
                     type: 'line',
                     data: {
                         labels: chartLabels,
-                        datasets: [{"label": "Cincinnati OH Retail Actual ($/gal)", "data": [3.768, 3.396, 3.396, 3.396, 3.396, 3.396, 3.032, 3.032, 3.032, 3.032, 2.764, 2.764, 2.764, 2.764, 2.764, 2.824, 2.824, 2.824, 2.824, 2.824, 2.831, 2.831, 2.831, 2.831, null, null, null, null, null, null], "borderColor": "#a855f7", "backgroundColor": "rgba(168, 85, 247, 0.1)", "borderWidth": 2.5, "fill": true, "spanGaps": true, "tension": 0.2}, {"label": "Northern KY Retail Actual ($/gal)", "data": [3.868, 3.604, 3.604, 3.604, 3.604, 3.604, 3.38, 3.38, 3.38, 3.38, 3.187, 3.187, 3.187, 3.187, 3.187, 3.166, 3.166, 3.166, 3.166, 3.166, 3.13, 3.13, 3.13, 3.13, null, null, null, null, null, null], "borderColor": "#3b82f6", "borderWidth": 2, "fill": false, "spanGaps": true, "tension": 0.2}, {"label": "5-Day Model Forecast ($/gal)", "data": [3.558, 3.659, 3.501, 3.503, 3.391, 3.255, 3.332, 3.316, 3.179, 3.05, 2.997, 3.153, 3.08, 2.987, 2.958, 3.21, 3.112, 3.075, 3.028, 2.999, 3.006, 3.003, 3.0, 2.916, 2.841, 2.832, 2.857, 2.814, 2.577, 2.564], "borderColor": "#38bdf8", "borderDash": [5, 5], "borderWidth": 2, "fill": false, "spanGaps": true, "tension": 0.2}]
+                        datasets: [{"label": "Cincinnati OH Retail Actual ($/gal)", "data": [3.396, 3.396, 3.396, 3.396, 3.396, 3.032, 3.032, 3.032, 3.032, 2.764, 2.764, 2.764, 2.764, 2.764, 2.824, 2.824, 2.824, 2.824, 2.824, 2.831, 2.831, 2.831, 2.831, null, null, null, null, null, null, null], "borderColor": "#a855f7", "backgroundColor": "rgba(168, 85, 247, 0.1)", "borderWidth": 2.5, "fill": true, "spanGaps": true, "tension": 0.2}, {"label": "Northern KY Retail Actual ($/gal)", "data": [3.604, 3.604, 3.604, 3.604, 3.604, 3.38, 3.38, 3.38, 3.38, 3.187, 3.187, 3.187, 3.187, 3.187, 3.166, 3.166, 3.166, 3.166, 3.166, 3.13, 3.13, 3.13, 3.13, null, null, null, null, null, null, null], "borderColor": "#3b82f6", "borderWidth": 2, "fill": false, "spanGaps": true, "tension": 0.2}, {"label": "5-Day Model Forecast ($/gal)", "data": [3.659, 3.501, 3.503, 3.391, 3.255, 3.332, 3.316, 3.179, 3.05, 2.997, 3.153, 3.08, 2.987, 2.958, 3.21, 3.112, 3.075, 3.028, 2.999, 3.006, 3.003, 3.0, 2.916, 2.841, 2.832, 2.857, 2.814, 2.577, 2.564, 2.564], "borderColor": "#38bdf8", "borderDash": [5, 5], "borderWidth": 2, "fill": false, "spanGaps": true, "tension": 0.2}]
                     },
                     options: {
                         responsive: true,
