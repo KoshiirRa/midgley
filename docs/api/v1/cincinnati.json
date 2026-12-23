@@ -1,6 +1,6 @@
 {
   "status": "success",
-  "timestamp": "2026-12-23T03:12:23.724457",
+  "timestamp": "2026-12-23T22:44:19.165693",
   "locale": {
     "code": "cincinnati",
     "region_id": "Cincinnati_OH",
@@ -8,7 +8,7 @@
     "padd_region": "PADD 2 Midwest"
   },
   "live_lookup": {
-    "current_price_per_gal": 2.564,
+    "current_price_per_gal": 2.731,
     "source": "AAA Metro Daily CSV (Cincinnati (OH only), OH)",
     "provenance": {
       "source": "AAA Metro Daily CSV (Cincinnati (OH only), OH)",
@@ -18,7 +18,7 @@
       "served_granularity": "METRO",
       "is_fallback_granularity": false,
       "cache_status": "HIT_FRESH",
-      "timestamp": "2026-12-23T03:12:08Z"
+      "timestamp": "2026-12-23T22:44:00Z"
     },
     "cache_hit": false,
     "cache_age_seconds": 0.0,
@@ -28,23 +28,23 @@
     "model_version": "v1.6 Ipatieff",
     "forecast_horizon_days": 5,
     "target_date": "2026-12-30",
-    "current_base_price": 2.564,
-    "predicted_price_per_gal": 2.563,
+    "current_base_price": 2.731,
+    "predicted_price_per_gal": 2.73,
     "expected_change_dollars": -0.001,
     "expected_change_percent": -0.04,
     "projected_direction": "DOWN",
-    "prediction_lower_95ci": 2.16,
-    "prediction_upper_95ci": 2.966,
+    "prediction_lower_95ci": 2.327,
+    "prediction_upper_95ci": 3.133,
     "calibration_method": "conformal",
     "calibration_sample_size": 75,
     "directional_hit_rate_historical": 0.3902,
     "historical_mae_dollars": 0.179,
     "evaluation_sample_size": 41,
-    "day_1_price": 2.564,
-    "day_2_price": 2.564,
-    "day_3_price": 2.564,
-    "day_4_price": 2.563,
-    "day_5_price": 2.563,
+    "day_1_price": 2.731,
+    "day_2_price": 2.731,
+    "day_3_price": 2.731,
+    "day_4_price": 2.73,
+    "day_5_price": 2.73,
     "feature_attributions": {
       "regional_logistics": {
         "name": "Regional Logistics & Hub Delivery",

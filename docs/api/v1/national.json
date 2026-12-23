@@ -1,6 +1,6 @@
 {
   "status": "success",
-  "timestamp": "2026-12-23T03:12:22.252784",
+  "timestamp": "2026-12-23T22:44:17.510516",
   "locale": {
     "code": "national",
     "region_id": "National",
@@ -8,7 +8,7 @@
     "padd_region": "US National"
   },
   "live_lookup": {
-    "current_price_per_gal": 3.355,
+    "current_price_per_gal": 3.368,
     "source": "AAA National Daily CSV (US Average)",
     "provenance": {
       "source": "AAA National Daily CSV (US Average)",
@@ -18,7 +18,7 @@
       "served_granularity": "NATIONAL",
       "is_fallback_granularity": false,
       "cache_status": "HIT_FRESH",
-      "timestamp": "2026-12-23T03:12:21Z"
+      "timestamp": "2026-12-23T22:44:17Z"
     },
     "cache_hit": false,
     "cache_age_seconds": 0.0,
@@ -28,23 +28,23 @@
     "model_version": "v1.6 Ipatieff",
     "forecast_horizon_days": 5,
     "target_date": "2026-12-30",
-    "current_base_price": 3.355,
-    "predicted_price_per_gal": 3.346,
+    "current_base_price": 3.368,
+    "predicted_price_per_gal": 3.359,
     "expected_change_dollars": -0.009,
     "expected_change_percent": -0.27,
     "projected_direction": "DOWN",
-    "prediction_lower_95ci": 3.15,
-    "prediction_upper_95ci": 3.542,
+    "prediction_lower_95ci": 3.163,
+    "prediction_upper_95ci": 3.555,
     "calibration_method": "conformal",
     "calibration_sample_size": 71,
     "directional_hit_rate_historical": 0.5405,
     "historical_mae_dollars": 0.086,
     "evaluation_sample_size": 37,
-    "day_1_price": 3.353,
-    "day_2_price": 3.355,
-    "day_3_price": 3.354,
-    "day_4_price": 3.347,
-    "day_5_price": 3.346,
+    "day_1_price": 3.366,
+    "day_2_price": 3.368,
+    "day_3_price": 3.367,
+    "day_4_price": 3.36,
+    "day_5_price": 3.359,
     "feature_attributions": {
       "futures_commodity": {
         "name": "Futures & Commodity Benchmark",
