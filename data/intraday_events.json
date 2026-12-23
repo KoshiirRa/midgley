@@ -11964,5 +11964,32 @@
       "overall_price_pressure": 0.7
     },
     "discord_notified": true
+  },
+  {
+    "timestamp": "2026-12-23T02:00:52.872530",
+    "headline": "Iran says 2 tankers catch fire after hitting naval mines in Strait of Hormuz",
+    "source": "Geopolitical_Strait_of_Hormuz",
+    "url": "https://news.google.com/rss/articles/CBMivgFBVV95cUxOQ0hqcDBHWE1IMWZSdlhGQnZ0TlU3Ry1PamdFUFF3MzNVX1lUbGV0Y1M3ZGlHWFNkdE5LYTloaWp5RUQtaUtqLU5vYnVtbWQzblozWHZObWJlc0l5NFpwbGVKNmtwdXZ2LXR2cHZhbll2RUt4MUtPYmh0SmM2Q2VoSXZtTVVhMkhDd1h3Z1FSeDZWSXExLS0tSG5feWlsVkJybEZXRnhWXzE1M1BoWkY4VENjd3hlU2kxcU50V0RB?oc=5",
+    "raw_url": "https://news.google.com/rss/articles/CBMivgFBVV95cUxOQ0hqcDBHWE1IMWZSdlhGQnZ0TlU3Ry1PamdFUFF3MzNVX1lUbGV0Y1M3ZGlHWFNkdE5LYTloaWp5RUQtaUtqLU5vYnVtbWQzblozWHZObWJlc0l5NFpwbGVKNmtwdXZ2LXR2cHZhbll2RUt4MUtPYmh0SmM2Q2VoSXZtTVVhMkhDd1h3Z1FSeDZWSXExLS0tSG5feWlsVkJybEZXRnhWXzE1M1BoWkY4VENjd3hlU2kxcU50V0RB?oc=5",
+    "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMivgFBVV95cUxOQ0hqcDBHWE1IMWZSdlhGQnZ0TlU3Ry1PamdFUFF3MzNVX1lUbGV0Y1M3ZGlHWFNkdE5LYTloaWp5RUQtaUtqLU5vYnVtbWQzblozWHZObWJlc0l5NFpwbGVKNmtwdXZ2LXR2cHZhbll2RUt4MUtPYmh0SmM2Q2VoSXZtTVVhMkhDd1h3Z1FSeDZWSXExLS0tSG5feWlsVkJybEZXRnhWXzE1M1BoWkY4VENjd3hlU2kxcU50V0RB?oc=5",
+    "is_anomaly": true,
+    "target_locales": [
+      "National"
+    ],
+    "discovered_sources": [],
+    "scores": {
+      "geopolitical_risk": 0.85,
+      "supply_disruption": 0.75,
+      "upstream_offshore_shutin": 0.0,
+      "downstream_refinery_damage": 0.75,
+      "demand_sentiment": -0.1,
+      "opec_action": 0.0,
+      "overall_price_pressure": 0.8
+    },
+    "pending_review": true,
+    "duplicate_candidate_of": "Iran says 2 oil tankers hit sea mines in Strait of Hormuz",
+    "matched_entity": "Strait Of Hormuz",
+    "similarity": 0.5,
+    "duplicate_review_notified": false
   }
 ]
