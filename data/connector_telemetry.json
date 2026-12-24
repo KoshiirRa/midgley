@@ -1,7 +1,7 @@
 {
   "created_at": "2026-11-28 17:59:05",
-  "last_updated": "2026-12-23 22:44:25",
-  "total_events": 876,
+  "last_updated": "2026-12-24 03:03:51",
+  "total_events": 884,
   "events": [
     {
       "timestamp": "2026-11-28 17:59:05",
@@ -8762,6 +8762,86 @@
       "data_age_hours": 0.0,
       "is_stale": false,
       "details": "Submitted CL (challenge 1fa98c14-aed9-489b-b7b0-151f22e13f8b): direction=bullish, confidence=0.8775, scored=True"
+    },
+    {
+      "timestamp": "2026-12-24 02:38:48",
+      "connector_name": "Reachability_EXECUTIVE_SOCIAL",
+      "target": "Trump energy oil gasoline tariffs OPEC",
+      "status": "SUCCESS",
+      "latency_ms": 269.17,
+      "data_age_hours": 0.0,
+      "is_stale": false,
+      "details": "Resolved via rss_syndication (5 items)"
+    },
+    {
+      "timestamp": "2026-12-24 02:43:20",
+      "connector_name": "HindsightHosted",
+      "target": "health",
+      "status": "SUCCESS",
+      "latency_ms": 121.83,
+      "data_age_hours": 0.0,
+      "is_stale": false,
+      "details": ""
+    },
+    {
+      "timestamp": "2026-12-24 02:54:37",
+      "connector_name": "Reachability_EXECUTIVE_SOCIAL",
+      "target": "Trump energy oil gasoline tariffs OPEC",
+      "status": "SUCCESS",
+      "latency_ms": 271.24,
+      "data_age_hours": 0.0,
+      "is_stale": false,
+      "details": "Resolved via rss_syndication (5 items)"
+    },
+    {
+      "timestamp": "2026-12-24 03:00:52",
+      "connector_name": "Cloudflare_Browser_Run",
+      "target": "https://gasprices.aaa.com/?state=GU",
+      "status": "SUCCESS",
+      "latency_ms": 0.0,
+      "data_age_hours": 0.0,
+      "is_stale": false,
+      "details": ""
+    },
+    {
+      "timestamp": "2026-12-24 03:01:35",
+      "connector_name": "Cloudflare_Browser_Run",
+      "target": "https://gasprices.aaa.com/?state=PR",
+      "status": "SUCCESS",
+      "latency_ms": 0.0,
+      "data_age_hours": 0.0,
+      "is_stale": false,
+      "details": ""
+    },
+    {
+      "timestamp": "2026-12-24 03:03:41",
+      "connector_name": "HindsightHosted",
+      "target": "Midgley",
+      "status": "ERROR",
+      "latency_ms": 348.85,
+      "data_age_hours": 0.0,
+      "is_stale": false,
+      "details": "Failed to query bank stats across endpoints"
+    },
+    {
+      "timestamp": "2026-12-24 03:03:49",
+      "connector_name": "HeadlineArena",
+      "target": "RB",
+      "status": "ALREADY_SUBMITTED_TODAY",
+      "latency_ms": 2470.26,
+      "data_age_hours": 0.0,
+      "is_stale": false,
+      "details": "Challenge e7cb7fd9-ef5c-4f1e-aa3c-3ef109405fca already predicted (HTTP 400)"
+    },
+    {
+      "timestamp": "2026-12-24 03:03:51",
+      "connector_name": "HeadlineArena",
+      "target": "CL",
+      "status": "ALREADY_SUBMITTED_TODAY",
+      "latency_ms": 1150.0,
+      "data_age_hours": 0.0,
+      "is_stale": false,
+      "details": "Challenge 1fa98c14-aed9-489b-b7b0-151f22e13f8b already predicted (HTTP 400)"
     }
   ]
 }

@@ -1,6 +1,6 @@
 {
   "status": "success",
-  "timestamp": "2026-12-23T22:44:20.140385",
+  "timestamp": "2026-12-24T03:03:44.548828",
   "locale": {
     "code": "port_st_lucie",
     "region_id": "Port_St_Lucie_FL",
@@ -8,7 +8,7 @@
     "padd_region": "PADD 1C South Atlantic"
   },
   "live_lookup": {
-    "current_price_per_gal": 3.259,
+    "current_price_per_gal": 3.278,
     "source": "AAA Metro Daily CSV (Port St. Lucie, FL)",
     "provenance": {
       "source": "AAA Metro Daily CSV (Port St. Lucie, FL)",
@@ -18,7 +18,7 @@
       "served_granularity": "METRO",
       "is_fallback_granularity": false,
       "cache_status": "HIT_FRESH",
-      "timestamp": "2026-12-23T22:44:01Z"
+      "timestamp": "2026-12-24T03:03:30Z"
     },
     "cache_hit": false,
     "cache_age_seconds": 0.0,
@@ -27,29 +27,29 @@
   "forecast": {
     "model_version": "v1.6 Ipatieff",
     "forecast_horizon_days": 5,
-    "target_date": "2026-12-30",
-    "current_base_price": 3.259,
-    "predicted_price_per_gal": 3.25,
-    "expected_change_dollars": -0.009,
-    "expected_change_percent": -0.28,
+    "target_date": "2026-12-31",
+    "current_base_price": 3.278,
+    "predicted_price_per_gal": 3.272,
+    "expected_change_dollars": -0.006,
+    "expected_change_percent": -0.18,
     "projected_direction": "DOWN",
-    "prediction_lower_95ci": 2.906,
-    "prediction_upper_95ci": 3.594,
+    "prediction_lower_95ci": 2.928,
+    "prediction_upper_95ci": 3.616,
     "calibration_method": "conformal",
     "calibration_sample_size": 75,
     "directional_hit_rate_historical": 0.4634,
     "historical_mae_dollars": 0.1303,
     "evaluation_sample_size": 41,
-    "day_1_price": 3.257,
-    "day_2_price": 3.259,
-    "day_3_price": 3.258,
-    "day_4_price": 3.251,
-    "day_5_price": 3.25,
+    "day_1_price": 3.277,
+    "day_2_price": 3.278,
+    "day_3_price": 3.278,
+    "day_4_price": 3.272,
+    "day_5_price": 3.272,
     "feature_attributions": {
       "regional_logistics": {
         "name": "Regional Logistics & Hub Delivery",
         "category": "regional_logistics",
-        "delta_dollars": -0.003,
+        "delta_dollars": -0.002,
         "share_pct": 35.0,
         "direction": "DOWN",
         "description": "Ecodeveloped pipeline loading flows"
@@ -81,28 +81,28 @@
       "refining_crack_margin": {
         "name": "Refining Yield & Crack Spread",
         "category": "refining_crack_margin",
-        "delta_dollars": -0.001,
+        "delta_dollars": -0.0,
         "share_pct": 8.0,
-        "direction": "DOWN",
-        "description": "Narrowing refining margins and elevated product yield"
+        "direction": "FLAT",
+        "description": "Steady refinery utilization"
       },
       "unstructured_sentiment": {
         "name": "Unstructured Intelligence & Sentiment",
         "category": "unstructured_sentiment",
-        "delta_dollars": -0.001,
+        "delta_dollars": 0.0,
         "share_pct": 5.0,
-        "direction": "DOWN",
-        "description": "OPEC price pressure talkdown & dovish geopolitical news"
+        "direction": "FLAT",
+        "description": "Neutral news sentiment"
       }
     },
     "driver_breakdown": {
-      "summary_text": "Port St Lucie FL forecast $-0.009/gal (-0.28%): Driven primarily by Regional Logistics & Hub Delivery ($-0.003/gal), Futures & Commodity Benchmark ($-0.002/gal).",
+      "summary_text": "Port St Lucie FL forecast $-0.006/gal (-0.18%): Driven primarily by Regional Logistics & Hub Delivery ($-0.002/gal), Futures & Commodity Benchmark ($-0.002/gal).",
       "key_drivers": [
         {
           "category": "Regional Logistics & Hub Delivery",
           "description": "Ecodeveloped pipeline loading flows",
-          "impact_dollars": -0.003,
-          "impact_pct": -0.09,
+          "impact_dollars": -0.002,
+          "impact_pct": -0.06,
           "share_pct": 35.0,
           "direction": "DOWN"
         },
@@ -132,19 +132,19 @@
         },
         {
           "category": "Refining Yield & Crack Spread",
-          "description": "Narrowing refining margins and elevated product yield",
-          "impact_dollars": -0.001,
-          "impact_pct": -0.03,
+          "description": "Steady refinery utilization",
+          "impact_dollars": -0.0,
+          "impact_pct": -0.0,
           "share_pct": 8.0,
-          "direction": "DOWN"
+          "direction": "FLAT"
         },
         {
           "category": "Unstructured Intelligence & Sentiment",
-          "description": "OPEC price pressure talkdown & dovish geopolitical news",
-          "impact_dollars": -0.001,
-          "impact_pct": -0.03,
+          "description": "Neutral news sentiment",
+          "impact_dollars": 0.0,
+          "impact_pct": 0.0,
           "share_pct": 5.0,
-          "direction": "DOWN"
+          "direction": "FLAT"
         }
       ]
     }
@@ -153,8 +153,8 @@
     {
       "category": "Regional Logistics & Hub Delivery",
       "description": "Ecodeveloped pipeline loading flows",
-      "impact_dollars": -0.003,
-      "impact_pct": -0.09,
+      "impact_dollars": -0.002,
+      "impact_pct": -0.06,
       "share_pct": 35.0,
       "direction": "DOWN"
     },
@@ -184,28 +184,28 @@
     },
     {
       "category": "Refining Yield & Crack Spread",
-      "description": "Narrowing refining margins and elevated product yield",
-      "impact_dollars": -0.001,
-      "impact_pct": -0.03,
+      "description": "Steady refinery utilization",
+      "impact_dollars": -0.0,
+      "impact_pct": -0.0,
       "share_pct": 8.0,
-      "direction": "DOWN"
+      "direction": "FLAT"
     },
     {
       "category": "Unstructured Intelligence & Sentiment",
-      "description": "OPEC price pressure talkdown & dovish geopolitical news",
-      "impact_dollars": -0.001,
-      "impact_pct": -0.03,
+      "description": "Neutral news sentiment",
+      "impact_dollars": 0.0,
+      "impact_pct": 0.0,
       "share_pct": 5.0,
-      "direction": "DOWN"
+      "direction": "FLAT"
     }
   ],
   "driver_breakdown": {
-    "summary_text": "Port St Lucie FL forecast $-0.009/gal (-0.28%): Driven primarily by Regional Logistics & Hub Delivery ($-0.003/gal), Futures & Commodity Benchmark ($-0.002/gal).",
+    "summary_text": "Port St Lucie FL forecast $-0.006/gal (-0.18%): Driven primarily by Regional Logistics & Hub Delivery ($-0.002/gal), Futures & Commodity Benchmark ($-0.002/gal).",
     "components": {
       "regional_logistics": {
         "name": "Regional Logistics & Hub Delivery",
         "category": "regional_logistics",
-        "delta_dollars": -0.003,
+        "delta_dollars": -0.002,
         "share_pct": 35.0,
         "direction": "DOWN",
         "description": "Ecodeveloped pipeline loading flows"
@@ -237,18 +237,18 @@
       "refining_crack_margin": {
         "name": "Refining Yield & Crack Spread",
         "category": "refining_crack_margin",
-        "delta_dollars": -0.001,
+        "delta_dollars": -0.0,
         "share_pct": 8.0,
-        "direction": "DOWN",
-        "description": "Narrowing refining margins and elevated product yield"
+        "direction": "FLAT",
+        "description": "Steady refinery utilization"
       },
       "unstructured_sentiment": {
         "name": "Unstructured Intelligence & Sentiment",
         "category": "unstructured_sentiment",
-        "delta_dollars": -0.001,
+        "delta_dollars": 0.0,
         "share_pct": 5.0,
-        "direction": "DOWN",
-        "description": "OPEC price pressure talkdown & dovish geopolitical news"
+        "direction": "FLAT",
+        "description": "Neutral news sentiment"
       }
     }
   }

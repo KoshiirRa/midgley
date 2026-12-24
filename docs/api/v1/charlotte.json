@@ -1,6 +1,6 @@
 {
   "status": "success",
-  "timestamp": "2026-12-23T22:44:19.720886",
+  "timestamp": "2026-12-24T03:03:44.179601",
   "locale": {
     "code": "charlotte",
     "region_id": "Charlotte_NC",
@@ -8,7 +8,7 @@
     "padd_region": "PADD 1C South Atlantic"
   },
   "live_lookup": {
-    "current_price_per_gal": 3.14,
+    "current_price_per_gal": 3.16,
     "source": "AAA Metro Daily CSV (Charlotte-Gastonia-Rock Hill (NC only), NC)",
     "provenance": {
       "source": "AAA Metro Daily CSV (Charlotte-Gastonia-Rock Hill (NC only), NC)",
@@ -18,7 +18,7 @@
       "served_granularity": "METRO",
       "is_fallback_granularity": false,
       "cache_status": "HIT_FRESH",
-      "timestamp": "2026-12-23T22:44:01Z"
+      "timestamp": "2026-12-24T03:03:30Z"
     },
     "cache_hit": false,
     "cache_age_seconds": 0.0,
@@ -27,29 +27,29 @@
   "forecast": {
     "model_version": "v1.6 Ipatieff",
     "forecast_horizon_days": 5,
-    "target_date": "2026-12-30",
-    "current_base_price": 3.14,
-    "predicted_price_per_gal": 3.131,
-    "expected_change_dollars": -0.009,
-    "expected_change_percent": -0.29,
+    "target_date": "2026-12-31",
+    "current_base_price": 3.16,
+    "predicted_price_per_gal": 3.154,
+    "expected_change_dollars": -0.006,
+    "expected_change_percent": -0.19,
     "projected_direction": "DOWN",
-    "prediction_lower_95ci": 2.733,
-    "prediction_upper_95ci": 3.529,
+    "prediction_lower_95ci": 2.756,
+    "prediction_upper_95ci": 3.552,
     "calibration_method": "conformal",
     "calibration_sample_size": 75,
     "directional_hit_rate_historical": 0.7561,
     "historical_mae_dollars": 0.1504,
     "evaluation_sample_size": 41,
-    "day_1_price": 3.138,
-    "day_2_price": 3.14,
-    "day_3_price": 3.139,
-    "day_4_price": 3.132,
-    "day_5_price": 3.131,
+    "day_1_price": 3.159,
+    "day_2_price": 3.16,
+    "day_3_price": 3.16,
+    "day_4_price": 3.154,
+    "day_5_price": 3.154,
     "feature_attributions": {
       "regional_logistics": {
         "name": "Regional Logistics & Hub Delivery",
         "category": "regional_logistics",
-        "delta_dollars": -0.004,
+        "delta_dollars": -0.002,
         "share_pct": 40.0,
         "direction": "DOWN",
         "description": "Ecodeveloped pipeline loading flows"
@@ -89,20 +89,20 @@
       "tax_regulatory": {
         "name": "Tax & Regulatory Overhead",
         "category": "tax_regulatory",
-        "delta_dollars": -0.001,
+        "delta_dollars": 0.0,
         "share_pct": 5.0,
-        "direction": "DOWN",
-        "description": "Tax relief or off-peak RVP specification"
+        "direction": "FLAT",
+        "description": "Fixed statutory tax overhead"
       }
     },
     "driver_breakdown": {
-      "summary_text": "Charlotte NC forecast $-0.009/gal (-0.29%): Driven primarily by Regional Logistics & Hub Delivery ($-0.004/gal), Futures & Commodity Benchmark ($-0.002/gal).",
+      "summary_text": "Charlotte NC forecast $-0.006/gal (-0.19%): Driven primarily by Regional Logistics & Hub Delivery ($-0.002/gal), Futures & Commodity Benchmark ($-0.002/gal).",
       "key_drivers": [
         {
           "category": "Regional Logistics & Hub Delivery",
           "description": "Ecodeveloped pipeline loading flows",
-          "impact_dollars": -0.004,
-          "impact_pct": -0.13,
+          "impact_dollars": -0.002,
+          "impact_pct": -0.06,
           "share_pct": 40.0,
           "direction": "DOWN"
         },
@@ -131,18 +131,18 @@
           "direction": "DOWN"
         },
         {
-          "category": "Tax & Regulatory Overhead",
-          "description": "Tax relief or off-peak RVP specification",
-          "impact_dollars": -0.001,
-          "impact_pct": -0.03,
-          "share_pct": 5.0,
-          "direction": "DOWN"
-        },
-        {
           "category": "Unstructured Intelligence & Sentiment",
           "description": "Neutral news sentiment",
           "impact_dollars": -0.0,
           "impact_pct": -0.0,
+          "share_pct": 5.0,
+          "direction": "FLAT"
+        },
+        {
+          "category": "Tax & Regulatory Overhead",
+          "description": "Fixed statutory tax overhead",
+          "impact_dollars": 0.0,
+          "impact_pct": 0.0,
           "share_pct": 5.0,
           "direction": "FLAT"
         }
@@ -153,8 +153,8 @@
     {
       "category": "Regional Logistics & Hub Delivery",
       "description": "Ecodeveloped pipeline loading flows",
-      "impact_dollars": -0.004,
-      "impact_pct": -0.13,
+      "impact_dollars": -0.002,
+      "impact_pct": -0.06,
       "share_pct": 40.0,
       "direction": "DOWN"
     },
@@ -183,29 +183,29 @@
       "direction": "DOWN"
     },
     {
-      "category": "Tax & Regulatory Overhead",
-      "description": "Tax relief or off-peak RVP specification",
-      "impact_dollars": -0.001,
-      "impact_pct": -0.03,
-      "share_pct": 5.0,
-      "direction": "DOWN"
-    },
-    {
       "category": "Unstructured Intelligence & Sentiment",
       "description": "Neutral news sentiment",
       "impact_dollars": -0.0,
       "impact_pct": -0.0,
       "share_pct": 5.0,
       "direction": "FLAT"
+    },
+    {
+      "category": "Tax & Regulatory Overhead",
+      "description": "Fixed statutory tax overhead",
+      "impact_dollars": 0.0,
+      "impact_pct": 0.0,
+      "share_pct": 5.0,
+      "direction": "FLAT"
     }
   ],
   "driver_breakdown": {
-    "summary_text": "Charlotte NC forecast $-0.009/gal (-0.29%): Driven primarily by Regional Logistics & Hub Delivery ($-0.004/gal), Futures & Commodity Benchmark ($-0.002/gal).",
+    "summary_text": "Charlotte NC forecast $-0.006/gal (-0.19%): Driven primarily by Regional Logistics & Hub Delivery ($-0.002/gal), Futures & Commodity Benchmark ($-0.002/gal).",
     "components": {
       "regional_logistics": {
         "name": "Regional Logistics & Hub Delivery",
         "category": "regional_logistics",
-        "delta_dollars": -0.004,
+        "delta_dollars": -0.002,
         "share_pct": 40.0,
         "direction": "DOWN",
         "description": "Ecodeveloped pipeline loading flows"
@@ -245,10 +245,10 @@
       "tax_regulatory": {
         "name": "Tax & Regulatory Overhead",
         "category": "tax_regulatory",
-        "delta_dollars": -0.001,
+        "delta_dollars": 0.0,
         "share_pct": 5.0,
-        "direction": "DOWN",
-        "description": "Tax relief or off-peak RVP specification"
+        "direction": "FLAT",
+        "description": "Fixed statutory tax overhead"
       }
     }
   }

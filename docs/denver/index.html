@@ -6,8 +6,8 @@
     <!-- Open Graph / Discord Social Embed Metadata -->
     <meta property="og:site_name" content="Midgley Gas Price Prediction AI">
     <meta property="og:type" content="website">
-    <meta property="og:title" content="Denver CO Retail Gas Forecast ($2.987 → $2.986 | -0.03%) - Midgley AI">
-    <meta property="og:description" content="5-day retail gas price forecast for Denver Front Range CO metro and PADD 4. Baseline $2.987/gal, projected target $2.986/gal. Suncor Commerce City 103 kbpd refinery and Colorado Front Range 7.8 psi summer RVP logistics.">
+    <meta property="og:title" content="Denver CO Retail Gas Forecast ($3.042 → $3.041 | -0.03%) - Midgley AI">
+    <meta property="og:description" content="5-day retail gas price forecast for Denver Front Range CO metro and PADD 4. Baseline $3.042/gal, projected target $3.041/gal. Suncor Commerce City 103 kbpd refinery and Colorado Front Range 7.8 psi summer RVP logistics.">
     <meta property="og:url" content="https://midgley.starfleetengineers.com/denver/index.html">
     <meta property="og:image" content="https://midgley.starfleetengineers.com/assets/embeds/denver.png">
     <meta property="og:image:width" content="1200">
@@ -16,8 +16,8 @@
 
     <!-- Twitter Card Metadata -->
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Denver CO Retail Gas Forecast ($2.987 → $2.986 | -0.03%) - Midgley AI">
-    <meta name="twitter:description" content="5-day retail gas price forecast for Denver Front Range CO metro and PADD 4. Baseline $2.987/gal, projected target $2.986/gal. Suncor Commerce City 103 kbpd refinery and Colorado Front Range 7.8 psi summer RVP logistics.">
+    <meta name="twitter:title" content="Denver CO Retail Gas Forecast ($3.042 → $3.041 | -0.03%) - Midgley AI">
+    <meta name="twitter:description" content="5-day retail gas price forecast for Denver Front Range CO metro and PADD 4. Baseline $3.042/gal, projected target $3.041/gal. Suncor Commerce City 103 kbpd refinery and Colorado Front Range 7.8 psi summer RVP logistics.">
     <meta name="twitter:image" content="https://midgley.starfleetengineers.com/assets/embeds/denver.png">
 
     <!-- Discord Theme Accent Color -->
@@ -189,12 +189,12 @@
         <div class="p-6 rounded-2xl bg-slate-900 border border-slate-800 grid grid-cols-1 md:grid-cols-4 gap-6">
             <div class="space-y-1">
                 <span class="text-xs text-slate-400">Current Live Pump Base</span>
-                <p class="text-3xl font-extrabold text-white">$2.987<span class="text-xs text-slate-400 font-normal">/gal</span></p>
+                <p class="text-3xl font-extrabold text-white">$3.042<span class="text-xs text-slate-400 font-normal">/gal</span></p>
                 <p class="text-xs text-slate-500">Live Pump Calibration Anchor</p>
             </div>
             <div class="space-y-1">
                 <span class="text-xs text-slate-400">5-Day Projected Forecast</span>
-                <p class="text-3xl font-extrabold text-emerald-400">$2.986<span class="text-xs text-slate-400 font-normal">/gal</span></p>
+                <p class="text-3xl font-extrabold text-emerald-400">$3.041<span class="text-xs text-slate-400 font-normal">/gal</span></p>
                 <p class="text-xs text-sky-300 font-semibold">-0.0% Projected Trend</p>
             </div>
             <div class="space-y-1">
@@ -226,13 +226,13 @@
             window.addEventListener('DOMContentLoaded', () => {
                 const canvasEl = document.getElementById('denverChart');
                 if (!canvasEl || typeof Chart === 'undefined') return;
-                const chartLabels = ["2026-11-17", "2026-11-18", "2026-11-19", "2026-11-20", "2026-11-23", "2026-11-24", "2026-11-25", "2026-11-27", "2026-11-30", "2026-12-01", "2026-12-02", "2026-12-03", "2026-12-04", "2026-12-07", "2026-12-08", "2026-12-09", "2026-12-10", "2026-12-11", "2026-12-14", "2026-12-15", "2026-12-16", "2026-12-17", "2026-12-18", "2026-12-21", "2026-12-22", "2026-12-23", "2026-12-24", "2026-12-28", "2026-12-29", "2026-12-30"];
+                const chartLabels = ["2026-11-18", "2026-11-19", "2026-11-20", "2026-11-23", "2026-11-24", "2026-11-25", "2026-11-27", "2026-11-30", "2026-12-01", "2026-12-02", "2026-12-03", "2026-12-04", "2026-12-07", "2026-12-08", "2026-12-09", "2026-12-10", "2026-12-11", "2026-12-14", "2026-12-15", "2026-12-16", "2026-12-17", "2026-12-18", "2026-12-21", "2026-12-22", "2026-12-23", "2026-12-24", "2026-12-28", "2026-12-29", "2026-12-30", "2026-12-31"];
                 if (!chartLabels.length) return;
                 new Chart(canvasEl.getContext('2d'), {
                     type: 'line',
                     data: {
                         labels: chartLabels,
-                        datasets: [{"label": "Denver CO Retail Actual ($/gal)", "data": [3.344, 3.344, 3.344, 3.344, 3.344, 3.117, 3.117, 3.117, 3.117, 2.968, 2.968, 2.968, 2.968, 2.968, 2.986, 2.986, 2.986, 2.986, 2.986, 2.912, 2.912, 2.912, 2.912, null, null, null, null, null, null, null], "borderColor": "#8b5cf6", "backgroundColor": "rgba(139, 92, 246, 0.1)", "borderWidth": 2.5, "fill": true, "spanGaps": true, "tension": 0.2}, {"label": "5-Day Model Forecast ($/gal)", "data": [3.692, 3.563, 3.517, 3.44, 3.366, 3.487, 3.462, 3.277, 3.188, 3.156, 3.159, 3.14, 3.027, 3.02, 3.038, 3.025, 2.994, 3.055, 3.033, 3.051, 3.05, 3.022, 2.972, 2.901, 2.896, 2.893, 2.857, 2.789, 2.826, 2.826], "borderColor": "#3b82f6", "borderDash": [5, 5], "borderWidth": 2, "fill": false, "spanGaps": true, "tension": 0.2}]
+                        datasets: [{"label": "Denver CO Retail Actual ($/gal)", "data": [3.344, 3.344, 3.344, 3.344, 3.117, 3.117, 3.117, 3.117, 2.968, 2.968, 2.968, 2.968, 2.968, 2.986, 2.986, 2.986, 2.986, 2.986, 2.912, 2.912, 2.912, 2.912, null, null, null, null, null, null, null, null], "borderColor": "#8b5cf6", "backgroundColor": "rgba(139, 92, 246, 0.1)", "borderWidth": 2.5, "fill": true, "spanGaps": true, "tension": 0.2}, {"label": "5-Day Model Forecast ($/gal)", "data": [3.563, 3.517, 3.44, 3.366, 3.487, 3.462, 3.277, 3.188, 3.156, 3.159, 3.14, 3.027, 3.02, 3.038, 3.025, 2.994, 3.055, 3.033, 3.051, 3.05, 3.022, 2.972, 2.901, 2.896, 2.893, 2.857, 2.789, 2.826, 2.826, 3.042], "borderColor": "#3b82f6", "borderDash": [5, 5], "borderWidth": 2, "fill": false, "spanGaps": true, "tension": 0.2}]
                     },
                     options: {
                         responsive: true,
