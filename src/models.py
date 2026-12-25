@@ -537,12 +537,12 @@ def compute_locale_feature_attribution_breakdown(
 
 
 
-from sklearn.base import BaseEstimator, TransformerMixin
+from sklearn.base import BaseEstimator, RegressorMixin, TransformerMixin
 from sklearn.ensemble import StackingRegressor
 from sklearn.linear_model import ElasticNet
 from sklearn.model_selection import TimeSeriesSplit
 from sklearn.preprocessing import StandardScaler
-from sklearn.pipeline import make_pipeline
+from sklearn.pipeline import Pipeline, make_pipeline
 
 # Extended L2 regularization grid so high-dimensional multi-feed feature matrices (~100+ features)
 # do not saturate during purged chronological CV (Issues #396, #732, #778, #848).
@@ -576,14 +576,164 @@ class StandardizedFeatureClipper(BaseEstimator, TransformerMixin):
         return np.clip(arr, -self.clip_value, self.clip_value)
 
 
-# Anisotropic LLM Event-Vector Weighting & Non-Degradation Skill Gating (Issue #864)
+# Anisotropic LLM Event-Vector & Non-Stationary Level Weighting + Non-Degradation Skill Gating (Issues #864, #900)
 # Scaling standardized event_* features by w_e = 0.25 applies 1 / w_e^2 = 16x stronger
-# L2 Tikhonov regularization to noisy unstructured text vectors relative to physical/market features.
+# L2 Tikhonov regularization to noisy unstructured text vectors relative to stationary market features.
+# On return targets (r_{t+h}), scaling non-stationary secular price/macro/tariff level features by
+# w_lvl = 0.10 applies 1 / w_lvl^2 = 100x stronger L2 shrinkage so multi-year level shifts or
+# linear calendar tariff trends cannot inject spurious out-of-time return drift.
 LLM_EVENT_VECTOR_WEIGHT: float = 0.25
+RETURN_TARGET_LEVEL_FEATURE_WEIGHT: float = 0.10
+NONSTATIONARY_RETURN_LEVEL_FEATURES: frozenset[str] = frozenset({
+    "gasoline_rbob",
+    "wti_crude",
+    "gas_ma_7",
+    "gas_ma_14",
+    "gas_ma_30",
+    "crack_spread",
+    "crack_spread_321",
+    "crack_spread_321_gal",
+    "rbob_atr_14",
+    "us_active_oil_rigs",
+    "permian_rigs",
+    "ferc_colonial_line1_tariff_per_bbl",
+    "ferc_plantation_tariff_per_bbl",
+    "ferc_explorer_tariff_per_bbl",
+    "ferc_pipeline_tariff_index_5d",
+    "treasury_yield_10y",
+    "tips_10y_real_yield",
+    "usda_e10_blendstock_offset",
+})
 LLM_GATING_MAX_MAE_DEGRADATION_RATIO: float = 0.02
 LLM_GATING_WIN_RATE_FULL_PCT: float = 50.0
 LLM_GATING_WIN_RATE_ZERO_PCT: float = 40.0
 LLM_MICRO_DELTA_DEADBAND_DOLLARS: float = 0.0005
+
+
+class PurgedFoldwiseRidgeCV(BaseEstimator, RegressorMixin):
+    """
+    Leak-free fold-wise standardized Purged RidgeCV estimator (Issue #900).
+
+    Standard scikit-learn ``make_pipeline(StandardScaler(), RidgeCV(cv=purged_cv))`` fits
+    ``StandardScaler`` once across the entire training window before splitting ``purged_cv``
+    folds, leaking future inner-validation fold means/variances into earlier folds and
+    under-penalizing non-stationary secular level drift. ``PurgedFoldwiseRidgeCV`` re-centers,
+    re-scales, and Winsorizes each inner fold strictly on that fold's training indices
+    ``tr_idx`` (preserving anisotropic column weights ``col_weights``) to select ``alpha_``
+    via out-of-fold MAE, then fits the final ``Ridge(alpha=alpha_, fit_intercept=fit_intercept)``
+    on the full pipeline-transformed training matrix ``X``.
+    """
+
+    def __init__(
+        self,
+        alphas: Tuple[float, ...] = tuple(RIDGE_CV_ALPHAS),
+        cv: Optional[Any] = None,
+        fit_intercept: bool = False,
+        scoring: str = "neg_mean_absolute_error",
+        clip_value: float = 3.5,
+        col_weights: Optional[Tuple[float, ...]] = None,
+    ):
+        self.alphas = alphas
+        self.cv = cv
+        self.fit_intercept = fit_intercept
+        self.scoring = scoring
+        self.clip_value = clip_value
+        self.col_weights = col_weights
+
+    def fit(self, X, y):
+        X_arr = np.asarray(X, dtype=float)
+        y_arr = np.asarray(y, dtype=float).ravel()
+        n_samples, n_features = X_arr.shape
+        self.n_features_in_ = n_features
+
+        alpha_list = [float(a) for a in self.alphas] if self.alphas else [1000.0]
+        splits = list(self.cv.split(X_arr, y_arr)) if self.cv is not None else []
+
+        if not splits:
+            fallback_cv = RidgeCV(
+                alphas=alpha_list,
+                fit_intercept=self.fit_intercept,
+            )
+            fallback_cv.fit(X_arr, y_arr)
+            self.alpha_ = float(fallback_cv.alpha_)
+            self.coef_ = np.asarray(fallback_cv.coef_, dtype=float)
+            self.intercept_ = float(np.asarray(fallback_cv.intercept_).ravel()[0]) if self.fit_intercept else 0.0
+            return self
+
+        if self.col_weights is not None and len(self.col_weights) == n_features:
+            w_vec = np.asarray(self.col_weights, dtype=float)
+        else:
+            w_vec = np.ones(n_features, dtype=float)
+        safe_w = np.where(np.abs(w_vec) > 1e-12, w_vec, 1.0)
+        unweighted_X = X_arr / safe_w
+
+        fold_cache: List[Tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]] = []
+        clip_lim = float(self.clip_value)
+        for tr_idx, va_idx in splits:
+            if len(tr_idx) == 0 or len(va_idx) == 0:
+                continue
+            u_tr_raw = unweighted_X[tr_idx]
+            u_va_raw = unweighted_X[va_idx]
+            mu_tr = np.mean(u_tr_raw, axis=0)
+            sd_tr = np.std(u_tr_raw, axis=0)
+            sd_tr = np.where(sd_tr > 1e-12, sd_tr, 1.0)
+            X_f_tr = np.clip((u_tr_raw - mu_tr) / sd_tr, -clip_lim, clip_lim) * w_vec
+            X_f_va = np.clip((u_va_raw - mu_tr) / sd_tr, -clip_lim, clip_lim) * w_vec
+            fold_cache.append((X_f_tr, y_arr[tr_idx], X_f_va, y_arr[va_idx]))
+
+        sorted_alphas = sorted(set(alpha_list))
+        err_vecs: Dict[float, np.ndarray] = {}
+        best_alpha = sorted_alphas[0]
+        best_err = float("inf")
+        use_mse = self.scoring == "neg_mean_squared_error"
+        for cand_alpha in sorted_alphas:
+            errs: List[np.ndarray] = []
+            for X_f_tr, y_f_tr, X_f_va, y_f_va in fold_cache:
+                reg_f = Ridge(alpha=cand_alpha, fit_intercept=self.fit_intercept)
+                reg_f.fit(X_f_tr, y_f_tr)
+                pred_va = reg_f.predict(X_f_va)
+                diff = y_f_va - pred_va
+                errs.append((diff * diff) if use_mse else np.abs(diff))
+            if not errs:
+                continue
+            all_err = np.concatenate(errs)
+            err_vecs[cand_alpha] = all_err
+            mean_err = float(np.mean(all_err))
+            if mean_err < best_err - 1e-12:
+                best_err = mean_err
+                best_alpha = cand_alpha
+
+        # For zero-intercept return regressions (centered on naive persistence), apply the paired
+        # 1-SE parsimony rule across purged validation residuals so statistically indistinguishable
+        # noise dips cannot pick under-regularized alphas that overfit transient regime drift,
+        # while genuine predictive signals (> 1 paired SE improvement) retain low alpha.
+        if not self.fit_intercept and best_alpha in err_vecs:
+            best_vec = err_vecs[best_alpha]
+            n_oof = len(best_vec)
+            if n_oof > 1:
+                for cand_alpha in reversed(sorted_alphas):
+                    if cand_alpha <= best_alpha or cand_alpha not in err_vecs:
+                        continue
+                    diff_vec = err_vecs[cand_alpha] - best_vec
+                    paired_se = float(np.std(diff_vec, ddof=1) / np.sqrt(n_oof))
+                    if float(np.mean(diff_vec)) <= paired_se + 1e-12:
+                        best_alpha = cand_alpha
+                        break
+
+        self.alpha_ = float(best_alpha)
+        final_reg = Ridge(alpha=self.alpha_, fit_intercept=self.fit_intercept)
+        final_reg.fit(X_arr, y_arr)
+        self.coef_ = np.asarray(final_reg.coef_, dtype=float)
+        self.intercept_ = (
+            float(np.asarray(final_reg.intercept_).ravel()[0])
+            if self.fit_intercept
+            else 0.0
+        )
+        return self
+
+    def predict(self, X):
+        X_arr = np.asarray(X, dtype=float)
+        return X_arr @ self.coef_ + self.intercept_
 
 
 class EventVectorWeightScaler(BaseEstimator, TransformerMixin):
@@ -961,6 +1111,7 @@ def apply_regional_ecm_validation_gating(
     live_scoreboard: Optional[Dict[str, Any]] = None,
     min_live_evaluations: int = 10,
     ecm_validation_available: bool = True,
+    forward_tax_delta: float = 0.0,
 ) -> Tuple[float, float, Dict[str, Any]]:
     """
     Point-in-time out-of-sample & closed-loop validation gate for Stage-2 Regional
@@ -1087,8 +1238,14 @@ def apply_regional_ecm_validation_gating(
             w_pers = float(max(0.15, 1.0 - min(0.85, pers_deg * 3.0)))
             model_weight = min(model_weight, w_pers)
 
-    final_hybrid = b_p + model_weight * (stage1_hybrid - b_p)
-    final_quant = b_p + model_weight * (stage1_quant - b_p)
+    tax_adj = (
+        float(forward_tax_delta)
+        if (forward_tax_delta is not None and np.isfinite(float(forward_tax_delta)))
+        else 0.0
+    )
+    persistence_anchor = b_p + tax_adj
+    final_hybrid = persistence_anchor + model_weight * (stage1_hybrid - persistence_anchor)
+    final_quant = persistence_anchor + model_weight * (stage1_quant - persistence_anchor)
     gated = (ecm_weight < 1.0) or (model_weight < 1.0)
 
     return round(float(final_hybrid), 4), round(float(final_quant), 4), {
@@ -1110,6 +1267,7 @@ def apply_live_skill_guardrail(
     persistence_uplift_threshold_pct: float = -2.0,
     guardrail_alpha: float = 0.5,
     adaptive_persistence_alpha: bool = False,
+    forward_tax_delta: float = 0.0,
 ) -> Tuple[float, Dict[str, Any]]:
     """
     Closed-loop two-stage live skill guardrail using strictly matured prospective evaluations (Issues #778, #789, #864, #900).
@@ -1264,16 +1422,22 @@ def apply_live_skill_guardrail(
                 eff_guardrail_alpha = float(
                     min(0.90, max(eff_guardrail_alpha, float(guardrail_alpha) + 0.40 * sev_hit))
                 )
+        tax_adj = (
+            float(forward_tax_delta)
+            if (forward_tax_delta is not None and np.isfinite(float(forward_tax_delta)))
+            else 0.0
+        )
+        persistence_anchor = b_p + tax_adj
         final_price = apply_gated_persistence_blending(
             raw_pred_price=stage1_price,
-            current_base_price=b_p,
+            current_base_price=persistence_anchor,
             lambda_vol=1.0,
             guardrail_active=True,
             guardrail_alpha=eff_guardrail_alpha,
         )
         gated_quant_price = apply_gated_persistence_blending(
             raw_pred_price=q_p,
-            current_base_price=b_p,
+            current_base_price=persistence_anchor,
             lambda_vol=1.0,
             guardrail_active=True,
             guardrail_alpha=eff_guardrail_alpha,
@@ -1400,13 +1564,48 @@ def train_and_compare_models(split_data: dict, model_type: str = "ridge", log_wa
         # For return targets, fit_intercept=False centers the L2 prior at exact naive persistence
         # (E[r_{t+h}] = 0) so large alpha prevents stale training-window drift from degrading OOS MAE.
         ridge_fit_intercept = not is_return_target
+        quant_cols = (
+            list(X_train_quant.columns)
+            if hasattr(X_train_quant, "columns")
+            else list(split_data.get("quant_feature_names", []))
+        )
         hybrid_cols = (
             list(X_train_hybrid.columns)
             if hasattr(X_train_hybrid, "columns")
             else list(split_data.get("hybrid_feature_names", []))
         )
+        quant_level_indices = (
+            tuple(
+                idx
+                for idx, col in enumerate(quant_cols)
+                if str(col) in NONSTATIONARY_RETURN_LEVEL_FEATURES
+            )
+            if is_return_target
+            else ()
+        )
+        hybrid_level_indices = (
+            tuple(
+                idx
+                for idx, col in enumerate(hybrid_cols)
+                if str(col) in NONSTATIONARY_RETURN_LEVEL_FEATURES
+            )
+            if is_return_target
+            else ()
+        )
         event_feature_indices = tuple(
             idx for idx, col in enumerate(hybrid_cols) if str(col).startswith("event_")
+        )
+        quant_col_weights = tuple(
+            RETURN_TARGET_LEVEL_FEATURE_WEIGHT if idx in quant_level_indices else 1.0
+            for idx in range(len(quant_cols))
+        )
+        hybrid_col_weights = tuple(
+            (
+                RETURN_TARGET_LEVEL_FEATURE_WEIGHT
+                if idx in hybrid_level_indices
+                else (LLM_EVENT_VECTOR_WEIGHT if idx in event_feature_indices else 1.0)
+            )
+            for idx in range(len(hybrid_cols))
         )
         n_cv_splits = min(5, max(2, len(X_train_quant) // max(1, forecast_horizon * 3)))
         if n_cv_splits >= 2 and len(X_train_quant) >= (forecast_horizon * 6):
@@ -1416,45 +1615,115 @@ def train_and_compare_models(split_data: dict, model_type: str = "ridge", log_wa
                 embargo_steps=forecast_horizon,
                 chronological_only=True
             )
-            model_quant = make_pipeline(
-                StandardScaler(),
-                StandardizedFeatureClipper(clip_value=3.5),
-                RidgeCV(
-                    alphas=RIDGE_CV_ALPHAS,
-                    cv=purged_cv,
-                    fit_intercept=ridge_fit_intercept,
-                    scoring="neg_mean_absolute_error"
+            quant_steps: List[Tuple[str, Any]] = [
+                ("standardscaler", StandardScaler()),
+                ("standardizedfeatureclipper", StandardizedFeatureClipper(clip_value=3.5)),
+            ]
+            if quant_level_indices:
+                quant_steps.append(
+                    (
+                        "levelweightscaler",
+                        EventVectorWeightScaler(
+                            event_indices=quant_level_indices,
+                            event_weight=RETURN_TARGET_LEVEL_FEATURE_WEIGHT,
+                        ),
+                    )
+                )
+            quant_steps.append(
+                (
+                    "ridgecv",
+                    PurgedFoldwiseRidgeCV(
+                        alphas=tuple(RIDGE_CV_ALPHAS),
+                        cv=purged_cv,
+                        fit_intercept=ridge_fit_intercept,
+                        scoring="neg_mean_absolute_error",
+                        clip_value=3.5,
+                        col_weights=quant_col_weights if quant_col_weights else None,
+                    ),
                 )
             )
-            model_hybrid = make_pipeline(
-                StandardScaler(),
-                StandardizedFeatureClipper(clip_value=3.5),
-                EventVectorWeightScaler(
-                    event_indices=event_feature_indices,
-                    event_weight=LLM_EVENT_VECTOR_WEIGHT,
-                ),
-                RidgeCV(
-                    alphas=RIDGE_CV_ALPHAS,
-                    cv=purged_cv,
-                    fit_intercept=ridge_fit_intercept,
-                    scoring="neg_mean_absolute_error"
+            model_quant = Pipeline(quant_steps)
+
+            hybrid_steps: List[Tuple[str, Any]] = [
+                ("standardscaler", StandardScaler()),
+                ("standardizedfeatureclipper", StandardizedFeatureClipper(clip_value=3.5)),
+            ]
+            if hybrid_level_indices:
+                hybrid_steps.append(
+                    (
+                        "levelweightscaler",
+                        EventVectorWeightScaler(
+                            event_indices=hybrid_level_indices,
+                            event_weight=RETURN_TARGET_LEVEL_FEATURE_WEIGHT,
+                        ),
+                    )
+                )
+            hybrid_steps.append(
+                (
+                    "eventvectorweightscaler",
+                    EventVectorWeightScaler(
+                        event_indices=event_feature_indices,
+                        event_weight=LLM_EVENT_VECTOR_WEIGHT,
+                    ),
                 )
             )
+            hybrid_steps.append(
+                (
+                    "ridgecv",
+                    PurgedFoldwiseRidgeCV(
+                        alphas=tuple(RIDGE_CV_ALPHAS),
+                        cv=purged_cv,
+                        fit_intercept=ridge_fit_intercept,
+                        scoring="neg_mean_absolute_error",
+                        clip_value=3.5,
+                        col_weights=hybrid_col_weights if hybrid_col_weights else None,
+                    ),
+                )
+            )
+            model_hybrid = Pipeline(hybrid_steps)
         else:
-            model_quant = make_pipeline(
-                StandardScaler(),
-                StandardizedFeatureClipper(clip_value=3.5),
-                Ridge(alpha=1000.0, fit_intercept=ridge_fit_intercept)
+            quant_fallback_steps: List[Tuple[str, Any]] = [
+                ("standardscaler", StandardScaler()),
+                ("standardizedfeatureclipper", StandardizedFeatureClipper(clip_value=3.5)),
+            ]
+            if quant_level_indices:
+                quant_fallback_steps.append(
+                    (
+                        "levelweightscaler",
+                        EventVectorWeightScaler(
+                            event_indices=quant_level_indices,
+                            event_weight=RETURN_TARGET_LEVEL_FEATURE_WEIGHT,
+                        ),
+                    )
+                )
+            quant_fallback_steps.append(("ridge", Ridge(alpha=1000.0, fit_intercept=ridge_fit_intercept)))
+            model_quant = Pipeline(quant_fallback_steps)
+
+            hybrid_fallback_steps: List[Tuple[str, Any]] = [
+                ("standardscaler", StandardScaler()),
+                ("standardizedfeatureclipper", StandardizedFeatureClipper(clip_value=3.5)),
+            ]
+            if hybrid_level_indices:
+                hybrid_fallback_steps.append(
+                    (
+                        "levelweightscaler",
+                        EventVectorWeightScaler(
+                            event_indices=hybrid_level_indices,
+                            event_weight=RETURN_TARGET_LEVEL_FEATURE_WEIGHT,
+                        ),
+                    )
+                )
+            hybrid_fallback_steps.append(
+                (
+                    "eventvectorweightscaler",
+                    EventVectorWeightScaler(
+                        event_indices=event_feature_indices,
+                        event_weight=LLM_EVENT_VECTOR_WEIGHT,
+                    ),
+                )
             )
-            model_hybrid = make_pipeline(
-                StandardScaler(),
-                StandardizedFeatureClipper(clip_value=3.5),
-                EventVectorWeightScaler(
-                    event_indices=event_feature_indices,
-                    event_weight=LLM_EVENT_VECTOR_WEIGHT,
-                ),
-                Ridge(alpha=1000.0, fit_intercept=ridge_fit_intercept)
-            )
+            hybrid_fallback_steps.append(("ridge", Ridge(alpha=1000.0, fit_intercept=ridge_fit_intercept)))
+            model_hybrid = Pipeline(hybrid_fallback_steps)
         
     # 1. Fit Baseline Model (Quantitative Features Only)
     model_quant.fit(X_train_quant, y_train)

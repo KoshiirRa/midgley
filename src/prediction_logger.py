@@ -1460,7 +1460,8 @@ def backfill_actual_prices_and_evaluate(
                     _DEFAULT_GET_RETAIL_PRICE_FOR_DATE,
                 )
                 if (
-                    isinstance(eia_feed, EIARetailFeed)
+                    isinstance(EIARetailFeed, type)
+                    and isinstance(eia_feed, EIARetailFeed)
                     and "get_retail_price_for_date" not in getattr(eia_feed, "__dict__", {})
                     and type(eia_feed).get_retail_price_for_date is _DEFAULT_GET_RETAIL_PRICE_FOR_DATE
                 ):

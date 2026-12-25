@@ -275,6 +275,9 @@ class EIAClientV2:
         via `petroleum/pri/gnd/data`.
         Returns dict mapping 'YYYY-MM-DD' -> price ($/gal).
         """
+        if self._is_network_suppressed():
+            return {}
+
         key = self.get_api_key()
         if not key:
             logger.debug(f"EIA_API_KEY not configured. Skipping live EIA v2 call for {series_id}.")
