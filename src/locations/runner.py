@@ -28,9 +28,16 @@ from src.prediction_logger import (
 )
 from src.live_fuel_feed import fetch_live_metro_retail_price
 from src.asymmetric_ecm import AsymmetricECM
-from src.rvp_regulations import get_known_future_tax_deltas
+from src.rvp_regulations import (
+    DEFAULT_EVENTS_PATH,
+    get_known_future_tax_deltas,
+    resolve_point_in_time_tax_rate,
+)
 
 logger = logging.getLogger(__name__)
+
+_DEFAULT_GET_KNOWN_FUTURE_TAX_DELTAS = get_known_future_tax_deltas
+_DEFAULT_RESOLVE_POINT_IN_TIME_TAX_RATE = resolve_point_in_time_tax_rate
 
 # Regional module mapping
 REGION_MODULE_MAP = {
@@ -99,13 +106,201 @@ def _build_date_indexed_series(dates_col: pd.Series, values: pd.Series) -> pd.Se
     return s[~s.index.duplicated(keep="last")]
 
 
+def _region_has_configured_tax_events(
+    region_key: str,
+    events_path: Optional[str] = None,
+) -> bool:
+    """
+    Fast pre-check returning True only when `known_future_events.json` defines at least
+    one statutory tax holiday/suspension/restoration event matching `region_key`,
+    preserving zero file-open overhead on unaffected hubs (Issue #900).
+    """
+    import json
+
+    if (
+        get_known_future_tax_deltas is not _DEFAULT_GET_KNOWN_FUTURE_TAX_DELTAS
+        and resolve_point_in_time_tax_rate is _DEFAULT_RESOLVE_POINT_IN_TIME_TAX_RATE
+    ):
+        return False
+    if resolve_point_in_time_tax_rate is not _DEFAULT_RESOLVE_POINT_IN_TIME_TAX_RATE:
+        return True
+
+    path = events_path or DEFAULT_EVENTS_PATH
+    if not os.path.isabs(path) and not os.path.exists(path):
+        repo_root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+        cand = os.path.join(repo_root, path)
+        if os.path.exists(cand):
+            path = cand
+    if not os.path.exists(path):
+        return False
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            events = json.load(f)
+    except Exception:
+        return False
+    if not isinstance(events, list):
+        return False
+
+    reg_clean = str(region_key or "").lower().strip()
+    for suffix in ("_diesel", "_ulsd", "_carb_diesel"):
+        if reg_clean.endswith(suffix):
+            reg_clean = reg_clean[: -len(suffix)]
+            break
+    if not reg_clean:
+        return False
+
+    for ev in events:
+        if not isinstance(ev, dict):
+            continue
+        ev_reg = str(ev.get("region", "")).lower().strip()
+        if not ev_reg:
+            continue
+        if (
+            ev_reg in ("national", "all", reg_clean)
+            or (len(reg_clean) == 2 and ev_reg.endswith(f"_{reg_clean}"))
+            or ev_reg.endswith(f"_{reg_clean}")
+            or ev_reg.startswith(f"{reg_clean}_")
+            or (reg_clean in ev_reg)
+        ):
+            return True
+    return False
+
+
+def _compute_pit_tax_relief_at_origin(
+    region_key: Optional[str],
+    target_date: Any,
+    as_of_date: Optional[Any] = None,
+) -> float:
+    """
+    Computes strictly causal point-in-time statutory tax-holiday relief (`$/gal >= 0.0`)
+    active on `target_date` given announcements available on or before
+    `min(target_date, as_of_date)` (Issue #900).
+    """
+    if not region_key or not _region_has_configured_tax_events(region_key):
+        return 0.0
+    from src.locations.specs import get_region_spec
+
+    spec = get_region_spec(region_key)
+    if spec is None or float(spec.baseline_tax_rate) <= 0.0:
+        return 0.0
+    try:
+        t_ts = pd.to_datetime(target_date, errors="coerce")
+        if pd.isna(t_ts):
+            return 0.0
+        t_day = t_ts.strftime("%Y-%m-%d")
+        if as_of_date is not None:
+            a_ts = pd.to_datetime(as_of_date, errors="coerce")
+            a_day = min(t_day, a_ts.strftime("%Y-%m-%d")) if pd.notna(a_ts) else t_day
+        else:
+            a_day = t_day
+        base_tax = float(spec.baseline_tax_rate)
+        eff_tax = float(
+            resolve_point_in_time_tax_rate(
+                region=region_key,
+                baseline_tax_rate=base_tax,
+                target_date=t_day,
+                as_of_date=a_day,
+            )
+        )
+        return round(max(0.0, base_tax - eff_tax), 4)
+    except Exception:
+        return 0.0
+
+
+def _compute_pit_tax_relief_series(
+    region_key: Optional[str],
+    dates_col: pd.Series,
+    max_as_of_date: Optional[Any] = None,
+    as_of_dates_col: Optional[pd.Series] = None,
+) -> pd.Series:
+    """
+    Constructs a strictly causal per-row statutory tax-holiday relief series (`$/gal`)
+    aligned to `dates_col` (the underlying observation date of each retail price),
+    evaluating `announced_on <= min(as_of_date, max_as_of_date)` so temporary statutory
+    tax holidays (e.g., Ohio -38.5c/gal HB 519) do not distort long-run `AsymmetricECM`
+    cointegration margins into false disequilibrium snap-backs (Issue #900).
+    """
+    zeros = pd.Series(0.0, index=dates_col.index, dtype=float)
+    if not region_key or len(dates_col) == 0 or not _region_has_configured_tax_events(region_key):
+        return zeros
+    from src.locations.specs import get_region_spec
+
+    spec = get_region_spec(region_key)
+    if spec is None or float(spec.baseline_tax_rate) <= 0.0:
+        return zeros
+    base_tax = float(spec.baseline_tax_rate)
+
+    max_day: Optional[str] = None
+    if max_as_of_date is not None:
+        m_ts = pd.to_datetime(max_as_of_date, errors="coerce")
+        if pd.notna(m_ts):
+            max_day = m_ts.strftime("%Y-%m-%d")
+
+    dt_norm = _to_naive_utc_dt_series(dates_col).dt.normalize()
+    as_of_norm = (
+        _to_naive_utc_dt_series(as_of_dates_col).dt.normalize()
+        if as_of_dates_col is not None and len(as_of_dates_col) == len(dates_col)
+        else dt_norm
+    )
+    memo: Dict[Tuple[str, str], float] = {}
+    out = np.zeros(len(dates_col), dtype=float)
+    for idx, (ts, ao_ts) in enumerate(zip(dt_norm, as_of_norm)):
+        if pd.isna(ts):
+            continue
+        d_str = ts.strftime("%Y-%m-%d")
+        raw_ao_str = ao_ts.strftime("%Y-%m-%d") if pd.notna(ao_ts) else d_str
+        a_str = min(raw_ao_str, max_day) if max_day is not None else raw_ao_str
+        key = (d_str, a_str)
+        if key not in memo:
+            eff_tax = float(
+                resolve_point_in_time_tax_rate(
+                    region=region_key,
+                    baseline_tax_rate=base_tax,
+                    target_date=d_str,
+                    as_of_date=a_str,
+                )
+            )
+            memo[key] = round(max(0.0, base_tax - eff_tax), 4)
+        out[idx] = memo[key]
+    return pd.Series(out, index=dates_col.index, dtype=float)
+
+
+def _resolve_causal_obs_dates_for_series(
+    retail_s: pd.Series,
+    market_dates: pd.Series,
+    oos_info: Optional[Dict[str, Any]] = None,
+) -> pd.Series:
+    """
+    Resolves the underlying observation date for each row of a causal retail series so
+    forward-carried weekly surveys spanning a statutory tax transition boundary (e.g., an
+    EIA holiday survey carried onto the first post-restoration Monday before Tuesday release)
+    receive the statutory tax relief active when that survey price was actually observed.
+    """
+    dt_norm = _to_naive_utc_dt_series(market_dates).dt.normalize()
+    if oos_info is not None:
+        obs_aligned = oos_info.get("causal_obs_date_aligned")
+        if isinstance(obs_aligned, pd.Series) and len(obs_aligned) == len(market_dates):
+            return pd.Series(obs_aligned.to_numpy(dtype="datetime64[ns]"), index=market_dates.index, dtype="datetime64[ns]")
+        obs_by_date = oos_info.get("causal_obs_date_by_date")
+        if isinstance(obs_by_date, pd.Series) and not obs_by_date.empty:
+            reindexed = obs_by_date.reindex(dt_norm)
+            return pd.Series(reindexed.to_numpy(dtype="datetime64[ns]"), index=market_dates.index, dtype="datetime64[ns]")
+
+    ret_num = pd.to_numeric(pd.Series(np.asarray(retail_s), index=market_dates.index), errors="coerce")
+    changed = ret_num.notna() & (ret_num != ret_num.shift(1))
+    inferred = dt_norm.where(changed).ffill().where(ret_num.notna())
+    return pd.Series(inferred.to_numpy(dtype="datetime64[ns]"), index=market_dates.index, dtype="datetime64[ns]")
+
+
 def _fit_train_only_ecm(
     dates_col: pd.Series,
     ret_s: pd.Series,
     whl_s: pd.Series,
     cutoff_dt: Optional[pd.Timestamp],
+    region_key: Optional[str] = None,
+    oos_info: Optional[Dict[str, Any]] = None,
 ) -> Optional[AsymmetricECM]:
-    """Fits a strictly chronological train-split-only ECM (date < cutoff_dt) for PIT-safe OOS validation (Issue #862)."""
+    """Fits a strictly chronological train-split-only ECM (date < cutoff_dt) for PIT-safe OOS validation (Issues #862, #900)."""
     if cutoff_dt is None or pd.isna(cutoff_dt):
         return None
     try:
@@ -118,10 +313,24 @@ def _fit_train_only_ecm(
         train_mask = (dt_series < cutoff_naive).fillna(False).to_numpy(dtype=bool)
         if int(train_mask.sum()) < 30:
             return None
-        r_tr = pd.Series(np.asarray(ret_s, dtype=float)[train_mask])
+        ret_arr = np.asarray(ret_s, dtype=float)
+        tax_norm_applied = False
+        if region_key:
+            obs_dates_s = _resolve_causal_obs_dates_for_series(ret_s, dates_col, oos_info)
+            relief_s = _compute_pit_tax_relief_series(
+                region_key,
+                obs_dates_s,
+                max_as_of_date=cutoff_naive,
+                as_of_dates_col=dates_col,
+            )
+            ret_arr = ret_arr + relief_s.to_numpy(dtype=float)
+            tax_norm_applied = True
+        r_tr = pd.Series(ret_arr[train_mask])
         w_tr = pd.Series(np.asarray(whl_s, dtype=float)[train_mask])
         tr_ecm = AsymmetricECM(wholesale_lags=3, retail_lags=2)
         tr_ecm.fit(retail_data=r_tr, wholesale_series=w_tr)
+        if tax_norm_applied:
+            tr_ecm._pit_tax_normalized_region = region_key
         return tr_ecm
     except Exception as exc:
         logger.debug(f"Train-split-only AsymmetricECM fitting skipped: {exc}")
@@ -387,18 +596,24 @@ def _build_observed_retail_maps(
     cutoff_ns = np.array([ts.value for ts in cutoff_list], dtype=np.int64)
     pos_arr = np.searchsorted(pub_ns, cutoff_ns, side="right") - 1
     causal_vals_out = np.full(len(trading_dates), np.nan, dtype=float)
+    causal_obs_out = np.full(len(trading_dates), np.datetime64("NaT", "ns"), dtype="datetime64[ns]")
     valid_pos_mask = pos_arr >= 0
     if valid_pos_mask.any():
         chosen_pos = pos_arr[valid_pos_mask]
+        chosen_obs_dts = pd.DatetimeIndex([causal_pub_obs_dts[p] for p in chosen_pos])
         causal_vals_out[valid_pos_mask] = np.asarray(causal_pub_vals, dtype=float)[chosen_pos]
+        causal_obs_out[valid_pos_mask] = chosen_obs_dts.to_numpy(dtype="datetime64[ns]")
         if max_causal_age_days is not None:
-            chosen_obs_dts = pd.DatetimeIndex([causal_pub_obs_dts[p] for p in chosen_pos])
             age_days = (trading_dates[valid_pos_mask] - chosen_obs_dts).days
             stale_mask = age_days > max_causal_age_days
             if stale_mask.any():
                 valid_indices = np.flatnonzero(valid_pos_mask)
                 causal_vals_out[valid_indices[stale_mask]] = np.nan
+                causal_obs_out[valid_indices[stale_mask]] = np.datetime64("NaT", "ns")
     causal_base = pd.Series(causal_vals_out, index=trading_dates, dtype=float)
+    causal_base.attrs["causal_obs_date_by_date"] = pd.Series(
+        causal_obs_out, index=trading_dates, dtype="datetime64[ns]"
+    )
 
     # 2. Exact independent target observations mapped at most once to first trading session >= obs_dt
     td_arr = trading_dates.to_numpy(dtype="datetime64[ns]")
@@ -488,6 +703,8 @@ def _resolve_genuine_oos_retail_series(
         return {
             "causal_base_by_date": empty_f,
             "causal_base_aligned": pd.Series(np.nan, index=market_dates.index, dtype=float),
+            "causal_obs_date_by_date": empty_dt.copy(),
+            "causal_obs_date_aligned": pd.Series(pd.NaT, index=market_dates.index, dtype="datetime64[ns]"),
             "observed_target_by_date": empty_f.copy(),
             "observed_obs_date_by_date": empty_dt,
             "observed_pub_date_by_date": empty_dt.copy(),
@@ -515,10 +732,14 @@ def _resolve_genuine_oos_retail_series(
             tgt_vals = ret_by_date.where(mask_by_date, np.nan)
             obs_dts = pd.Series(trading_dates, index=trading_dates).where(mask_by_date, pd.NaT)
             causal_base = tgt_vals.ffill()
+            causal_obs_dts = obs_dts.ffill()
             aligned_full = causal_base.reindex(dt_series).to_numpy(dtype=float)
+            aligned_obs_full = causal_obs_dts.reindex(dt_series).to_numpy(dtype="datetime64[ns]")
             return {
                 "causal_base_by_date": causal_base,
                 "causal_base_aligned": pd.Series(aligned_full, index=market_dates.index, dtype=float),
+                "causal_obs_date_by_date": causal_obs_dts,
+                "causal_obs_date_aligned": pd.Series(aligned_obs_full, index=market_dates.index, dtype="datetime64[ns]"),
                 "observed_target_by_date": tgt_vals,
                 "observed_obs_date_by_date": obs_dts,
                 "observed_pub_date_by_date": obs_dts,
@@ -531,9 +752,12 @@ def _resolve_genuine_oos_retail_series(
 
         obs_dts = pd.Series(trading_dates, index=trading_dates).where(ret_by_date.notna(), pd.NaT)
         aligned_full = ret_by_date.reindex(dt_series).to_numpy(dtype=float)
+        aligned_obs_full = obs_dts.reindex(dt_series).to_numpy(dtype="datetime64[ns]")
         return {
             "causal_base_by_date": ret_by_date,
             "causal_base_aligned": pd.Series(aligned_full, index=market_dates.index, dtype=float),
+            "causal_obs_date_by_date": obs_dts,
+            "causal_obs_date_aligned": pd.Series(aligned_obs_full, index=market_dates.index, dtype="datetime64[ns]"),
             "observed_target_by_date": ret_by_date,
             "observed_obs_date_by_date": obs_dts,
             "observed_pub_date_by_date": obs_dts,
@@ -565,9 +789,19 @@ def _resolve_genuine_oos_retail_series(
                     origin_cutoffs_by_date=origin_cutoffs_by_date,
                 )
                 aligned_full = causal_base.reindex(dt_series).to_numpy(dtype=float)
+                c_obs_by_date = causal_base.attrs.get(
+                    "causal_obs_date_by_date",
+                    pd.Series(pd.NaT, index=trading_dates, dtype="datetime64[ns]"),
+                )
                 return {
                     "causal_base_by_date": causal_base,
                     "causal_base_aligned": pd.Series(aligned_full, index=market_dates.index, dtype=float),
+                    "causal_obs_date_by_date": c_obs_by_date,
+                    "causal_obs_date_aligned": pd.Series(
+                        c_obs_by_date.reindex(dt_series).to_numpy(dtype="datetime64[ns]"),
+                        index=market_dates.index,
+                        dtype="datetime64[ns]",
+                    ),
                     "observed_target_by_date": tgt_vals,
                     "observed_obs_date_by_date": tgt_obs_dts,
                     "observed_pub_date_by_date": tgt_pub_dts,
@@ -599,9 +833,19 @@ def _resolve_genuine_oos_retail_series(
                 origin_cutoffs_by_date=origin_cutoffs_by_date,
             )
             aligned_full = causal_base.reindex(dt_series).to_numpy(dtype=float)
+            c_obs_by_date = causal_base.attrs.get(
+                "causal_obs_date_by_date",
+                pd.Series(pd.NaT, index=trading_dates, dtype="datetime64[ns]"),
+            )
             return {
                 "causal_base_by_date": causal_base,
                 "causal_base_aligned": pd.Series(aligned_full, index=market_dates.index, dtype=float),
+                "causal_obs_date_by_date": c_obs_by_date,
+                "causal_obs_date_aligned": pd.Series(
+                    c_obs_by_date.reindex(dt_series).to_numpy(dtype="datetime64[ns]"),
+                    index=market_dates.index,
+                    dtype="datetime64[ns]",
+                ),
                 "observed_target_by_date": tgt_vals,
                 "observed_obs_date_by_date": tgt_obs_dts,
                 "observed_pub_date_by_date": tgt_pub_dts,
@@ -635,9 +879,19 @@ def _resolve_genuine_oos_retail_series(
                 origin_cutoffs_by_date=origin_cutoffs_by_date,
             )
             aligned_full = causal_base.reindex(dt_series).to_numpy(dtype=float)
+            c_obs_by_date = causal_base.attrs.get(
+                "causal_obs_date_by_date",
+                pd.Series(pd.NaT, index=trading_dates, dtype="datetime64[ns]"),
+            )
             return {
                 "causal_base_by_date": causal_base,
                 "causal_base_aligned": pd.Series(aligned_full, index=market_dates.index, dtype=float),
+                "causal_obs_date_by_date": c_obs_by_date,
+                "causal_obs_date_aligned": pd.Series(
+                    c_obs_by_date.reindex(dt_series).to_numpy(dtype="datetime64[ns]"),
+                    index=market_dates.index,
+                    dtype="datetime64[ns]",
+                ),
                 "observed_target_by_date": tgt_vals,
                 "observed_obs_date_by_date": tgt_obs_dts,
                 "observed_pub_date_by_date": tgt_pub_dts,
@@ -669,6 +923,9 @@ def _resolve_production_ecm_fit_series(
     oos_info: Dict[str, Any],
     retail_series: pd.Series,
     live_anchor: Optional[float],
+    market_dates: Optional[pd.Series] = None,
+    region_key: Optional[str] = None,
+    as_of_date: Optional[Any] = None,
 ) -> Optional[pd.Series]:
     """
     Resolves the strictly causal retail series used to fit production `AsymmetricECM` (Issue #900).
@@ -677,18 +934,32 @@ def _resolve_production_ecm_fit_series(
       * Requires `has_genuine_observations` and non-empty `causal_base_aligned.dropna()`, which
         strictly excludes unpublished observations (`pub_date > as_of_cutoff_dt`) and has zero
         `.bfill()` prefix.
+      * When `market_dates` and `region_key` are supplied, normalizes historical causal retail
+        prices and `live_anchor` onto a consistent point-in-time constant-statutory-tax basis
+        (`announced_on <= min(obs_date, as_of_date)`) so temporary statutory tax holidays do not
+        corrupt long-run cointegration equilibrium margins or post-holiday level anchoring.
       * When `training_series_is_genuine` is True (genuine EIA weekly series) and a finite
         `live_anchor` is available, level-anchors strictly from the latest published causal
-        observation (`offset = float(live_anchor) - float(valid_causal.iloc[-1])`).
+        observation (`offset = float(live_const_tax) - float(valid_causal.iloc[-1])`).
       * When `not training_series_is_genuine` (proxy series with recovered genuine AAA
         observations), fits directly on `causal_base_aligned` (caller requires cointegration).
     - When `not uses_unshifted_eval_space` and `training_series_is_genuine` (explicit unshifted
-      test daily series), fits on `retail_series` directly.
+      test daily series), fits on `retail_series` (PIT-tax-normalized when `market_dates` and
+      `region_key` are supplied).
     - Never fits production ECM on proxy/unverified series without genuine observations.
     """
     train_genuine = bool(oos_info.get("training_series_is_genuine", False))
     has_genuine_obs = bool(oos_info.get("has_genuine_observations", False))
     uses_unshifted = bool(oos_info.get("uses_unshifted_eval_space", False))
+
+    eff_cutoff = as_of_date if as_of_date is not None else oos_info.get("as_of_cutoff_date")
+    live_relief = 0.0
+    if market_dates is not None and region_key and eff_cutoff is not None:
+        live_relief = _compute_pit_tax_relief_at_origin(
+            region_key,
+            eff_cutoff,
+            as_of_date=eff_cutoff,
+        )
 
     if uses_unshifted:
         if not has_genuine_obs:
@@ -696,7 +967,21 @@ def _resolve_production_ecm_fit_series(
         causal_aligned = oos_info.get("causal_base_aligned")
         if causal_aligned is None:
             return None
-        valid_causal = causal_aligned.dropna()
+        relief_aligned: Optional[pd.Series] = None
+        if market_dates is not None and region_key:
+            obs_dates_for_fit = _resolve_causal_obs_dates_for_series(causal_aligned, market_dates, oos_info)
+            relief_aligned = _compute_pit_tax_relief_series(
+                region_key,
+                obs_dates_for_fit,
+                max_as_of_date=eff_cutoff,
+                as_of_dates_col=market_dates,
+            )
+        base_for_fit = (
+            causal_aligned + relief_aligned.reindex(causal_aligned.index).fillna(0.0)
+            if relief_aligned is not None
+            else causal_aligned
+        )
+        valid_causal = base_for_fit.dropna()
         if valid_causal.empty:
             return None
         if train_genuine:
@@ -706,12 +991,21 @@ def _resolve_production_ecm_fit_series(
                 except (TypeError, ValueError):
                     anchor_val = float("nan")
                 if np.isfinite(anchor_val):
-                    offset = anchor_val - float(valid_causal.iloc[-1])
-                    return causal_aligned + offset
-            return causal_aligned
-        return causal_aligned
+                    offset = (anchor_val + live_relief) - float(valid_causal.iloc[-1])
+                    return base_for_fit + offset
+            return base_for_fit
+        return base_for_fit
 
     if train_genuine:
+        if market_dates is not None and region_key:
+            obs_dates_for_fit = _resolve_causal_obs_dates_for_series(retail_series, market_dates, oos_info)
+            relief_aligned = _compute_pit_tax_relief_series(
+                region_key,
+                obs_dates_for_fit,
+                max_as_of_date=eff_cutoff,
+                as_of_dates_col=market_dates,
+            )
+            return retail_series + relief_aligned.reindex(retail_series.index).fillna(0.0)
         return retail_series
     return None
 
@@ -807,27 +1101,76 @@ def _evaluate_historical_ecm_and_oos_maes(
 
         oos_pred_vals = np.full(n_test, np.nan, dtype=float)
         oos_quant_vals = np.full(n_test, np.nan, dtype=float)
+        use_pit_tax_norm = getattr(eval_ecm_model, "_pit_tax_normalized_region", None) == region_key
+        if use_pit_tax_norm:
+            obs_by_date_map = oos_retail_info.get("causal_obs_date_by_date")
+            if isinstance(obs_by_date_map, pd.Series) and not obs_by_date_map.empty:
+                test_obs_dts = pd.Series(
+                    obs_by_date_map.reindex(test_dts_norm).to_numpy(dtype="datetime64[ns]"),
+                    index=h_test_dates.index,
+                    dtype="datetime64[ns]",
+                )
+            else:
+                test_obs_dts = _resolve_causal_obs_dates_for_series(
+                    pd.Series(eval_base_vals, index=h_test_dates.index, dtype=float),
+                    h_test_dates,
+                )
+            base_relief_vals = _compute_pit_tax_relief_series(
+                region_key,
+                test_obs_dts,
+                as_of_dates_col=h_test_dates,
+            ).to_numpy(dtype=float)
+            orig_relief_vals = _compute_pit_tax_relief_series(
+                region_key,
+                h_test_dates,
+                as_of_dates_col=h_test_dates,
+            ).to_numpy(dtype=float)
+        else:
+            base_relief_vals = np.zeros(n_test, dtype=float)
+            orig_relief_vals = np.zeros(n_test, dtype=float)
         for idx in range(n_test):
             t_ret = eval_base_vals[idx]
             t_whl = rbob_arr[idx]
             if not (np.isfinite(t_ret) and np.isfinite(t_whl)):
                 continue
-            oos_pred_vals[idx] = eval_ecm_model.forecast_horizon(
-                current_retail=float(t_ret),
-                current_wholesale=float(t_whl),
-                future_wholesale_deltas=[float(whl_delta_hybrid_hist[idx])],
-                horizon_days=horizon_days,
-                forward_tax_delta=float(hist_tax_vals[idx]),
-                is_california=is_ca,
-            )
-            oos_quant_vals[idx] = eval_ecm_model.forecast_horizon(
-                current_retail=float(t_ret),
-                current_wholesale=float(t_whl),
-                future_wholesale_deltas=[float(whl_delta_quant_hist[idx])],
-                horizon_days=horizon_days,
-                forward_tax_delta=float(hist_tax_vals[idx]),
-                is_california=is_ca,
-            )
+            base_rel = float(base_relief_vals[idx])
+            orig_rel = float(orig_relief_vals[idx])
+            if use_pit_tax_norm and (base_rel != 0.0 or orig_rel != 0.0):
+                const_pred = eval_ecm_model.forecast_horizon(
+                    current_retail=float(t_ret) + base_rel,
+                    current_wholesale=float(t_whl),
+                    future_wholesale_deltas=[float(whl_delta_hybrid_hist[idx])],
+                    horizon_days=horizon_days,
+                    forward_tax_delta=0.0,
+                    is_california=is_ca,
+                )
+                const_quant = eval_ecm_model.forecast_horizon(
+                    current_retail=float(t_ret) + base_rel,
+                    current_wholesale=float(t_whl),
+                    future_wholesale_deltas=[float(whl_delta_quant_hist[idx])],
+                    horizon_days=horizon_days,
+                    forward_tax_delta=0.0,
+                    is_california=is_ca,
+                )
+                oos_pred_vals[idx] = round(float(const_pred) - orig_rel + float(hist_tax_vals[idx]), 4)
+                oos_quant_vals[idx] = round(float(const_quant) - orig_rel + float(hist_tax_vals[idx]), 4)
+            else:
+                oos_pred_vals[idx] = eval_ecm_model.forecast_horizon(
+                    current_retail=float(t_ret),
+                    current_wholesale=float(t_whl),
+                    future_wholesale_deltas=[float(whl_delta_hybrid_hist[idx])],
+                    horizon_days=horizon_days,
+                    forward_tax_delta=float(hist_tax_vals[idx]),
+                    is_california=is_ca,
+                )
+                oos_quant_vals[idx] = eval_ecm_model.forecast_horizon(
+                    current_retail=float(t_ret),
+                    current_wholesale=float(t_whl),
+                    future_wholesale_deltas=[float(whl_delta_quant_hist[idx])],
+                    horizon_days=horizon_days,
+                    forward_tax_delta=float(hist_tax_vals[idx]),
+                    is_california=is_ca,
+                )
 
         oos_ecm_pred_s = pd.Series(oos_pred_vals, index=h_test_dates.index, dtype=float)
         oos_ecm_quant_s = pd.Series(oos_quant_vals, index=h_test_dates.index, dtype=float)
@@ -1143,15 +1486,23 @@ def run_regional_pipeline(
     ecm_model = None
     primary_train_genuine = bool(primary_oos_retail_info.get("training_series_is_genuine", False))
     primary_has_genuine_obs = bool(primary_oos_retail_info.get("has_genuine_observations", False))
-    primary_ecm_fit_series = _resolve_production_ecm_fit_series(
+    primary_raw_causal_fit_series = _resolve_production_ecm_fit_series(
         primary_oos_retail_info,
         retail_series,
         live_pump_price,
     )
+    primary_ecm_fit_series = _resolve_production_ecm_fit_series(
+        primary_oos_retail_info,
+        retail_series,
+        live_pump_price,
+        market_dates=market_df['date'],
+        region_key=logger_region_key,
+        as_of_date=last_date,
+    )
 
     # Microstructure Edgeworth Cycle Modeling for cycling Midwestern hubs (Issues #447, #612, #900)
     # When `uses_unshifted_eval_space` is True, supply the strictly published causal retail series
-    # (`primary_ecm_fit_series`, or level-anchored `causal_base_aligned`) so unpublished EIA survey
+    # (`primary_raw_causal_fit_series`, or level-anchored `causal_base_aligned`) so unpublished EIA survey
     # observations cannot perturb Edgeworth cycle diagnostics or hazard forecasts.
     if spec and spec.has_edgeworth_cycles:
         try:
@@ -1160,7 +1511,7 @@ def run_regional_pipeline(
             edgeworth_market_df = market_df
             if primary_oos_retail_info.get("uses_unshifted_eval_space"):
                 edgeworth_market_df = market_df.copy()
-                causal_ew_series: Optional[pd.Series] = primary_ecm_fit_series
+                causal_ew_series: Optional[pd.Series] = primary_raw_causal_fit_series
                 if causal_ew_series is None:
                     causal_aligned = primary_oos_retail_info.get("causal_base_aligned")
                     if causal_aligned is not None:
@@ -1203,6 +1554,7 @@ def run_regional_pipeline(
         try:
             cand_ecm = AsymmetricECM(wholesale_lags=3, retail_lags=2)
             cand_ecm.fit(retail_data=primary_ecm_fit_series, wholesale_series=wholesale_series)
+            cand_ecm._pit_tax_normalized_region = logger_region_key
             if primary_train_genuine or getattr(cand_ecm, "is_cointegrated", False):
                 ecm_model = cand_ecm
         except Exception as e:
@@ -1215,7 +1567,14 @@ def run_regional_pipeline(
             if primary_oos_retail_info["uses_unshifted_eval_space"]
             else retail_series
         )
-        eval_ecm_model = _fit_train_only_ecm(market_df['date'], eval_fit_series, wholesale_series, test_start_dt)
+        eval_ecm_model = _fit_train_only_ecm(
+            market_df['date'],
+            eval_fit_series,
+            wholesale_series,
+            test_start_dt,
+            region_key=logger_region_key,
+            oos_info=primary_oos_retail_info,
+        )
     else:
         eval_ecm_model = None
 
@@ -1284,12 +1643,16 @@ def run_regional_pipeline(
                 sec_oos_info,
                 sec_retail_series,
                 sec_cached_prices.get(sec_key),
+                market_dates=market_df['date'],
+                region_key=sec_key,
+                as_of_date=last_date,
             )
 
             if sec_ecm_fit_series is not None:
                 try:
                     cand_ecm = AsymmetricECM(wholesale_lags=3, retail_lags=2)
                     cand_ecm.fit(retail_data=sec_ecm_fit_series, wholesale_series=wholesale_series_sec)
+                    cand_ecm._pit_tax_normalized_region = sec_key
                     if sec_train_genuine or getattr(cand_ecm, "is_cointegrated", False):
                         sec_ecm = cand_ecm
                 except Exception as e:
@@ -1303,7 +1666,12 @@ def run_regional_pipeline(
                     else sec_retail_series
                 )
                 sec_eval_ecm_models[sec_key] = _fit_train_only_ecm(
-                    market_df['date'], sec_eval_fit_series, wholesale_series_sec, test_start_dt
+                    market_df['date'],
+                    sec_eval_fit_series,
+                    wholesale_series_sec,
+                    test_start_dt,
+                    region_key=sec_key,
+                    oos_info=sec_oos_info,
                 )
             else:
                 sec_eval_ecm_models[sec_key] = None
@@ -1446,22 +1814,47 @@ def run_regional_pipeline(
 
         # Calibrate with Asymmetric ECM pass-through & PIT-safe OOS/live ECM validation gate (Issues #443, #862, #900)
         if ecm_model and ecm_model.is_fitted:
-            ecm_forecast_h = ecm_model.forecast_horizon(
-                current_retail=live_pump_price,
-                current_wholesale=latest_rbob,
-                future_wholesale_deltas=[raw_pred_h - latest_rbob],
-                horizon_days=h,
-                forward_tax_delta=tax_delta_h,
-                is_california=is_ca
+            live_pit_relief = (
+                _compute_pit_tax_relief_at_origin(logger_region_key, last_date, as_of_date=last_date)
+                if getattr(ecm_model, "_pit_tax_normalized_region", None) == logger_region_key
+                else 0.0
             )
-            ecm_quant_h = ecm_model.forecast_horizon(
-                current_retail=live_pump_price,
-                current_wholesale=latest_rbob,
-                future_wholesale_deltas=[raw_quant_h - latest_rbob],
-                horizon_days=h,
-                forward_tax_delta=tax_delta_h,
-                is_california=is_ca
-            )
+            if live_pit_relief != 0.0:
+                raw_ecm_const_h = ecm_model.forecast_horizon(
+                    current_retail=live_pump_price + live_pit_relief,
+                    current_wholesale=latest_rbob,
+                    future_wholesale_deltas=[raw_pred_h - latest_rbob],
+                    horizon_days=h,
+                    forward_tax_delta=0.0,
+                    is_california=is_ca,
+                )
+                raw_ecm_quant_const_h = ecm_model.forecast_horizon(
+                    current_retail=live_pump_price + live_pit_relief,
+                    current_wholesale=latest_rbob,
+                    future_wholesale_deltas=[raw_quant_h - latest_rbob],
+                    horizon_days=h,
+                    forward_tax_delta=0.0,
+                    is_california=is_ca,
+                )
+                ecm_forecast_h = round(float(raw_ecm_const_h) - live_pit_relief + float(tax_delta_h), 4)
+                ecm_quant_h = round(float(raw_ecm_quant_const_h) - live_pit_relief + float(tax_delta_h), 4)
+            else:
+                ecm_forecast_h = ecm_model.forecast_horizon(
+                    current_retail=live_pump_price,
+                    current_wholesale=latest_rbob,
+                    future_wholesale_deltas=[raw_pred_h - latest_rbob],
+                    horizon_days=h,
+                    forward_tax_delta=tax_delta_h,
+                    is_california=is_ca
+                )
+                ecm_quant_h = ecm_model.forecast_horizon(
+                    current_retail=live_pump_price,
+                    current_wholesale=latest_rbob,
+                    future_wholesale_deltas=[raw_quant_h - latest_rbob],
+                    horizon_days=h,
+                    forward_tax_delta=tax_delta_h,
+                    is_california=is_ca
+                )
             from src.models import apply_regional_ecm_validation_gating
             h_forecast, h_quant, _ecm_gate = apply_regional_ecm_validation_gating(
                 ecm_hybrid_price=ecm_forecast_h,
@@ -1481,6 +1874,7 @@ def run_regional_pipeline(
                 persistence_short_recent_val_mae=oos_ecm_maes.get("persistence_short_recent_val_mae"),
                 live_scoreboard=active_primary_sb,
                 ecm_validation_available=primary_ecm_val_available,
+                forward_tax_delta=tax_delta_h,
             )
             if _ecm_gate["ecm_validation_gated"] and h == 5:
                 logger.info(
@@ -1502,6 +1896,7 @@ def run_regional_pipeline(
                 current_base_price=live_pump_price,
                 live_scoreboard=active_primary_sb,
                 adaptive_persistence_alpha=True,
+                forward_tax_delta=tax_delta_h,
             )
             h_quant = _prim_guard.get("gated_quant_price", h_quant)
             if _prim_guard["live_guardrail_active"] and h == 5:
@@ -1633,22 +2028,47 @@ def run_regional_pipeline(
                 )
                 sec_ecm_val_available = bool(sec_ecm_has_eval and sec_has_oos_window)
                 if sec_ecm and sec_ecm.is_fitted:
-                    sec_ecm_forecast = sec_ecm.forecast_horizon(
-                        current_retail=sec_base_price,
-                        current_wholesale=latest_rbob,
-                        future_wholesale_deltas=[raw_pred_h - latest_rbob],
-                        horizon_days=h,
-                        forward_tax_delta=sec_tax_delta_h,
-                        is_california=sec_is_ca
+                    sec_live_relief = (
+                        _compute_pit_tax_relief_at_origin(sec_key, last_date, as_of_date=last_date)
+                        if getattr(sec_ecm, "_pit_tax_normalized_region", None) == sec_key
+                        else 0.0
                     )
-                    sec_ecm_quant = sec_ecm.forecast_horizon(
-                        current_retail=sec_base_price,
-                        current_wholesale=latest_rbob,
-                        future_wholesale_deltas=[raw_quant_h - latest_rbob],
-                        horizon_days=h,
-                        forward_tax_delta=sec_tax_delta_h,
-                        is_california=sec_is_ca
-                    )
+                    if sec_live_relief != 0.0:
+                        raw_sec_const = sec_ecm.forecast_horizon(
+                            current_retail=sec_base_price + sec_live_relief,
+                            current_wholesale=latest_rbob,
+                            future_wholesale_deltas=[raw_pred_h - latest_rbob],
+                            horizon_days=h,
+                            forward_tax_delta=0.0,
+                            is_california=sec_is_ca,
+                        )
+                        raw_sec_quant_const = sec_ecm.forecast_horizon(
+                            current_retail=sec_base_price + sec_live_relief,
+                            current_wholesale=latest_rbob,
+                            future_wholesale_deltas=[raw_quant_h - latest_rbob],
+                            horizon_days=h,
+                            forward_tax_delta=0.0,
+                            is_california=sec_is_ca,
+                        )
+                        sec_ecm_forecast = round(float(raw_sec_const) - sec_live_relief + float(sec_tax_delta_h), 4)
+                        sec_ecm_quant = round(float(raw_sec_quant_const) - sec_live_relief + float(sec_tax_delta_h), 4)
+                    else:
+                        sec_ecm_forecast = sec_ecm.forecast_horizon(
+                            current_retail=sec_base_price,
+                            current_wholesale=latest_rbob,
+                            future_wholesale_deltas=[raw_pred_h - latest_rbob],
+                            horizon_days=h,
+                            forward_tax_delta=sec_tax_delta_h,
+                            is_california=sec_is_ca
+                        )
+                        sec_ecm_quant = sec_ecm.forecast_horizon(
+                            current_retail=sec_base_price,
+                            current_wholesale=latest_rbob,
+                            future_wholesale_deltas=[raw_quant_h - latest_rbob],
+                            horizon_days=h,
+                            forward_tax_delta=sec_tax_delta_h,
+                            is_california=sec_is_ca
+                        )
                     from src.models import apply_regional_ecm_validation_gating
                     sec_forecast, sec_quant, _ = apply_regional_ecm_validation_gating(
                         ecm_hybrid_price=sec_ecm_forecast,
@@ -1668,6 +2088,7 @@ def run_regional_pipeline(
                         persistence_short_recent_val_mae=sec_oos_maes.get("persistence_short_recent_val_mae"),
                         live_scoreboard=active_sec_sb,
                         ecm_validation_available=sec_ecm_val_available,
+                        forward_tax_delta=sec_tax_delta_h,
                     )
                 else:
                     sec_forecast = sec_prop_forecast
@@ -1681,6 +2102,7 @@ def run_regional_pipeline(
                         current_base_price=sec_base_price,
                         live_scoreboard=active_sec_sb,
                         adaptive_persistence_alpha=True,
+                        forward_tax_delta=sec_tax_delta_h,
                     )
                     sec_quant = _sec_guard.get("gated_quant_price", sec_quant)
 

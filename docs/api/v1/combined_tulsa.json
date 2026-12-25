@@ -1,6 +1,6 @@
 {
   "status": "success",
-  "timestamp": "2026-12-21T01:45:37.600895",
+  "timestamp": "2026-12-25T02:54:45.865921",
   "locale": {
     "code": "tulsa",
     "region_id": "Tulsa_OK",
@@ -8,7 +8,7 @@
     "padd_region": "PADD 2 Midwest"
   },
   "live_lookup": {
-    "current_price_per_gal": 2.595,
+    "current_price_per_gal": 2.822,
     "source": "AAA Metro Daily CSV (Tulsa, OK)",
     "provenance": {
       "source": "AAA Metro Daily CSV (Tulsa, OK)",
@@ -18,7 +18,7 @@
       "served_granularity": "METRO",
       "is_fallback_granularity": false,
       "cache_status": "HIT_FRESH",
-      "timestamp": "2026-12-21T01:45:24Z"
+      "timestamp": "2026-12-25T02:54:36Z"
     },
     "cache_hit": false,
     "cache_age_seconds": 0.0,
@@ -27,24 +27,24 @@
   "forecast": {
     "model_version": "v1.6 Ipatieff",
     "forecast_horizon_days": 5,
-    "target_date": "2026-12-28",
-    "current_base_price": 2.595,
-    "predicted_price_per_gal": 2.59,
+    "target_date": "2027-01-04",
+    "current_base_price": 2.822,
+    "predicted_price_per_gal": 2.817,
     "expected_change_dollars": -0.005,
-    "expected_change_percent": -0.19,
+    "expected_change_percent": -0.18,
     "projected_direction": "DOWN",
-    "prediction_lower_95ci": 2.017,
-    "prediction_upper_95ci": 3.163,
+    "prediction_lower_95ci": 2.244,
+    "prediction_upper_95ci": 3.39,
     "calibration_method": "conformal",
     "calibration_sample_size": 75,
     "directional_hit_rate_historical": 0.4634,
     "historical_mae_dollars": 0.2802,
     "evaluation_sample_size": 41,
-    "day_1_price": 2.594,
-    "day_2_price": 2.595,
-    "day_3_price": 2.593,
-    "day_4_price": 2.59,
-    "day_5_price": 2.59,
+    "day_1_price": 2.817,
+    "day_2_price": 2.822,
+    "day_3_price": 2.822,
+    "day_4_price": 2.817,
+    "day_5_price": 2.817,
     "feature_attributions": {
       "regional_logistics": {
         "name": "Regional Logistics & Hub Delivery",
@@ -96,13 +96,13 @@
       }
     },
     "driver_breakdown": {
-      "summary_text": "Tulsa OK forecast $-0.005/gal (-0.19%): Driven primarily by Regional Logistics & Hub Delivery ($-0.002/gal), Refining Yield & Crack Spread ($-0.002/gal).",
+      "summary_text": "Tulsa OK forecast $-0.005/gal (-0.18%): Driven primarily by Regional Logistics & Hub Delivery ($-0.002/gal), Refining Yield & Crack Spread ($-0.002/gal).",
       "key_drivers": [
         {
           "category": "Regional Logistics & Hub Delivery",
           "description": "Ecodeveloped pipeline loading flows",
           "impact_dollars": -0.002,
-          "impact_pct": -0.08,
+          "impact_pct": -0.07,
           "share_pct": 30.0,
           "direction": "DOWN"
         },
@@ -110,7 +110,7 @@
           "category": "Refining Yield & Crack Spread",
           "description": "Narrowing refining margins and elevated product yield",
           "impact_dollars": -0.002,
-          "impact_pct": -0.08,
+          "impact_pct": -0.07,
           "share_pct": 30.0,
           "direction": "DOWN"
         },
@@ -154,7 +154,7 @@
       "category": "Regional Logistics & Hub Delivery",
       "description": "Ecodeveloped pipeline loading flows",
       "impact_dollars": -0.002,
-      "impact_pct": -0.08,
+      "impact_pct": -0.07,
       "share_pct": 30.0,
       "direction": "DOWN"
     },
@@ -162,7 +162,7 @@
       "category": "Refining Yield & Crack Spread",
       "description": "Narrowing refining margins and elevated product yield",
       "impact_dollars": -0.002,
-      "impact_pct": -0.08,
+      "impact_pct": -0.07,
       "share_pct": 30.0,
       "direction": "DOWN"
     },
@@ -200,7 +200,7 @@
     }
   ],
   "driver_breakdown": {
-    "summary_text": "Tulsa OK forecast $-0.005/gal (-0.19%): Driven primarily by Regional Logistics & Hub Delivery ($-0.002/gal), Refining Yield & Crack Spread ($-0.002/gal).",
+    "summary_text": "Tulsa OK forecast $-0.005/gal (-0.18%): Driven primarily by Regional Logistics & Hub Delivery ($-0.002/gal), Refining Yield & Crack Spread ($-0.002/gal).",
     "components": {
       "regional_logistics": {
         "name": "Regional Logistics & Hub Delivery",

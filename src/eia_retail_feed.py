@@ -27,9 +27,44 @@ import urllib.request
 from datetime import date, datetime, timedelta, timezone
 from typing import Dict, Any, Optional, List, Set, Tuple, Union
 import pandas as pd
+from src.http_client import DEFAULT_USER_AGENT, get_session
 from src.storage_io import atomic_write_json, file_lock
 
 logger = logging.getLogger("midgley.eia_retail_feed")
+
+_STDLIB_URLOPEN = urllib.request.urlopen
+
+
+def _fetch_upstream_text(
+    url: str,
+    timeout_seconds: float = 12.0,
+) -> Optional[Tuple[int, str]]:
+    """
+    Fetches text from official EIA DNAV / FRED endpoints using Midgley's shared
+    resilient HTTP session (`src.http_client.get_session`) so `www.eia.gov` does not
+    reject requests with HTTP 403, while preserving seamless `urllib.request.urlopen`
+    monkeypatch compatibility and strict `TESTING=1` offline isolation (Issue #900).
+    """
+    if urllib.request.urlopen is not _STDLIB_URLOPEN:
+        req = urllib.request.Request(url, headers={"User-Agent": DEFAULT_USER_AGENT})
+        with urllib.request.urlopen(req, timeout=timeout_seconds) as resp:
+            status = int(getattr(resp, "status", 200))
+            raw_bytes = resp.read()
+            text = (
+                raw_bytes.decode("utf-8", errors="ignore")
+                if isinstance(raw_bytes, (bytes, bytearray))
+                else str(raw_bytes)
+            )
+            return status, text
+
+    if (
+        os.environ.get("TESTING") == "1" or os.environ.get("PYTEST_CURRENT_TEST")
+    ) and os.environ.get("TEST_EIA_FORCE") != "1":
+        return None
+
+    sess = get_session(timeout=(3.05, float(timeout_seconds)), retries=2)
+    resp = sess.get(url, timeout=(3.05, float(timeout_seconds)))
+    return int(resp.status_code), resp.text
 
 DATA_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data")
 VINTAGES_FILE = os.path.join(DATA_DIR, "eia_retail_vintages.json")
@@ -811,21 +846,20 @@ class EIARetailFeed:
             for dnav_sid in dnav_candidates:
                 try:
                     dnav_url = f"https://www.eia.gov/dnav/pet/hist/LeafHandler.ashx?n=PET&s={dnav_sid}&f=W"
-                    req = urllib.request.Request(dnav_url, headers={"User-Agent": "Midgley-EIARetailFeed/1.0"})
-                    with urllib.request.urlopen(req, timeout=8) as resp:
-                        if resp.status == 200:
-                            html = resp.read().decode("utf-8", errors="ignore")
-                            for row_match in re.finditer(r"<td class=['\"]B6['\"]>[^<]*?(\d{4})-[A-Za-z]{3}</td>(.*?)</tr>", html, re.S):
-                                yr = row_match.group(1)
-                                cells = row_match.group(2)
-                                for m in re.finditer(r"<td class=['\"]B5['\"]>\s*(\d{2})/(\d{2})[^<]*</td>\s*<td class=['\"]B3['\"]>\s*([0-9.]+)[^<]*</td>", cells):
-                                    mm, dd, val_s = m.group(1), m.group(2), m.group(3)
-                                    try:
-                                        val = float(val_s)
-                                        if _is_plausible_fuel_price(val):
-                                            date_map[f"{yr}-{mm}-{dd}"] = round(val, 3)
-                                    except ValueError:
-                                        continue
+                    fetched_dnav = _fetch_upstream_text(dnav_url, timeout_seconds=12.0)
+                    if fetched_dnav is not None and fetched_dnav[0] == 200:
+                        html = fetched_dnav[1]
+                        for row_match in re.finditer(r"<td class=['\"]B6['\"]>[^<]*?(\d{4})-[A-Za-z]{3}</td>(.*?)</tr>", html, re.S):
+                            yr = row_match.group(1)
+                            cells = row_match.group(2)
+                            for m in re.finditer(r"<td class=['\"]B5['\"]>\s*(\d{2})/(\d{2})[^<]*</td>\s*<td class=['\"]B3['\"]>\s*([0-9.]+)[^<]*</td>", cells):
+                                mm, dd, val_s = m.group(1), m.group(2), m.group(3)
+                                try:
+                                    val = float(val_s)
+                                    if _is_plausible_fuel_price(val):
+                                        date_map[f"{yr}-{mm}-{dd}"] = round(val, 3)
+                                except ValueError:
+                                    continue
                     if date_map:
                         series_meta = self._default_series_meta(
                             series_id,
@@ -852,33 +886,32 @@ class EIARetailFeed:
                 )
                 try:
                     url = f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={fred_query_id}"
-                    req = urllib.request.Request(url, headers={"User-Agent": "Midgley-EIARetailFeed/1.0"})
-                    with urllib.request.urlopen(req, timeout=4) as resp:
-                        if resp.status == 200:
-                            lines = resp.read().decode('utf-8').strip().split('\n')
-                            parsed_fred: Dict[str, float] = {}
-                            implausible_count = 0
-                            for line in lines[1:]:  # Skip header
-                                parts = line.split(',')
-                                if len(parts) == 2 and parts[1] != '.' and parts[1].strip():
-                                    try:
-                                        d_str = parts[0].strip()
-                                        val = float(parts[1].strip())
-                                        if _is_plausible_fuel_price(val):
-                                            parsed_fred[d_str] = round(val, 3)
-                                        else:
-                                            implausible_count += 1
-                                    except ValueError:
-                                        continue
-                            # Reject series entirely if FRED returned an unrelated non-fuel dataset
-                            if parsed_fred and implausible_count == 0:
-                                date_map.update(parsed_fred)
-                                series_meta = self._default_series_meta(
-                                    series_id,
-                                    actual_source="fred_csv",
-                                    actual_series_id=fred_query_id,
-                                    is_broader_geography_fallback=is_broader_geo,
-                                )
+                    fetched_fred = _fetch_upstream_text(url, timeout_seconds=12.0)
+                    if fetched_fred is not None and fetched_fred[0] == 200:
+                        lines = fetched_fred[1].strip().split('\n')
+                        parsed_fred: Dict[str, float] = {}
+                        implausible_count = 0
+                        for line in lines[1:]:  # Skip header
+                            parts = line.split(',')
+                            if len(parts) == 2 and parts[1] != '.' and parts[1].strip():
+                                try:
+                                    d_str = parts[0].strip()
+                                    val = float(parts[1].strip())
+                                    if _is_plausible_fuel_price(val):
+                                        parsed_fred[d_str] = round(val, 3)
+                                    else:
+                                        implausible_count += 1
+                                except ValueError:
+                                    continue
+                        # Reject series entirely if FRED returned an unrelated non-fuel dataset
+                        if parsed_fred and implausible_count == 0:
+                            date_map.update(parsed_fred)
+                            series_meta = self._default_series_meta(
+                                series_id,
+                                actual_source="fred_csv",
+                                actual_series_id=fred_query_id,
+                                is_broader_geography_fallback=is_broader_geo,
+                            )
                 except Exception as e:
                     logger.debug(f"FRED fetch failed for {fred_query_id} ({e}), trying fallback.")
 
@@ -1090,7 +1123,11 @@ class EIARetailFeed:
         self._series_cache[series_id] = date_map
         self._series_meta_cache[series_id] = series_meta
 
-        if date_map:
+        if (
+            date_map
+            and not series_meta.get("is_snapshot_fallback")
+            and not series_meta.get("is_unverified_legacy_cache")
+        ):
             try:
                 from src.lookup_cache import global_cache
                 global_cache.set(cache_key, date_map, ttl_seconds=86400)
