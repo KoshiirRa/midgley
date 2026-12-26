@@ -1,7 +1,7 @@
 {
   "created_at": "2026-11-28 17:59:05",
-  "last_updated": "2026-12-26 05:03:42",
-  "total_events": 922,
+  "last_updated": "2026-12-26 12:39:17",
+  "total_events": 923,
   "events": [
     {
       "timestamp": "2026-11-28 17:59:05",
@@ -9219,6 +9219,16 @@
       "target": "Trump energy oil gasoline tariffs OPEC",
       "status": "SUCCESS",
       "latency_ms": 285.25,
+      "data_age_hours": 0.0,
+      "is_stale": false,
+      "details": "Resolved via rss_syndication (5 items)"
+    },
+    {
+      "timestamp": "2026-12-26 12:39:17",
+      "connector_name": "Reachability_EXECUTIVE_SOCIAL",
+      "target": "Trump energy oil gasoline tariffs OPEC",
+      "status": "SUCCESS",
+      "latency_ms": 324.33,
       "data_age_hours": 0.0,
       "is_stale": false,
       "details": "Resolved via rss_syndication (5 items)"
