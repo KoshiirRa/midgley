@@ -11011,45 +11011,13 @@
   ],
   "api_events": [],
   "memory_totals": {
-    "retain_count": 26545,
+    "retain_count": 26548,
     "recall_count": 10,
-    "reflect_count": 22,
+    "reflect_count": 23,
     "cloud_calls": 11273,
-    "local_fallback_calls": 15286
+    "local_fallback_calls": 15290
   },
   "memory_events": [
-    {
-      "timestamp": "2026-09-30 19:58:35",
-      "environment": "prod",
-      "operation": "retain",
-      "backend": "hindsight_cloud",
-      "status": "success",
-      "latency_ms": 0.0
-    },
-    {
-      "timestamp": "2026-09-30 19:58:37",
-      "environment": "prod",
-      "operation": "retain",
-      "backend": "hindsight_cloud",
-      "status": "success",
-      "latency_ms": 0.0
-    },
-    {
-      "timestamp": "2026-09-30 19:58:39",
-      "environment": "prod",
-      "operation": "retain",
-      "backend": "hindsight_cloud",
-      "status": "success",
-      "latency_ms": 0.0
-    },
-    {
-      "timestamp": "2026-09-30 19:58:41",
-      "environment": "prod",
-      "operation": "retain",
-      "backend": "hindsight_cloud",
-      "status": "success",
-      "latency_ms": 0.0
-    },
     {
       "timestamp": "2026-09-30 19:58:44",
       "environment": "prod",
@@ -19014,6 +18982,38 @@
       "timestamp": "2026-12-26 02:31:38",
       "environment": "prod",
       "operation": "retain",
+      "backend": "sqlite_fts5",
+      "status": "success",
+      "latency_ms": 0.0
+    },
+    {
+      "timestamp": "2026-12-26 18:11:17",
+      "environment": "prod",
+      "operation": "retain",
+      "backend": "sqlite_fts5",
+      "status": "success",
+      "latency_ms": 0.0
+    },
+    {
+      "timestamp": "2026-12-26 18:11:19",
+      "environment": "prod",
+      "operation": "retain",
+      "backend": "sqlite_fts5",
+      "status": "success",
+      "latency_ms": 0.0
+    },
+    {
+      "timestamp": "2026-12-26 18:11:21",
+      "environment": "prod",
+      "operation": "retain",
+      "backend": "sqlite_fts5",
+      "status": "success",
+      "latency_ms": 0.0
+    },
+    {
+      "timestamp": "2026-12-26 18:24:07",
+      "environment": "prod",
+      "operation": "reflect",
       "backend": "sqlite_fts5",
       "status": "success",
       "latency_ms": 0.0

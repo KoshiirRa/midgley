@@ -2,9 +2,9 @@
   "bank_id": "Midgley",
   "source": "local_sqlite",
   "backend": "Local SQLite FTS5",
-  "memories_count": 172,
+  "memories_count": 175,
   "observations_count": 0,
-  "reflections_count": 10,
-  "pending_reconciliation_count": 8,
-  "last_synced_at": "2026-12-26T02:43:28.068489+00:00"
+  "reflections_count": 13,
+  "pending_reconciliation_count": 11,
+  "last_synced_at": "2026-12-26T18:24:24.244254+00:00"
 }
