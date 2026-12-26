@@ -677,6 +677,43 @@ def compute_eia_weekly_publication_date(
     return pd.Timestamp(pub)
 
 
+# U.S. EIA Gasoline and Diesel Fuel Update release clock (Issue #904). Since the week of
+# 2025-04-07 EIA releases the weekly retail survey at ~10:00 a.m. America/New_York on the
+# scheduled publication date returned by `compute_eia_weekly_publication_date()` (Tuesday,
+# or Wednesday after a Monday federal holiday). Earlier surveys were released Monday afternoon,
+# so applying the Tuesday 10:00 ET clock to them is conservative (never earlier than release).
+EIA_WEEKLY_RETAIL_RELEASE_TZ = "America/New_York"
+EIA_WEEKLY_RETAIL_RELEASE_HOUR_LOCAL = 10
+EIA_WEEKLY_RETAIL_RELEASE_MINUTE_LOCAL = 0
+
+# Per-observation availability precision labels (Issue #904)
+AVAILABILITY_PRECISION_INTRADAY = "intraday_release_timestamp"
+AVAILABILITY_PRECISION_DATE_ONLY = "date_only_schedule_fallback"
+
+_END_OF_DAY_OFFSET = pd.Timedelta(hours=23, minutes=59, seconds=59, microseconds=999999)
+
+
+def compute_eia_weekly_release_timestamp(
+    obs_date: Union[date, datetime, str, pd.Timestamp],
+) -> pd.Timestamp:
+    """
+    Returns the timezone-aware (UTC) scheduled U.S. EIA weekly retail release timestamp for a
+    survey observation date (Issue #904): 10:00 America/New_York on the holiday-aware publication
+    date from `compute_eia_weekly_publication_date()`, converted to UTC so daylight saving time is
+    handled explicitly (14:00Z during EDT, 15:00Z during EST).
+    """
+    pub_day = compute_eia_weekly_publication_date(obs_date)
+    local_release = pd.Timestamp(
+        year=pub_day.year,
+        month=pub_day.month,
+        day=pub_day.day,
+        hour=EIA_WEEKLY_RETAIL_RELEASE_HOUR_LOCAL,
+        minute=EIA_WEEKLY_RETAIL_RELEASE_MINUTE_LOCAL,
+        tz=EIA_WEEKLY_RETAIL_RELEASE_TZ,
+    )
+    return local_release.tz_convert("UTC")
+
+
 class EIARetailFeed:
     """
     Zero-cost EIA Weekly Retail Gasoline Price Ingestion Engine.
@@ -824,16 +861,26 @@ class EIARetailFeed:
             try:
                 from src.eia_api_client import get_eia_client
                 eia_client = get_eia_client()
-                v2_data = eia_client.fetch_retail_gasoline_series(eia_v2_id)
+                v2_data, v2_pub_map = _fetch_eia_v2_retail_with_release_timestamps(eia_client, eia_v2_id)
                 if v2_data:
+                    v2_obs_avail: Dict[str, str] = {}
                     for d_k, p_v in v2_data.items():
                         if _is_plausible_fuel_price(p_v):
-                            date_map[str(d_k)[:10]] = round(float(p_v), 3)
+                            d_key = str(d_k)[:10]
+                            date_map[d_key] = round(float(p_v), 3)
+                            # Propagate per-observation intraday release timestamps recorded by the
+                            # EIA API v2 client (Issue #904); omit malformed entries so they fall back
+                            # to the date-only publication schedule instead of the observation date.
+                            raw_pub = v2_pub_map.get(str(d_k), v2_pub_map.get(d_key))
+                            pub_ts = _parse_utc_timestamp(raw_pub, date_only_end_of_day=False)
+                            if pub_ts is not None and _has_time_of_day_component(raw_pub):
+                                v2_obs_avail[d_key] = pub_ts.strftime("%Y-%m-%dT%H:%M:%SZ")
                     if date_map:
                         series_meta = self._default_series_meta(
                             series_id,
                             actual_source="eia_api_v2",
                             actual_series_id=eia_v2_id,
+                            obs_availability_dates=v2_obs_avail,
                         )
             except Exception as e:
                 logger.debug(f"Direct EIA API v2 query for {eia_v2_id} failed: {e}")
@@ -1782,6 +1829,85 @@ def _parse_normalized_timestamp_date(raw_val: Any) -> Optional[pd.Timestamp]:
     return ts.normalize() if ts is not None else None
 
 
+def _has_time_of_day_component(raw_val: Any) -> bool:
+    """
+    Returns True when `raw_val` carries explicit time-of-day precision (tz-aware or non-midnight
+    datetimes, or strings with a clock component such as `'2026-09-15T14:00:00Z'`), mirroring
+    the date-only detection in `_parse_utc_timestamp` (Issue #904).
+    """
+    if raw_val is None or isinstance(raw_val, (bool, int, float)):
+        return False
+    if isinstance(raw_val, date) and not isinstance(raw_val, datetime):
+        return False
+    if isinstance(raw_val, (datetime, pd.Timestamp)):
+        ts = pd.Timestamp(raw_val)
+        if pd.isna(ts):
+            return False
+        return ts.tzinfo is not None or ts != ts.normalize()
+    text = str(raw_val).strip()
+    if not text:
+        return False
+    return (":" in text) or (re.search(r"\d[Tt]\d", text) is not None)
+
+
+def _fetch_eia_v2_retail_with_release_timestamps(
+    eia_client: Any,
+    eia_v2_id: str,
+) -> Tuple[Dict[str, Any], Dict[str, Any]]:
+    """
+    Fetches an EIA API v2 retail series together with its per-observation release timestamps
+    (Issue #904). Uses `fetch_retail_gasoline_series_with_metadata()` when the client exposes a
+    well-formed `(history, published_at_by_obs_date)` result; otherwise falls back to the legacy
+    `fetch_retail_gasoline_series()` contract with an empty availability map (date-only schedule).
+    """
+    with_meta = getattr(eia_client, "fetch_retail_gasoline_series_with_metadata", None)
+    if callable(with_meta):
+        res = with_meta(eia_v2_id)
+        if (
+            isinstance(res, tuple)
+            and len(res) >= 2
+            and isinstance(res[0], dict)
+            and isinstance(res[1], dict)
+        ):
+            return res[0], res[1]
+    legacy = eia_client.fetch_retail_gasoline_series(eia_v2_id)
+    return (legacy if isinstance(legacy, dict) else {}), {}
+
+
+def resolve_eia_obs_causal_availability(
+    obs_ts: pd.Timestamp,
+    d_k: str,
+    obs_avail_map: Optional[Dict[str, Any]],
+) -> Optional[Tuple[pd.Timestamp, str]]:
+    """
+    Resolves the strictly causal tz-naive UTC availability timestamp and its precision label for
+    an EIA weekly observation, for joins against intraday origins (Issue #904).
+
+    - Verified intraday release timestamp (explicit `obs_avail_map[d_k]` entry with time-of-day
+      precision on or after the scheduled publication date): returns
+      `max(explicit, compute_eia_weekly_release_timestamp(obs_ts))` labeled
+      `AVAILABILITY_PRECISION_INTRADAY`.
+    - Otherwise (no explicit entry, a date-only entry, or an explicit timestamp earlier than the
+      holiday-aware scheduled publication date): date-only schedule fallback resolved to the END
+      of the effective publication day (`23:59:59.999999`), labeled
+      `AVAILABILITY_PRECISION_DATE_ONLY`, so it can never leak into an earlier same-day intraday
+      origin while remaining visible to daily (end-of-day) origins exactly as before.
+    - Malformed explicit entries fail closed (`None`).
+    """
+    sched_day = compute_eia_weekly_publication_date(obs_ts)
+    if isinstance(obs_avail_map, dict) and d_k in obs_avail_map:
+        raw_avail = obs_avail_map[d_k]
+        avail_ts = _parse_utc_timestamp(raw_avail, date_only_end_of_day=False)
+        if avail_ts is None:
+            return None
+        if _has_time_of_day_component(raw_avail) and avail_ts.normalize() >= sched_day:
+            sched_release = compute_eia_weekly_release_timestamp(obs_ts).tz_localize(None)
+            return max(avail_ts, sched_release), AVAILABILITY_PRECISION_INTRADAY
+        eff_day = max(sched_day, avail_ts.normalize())
+        return eff_day + _END_OF_DAY_OFFSET, AVAILABILITY_PRECISION_DATE_ONLY
+    return sched_day + _END_OF_DAY_OFFSET, AVAILABILITY_PRECISION_DATE_ONLY
+
+
 def _resolve_eia_obs_publication_timestamp(
     obs_ts: pd.Timestamp,
     d_k: str,
@@ -2114,6 +2240,10 @@ def get_regional_retail_history(
     OOS retail validation gates never score static fallback constants, backward-filled prefixes,
     forward-filled plateaus, broader-geography FRED fallbacks, collection-date snapshots, or
     PADD proxies on isolated-basis markets as realized outcomes (Issue #900).
+    Provenance also carries intraday-safe per-observation availability
+    (`raw_observed_published_at`) and its precision (`raw_observed_pub_precision`: verified
+    intraday release timestamp vs. end-of-day date-only schedule fallback) for strict causal
+    joins against intraday market bars (Issue #904).
     """
     if feed is None:
         feed = EIARetailFeed()
@@ -2275,6 +2405,8 @@ def get_regional_retail_history(
 
     raw_obs_prices: Dict[str, float] = {}
     obs_pub_dates: Dict[str, str] = {}
+    obs_causal_published_at: Dict[str, str] = {}
+    obs_pub_precision: Dict[str, str] = {}
     if not is_proxy_or_fallback and history_dict:
         obs_avail_map = selected_meta.get("obs_availability_dates")
         if not isinstance(obs_avail_map, dict):
@@ -2289,6 +2421,12 @@ def get_regional_retail_history(
                 continue
             raw_obs_prices[d_k] = p_v
             obs_pub_dates[d_k] = pub_ts.strftime("%Y-%m-%dT%H:%M:%SZ")
+            # Intraday-safe causal availability distinguishing verified release timestamps
+            # from date-only schedule fallbacks (Issue #904)
+            causal_avail = resolve_eia_obs_causal_availability(obs_ts, d_k, obs_avail_map)
+            if causal_avail is not None:
+                obs_causal_published_at[d_k] = causal_avail[0].strftime("%Y-%m-%dT%H:%M:%S.%fZ")
+                obs_pub_precision[d_k] = causal_avail[1]
 
     prov_meta: Dict[str, Any] = {
         "region": str(region),
@@ -2304,6 +2442,8 @@ def get_regional_retail_history(
         "live_price_offset": float(offset),
         "raw_observed_prices": raw_obs_prices,
         "raw_observed_pub_dates": obs_pub_dates,
+        "raw_observed_published_at": obs_causal_published_at,
+        "raw_observed_pub_precision": obs_pub_precision,
     }
 
     orig_index = dates.index if isinstance(dates, pd.Series) else None

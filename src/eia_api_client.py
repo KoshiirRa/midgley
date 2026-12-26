@@ -264,6 +264,22 @@ class EIAClientV2:
     def get_api_key(self) -> str:
         return self.api_key or os.getenv("EIA_API_KEY", "")
 
+    @staticmethod
+    def _retail_publication_timestamp(obs_date_str: str) -> Optional[str]:
+        """
+        Computes the timezone-aware scheduled U.S. EIA weekly retail release timestamp for a
+        survey period as a UTC ISO string (Issue #904): 10:00 America/New_York on the
+        holiday-aware publication date (Tuesday, or Wednesday after a Monday federal holiday),
+        i.e. 14:00Z during EDT and 15:00Z during EST. Returns None for malformed periods.
+        """
+        try:
+            from src.eia_retail_feed import compute_eia_weekly_release_timestamp
+
+            datetime.strptime(obs_date_str, "%Y-%m-%d")
+            return compute_eia_weekly_release_timestamp(obs_date_str).strftime("%Y-%m-%dT%H:%M:%SZ")
+        except Exception:
+            return None
+
     def fetch_retail_gasoline_series(
         self,
         series_id: str,
@@ -275,13 +291,37 @@ class EIAClientV2:
         via `petroleum/pri/gnd/data`.
         Returns dict mapping 'YYYY-MM-DD' -> price ($/gal).
         """
+        history, _ = self.fetch_retail_gasoline_series_with_metadata(
+            series_id,
+            start_period=start_period,
+            record_vintages=record_vintages,
+        )
+        return history
+
+    def fetch_retail_gasoline_series_with_metadata(
+        self,
+        series_id: str,
+        start_period: str = "2022-01-01",
+        record_vintages: bool = True
+    ) -> Tuple[Dict[str, float], Dict[str, str]]:
+        """
+        Fetches historical weekly retail prices for an EIA v2 series ID together with
+        per-observation intraday release timestamps (Issue #904).
+
+        Returns `(history, published_at_by_obs_date)` where `history` maps 'YYYY-MM-DD' -> price
+        ($/gal) and `published_at_by_obs_date` maps 'YYYY-MM-DD' -> UTC ISO release timestamp
+        (`_retail_publication_timestamp`). The same timestamps are recorded as `published_at`
+        on `eia_retail` vintage rows. Periods whose release timestamp cannot be computed are
+        omitted from the availability map (and recorded with the response time) rather than
+        being stamped with an optimistic fallback.
+        """
         if self._is_network_suppressed():
-            return {}
+            return {}, {}
 
         key = self.get_api_key()
         if not key:
             logger.debug(f"EIA_API_KEY not configured. Skipping live EIA v2 call for {series_id}.")
-            return {}
+            return {}, {}
 
         url = f"{EIA_V2_BASE_URL}/petroleum/pri/gnd/data/"
         params: Dict[str, Any] = {
@@ -298,6 +338,7 @@ class EIAClientV2:
             params["start"] = start_period
 
         history: Dict[str, float] = {}
+        published_at_by_obs: Dict[str, str] = {}
         prov = EIA_SERIES_PROVENANCE.get(series_id, {"tier": "EIA_UNKNOWN", "geo": "US"})
         tier = prov.get("tier", "EIA_UNKNOWN")
 
@@ -313,16 +354,13 @@ class EIAClientV2:
                         try:
                             val = round(float(raw_val), 3)
                             history[period] = val
+                            # EIA retail survey prices are collected Monday 8:00 AM local time and
+                            # released at the holiday/DST-aware scheduled time (Issue #904).
+                            sched_pub_at = self._retail_publication_timestamp(period)
+                            if sched_pub_at is not None:
+                                published_at_by_obs[period] = sched_pub_at
                             if record_vintages:
-                                # EIA Retail survey is conducted Monday morning, released Tuesday ~10:00 AM ET (14:00/15:00 UTC)
-                                try:
-                                    dt = datetime.strptime(period, "%Y-%m-%d")
-                                    # Tuesday after survey Monday
-                                    pub_date = dt + timedelta(days=1)
-                                    pub_at = pub_date.strftime("%Y-%m-%dT15:00:00Z")
-                                except Exception:
-                                    pub_at = datetime.now(timezone.utc).isoformat()
-
+                                pub_at = sched_pub_at or datetime.now(timezone.utc).isoformat()
                                 self.vintage_store.record_observation(
                                     feed="eia_retail",
                                     entity=series_id,
@@ -339,7 +377,7 @@ class EIAClientV2:
         except Exception as e:
             logger.warning(f"Failed to query EIA API v2 for series {series_id}: {e}")
 
-        return history
+        return history, published_at_by_obs
 
     def fetch_wpsr_supply_series(
         self,
