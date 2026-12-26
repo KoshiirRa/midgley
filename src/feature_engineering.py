@@ -149,6 +149,217 @@ def _load_vintage_timeseries(
         return pd.DataFrame()
 
 
+RETAIL_CAUSAL_VALUE_COL = "retail_causal_price"
+RETAIL_CAUSAL_OBS_DATE_COL = "retail_causal_obs_date"
+RETAIL_CAUSAL_PUBLISHED_AT_COL = "retail_causal_published_at"
+
+
+def _parse_origin_timestamps_utc(
+    origin_timestamps: Union[pd.Series, pd.DatetimeIndex, List[Any]],
+) -> pd.Series:
+    """
+    Parses market-bar origin timestamps into tz-naive UTC `datetime64[ns]` (Issue #904).
+    Intraday bars keep their exact time of day; date-only (daily) origins resolve to the end of
+    their calendar day (`23:59:59.999999`), matching the existing daily `as_of` cutoff semantics.
+    """
+    from src.eia_retail_feed import _parse_utc_timestamp
+
+    values = list(origin_timestamps)
+    parsed = [_parse_utc_timestamp(v, date_only_end_of_day=True) for v in values]
+    index = origin_timestamps.index if isinstance(origin_timestamps, pd.Series) else pd.RangeIndex(len(values))
+    return pd.Series(
+        [ts if ts is not None else pd.NaT for ts in parsed],
+        index=index,
+        dtype="datetime64[ns]",
+    )
+
+
+def align_retail_observations_causally(
+    origin_timestamps: Union[pd.Series, pd.DatetimeIndex, List[Any]],
+    observed_prices: Dict[str, Any],
+    published_at: Dict[str, Any],
+    max_causal_age_days: Optional[float] = None,
+) -> pd.DataFrame:
+    """
+    Strictly causal point-in-time join of weekly retail observations onto market-bar origins
+    (Issue #904).
+
+    Each origin row receives the newest observation whose publication availability timestamp
+    satisfies `published_at <= origin_timestamp`, via `pd.merge_asof(..., direction="backward")`
+    on full UTC timestamps. Distinct same-day intraday origins are never collapsed: the output has
+    exactly one row per input origin (same index and order), so a pre-release morning bar and a
+    post-release afternoon bar on an EIA release day resolve to different surveys.
+
+    - Observations without a parseable `published_at` entry are excluded (fail closed; never
+      fall back to the observation date).
+    - A late-published older survey never overwrites a newer, already-published survey.
+    - Origins that cannot be parsed, precede the first publication, or (when
+      `max_causal_age_days` is set) are staler than the limit receive `NaN`/`NaT`.
+
+    Returns a DataFrame with `retail_causal_price`, `retail_causal_obs_date`, and
+    `retail_causal_published_at` columns.
+    """
+    from src.eia_retail_feed import _parse_normalized_timestamp_date, _parse_utc_timestamp
+
+    origins = _parse_origin_timestamps_utc(origin_timestamps)
+    out = pd.DataFrame(
+        {
+            RETAIL_CAUSAL_VALUE_COL: pd.Series(np.nan, index=origins.index, dtype=float),
+            RETAIL_CAUSAL_OBS_DATE_COL: pd.Series(pd.NaT, index=origins.index, dtype="datetime64[ns]"),
+            RETAIL_CAUSAL_PUBLISHED_AT_COL: pd.Series(pd.NaT, index=origins.index, dtype="datetime64[ns]"),
+        },
+        index=origins.index,
+    )
+    if len(origins) == 0 or not observed_prices or not isinstance(published_at, dict):
+        return out
+
+    pub_records: List[Tuple[pd.Timestamp, pd.Timestamp, float]] = []
+    for obs_key, raw_price in observed_prices.items():
+        obs_ts = _parse_normalized_timestamp_date(obs_key)
+        try:
+            price = float(raw_price)
+        except (TypeError, ValueError):
+            continue
+        if obs_ts is None or not np.isfinite(price):
+            continue
+        raw_pub = published_at.get(obs_key, published_at.get(obs_ts.strftime("%Y-%m-%d")))
+        pub_ts = _parse_utc_timestamp(raw_pub, date_only_end_of_day=False)
+        if pub_ts is None:
+            continue
+        pub_records.append((pub_ts, obs_ts, price))
+    if not pub_records:
+        return out
+
+    # Monotone publication path: drop late-published older surveys and keep the newest survey
+    # per identical publication timestamp so `merge_asof` sees a unique, sorted right key.
+    pub_records.sort(key=lambda rec: (rec[0], rec[1]))
+    causal_records: List[Tuple[pd.Timestamp, pd.Timestamp, float]] = []
+    max_seen_obs: Optional[pd.Timestamp] = None
+    for pub_ts, obs_ts, price in pub_records:
+        if max_seen_obs is not None and obs_ts < max_seen_obs:
+            continue
+        max_seen_obs = obs_ts
+        if causal_records and causal_records[-1][0] == pub_ts:
+            causal_records[-1] = (pub_ts, obs_ts, price)
+        else:
+            causal_records.append((pub_ts, obs_ts, price))
+    right = pd.DataFrame(
+        {
+            "_published_at": pd.to_datetime([rec[0] for rec in causal_records]).astype("datetime64[ns]"),
+            RETAIL_CAUSAL_OBS_DATE_COL: pd.to_datetime([rec[1] for rec in causal_records]).astype("datetime64[ns]"),
+            RETAIL_CAUSAL_VALUE_COL: [rec[2] for rec in causal_records],
+        }
+    )
+
+    valid_origins = origins.dropna()
+    if valid_origins.empty:
+        return out
+    left = pd.DataFrame(
+        {
+            "_origin_ts": valid_origins.to_numpy(dtype="datetime64[ns]"),
+            "_row_pos": np.flatnonzero(origins.notna().to_numpy()),
+        }
+    ).sort_values(["_origin_ts", "_row_pos"], kind="mergesort")
+    merged = pd.merge_asof(
+        left,
+        right,
+        left_on="_origin_ts",
+        right_on="_published_at",
+        direction="backward",
+        allow_exact_matches=True,
+    )
+    if max_causal_age_days is not None:
+        age_days = (merged["_origin_ts"].dt.normalize() - merged[RETAIL_CAUSAL_OBS_DATE_COL]).dt.days
+        stale = age_days > float(max_causal_age_days)
+        merged.loc[stale, [RETAIL_CAUSAL_VALUE_COL]] = np.nan
+        merged.loc[stale, [RETAIL_CAUSAL_OBS_DATE_COL, "_published_at"]] = pd.NaT
+
+    row_pos = merged["_row_pos"].to_numpy()
+    values = out[RETAIL_CAUSAL_VALUE_COL].to_numpy(copy=True)
+    obs_dates = out[RETAIL_CAUSAL_OBS_DATE_COL].to_numpy(copy=True)
+    pub_dates = out[RETAIL_CAUSAL_PUBLISHED_AT_COL].to_numpy(copy=True)
+    values[row_pos] = merged[RETAIL_CAUSAL_VALUE_COL].to_numpy(dtype=float)
+    obs_dates[row_pos] = merged[RETAIL_CAUSAL_OBS_DATE_COL].to_numpy(dtype="datetime64[ns]")
+    pub_dates[row_pos] = merged["_published_at"].to_numpy(dtype="datetime64[ns]")
+    out[RETAIL_CAUSAL_VALUE_COL] = values
+    out[RETAIL_CAUSAL_OBS_DATE_COL] = obs_dates
+    out[RETAIL_CAUSAL_PUBLISHED_AT_COL] = pub_dates
+    return out
+
+
+def _legacy_pub_dates_to_causal_availability(pub_dates: Dict[str, Any]) -> Dict[str, Any]:
+    """
+    Converts legacy `raw_observed_pub_dates` provenance (date-level publication floors serialized
+    as `YYYY-MM-DDT00:00:00Z`) into intraday-safe availability: exact-midnight entries are treated
+    as date-only schedules resolved to the end of that publication day (Issue #904).
+    """
+    from src.eia_retail_feed import _parse_utc_timestamp
+
+    converted: Dict[str, Any] = {}
+    for obs_key, raw_pub in pub_dates.items():
+        pub_ts = _parse_utc_timestamp(raw_pub, date_only_end_of_day=False)
+        if pub_ts is None:
+            continue
+        if pub_ts == pub_ts.normalize():
+            pub_ts = pub_ts + pd.Timedelta(hours=23, minutes=59, seconds=59, microseconds=999999)
+        converted[obs_key] = pub_ts
+    return converted
+
+
+def retail_provenance_causal_availability(meta: Dict[str, Any]) -> Dict[str, Any]:
+    """
+    Returns the intraday-safe per-observation availability map from retail-history provenance
+    (Issue #904): `raw_observed_published_at` when recorded, else legacy `raw_observed_pub_dates`
+    converted via `_legacy_pub_dates_to_causal_availability`.
+    """
+    causal_pub = meta.get("raw_observed_published_at") if isinstance(meta, dict) else None
+    if isinstance(causal_pub, dict) and causal_pub:
+        return causal_pub
+    legacy_pub = meta.get("raw_observed_pub_dates") if isinstance(meta, dict) else None
+    return _legacy_pub_dates_to_causal_availability(legacy_pub) if isinstance(legacy_pub, dict) else {}
+
+
+def build_causal_retail_history_column(
+    market_df: pd.DataFrame,
+    retail_series: Optional[pd.Series] = None,
+    col_name: Optional[str] = None,
+    date_col: str = "date",
+    max_causal_age_days: Optional[float] = None,
+) -> pd.DataFrame:
+    """
+    Aligns the genuine weekly retail observations recorded in retail-history provenance
+    (`get_regional_retail_history()` -> `series.attrs["retail_history_meta"]`, or
+    `market_df.attrs["retail_history_provenance"][col_name]`) onto every `market_df` row with a
+    strict causal `published_at <= origin_timestamp` join (Issue #904).
+
+    Preserves `len(output) == len(market_df)` and the `market_df` index, keeping multiple
+    same-day intraday bars distinct. Uses intraday-precision `raw_observed_published_at`
+    availability when present (verified release timestamps vs. end-of-day date-only schedule
+    fallbacks); legacy provenance falls back to `raw_observed_pub_dates` with midnight floors
+    pushed to the end of the publication day. Proxy/fallback or missing provenance fails closed
+    (all-`NaN` output).
+    """
+    origins = market_df[date_col] if date_col in market_df.columns else pd.Series(market_df.index, index=market_df.index)
+    meta: Optional[Dict[str, Any]] = None
+    if isinstance(retail_series, pd.Series) and isinstance(retail_series.attrs.get("retail_history_meta"), dict):
+        meta = retail_series.attrs["retail_history_meta"]
+    elif col_name:
+        prov_map = market_df.attrs.get("retail_history_provenance")
+        if isinstance(prov_map, dict) and isinstance(prov_map.get(col_name), dict):
+            meta = prov_map[col_name]
+
+    if not meta or meta.get("is_proxy_or_fallback") is not False:
+        return align_retail_observations_causally(origins, {}, {})
+
+    raw_prices = meta.get("raw_observed_prices")
+    return align_retail_observations_causally(
+        origins,
+        raw_prices if isinstance(raw_prices, dict) else {},
+        retail_provenance_causal_availability(meta),
+        max_causal_age_days=max_causal_age_days,
+    )
+
+
 
 def compute_days_of_forward_supply(
     stocks_million_bbl: float,

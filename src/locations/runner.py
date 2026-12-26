@@ -98,6 +98,14 @@ def _to_naive_utc_dt_series(dates_col: pd.Series) -> pd.Series:
     )
 
 
+def _has_intraday_origins(dates_col: pd.Series) -> bool:
+    """Returns True when any market-bar origin carries a non-midnight UTC time of day (Issue #904)."""
+    parsed = _to_naive_utc_dt_series(dates_col).dropna()
+    if parsed.empty:
+        return False
+    return bool((parsed != parsed.dt.normalize()).any())
+
+
 def _build_date_indexed_series(dates_col: pd.Series, values: pd.Series) -> pd.Series:
     """Builds a deduplicated DatetimeIndex-aligned numeric Series (tz-naive UTC)."""
     dt_idx = pd.DatetimeIndex(_to_naive_utc_dt_series(dates_col))
@@ -837,12 +845,31 @@ def _resolve_genuine_oos_retail_series(
                 "causal_obs_date_by_date",
                 pd.Series(pd.NaT, index=trading_dates, dtype="datetime64[ns]"),
             )
+            aligned_obs_full = c_obs_by_date.reindex(dt_series).to_numpy(dtype="datetime64[ns]")
+            if _has_intraday_origins(market_dates):
+                # Per-row strict causal join for intraday market bars (Issue #904): date-keyed
+                # alignment keeps only the last bar's cutoff per date and would leak a same-day
+                # release into earlier pre-release bars. Daily frames keep the date-keyed path.
+                from src.feature_engineering import (
+                    RETAIL_CAUSAL_OBS_DATE_COL,
+                    RETAIL_CAUSAL_VALUE_COL,
+                    align_retail_observations_causally,
+                    retail_provenance_causal_availability,
+                )
+
+                row_causal = align_retail_observations_causally(
+                    market_dates,
+                    prov["raw_observed_prices"],
+                    retail_provenance_causal_availability(prov),
+                )
+                aligned_full = row_causal[RETAIL_CAUSAL_VALUE_COL].to_numpy(dtype=float)
+                aligned_obs_full = row_causal[RETAIL_CAUSAL_OBS_DATE_COL].to_numpy(dtype="datetime64[ns]")
             return {
                 "causal_base_by_date": causal_base,
                 "causal_base_aligned": pd.Series(aligned_full, index=market_dates.index, dtype=float),
                 "causal_obs_date_by_date": c_obs_by_date,
                 "causal_obs_date_aligned": pd.Series(
-                    c_obs_by_date.reindex(dt_series).to_numpy(dtype="datetime64[ns]"),
+                    aligned_obs_full,
                     index=market_dates.index,
                     dtype="datetime64[ns]",
                 ),
