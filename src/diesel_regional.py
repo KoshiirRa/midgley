@@ -1,20 +1,17 @@
 """
-Ultra-Low Sulfur Diesel (ULSD) Forecasting & Distillate Regional Calibration Module (Issue #41).
-Provides distillate crack spread calculations, ULSD 5-day step-ahead Ridge forecasting,
-regional retail calibration (Midwest/Tulsa, Northeast/Newark, West Coast/Oakland CARB),
-and counterfactual distillate shock simulations.
+Ultra-Low Sulfur Diesel (ULSD) Distillate Containment & Counterfactual Shock Module (Issues #41, #880).
+Provides distillate crack spread calculations, regional retail illustrative anchors,
+explicit unavailable responses for unintegrated live diesel feeds and disabled synthetic
+5-day forecasts, and isolated counterfactual distillate shock simulations.
 """
 
 import os
 import json
+import math
 import logging
-import numpy as np
 import pandas as pd
-from typing import Dict, Any, List, Optional
-from datetime import datetime, timezone, timedelta
-from sklearn.linear_model import Ridge
-from sklearn.preprocessing import StandardScaler
-from sklearn.pipeline import make_pipeline
+from typing import Dict, Any, Optional
+from datetime import datetime, timezone
 
 logger = logging.getLogger(__name__)
 
@@ -79,7 +76,10 @@ def get_diesel_vintages_as_of(as_of_date: str, locale: Optional[str] = None, fil
 FEDERAL_DIESEL_EXCISE_TAX = 0.244  # Federal diesel tax ($0.244 vs $0.184 gasoline)
 CARB_RENEWABLE_DIESEL_OVERHEAD = 1.120  # CA excise (68.9c), Cap-Trade, LCFS & D4 RINs
 
-# Regional Retail Base Anchors ($/gal)
+# Illustrative Wholesale ULSD Anchor ($/gal) — counterfactual simulation fallback only (not live market data)
+ILLUSTRATIVE_BASE_ULSD_PRICE = 2.850
+
+# Illustrative Regional Retail Base Anchors ($/gal) — counterfactual simulation fallback only (not live market data)
 DIESEL_BASE_ANCHORS = {
     "national": 3.784,
     "tulsa": 3.650,
@@ -237,98 +237,83 @@ def compute_distillate_gasoline_ratio(ulsd_price: float, rbob_price: float) -> f
     return round(float(ulsd_price) / float(rbob_price), 4)
 
 
+def get_live_diesel_prices_unavailable(system: Optional[str] = None) -> Dict[str, Any]:
+    """
+    Returns an explicit unavailable payload for live diesel endpoints/tools while
+    verified live ULSD futures (HO=F) and regional retail diesel feeds remain unintegrated
+    (Issue #41 / Issue #880). Contains no hardcoded prices, derived spreads, or observation timestamps.
+    """
+    payload: Dict[str, Any] = {
+        "status": "unavailable",
+        "available": False,
+        "is_simulation": False,
+        "response_generated_at": datetime.now(timezone.utc).isoformat(),
+        "observation_timestamp": None,
+        "reason": "verified_live_diesel_feed_unavailable",
+        "message": (
+            "Verified live ULSD futures (HO=F) and regional retail diesel feeds are not yet "
+            "integrated (tracked in Issue #41). Hardcoded placeholder prices and derived spreads "
+            "have been removed to prevent unverified values from being served as live market data."
+        ),
+        "tracking_issue": "https://github.com/KoshiirRa/midgley/issues/41",
+    }
+    if system:
+        payload["system"] = system
+    return payload
+
+
 class UltraLowSulfurDieselForecastingAgent:
     """
-    Quantitative ULSD Forecasting & Regional Calibration Agent.
-    Fits regularized Ridge model on distillate crack spreads, freight indices, and EIA stock draws.
+    Quantitative ULSD Forecasting & Regional Calibration Agent (Issues #41, #880).
+    Numeric 5-day forecasts from the synthetic Ridge model are disabled until a diesel
+    model validated on the production feature scale is available.
     """
     def __init__(self, alpha: float = 10.0):
         self.alpha = alpha
-        self.model = make_pipeline(StandardScaler(), Ridge(alpha=self.alpha))
+        self.model = None
         self.is_fitted = False
 
-    def _generate_synthetic_train_data(self):
-        """Generates baseline historical training matrix for ULSD model initialization."""
-        np.random.seed(42)
-        n_samples = 250
-        # Features: [RBOB, WTI, DistillateCrack, 321Crack, DistillateRatio, EIA_Stock_Draw, HDD_Index]
-        X = np.random.randn(n_samples, 7)
-        # Target: 5-day ULSD percentage return
-        y = 0.002 + 0.3 * X[:, 2] + 0.2 * X[:, 3] + 0.1 * X[:, 5] + np.random.randn(n_samples) * 0.01
-        return X, y
-
     def fit_model(self):
-        """Fits the quantitative ULSD estimator."""
-        X, y = self._generate_synthetic_train_data()
-        self.model.fit(X, y)
-        self.is_fitted = True
+        """Disabled: synthetic standard-normal Ridge fitting is not permitted for production inference."""
+        self.is_fitted = False
+        raise RuntimeError(
+            "Synthetic ULSD Ridge model fitting is disabled until a production-validated "
+            "diesel model is available (Issue #880)."
+        )
 
     def forecast_ulsd(
         self,
-        rbob_price: float = 2.450,
-        ulsd_price: float = 2.850,
-        wti_price: float = 75.00,
-        eia_distillate_draw_mbbl: float = -1.2,
-        hdd_index: float = 15.0,
-        live_retail_prices: Optional[Dict[str, float]] = None
+        rbob_price: Optional[float] = None,
+        ulsd_price: Optional[float] = None,
+        wti_price: Optional[float] = None,
+        eia_distillate_draw_mbbl: Optional[float] = None,
+        hdd_index: Optional[float] = None,
+        live_retail_prices: Optional[Dict[str, float]] = None,
     ) -> Dict[str, Any]:
         """
-        Generates 5-day out-of-time ULSD wholesale and regional retail forecasts.
+        Returns an explicit unavailable result without numeric projections.
+        Caller-supplied prices do not enable synthetic Ridge inference (Issue #880).
         """
-        if not self.is_fitted:
-            self.fit_model()
-
-        dist_crack = compute_distillate_crack_spread(ulsd_price, wti_price)
-        crack_321 = compute_321_refining_crack_spread(rbob_price, ulsd_price, wti_price)
-        dist_ratio = compute_distillate_gasoline_ratio(ulsd_price, rbob_price)
-
-        features = np.array([[
-            rbob_price, wti_price, dist_crack, crack_321, dist_ratio, eia_distillate_draw_mbbl, hdd_index
-        ]])
-
-        predicted_pct_change = float(self.model.predict(features)[0])
-        predicted_wholesale_ulsd = round(ulsd_price * (1.0 + predicted_pct_change), 3)
-
-        # Regional Retail Calibration
-        if live_retail_prices is None:
-            active_retail_anchors = get_live_or_anchor_diesel_prices(use_live_feed=True)
-        else:
-            active_retail_anchors = live_retail_prices
-
-        regional_predictions = {}
-        for locale, base_retail in active_retail_anchors.items():
-            pred_retail = round(base_retail * (1.0 + predicted_pct_change), 3)
-            delta = round(pred_retail - base_retail, 3)
-            pct_change = round(predicted_pct_change * 100.0, 2)
-            regional_predictions[locale] = {
-                "base_retail": base_retail,
-                "predicted_retail": pred_retail,
-                "delta": delta,
-                "pct_change": pct_change
-            }
-
         return {
-            "status": "EXPERIMENTAL_SIMULATION",
-            "is_simulation": True,
-            "provenance": "SYNTHETIC_SIMULATION",
-            "timestamp": datetime.now(timezone.utc).isoformat(),
-            "wholesale_inputs": {
-                "rbob_price": rbob_price,
-                "ulsd_price": ulsd_price,
-                "wti_price": wti_price,
-                "distillate_crack_spread": dist_crack,
-                "refining_321_crack_spread": crack_321,
-                "distillate_gasoline_ratio": dist_ratio,
-                "eia_distillate_draw_mbbl": eia_distillate_draw_mbbl
-            },
-            "wholesale_forecast": {
-                "current_wholesale": ulsd_price,
-                "predicted_5d_wholesale": predicted_wholesale_ulsd,
-                "predicted_pct_change": round(predicted_pct_change * 100.0, 2)
-            },
-            "regional_retail_calibrations": regional_predictions
+            "status": "unavailable",
+            "available": False,
+            "is_simulation": False,
+            "response_generated_at": datetime.now(timezone.utc).isoformat(),
+            "forecast_horizon_days": 5,
+            "wholesale_forecast": None,
+            "regional_retail_calibrations": None,
+            "reason": "validated_diesel_model_unavailable",
+            "message": (
+                "5-day ULSD wholesale and regional retail diesel forecasts are disabled until a "
+                "diesel forecasting model validated on the production feature scale is available "
+                "(Issue #880; live feed integration tracked in Issue #41). Caller-supplied prices "
+                "do not enable synthetic Ridge inference."
+            ),
+            "tracking_issues": [
+                "https://github.com/KoshiirRa/midgley/issues/41",
+                "https://github.com/KoshiirRa/midgley/issues/880",
+            ],
         }
-
 
     def save_diesel_vintage_record(self, record: dict, filepath: str = DIESEL_VINTAGE_FILE) -> None:
         """Persists a bitemporal point-in-time diesel observation (Issue #295)."""
@@ -340,25 +325,48 @@ class UltraLowSulfurDieselForecastingAgent:
 
 
 def simulate_diesel_shock(
-    scenario_key: str, 
-    base_ulsd_price: float = 2.850,
-    live_retail_prices: Optional[Dict[str, float]] = None
+    scenario_key: str,
+    base_ulsd_price: Optional[float] = None,
+    live_retail_prices: Optional[Dict[str, float]] = None,
+    retail_anchors: Optional[Dict[str, float]] = None,
 ) -> Dict[str, Any]:
     """
-    Simulates a counterfactual diesel market shock scenario.
+    Simulates a counterfactual diesel market shock scenario (EXPERIMENTAL_SIMULATION).
+    Uses caller-supplied retail anchors when provided and clearly labeled illustrative
+    anchors otherwise. Never performs live retail lookups or writes benchmark, vintage,
+    or production prediction records (Issue #880).
     """
     if scenario_key not in DIESEL_SHOCK_SCENARIOS:
         scenario_key = "colonial_line2_outage"
 
+    if base_ulsd_price is None:
+        base_ulsd_val = ILLUSTRATIVE_BASE_ULSD_PRICE
+        wholesale_provenance = "ILLUSTRATIVE_ANCHOR"
+    else:
+        base_ulsd_val = float(base_ulsd_price)
+        if not math.isfinite(base_ulsd_val) or base_ulsd_val <= 0:
+            raise ValueError("base_ulsd_price must be a positive finite number.")
+        wholesale_provenance = "CALLER_SUPPLIED"
+
+    supplied_retail = retail_anchors if retail_anchors is not None else live_retail_prices
+    if supplied_retail is not None:
+        if not isinstance(supplied_retail, dict) or len(supplied_retail) == 0:
+            raise ValueError("retail_anchors must be a non-empty mapping of locale keys to positive prices.")
+        active_retail_anchors: Dict[str, float] = {}
+        for locale, price in supplied_retail.items():
+            price_val = float(price)
+            if not math.isfinite(price_val) or price_val <= 0:
+                raise ValueError(f"Retail anchor for locale '{locale}' must be a positive finite number.")
+            active_retail_anchors[str(locale)] = round(price_val, 3)
+        retail_provenance = "CALLER_SUPPLIED"
+    else:
+        active_retail_anchors = dict(DIESEL_BASE_ANCHORS)
+        retail_provenance = "ILLUSTRATIVE_ANCHOR"
+
     scenario = DIESEL_SHOCK_SCENARIOS[scenario_key]
     shock_delta = scenario["shock_delta_gal"]
-    shocked_wholesale = round(base_ulsd_price + shock_delta, 3)
-    pct_impact = round((shock_delta / base_ulsd_price) * 100.0, 2)
-
-    if live_retail_prices is None:
-        active_retail_anchors = get_live_or_anchor_diesel_prices(use_live_feed=True)
-    else:
-        active_retail_anchors = live_retail_prices
+    shocked_wholesale = round(base_ulsd_val + shock_delta, 3)
+    pct_impact = round((shock_delta / base_ulsd_val) * 100.0, 2)
 
     shocked_regional = {}
     for locale, base_retail in active_retail_anchors.items():
@@ -367,20 +375,30 @@ def simulate_diesel_shock(
             "base_retail": base_retail,
             "shocked_retail": shocked_retail,
             "delta": round(shock_delta, 3),
-            "pct_change": pct_impact
+            "pct_change": pct_impact,
+            "baseline_provenance": retail_provenance,
         }
 
     return {
-        "status": "success",
-        "timestamp": datetime.now(timezone.utc).isoformat(),
+        "status": "EXPERIMENTAL_SIMULATION",
+        "is_simulation": True,
+        "is_counterfactual": True,
+        "response_generated_at": datetime.now(timezone.utc).isoformat(),
+        "provenance": {
+            "mode": "COUNTERFACTUAL_SHOCK_SIMULATION",
+            "wholesale_baseline": wholesale_provenance,
+            "retail_baseline": retail_provenance,
+            "uses_live_retail_lookup": False,
+            "writes_production_records": False,
+        },
         "scenario_key": scenario_key,
         "scenario_name": scenario["name"],
         "description": scenario["description"],
-        "base_wholesale": base_ulsd_price,
+        "base_wholesale": base_ulsd_val,
         "shocked_wholesale": shocked_wholesale,
         "shock_delta_gal": shock_delta,
         "pct_impact": pct_impact,
-        "shocked_regional_calibrations": shocked_regional
+        "shocked_regional_calibrations": shocked_regional,
     }
 
 
@@ -411,38 +429,28 @@ DIESEL_REGION_LOG_KEYS = {
 def run_daily_diesel_forecast_pipeline(
     model_version: str = "v1.6-Ipatieff-Diesel",
     run_type: str = "SCHEDULED_DAILY",
-    rbob_price: float = 2.450,
-    ulsd_price: float = 2.850,
-    wti_price: float = 75.00
+    rbob_price: Optional[float] = None,
+    ulsd_price: Optional[float] = None,
+    wti_price: Optional[float] = None,
 ) -> Dict[str, Any]:
     """
-    Executes ULSD multi-regional forecast pipeline and logs 5-day out-of-time predictions
-    to prediction_history.csv.
+    Daily ULSD multi-regional forecast pipeline entry point.
+    Skips numeric projections and production forecast writes while the synthetic Ridge
+    model is disabled pending a production-validated diesel model (Issue #880).
     """
     agent = UltraLowSulfurDieselForecastingAgent()
     res = agent.forecast_ulsd(rbob_price=rbob_price, ulsd_price=ulsd_price, wti_price=wti_price)
-    target_date = (datetime.now() + timedelta(days=5)).strftime("%Y-%m-%d")
-    today_str = datetime.now().strftime("%Y-%m-%d")
-
-    from src.prediction_logger import log_predictions
-
-    logged_records = {}
-    calibrations = res.get("regional_retail_calibrations", {})
-    for locale, data in calibrations.items():
-        region_key = DIESEL_REGION_LOG_KEYS.get(locale, f"{locale.title()}_ULSD")
-        df_pred = pd.DataFrame([{
-            "date": today_str,
-            "current_price": data["base_retail"],
-            "predicted_5d_price": data["predicted_retail"],
-            "forecast_target_date": target_date,
-            "forecast_horizon_days": 5
-        }])
-        log_predictions(df_pred, region=region_key, model_version=model_version, run_type=run_type)
-        logged_records[region_key] = data["predicted_retail"]
 
     return {
-        "status": "success",
-        "total_logged": len(logged_records),
-        "logged_records": logged_records,
-        "forecast": res
+        "status": "unavailable",
+        "available": False,
+        "response_generated_at": datetime.now(timezone.utc).isoformat(),
+        "model_version": model_version,
+        "run_type": run_type,
+        "total_logged": 0,
+        "logged_records": {},
+        "skipped_production_writes": True,
+        "reason": res.get("reason", "validated_diesel_model_unavailable"),
+        "message": res.get("message"),
+        "forecast": res,
     }
