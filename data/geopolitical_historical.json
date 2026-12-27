@@ -1,7 +1,7 @@
 {
   "benchmark_key": "geopolitical",
-  "last_refreshed_utc": "2026-12-26 18:24:09",
-  "records_count": 1608,
+  "last_refreshed_utc": "2026-12-27 01:30:40",
+  "records_count": 1613,
   "data": [
     {
       "date": "2023-04-27 00:00:00",
@@ -11258,6 +11258,41 @@
       "category": "Geopolitical_Suez_Bab_el_Mandeb",
       "chokepoint": "Suez_Bab_el_Mandeb",
       "url": "https://news.google.com/rss/articles/CBMidEFVX3lxTE1raXAzM2JjUF82WmY4VVRJV1pmbmUtQURNelhzd3dLYUp6SUYzVGdBQVlkd1poblFfTzJUTEhubzJ1NVFOTDBBM2JFUkR6aGplNVR3N3Z3WURPWmZBbFFzRWxld2tDMHJGTlNxMzM2TDd6U2M2?oc=5"
+    },
+    {
+      "date": "2026-12-26",
+      "headline": "Four tankers catch fire near Strait of Hormuz, Iran\u2019s military says",
+      "category": "Geopolitical_Strait_of_Hormuz",
+      "chokepoint": "Strait_of_Hormuz",
+      "url": "https://news.google.com/rss/articles/CBMie0FVX3lxTFB1Ynk2WEhPLVptTjVBX3lrUV9fR2tsM2JSUVZfOF84RzVIb05XUWVNQUItT0FpdkV3a3RvYTRBeXNvcnN5Z2JHRFN0SW5ueEpLOUNiT241M3JmLVZCUUJEVFRjWlBsNl9VNHh1eG1sRDBqTjNPZm1HR3VQd9IBgAFBVV95cUxOZHdPcDFfOThFUHhTc2k4YlpsVGc2Njl4bVdhVzY2YnF5QU5BaHVITW9maWVWRy1KYzEzZUtYY0dkeUlEd2RFVFRtNXlVd3JfbWo5MUxJNll5VGNINnFraFByNVJjRXdYc2wweVREWjFNVEtOWVprYzhwOTVBcnpkcg?oc=5"
+    },
+    {
+      "date": "2026-12-26",
+      "headline": "How Trump took control in Venezuela \u2014 and what happened next",
+      "category": "Geopolitical_Venezuela_Orinoco",
+      "chokepoint": "Venezuela_Orinoco",
+      "url": "https://news.google.com/rss/articles/CBMilwFBVV95cUxPdlZMWS1wblFhc1FEUTNGdGRjX3p6dVVIcGJQREVvd1k2MjZSQWhfcnByTWJEMUh3bHlPbXo0eFRNSjVUeFdnZXVwZEl2aWtXVHJSZUhueXNuNmkzZWdnaXJvVS0tZkI0UndmYVZib2NIOEhQUTdMMW5aVXVBZGJucW5LWGpidGluRjNleUtQbE1uUTE0NEhj?oc=5"
+    },
+    {
+      "date": "2026-12-26",
+      "headline": "Seven killed in strike on school in Yemen's Taiz, medical sources say",
+      "category": "Iran_Hormuz",
+      "chokepoint": "Strait_of_Hormuz",
+      "url": ""
+    },
+    {
+      "date": "2026-12-26",
+      "headline": "Iran says third tanker on fire after mine strike east of Hormuz",
+      "category": "Iran_Hormuz",
+      "chokepoint": "Strait_of_Hormuz",
+      "url": ""
+    },
+    {
+      "date": "2026-12-26",
+      "headline": "War and inflation define uncertain future prospects for Iranians",
+      "category": "Iran_Hormuz",
+      "chokepoint": "Strait_of_Hormuz",
+      "url": ""
     }
   ]
 }
