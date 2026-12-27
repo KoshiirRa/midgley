@@ -903,60 +903,68 @@ def get_purged_cv_metrics(
     }
 
 
-@app.get("/api/v1/diesel/live", dependencies=[Depends(get_api_key_user)], summary="Get Live Ultra-Low Sulfur Diesel (ULSD) & Distillate Prices")
+@app.get("/api/v1/diesel/live", dependencies=[Depends(get_api_key_user)], summary="Get Live Ultra-Low Sulfur Diesel (ULSD) Status (Currently Unavailable)")
 def get_diesel_live_prices():
     """
-    Returns live NYMEX ULSD futures (HO=F), distillate crack spreads,
-    3-2-1 refining margins, and regional retail diesel prices across modeled metro areas (Issue #41).
+    Returns an explicit unavailable response while verified live ULSD futures (HO=F)
+    and regional retail diesel feeds remain unintegrated (Issue #41 / Issue #880).
+    Contains no hardcoded placeholder prices, derived spreads, or observation timestamps.
     """
-    from src.diesel_regional import DIESEL_BASE_ANCHORS, compute_distillate_crack_spread, compute_321_refining_crack_spread
-    ulsd_spot = 2.850
-    wti_spot = 75.00
-    rbob_spot = 2.450
-    dist_crack = compute_distillate_crack_spread(ulsd_spot, wti_spot)
-    crack_321 = compute_321_refining_crack_spread(rbob_spot, ulsd_spot, wti_spot)
-
-    return {
-        "status": "success",
-        "system": f"Midgley {get_model_version()} ULSD Distillate Engine",
-        "timestamp": datetime.now().isoformat(),
-        "futures": {
-            "ulsd_ny_harbor_ho_f": ulsd_spot,
-            "wti_crude_cl_f": wti_spot,
-            "rbob_gasoline_rb_f": rbob_spot,
-            "distillate_crack_spread_gal": dist_crack,
-            "refining_321_crack_spread_gal": crack_321
-        },
-        "retail_diesel_prices": DIESEL_BASE_ANCHORS
-    }
+    from src.diesel_regional import get_live_diesel_prices_unavailable
+    return get_live_diesel_prices_unavailable(
+        system=f"Midgley {get_model_version()} ULSD Distillate Engine"
+    )
 
 
-@app.get("/api/v1/diesel/forecast", dependencies=[Depends(get_api_key_user)], summary="Get 5-Day Out-of-Time ULSD Diesel Forecast")
+@app.get("/api/v1/diesel/forecast", dependencies=[Depends(get_api_key_user)], summary="Get 5-Day ULSD Diesel Forecast Status (Currently Unavailable)")
 def get_diesel_forecast(
-    rbob: float = Query(2.450, description="Base RBOB futures price ($/gal)"),
-    ulsd: float = Query(2.850, description="Base ULSD futures price ($/gal)"),
-    wti: float = Query(75.00, description="Base WTI crude price ($/gal)")
+    rbob: Optional[float] = Query(None, description="Optional RBOB futures input ($/gal); does not enable disabled synthetic inference."),
+    ulsd: Optional[float] = Query(None, description="Optional ULSD futures input ($/gal); does not enable disabled synthetic inference."),
+    wti: Optional[float] = Query(None, description="Optional WTI crude input ($/bbl); does not enable disabled synthetic inference.")
 ):
     """
-    Generates 5-day step-ahead wholesale ULSD predictions and regional retail calibrations (Issue #41).
+    Returns an explicit unavailable result without numeric 5-day ULSD projections while
+    the synthetic Ridge model is disabled pending a production-validated diesel model (Issue #880).
+    Caller-supplied prices do not enable inference.
     """
     from src.diesel_regional import UltraLowSulfurDieselForecastingAgent
     agent = UltraLowSulfurDieselForecastingAgent(alpha=10.0)
-    res = agent.forecast_ulsd(rbob_price=rbob, ulsd_price=ulsd, wti_price=wti)
-    return res
+    return agent.forecast_ulsd(rbob_price=rbob, ulsd_price=ulsd, wti_price=wti)
 
 
-@app.get("/api/v1/diesel/simulate", dependencies=[Depends(get_api_key_user)], summary="Simulate Counterfactual Diesel Market Shocks")
+@app.get("/api/v1/diesel/simulate", dependencies=[Depends(get_api_key_user)], summary="Simulate Counterfactual Diesel Market Shocks (Experimental Simulation)")
 def simulate_diesel_shock_endpoint(
     scenario: str = Query("colonial_line2_outage", description="Scenario key: 'colonial_line2_outage', 'northeast_polar_vortex', 'midwest_harvest_surge', 'imo_2020_marine_fuel_spike', 'winter_grid_emergency_backup'"),
-    base_ulsd: float = Query(2.850, description="Base ULSD futures price ($/gal)")
+    base_ulsd: Optional[float] = Query(None, gt=0, description="Optional caller-supplied base ULSD futures price ($/gal); defaults to clearly labeled illustrative anchor ($2.850/gal) when omitted."),
+    retail_anchors: Optional[str] = Query(None, description="Optional JSON object mapping locale keys to caller-supplied retail diesel anchors ($/gal), e.g. '{\"tulsa\": 3.70}'; defaults to clearly labeled illustrative anchors when omitted.")
 ):
-
     """
-    Simulates counterfactual physical, weather, and geopolitical diesel shock scenarios (Issue #41).
+    Simulates counterfactual physical, weather, and geopolitical diesel shock scenarios (Issue #41 / Issue #880).
+    Always labeled EXPERIMENTAL_SIMULATION (is_simulation: true) with explicit input provenance,
+    and performs no live retail lookups or benchmark, vintage, or production prediction writes.
     """
     from src.diesel_regional import simulate_diesel_shock
-    return simulate_diesel_shock(scenario_key=scenario, base_ulsd_price=base_ulsd)
+
+    parsed_anchors = None
+    if isinstance(retail_anchors, dict):
+        parsed_anchors = retail_anchors
+    elif isinstance(retail_anchors, str) and retail_anchors.strip():
+        try:
+            parsed_anchors = json.loads(retail_anchors)
+        except json.JSONDecodeError as exc:
+            raise HTTPException(status_code=400, detail=f"Invalid retail_anchors JSON: {exc}") from exc
+        if not isinstance(parsed_anchors, dict) or len(parsed_anchors) == 0:
+            raise HTTPException(status_code=400, detail="retail_anchors must be a non-empty JSON object mapping locale keys to positive prices.")
+
+    resolved_base_ulsd = base_ulsd if isinstance(base_ulsd, (int, float)) else None
+    try:
+        return simulate_diesel_shock(
+            scenario_key=scenario,
+            base_ulsd_price=resolved_base_ulsd,
+            retail_anchors=parsed_anchors,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
 
 
 @app.get("/health", summary="Health Check")

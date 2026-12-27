@@ -133,6 +133,38 @@ class TestMCPServer(unittest.TestCase):
         self.assertEqual(r2["user_id"], "bob")
         self.assertEqual(r2["tier"], "basic")
 
+    def test_call_tool_diesel_containment_issue_880(self):
+        """Verifies diesel MCP tools report unavailable live/forecast and isolated counterfactual simulation."""
+        live_res = json.loads(asyncio.run(call_tool("get_live_diesel_prices", {}))[0].text)
+        self.assertEqual(live_res["status"], "unavailable")
+        self.assertIs(live_res["available"], False)
+        self.assertIsNone(live_res["observation_timestamp"])
+        self.assertNotIn("futures", live_res)
+        self.assertNotIn("retail_diesel_prices", live_res)
+
+        fc_res = json.loads(
+            asyncio.run(call_tool("get_diesel_forecast", {"rbob": 2.45, "ulsd": 2.85, "wti": 75.0}))[0].text
+        )
+        self.assertEqual(fc_res["status"], "unavailable")
+        self.assertIs(fc_res["available"], False)
+        self.assertIsNone(fc_res["wholesale_forecast"])
+        self.assertIsNone(fc_res["regional_retail_calibrations"])
+
+        sim_res = json.loads(
+            asyncio.run(
+                call_tool(
+                    "simulate_diesel_market_shock",
+                    {"scenario": "colonial_line2_outage", "retail_anchors": {"tulsa": 3.70}},
+                )
+            )[0].text
+        )
+        self.assertEqual(sim_res["status"], "EXPERIMENTAL_SIMULATION")
+        self.assertIs(sim_res["is_simulation"], True)
+        self.assertEqual(sim_res["provenance"]["retail_baseline"], "CALLER_SUPPLIED")
+        self.assertEqual(sim_res["provenance"]["wholesale_baseline"], "ILLUSTRATIVE_ANCHOR")
+        self.assertIs(sim_res["provenance"]["uses_live_retail_lookup"], False)
+        self.assertIs(sim_res["provenance"]["writes_production_records"], False)
+
 
 if __name__ == "__main__":
     unittest.main()

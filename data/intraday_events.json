@@ -12253,5 +12253,86 @@
     "matched_entity": "Strait Of Hormuz",
     "similarity": 0.62,
     "duplicate_review_notified": false
+  },
+  {
+    "timestamp": "2026-12-26T05:04:52.098503",
+    "headline": "Iran says 2 tankers hit mines, catch fire west of Strait of Hormuz",
+    "source": "Geopolitical_Strait_of_Hormuz",
+    "url": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxNY3FfaUZjUFA3YVhsaWIxay1XSFh4TjBlc0otVHFoWWtFVGVYVGdZX0JuMEJWNWN0aWRWM0kteGp0cWNFSGRqR0d3VTRkaUh5RnhCZExiNUNlNkx6U3ptMkM4UGJ2S1NvOXZzbXFSTG9ldXBlaTNDcldZRWw5bkZ1R1ZKbnIyY2JFVmxxWE14ZDJVMkFtTWg2R3JkcjV3XzVjVHc5NVkzSThJZEHSAbABQVVfeXFMTlZlTGFwNHgxdnV5dHFjekZKRTM0M3dvT2xVRm5NVjlfbjZwZER1VVhjRnU5WFRyUVBaZTIzUndfNEtPVDlkSzJJUlMwejU3cVJRRTBjcUpGZW5ZMm11enpkWFZpc0p4alpiRjR6VE1Ob1hVZ1NSRlQwQURaeHVUbm5zc1RwQWJZd2hFai11NDdvMzVYSmRUbndIVjJwYWprNWdMeFB1REo5SVZTUXlOeDE?oc=5",
+    "raw_url": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxNY3FfaUZjUFA3YVhsaWIxay1XSFh4TjBlc0otVHFoWWtFVGVYVGdZX0JuMEJWNWN0aWRWM0kteGp0cWNFSGRqR0d3VTRkaUh5RnhCZExiNUNlNkx6U3ptMkM4UGJ2S1NvOXZzbXFSTG9ldXBlaTNDcldZRWw5bkZ1R1ZKbnIyY2JFVmxxWE14ZDJVMkFtTWg2R3JkcjV3XzVjVHc5NVkzSThJZEHSAbABQVVfeXFMTlZlTGFwNHgxdnV5dHFjekZKRTM0M3dvT2xVRm5NVjlfbjZwZER1VVhjRnU5WFRyUVBaZTIzUndfNEtPVDlkSzJJUlMwejU3cVJRRTBjcUpGZW5ZMm11enpkWFZpc0p4alpiRjR6VE1Ob1hVZ1NSRlQwQURaeHVUbm5zc1RwQWJZd2hFai11NDdvMzVYSmRUbndIVjJwYWprNWdMeFB1REo5SVZTUXlOeDE?oc=5",
+    "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMiqwFBVV95cUxNY3FfaUZjUFA3YVhsaWIxay1XSFh4TjBlc0otVHFoWWtFVGVYVGdZX0JuMEJWNWN0aWRWM0kteGp0cWNFSGRqR0d3VTRkaUh5RnhCZExiNUNlNkx6U3ptMkM4UGJ2S1NvOXZzbXFSTG9ldXBlaTNDcldZRWw5bkZ1R1ZKbnIyY2JFVmxxWE14ZDJVMkFtTWg2R3JkcjV3XzVjVHc5NVkzSThJZEHSAbABQVVfeXFMTlZlTGFwNHgxdnV5dHFjekZKRTM0M3dvT2xVRm5NVjlfbjZwZER1VVhjRnU5WFRyUVBaZTIzUndfNEtPVDlkSzJJUlMwejU3cVJRRTBjcUpGZW5ZMm11enpkWFZpc0p4alpiRjR6VE1Ob1hVZ1NSRlQwQURaeHVUbm5zc1RwQWJZd2hFai11NDdvMzVYSmRUbndIVjJwYWprNWdMeFB1REo5SVZTUXlOeDE?oc=5",
+    "is_anomaly": true,
+    "target_locales": [
+      "National"
+    ],
+    "discovered_sources": [],
+    "scores": {
+      "geopolitical_risk": 0.85,
+      "supply_disruption": 0.55,
+      "upstream_offshore_shutin": 0.0,
+      "downstream_refinery_damage": 0.55,
+      "demand_sentiment": 0.0,
+      "opec_action": 0.0,
+      "overall_price_pressure": 0.72
+    },
+    "pending_review": true,
+    "duplicate_candidate_of": "Iran says 2 more oil tankers hit mines in Strait of Hormuz",
+    "matched_entity": "Strait Of Hormuz",
+    "similarity": 0.62,
+    "duplicate_review_notified": false
+  },
+  {
+    "timestamp": "2026-12-26T12:40:04.686276",
+    "headline": "Iran says another oil tanker catches fire after striking mine near Strait of Hormuz",
+    "source": "Geopolitical_Strait_of_Hormuz",
+    "url": "https://news.google.com/rss/articles/CBMixwFBVV95cUxNLTBCRjZXZGdtRmlyOHNpeXoxaFB0MUdGdzQ0RHMtU2o3eUNaM0phNUxQbWkyZVV6WDZveDBUNjR6c2dCM0xVYzYxd2t2RFpnWGk2VVRqTWZ6UEJTbGZUZ0RrVDdOc0lCUkVKeTFEbDhSNFZpSTVKeGFWTjBTTmhhdU5uaENWMUtjd1VIV3FmX3lPeFFNN1gzdXBDZ0hPUXhhOVZtZUhVUVpaM1NfcC16Tk85a0tPcklnM05WVnhHekxNY1R1WTB3?oc=5",
+    "raw_url": "https://news.google.com/rss/articles/CBMixwFBVV95cUxNLTBCRjZXZGdtRmlyOHNpeXoxaFB0MUdGdzQ0RHMtU2o3eUNaM0phNUxQbWkyZVV6WDZveDBUNjR6c2dCM0xVYzYxd2t2RFpnWGk2VVRqTWZ6UEJTbGZUZ0RrVDdOc0lCUkVKeTFEbDhSNFZpSTVKeGFWTjBTTmhhdU5uaENWMUtjd1VIV3FmX3lPeFFNN1gzdXBDZ0hPUXhhOVZtZUhVUVpaM1NfcC16Tk85a0tPcklnM05WVnhHekxNY1R1WTB3?oc=5",
+    "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMixwFBVV95cUxNLTBCRjZXZGdtRmlyOHNpeXoxaFB0MUdGdzQ0RHMtU2o3eUNaM0phNUxQbWkyZVV6WDZveDBUNjR6c2dCM0xVYzYxd2t2RFpnWGk2VVRqTWZ6UEJTbGZUZ0RrVDdOc0lCUkVKeTFEbDhSNFZpSTVKeGFWTjBTTmhhdU5uaENWMUtjd1VIV3FmX3lPeFFNN1gzdXBDZ0hPUXhhOVZtZUhVUVpaM1NfcC16Tk85a0tPcklnM05WVnhHekxNY1R1WTB3?oc=5",
+    "is_anomaly": true,
+    "target_locales": [
+      "National"
+    ],
+    "discovered_sources": [],
+    "scores": {
+      "geopolitical_risk": 0.85,
+      "supply_disruption": 0.6,
+      "upstream_offshore_shutin": 0.0,
+      "downstream_refinery_damage": 0.6,
+      "demand_sentiment": 0.0,
+      "opec_action": 0.0,
+      "overall_price_pressure": 0.75
+    },
+    "pending_review": true,
+    "duplicate_candidate_of": "Iran says tanker catches fire after striking mine in Strait of Hormuz",
+    "matched_entity": "Strait Of Hormuz",
+    "similarity": 0.75,
+    "duplicate_review_notified": false
+  },
+  {
+    "timestamp": "2026-12-26T23:29:02.537540",
+    "headline": "Four tankers catch fire near Strait of Hormuz, Iran\u2019s military says",
+    "source": "Geopolitical_Strait_of_Hormuz",
+    "url": "https://news.google.com/rss/articles/CBMie0FVX3lxTFB1Ynk2WEhPLVptTjVBX3lrUV9fR2tsM2JSUVZfOF84RzVIb05XUWVNQUItT0FpdkV3a3RvYTRBeXNvcnN5Z2JHRFN0SW5ueEpLOUNiT241M3JmLVZCUUJEVFRjWlBsNl9VNHh1eG1sRDBqTjNPZm1HR3VQd9IBgAFBVV95cUxOZHdPcDFfOThFUHhTc2k4YlpsVGc2Njl4bVdhVzY2YnF5QU5BaHVITW9maWVWRy1KYzEzZUtYY0dkeUlEd2RFVFRtNXlVd3JfbWo5MUxJNll5VGNINnFraFByNVJjRXdYc2wweVREWjFNVEtOWVprYzhwOTVBcnpkcg?oc=5",
+    "raw_url": "https://news.google.com/rss/articles/CBMie0FVX3lxTFB1Ynk2WEhPLVptTjVBX3lrUV9fR2tsM2JSUVZfOF84RzVIb05XUWVNQUItT0FpdkV3a3RvYTRBeXNvcnN5Z2JHRFN0SW5ueEpLOUNiT241M3JmLVZCUUJEVFRjWlBsNl9VNHh1eG1sRDBqTjNPZm1HR3VQd9IBgAFBVV95cUxOZHdPcDFfOThFUHhTc2k4YlpsVGc2Njl4bVdhVzY2YnF5QU5BaHVITW9maWVWRy1KYzEzZUtYY0dkeUlEd2RFVFRtNXlVd3JfbWo5MUxJNll5VGNINnFraFByNVJjRXdYc2wweVREWjFNVEtOWVprYzhwOTVBcnpkcg?oc=5",
+    "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMie0FVX3lxTFB1Ynk2WEhPLVptTjVBX3lrUV9fR2tsM2JSUVZfOF84RzVIb05XUWVNQUItT0FpdkV3a3RvYTRBeXNvcnN5Z2JHRFN0SW5ueEpLOUNiT241M3JmLVZCUUJEVFRjWlBsNl9VNHh1eG1sRDBqTjNPZm1HR3VQd9IBgAFBVV95cUxOZHdPcDFfOThFUHhTc2k4YlpsVGc2Njl4bVdhVzY2YnF5QU5BaHVITW9maWVWRy1KYzEzZUtYY0dkeUlEd2RFVFRtNXlVd3JfbWo5MUxJNll5VGNINnFraFByNVJjRXdYc2wweVREWjFNVEtOWVprYzhwOTVBcnpkcg?oc=5",
+    "is_anomaly": true,
+    "target_locales": [
+      "National"
+    ],
+    "discovered_sources": [],
+    "scores": {
+      "geopolitical_risk": 0.85,
+      "supply_disruption": 0.65,
+      "upstream_offshore_shutin": 0.0,
+      "downstream_refinery_damage": 0.65,
+      "demand_sentiment": 0.0,
+      "opec_action": 0.0,
+      "overall_price_pressure": 0.75
+    },
+    "pending_review": true,
+    "duplicate_candidate_of": "Iran says tanker catches fire after striking mine in Strait of Hormuz",
+    "matched_entity": "Strait Of Hormuz",
+    "similarity": 0.33,
+    "duplicate_review_notified": false
   }
 ]

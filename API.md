@@ -229,15 +229,21 @@ curl -X POST "http://localhost:8000/api/v1/forecast/simulate" \
 
 ---
 
-### 9. Distillate & Ultra-Low Sulfur Diesel (ULSD) Endpoints (Issue #41)
+### 9. Distillate & Ultra-Low Sulfur Diesel (ULSD) Endpoints (Issues #41, #880)
 
-* `GET /api/v1/diesel/live`: Fetches real-time retail diesel prices across metro hubs and prompt heating oil crack futures (`HO=F`).
-* `GET /api/v1/diesel/forecast`: Generates 5-day out-of-time ULSD wholesale and retail price forecasts.
-* `GET /api/v1/diesel/simulate`: Simulates counterfactual distillate market shocks (Colonial Line 2 outage, Polar Vortex, Midwest planting rush).
+> [!NOTE]
+> **Experimental Containment (Issue #880):** Verified live ULSD feeds (Issue #41) and production-validated 5-day diesel forecasting are currently **unavailable**. REST clients, MCP agents, and downstream consumers (including `midgley-auto`) must check `status` and `available` before reading numeric diesel fields. Only the counterfactual shock simulator remains active, and it is always tagged `EXPERIMENTAL_SIMULATION` (`is_simulation: true`) with explicit baseline provenance and zero production writes.
 
-**Example Request:**
+* `GET /api/v1/diesel/live` (MCP tool: `get_live_diesel_prices`): Remains addressable and returns an explicit unavailable payload (`status: "unavailable"`, `available: false`, `response_generated_at`, `observation_timestamp: null`) with **no** hardcoded prices, derived crack spreads, or observation freshness timestamps while verified live diesel feeds remain unintegrated (Issue #41).
+* `GET /api/v1/diesel/forecast` (MCP tool: `get_diesel_forecast`): Remains addressable and returns an explicit unavailable payload (`status: "unavailable"`, `available: false`, `wholesale_forecast: null`, `regional_retail_calibrations: null`) without numeric 5-day projections. Supplying optional `rbob`, `ulsd`, or `wti` query parameters does **not** enable synthetic Ridge inference.
+* `GET /api/v1/diesel/simulate` (MCP tool: `simulate_diesel_market_shock`): Active counterfactual distillate market shock simulator (`colonial_line2_outage`, `northeast_polar_vortex`, `midwest_harvest_surge`, `imo_2020_marine_fuel_spike`, `winter_grid_emergency_backup`).
+  * Accepts optional `base_ulsd` (`$/gal`) and optional `retail_anchors` (JSON object mapping locale keys to positive retail diesel prices in `$/gal` for REST, or JSON object in MCP).
+  * Always returns `status: "EXPERIMENTAL_SIMULATION"`, `is_simulation: true`, `is_counterfactual: true`, and `provenance` distinguishing `CALLER_SUPPLIED` vs `ILLUSTRATIVE_ANCHOR` baselines (`uses_live_retail_lookup: false`, `writes_production_records: false`).
+  * Never performs live retail lookups or writes benchmark, vintage, or production prediction records.
+
+**Example Counterfactual Simulation Request:**
 ```bash
-curl -X GET "http://localhost:8000/api/v1/diesel/live" \
+curl -X GET "http://localhost:8000/api/v1/diesel/simulate?scenario=colonial_line2_outage&base_ulsd=3.10" \
   -H "X-API-Key: $MIDGLEY_API_KEY"
 ```
 

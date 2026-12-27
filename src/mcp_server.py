@@ -163,7 +163,7 @@ async def list_tools() -> list[types.Tool]:
         ),
         types.Tool(
             name="get_live_diesel_prices",
-            description="Fetches live Ultra-Low Sulfur Diesel (ULSD HO=F) futures, distillate crack spreads, 3-2-1 refining margins, and retail diesel prices across metro areas.",
+            description="Returns live Ultra-Low Sulfur Diesel (ULSD) feed availability status. Currently returns an explicit unavailable result without placeholder prices or spreads pending verified live feed integration (Issue #41 / Issue #880).",
             inputSchema={
                 "type": "object",
                 "properties": {}
@@ -171,19 +171,19 @@ async def list_tools() -> list[types.Tool]:
         ),
         types.Tool(
             name="get_diesel_forecast",
-            description="Generates 5-day out-of-time ULSD wholesale commodity forecasts ($/gal) and regional retail calibrations.",
+            description="Returns 5-day ULSD wholesale and regional retail diesel forecast availability status. Currently returns an explicit unavailable result without numeric projections until a production-validated diesel model is available (Issue #880); caller-supplied prices do not enable inference.",
             inputSchema={
                 "type": "object",
                 "properties": {
-                    "rbob": {"type": "number", "default": 2.450, "description": "Base RBOB futures price"},
-                    "ulsd": {"type": "number", "default": 2.850, "description": "Base ULSD futures price"},
-                    "wti": {"type": "number", "default": 75.00, "description": "Base WTI crude price"}
+                    "rbob": {"type": "number", "description": "Optional RBOB futures input ($/gal); does not enable disabled synthetic inference."},
+                    "ulsd": {"type": "number", "description": "Optional ULSD futures input ($/gal); does not enable disabled synthetic inference."},
+                    "wti": {"type": "number", "description": "Optional WTI crude input ($/bbl); does not enable disabled synthetic inference."}
                 }
             }
         ),
         types.Tool(
             name="simulate_diesel_market_shock",
-            description="Simulates counterfactual physical, weather, and geopolitical diesel shock scenarios (Colonial Line 2 outage, Northeast polar vortex, Midwest harvest surge).",
+            description="Simulates counterfactual physical, weather, and geopolitical diesel shock scenarios (EXPERIMENTAL_SIMULATION, is_simulation: true) using caller-supplied or clearly labeled illustrative anchors without live retail lookups or production writes.",
             inputSchema={
                 "type": "object",
                 "properties": {
@@ -192,7 +192,12 @@ async def list_tools() -> list[types.Tool]:
                         "default": "colonial_line2_outage",
                         "description": "Scenario key: colonial_line2_outage, northeast_polar_vortex, midwest_harvest_surge, imo_2020_marine_fuel_spike, winter_grid_emergency_backup"
                     },
-                    "base_ulsd": {"type": "number", "default": 2.850, "description": "Base ULSD futures price"}
+                    "base_ulsd": {"type": "number", "description": "Optional caller-supplied base ULSD futures price ($/gal); uses illustrative anchor when omitted."},
+                    "retail_anchors": {
+                        "type": "object",
+                        "additionalProperties": {"type": "number"},
+                        "description": "Optional mapping of locale keys to caller-supplied retail diesel anchors ($/gal); uses clearly labeled illustrative anchors when omitted."
+                    }
                 }
             }
         ),
@@ -436,17 +441,22 @@ async def call_tool(
 
         elif name == "get_diesel_forecast":
             from src.api_server import get_diesel_forecast
-            rbob = float(args.get("rbob", 2.450))
-            ulsd = float(args.get("ulsd", 2.850))
-            wti = float(args.get("wti", 75.00))
+            rbob = float(args["rbob"]) if args.get("rbob") is not None else None
+            ulsd = float(args["ulsd"]) if args.get("ulsd") is not None else None
+            wti = float(args["wti"]) if args.get("wti") is not None else None
             res = get_diesel_forecast(rbob=rbob, ulsd=ulsd, wti=wti)
             return [types.TextContent(type="text", text=json.dumps(res, indent=2))]
 
         elif name == "simulate_diesel_market_shock":
             from src.api_server import simulate_diesel_shock_endpoint
             scenario = args.get("scenario", "colonial_line2_outage")
-            base_ulsd = float(args.get("base_ulsd", 2.850))
-            res = simulate_diesel_shock_endpoint(scenario=scenario, base_ulsd=base_ulsd)
+            base_ulsd = float(args["base_ulsd"]) if args.get("base_ulsd") is not None else None
+            retail_anchors = args.get("retail_anchors")
+            res = simulate_diesel_shock_endpoint(
+                scenario=scenario,
+                base_ulsd=base_ulsd,
+                retail_anchors=retail_anchors,
+            )
             return [types.TextContent(type="text", text=json.dumps(res, indent=2))]
 
         elif name == "query_knowledge_graph":
