@@ -601,7 +601,7 @@
             </div>
 
             <p class="text-slate-300 leading-relaxed text-sm">
-                Beyond unleaded RBOB gasoline, Midgley models <strong>Ultra-Low Sulfur Diesel (ULSD)</strong> (<code class="text-purple-300">HO=F</code> NY Harbor futures) and distillate cracking margins governing commercial freight logistics, agricultural harvesting, and heating oil demand pools. <em>Note: The ULSD model is currently an experimental Work-In-Progress (WIP) undergoing multi-week feedback loop empirical evaluation before extending full regional metro models.</em>
+                Beyond unleaded RBOB gasoline, Midgley defines <strong>Ultra-Low Sulfur Diesel (ULSD)</strong> (<code class="text-purple-300">HO=F</code> NY Harbor futures) crack-spread formulas and counterfactual distillate shock scenarios. <em>Note: Live ULSD market feeds (<code class="text-purple-300">GET /api/v1/diesel/live</code>, Issue #41) and 5-day diesel forecasts (<code class="text-purple-300">GET /api/v1/diesel/forecast</code>, Issue #880) currently return explicit <code class="text-amber-300">unavailable</code> responses with no numeric projections or production ledger writes until verified feeds and a production-validated diesel estimator are integrated. Only the isolated counterfactual shock simulator (<code class="text-purple-300">GET /api/v1/diesel/simulate</code>, tagged <code class="text-amber-300">EXPERIMENTAL_SIMULATION</code> / <code class="text-amber-300">is_simulation: true</code>) is active.</em>
             </p>
 
             <div class="math-box p-6 rounded-r-2xl space-y-4 border-l-purple-500">
@@ -611,7 +611,7 @@
                 </div>
                 <p class="text-xs text-slate-400">
                     where \(P_{\text{RBOB}, t}\) and \(P_{\text{ULSD}, t}\) are in \(\$/\text{gal}\) and \(P_{\text{WTI}, t}\) is in \(\$/\text{bbl}\) (matching Equation 1.2 and <code>src/diesel_regional.py</code>).<br>
-                    <strong>Regulatory Excise &amp; Renewable Diesel Overhead:</strong> Federal diesel tax (\(\$0.244/\text{gal}\)), state excise differential, and California CARB ULSD / D4 Biomass-Based Diesel RIN &amp; RD99 renewable diesel compliance overhead (\(\$1.120/\text{gal}\) illustrative) (queryable via REST API at <code>GET /api/v1/diesel/live</code>, <code>GET /api/v1/diesel/forecast</code>, and <code>GET /api/v1/diesel/simulate</code>).
+                    <strong>Regulatory Excise &amp; Counterfactual Isolation:</strong> Federal diesel tax (\(\$0.244/\text{gal}\)), state excise differentials, and California CARB ULSD / D4 Biomass-Based Diesel RIN &amp; RD99 renewable diesel compliance overhead (\(\$1.120/\text{gal}\) illustrative). <code>GET /api/v1/diesel/live</code> and <code>GET /api/v1/diesel/forecast</code> return explicit <code>unavailable</code> payloads; <code>GET /api/v1/diesel/simulate</code> applies configured counterfactual shocks to caller-supplied or clearly labeled illustrative anchors without live retail lookups or production writes.
                 </p>
             </div>
         </section>

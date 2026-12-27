@@ -6441,7 +6441,7 @@ def generate_public_dashboard():
             </div>
 
             <p class="text-slate-300 leading-relaxed text-sm">
-                Beyond unleaded RBOB gasoline, Midgley models <strong>Ultra-Low Sulfur Diesel (ULSD)</strong> (<code class="text-purple-300">HO=F</code> NY Harbor futures) and distillate cracking margins governing commercial freight logistics, agricultural harvesting, and heating oil demand pools. <em>Note: The ULSD model is currently an experimental Work-In-Progress (WIP) undergoing multi-week feedback loop empirical evaluation before extending full regional metro models.</em>
+                Beyond unleaded RBOB gasoline, Midgley defines <strong>Ultra-Low Sulfur Diesel (ULSD)</strong> (<code class="text-purple-300">HO=F</code> NY Harbor futures) crack-spread formulas and counterfactual distillate shock scenarios. <em>Note: Live ULSD market feeds (<code class="text-purple-300">GET /api/v1/diesel/live</code>, Issue #41) and 5-day diesel forecasts (<code class="text-purple-300">GET /api/v1/diesel/forecast</code>, Issue #880) currently return explicit <code class="text-amber-300">unavailable</code> responses with no numeric projections or production ledger writes until verified feeds and a production-validated diesel estimator are integrated. Only the isolated counterfactual shock simulator (<code class="text-purple-300">GET /api/v1/diesel/simulate</code>, tagged <code class="text-amber-300">EXPERIMENTAL_SIMULATION</code> / <code class="text-amber-300">is_simulation: true</code>) is active.</em>
             </p>
 
             <div class="math-box p-6 rounded-r-2xl space-y-4 border-l-purple-500">
@@ -6451,7 +6451,7 @@ def generate_public_dashboard():
                 </div>
                 <p class="text-xs text-slate-400">
                     where \(P_{\text{RBOB}, t}\) and \(P_{\text{ULSD}, t}\) are in \(\$/\text{gal}\) and \(P_{\text{WTI}, t}\) is in \(\$/\text{bbl}\) (matching Equation 1.2 and <code>src/diesel_regional.py</code>).<br>
-                    <strong>Regulatory Excise &amp; Renewable Diesel Overhead:</strong> Federal diesel tax (\(\$0.244/\text{gal}\)), state excise differential, and California CARB ULSD / D4 Biomass-Based Diesel RIN &amp; RD99 renewable diesel compliance overhead (\(\$1.120/\text{gal}\) illustrative) (queryable via REST API at <code>GET /api/v1/diesel/live</code>, <code>GET /api/v1/diesel/forecast</code>, and <code>GET /api/v1/diesel/simulate</code>).
+                    <strong>Regulatory Excise &amp; Counterfactual Isolation:</strong> Federal diesel tax (\(\$0.244/\text{gal}\)), state excise differentials, and California CARB ULSD / D4 Biomass-Based Diesel RIN &amp; RD99 renewable diesel compliance overhead (\(\$1.120/\text{gal}\) illustrative). <code>GET /api/v1/diesel/live</code> and <code>GET /api/v1/diesel/forecast</code> return explicit <code>unavailable</code> payloads; <code>GET /api/v1/diesel/simulate</code> applies configured counterfactual shocks to caller-supplied or clearly labeled illustrative anchors without live retail lookups or production writes.
                 </p>
             </div>
         </section>
@@ -7186,12 +7186,12 @@ def generate_diesel_page():
 {hdr}
 
     <main id="main-content" role="main" class="max-w-6xl mx-auto px-4 py-8 flex-grow space-y-8 w-full">
-        <!-- WIP / Experimental Status Banner -->
+        <!-- WIP / Experimental Containment Banner -->
         <div class="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-start gap-3 text-amber-300 text-xs sm:text-sm">
             <i class="fa-solid fa-flask-vial text-amber-400 text-xl shrink-0 mt-0.5"></i>
             <div>
-                <strong class="font-bold text-amber-200 uppercase tracking-wide block mb-0.5">Experimental Model (Work In Progress)</strong>
-                The Ultra-Low Sulfur Diesel (ULSD) and Distillate Crack Engine is currently in an active multi-week observation phase. We are letting the engine cook for several weeks to evaluate empirical predictions against weekly feedback loops (<code class="text-amber-300">weekly_model_review.yml</code>) before extending full regional metro calibration models to include Diesel. Issue #41 remains actively <em>In Progress</em>.
+                <strong class="font-bold text-amber-200 uppercase tracking-wide block mb-0.5">Experimental Containment &bull; Live Feeds &amp; 5-Day Forecasts Unavailable (Issues #41 &amp; #880)</strong>
+                Verified live ULSD futures and regional retail diesel feeds are not yet integrated (Issue #41), and numeric 5-day forecasts from the legacy synthetic Ridge model are disabled until a production-validated diesel model is available (Issue #880). <code class="text-amber-200">GET /api/v1/diesel/live</code>, <code class="text-amber-200">GET /api/v1/diesel/forecast</code>, their MCP tools, and the daily diesel pipeline return explicit <code class="text-amber-200">unavailable</code> results and skip production prediction writes. Only the counterfactual shock simulator (<code class="text-amber-200">EXPERIMENTAL_SIMULATION</code>, <code class="text-amber-200">is_simulation: true</code>) remains active.
             </div>
         </div>
 
@@ -7203,59 +7203,65 @@ def generate_diesel_page():
                 </div>
                 <div>
                     <h2 class="text-3xl font-extrabold text-white tracking-tight">Ultra-Low Sulfur Diesel (ULSD) & Distillate Crack Engine</h2>
-                    <p class="text-slate-300 text-sm">Commercial logistics, agricultural harvest demand, and regional rack margin forecasts for HO=F futures.</p>
+                    <p class="text-slate-300 text-sm">Counterfactual distillate shock simulator and regional regulatory profiles (live ULSD feeds and 5-day forecasts currently unavailable).</p>
                 </div>
             </div>
 
-            <!-- Key Indicators Cards -->
+            <!-- Key Indicators Cards (Unavailable Status) -->
             <div class="grid grid-cols-1 md:grid-cols-4 gap-4 pt-4">
                 <div class="p-4 rounded-2xl bg-slate-900/80 border border-slate-800 space-y-1">
                     <span class="text-xs text-slate-400 font-mono">NY Harbor ULSD (HO=F)</span>
-                    <div class="text-2xl font-bold text-purple-300 font-mono">$2.850<span class="text-xs text-slate-500">/gal</span></div>
-                    <span class="text-[10px] text-emerald-400 font-mono">NYMEX Futures Benchmark</span>
+                    <div class="text-xl font-bold text-amber-300 font-mono">Unavailable</div>
+                    <span class="text-[10px] text-slate-400 font-mono">Live feed pending Issue #41</span>
                 </div>
                 <div class="p-4 rounded-2xl bg-slate-900/80 border border-slate-800 space-y-1">
                     <span class="text-xs text-slate-400 font-mono">Distillate Crack Spread</span>
-                    <div class="text-2xl font-bold text-blue-300 font-mono">$0.742<span class="text-xs text-slate-500">/gal</span></div>
-                    <span class="text-[10px] text-slate-400 font-mono">HO=F - (WTI/42)</span>
+                    <div class="text-xl font-bold text-amber-300 font-mono">Unavailable</div>
+                    <span class="text-[10px] text-slate-400 font-mono">HO=F - (WTI/42) &bull; No live feed</span>
                 </div>
                 <div class="p-4 rounded-2xl bg-slate-900/80 border border-slate-800 space-y-1">
                     <span class="text-xs text-slate-400 font-mono">3-2-1 Refining Margin</span>
-                    <div class="text-2xl font-bold text-cyan-300 font-mono">$0.685<span class="text-xs text-slate-500">/gal</span></div>
-                    <span class="text-[10px] text-slate-400 font-mono">(2RBOB + 1ULSD - 3WTI)/3</span>
+                    <div class="text-xl font-bold text-amber-300 font-mono">Unavailable</div>
+                    <span class="text-[10px] text-slate-400 font-mono">(2RBOB + 1ULSD - 3WTI)/3 &bull; No live feed</span>
                 </div>
                 <div class="p-4 rounded-2xl bg-slate-900/80 border border-slate-800 space-y-1">
                     <span class="text-xs text-slate-400 font-mono">5-Day Forecast Wholesale</span>
-                    <div class="text-2xl font-bold text-emerald-400 font-mono">$2.865<span class="text-xs text-slate-500">/gal</span></div>
-                    <span class="text-[10px] text-emerald-400 font-mono">▲ +0.53% Expected Uplift</span>
+                    <div class="text-xl font-bold text-amber-300 font-mono">Unavailable</div>
+                    <span class="text-[10px] text-slate-400 font-mono">Disabled pending validated model (#880)</span>
                 </div>
             </div>
         </div>
 
-        <!-- Regional Retail Diesel Calibrations -->
+        <!-- Illustrative Regional Retail Diesel Anchors -->
         <section class="space-y-4">
-            <h3 class="text-xl font-bold text-white flex items-center gap-2">
-                <i class="fa-solid fa-location-dot text-purple-400"></i> Regional Retail Diesel Calibrations
-            </h3>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <h3 class="text-xl font-bold text-white flex items-center gap-2">
+                    <i class="fa-solid fa-location-dot text-purple-400"></i> Regional Retail Diesel Profiles (Illustrative Simulation Anchors)
+                </h3>
+                <span class="text-xs px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30 font-mono">Not Live Market Observations</span>
+            </div>
+            <p class="text-xs text-slate-400 leading-relaxed">
+                The dollar figures below are static <strong>illustrative baselines</strong> used only as fallback anchors for counterfactual shock simulations when callers do not supply their own retail anchors. They are not live pump prices or active forecasts.
+            </p>
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div class="p-5 rounded-2xl bg-slate-900 border border-slate-800 space-y-3">
                     <div class="flex justify-between items-center border-b border-slate-800 pb-2">
                         <span class="font-bold text-white text-sm">Midwest / Tulsa, OK</span>
-                        <span class="text-xs text-emerald-400 font-mono font-bold">$3.650/gal</span>
+                        <span class="text-xs text-amber-300 font-mono font-bold">Illustrative: $3.650/gal</span>
                     </div>
-                    <p class="text-xs text-slate-400 leading-relaxed">Calibrated to PADD 2 agricultural harvest demand spikes, Cushing crude loading racks, and Midwest rack diesel draws.</p>
+                    <p class="text-xs text-slate-400 leading-relaxed">Profiled for PADD 2 agricultural harvest demand spikes, Cushing crude loading racks, and Midwest rack diesel draws.</p>
                 </div>
                 <div class="p-5 rounded-2xl bg-slate-900 border border-slate-800 space-y-3">
                     <div class="flex justify-between items-center border-b border-slate-800 pb-2">
                         <span class="font-bold text-white text-sm">Northeast / Newark, DE</span>
-                        <span class="text-xs text-blue-400 font-mono font-bold">$3.862/gal</span>
+                        <span class="text-xs text-amber-300 font-mono font-bold">Illustrative: $3.862/gal</span>
                     </div>
-                    <p class="text-xs text-slate-400 leading-relaxed">Calibrated to PADD 1 Atlantic distillate supply, Colonial Pipeline Line 2 throughput, and winter home heating oil pool overlap.</p>
+                    <p class="text-xs text-slate-400 leading-relaxed">Profiled for PADD 1 Atlantic distillate supply, Colonial Pipeline Line 2 throughput, and winter home heating oil pool overlap.</p>
                 </div>
                 <div class="p-5 rounded-2xl bg-slate-900 border border-slate-800 space-y-3">
                     <div class="flex justify-between items-center border-b border-slate-800 pb-2">
                         <span class="font-bold text-white text-sm">West Coast / Oakland, CA</span>
-                        <span class="text-xs text-amber-400 font-mono font-bold">$5.250/gal</span>
+                        <span class="text-xs text-amber-300 font-mono font-bold">Illustrative: $5.250/gal</span>
                     </div>
                     <p class="text-xs text-slate-400 leading-relaxed">Includes statutory CARB ULSD tax, Cap-and-Trade carbon fees, LCFS deficit overhead, D4 RIN pricing, and RD99 renewable diesel blending.</p>
                 </div>
@@ -7264,19 +7270,25 @@ def generate_diesel_page():
 
         <!-- Diesel Shock Scenarios -->
         <section class="space-y-4">
-            <h3 class="text-xl font-bold text-white flex items-center gap-2">
-                <i class="fa-solid fa-bolt text-amber-400"></i> Counterfactual Diesel Market Shock Simulator
-            </h3>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <h3 class="text-xl font-bold text-white flex items-center gap-2">
+                    <i class="fa-solid fa-bolt text-amber-400"></i> Counterfactual Diesel Market Shock Simulator
+                </h3>
+                <span class="text-xs px-2.5 py-1 rounded-full bg-purple-500/20 text-purple-300 border border-purple-500/30 font-mono">EXPERIMENTAL_SIMULATION &bull; is_simulation: true</span>
+            </div>
+            <p class="text-xs text-slate-400 leading-relaxed">
+                Available via <code class="text-purple-300">GET /api/v1/diesel/simulate</code> and MCP tool <code class="text-purple-300">simulate_diesel_market_shock</code>. Uses caller-supplied wholesale/retail anchors when provided or clearly labeled illustrative anchors otherwise, with zero live retail lookups and zero benchmark, vintage, or production prediction writes.
+            </p>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div class="p-5 rounded-2xl bg-slate-900 border border-slate-800 space-y-2">
                     <span class="text-xs px-2.5 py-1 rounded-full bg-red-500/20 text-red-400 border border-red-500/30 font-mono">Colonial Line 2 Outage</span>
                     <h4 class="text-base font-bold text-white pt-1">Colonial Pipeline Line 2 Distillate Outage</h4>
-                    <p class="text-xs text-slate-400">Halting 850,000 bpd distillate flow from USGC to East Coast generates a <strong class="text-red-400">+$0.285/gal (+7.2%)</strong> wholesale shock.</p>
+                    <p class="text-xs text-slate-400">Counterfactual halt of 850,000 bpd distillate flow from USGC to East Coast applies a configured <strong class="text-red-400">+$0.285/gal</strong> wholesale/retail shock delta.</p>
                 </div>
                 <div class="p-5 rounded-2xl bg-slate-900 border border-slate-800 space-y-2">
                     <span class="text-xs px-2.5 py-1 rounded-full bg-blue-500/20 text-blue-400 border border-blue-500/30 font-mono">Northeast Polar Vortex</span>
                     <h4 class="text-base font-bold text-white pt-1">Polar Vortex & Heating Oil Crunch</h4>
-                    <p class="text-xs text-slate-400">Sub-zero freeze draining Northeast heating oil stocks generates a <strong class="text-blue-400">+$0.340/gal (+8.5%)</strong> distillate shock.</p>
+                    <p class="text-xs text-slate-400">Counterfactual sub-zero freeze draining Northeast heating oil stocks applies a configured <strong class="text-blue-400">+$0.340/gal</strong> distillate shock delta.</p>
                 </div>
             </div>
         </section>
