@@ -12434,5 +12434,32 @@
       "overall_price_pressure": 0.45
     },
     "discord_notified": true
+  },
+  {
+    "timestamp": "2026-12-28T15:57:57.983273",
+    "headline": "Strait of Hormuz: Iran Claims Three More Tankers Caught Fire After Hitting Naval Mines",
+    "source": "Geopolitical_Strait_of_Hormuz",
+    "url": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxNRzRmRWRUSnFMQWltNHFzd21PamVpWkJEOFlQX0c3OGs4V1k5b084OUk1bHRDT0FBaGVYZWdrTV8yZ09XY0NsdXp3a2pUY2lsOHVOZXFqN21Tc3dmQnJsNk51TVdVWXVCcTRQSmJCTU4ydVlURk44dUpYVzM2RklfSVZLdjBpOWI4TXUtdXFCd2tWSHY3aWZEYlBsb29NVXVOMXNraTdJNUZFajMwdVhOX2J2dzFLQzZCdEI0?oc=5",
+    "raw_url": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxNRzRmRWRUSnFMQWltNHFzd21PamVpWkJEOFlQX0c3OGs4V1k5b084OUk1bHRDT0FBaGVYZWdrTV8yZ09XY0NsdXp3a2pUY2lsOHVOZXFqN21Tc3dmQnJsNk51TVdVWXVCcTRQSmJCTU4ydVlURk44dUpYVzM2RklfSVZLdjBpOWI4TXUtdXFCd2tWSHY3aWZEYlBsb29NVXVOMXNraTdJNUZFajMwdVhOX2J2dzFLQzZCdEI0?oc=5",
+    "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMiuwFBVV95cUxNRzRmRWRUSnFMQWltNHFzd21PamVpWkJEOFlQX0c3OGs4V1k5b084OUk1bHRDT0FBaGVYZWdrTV8yZ09XY0NsdXp3a2pUY2lsOHVOZXFqN21Tc3dmQnJsNk51TVdVWXVCcTRQSmJCTU4ydVlURk44dUpYVzM2RklfSVZLdjBpOWI4TXUtdXFCd2tWSHY3aWZEYlBsb29NVXVOMXNraTdJNUZFajMwdVhOX2J2dzFLQzZCdEI0?oc=5",
+    "is_anomaly": true,
+    "target_locales": [
+      "National"
+    ],
+    "discovered_sources": [],
+    "scores": {
+      "geopolitical_risk": 0.85,
+      "supply_disruption": 0.7,
+      "upstream_offshore_shutin": 0.0,
+      "downstream_refinery_damage": 0.7,
+      "demand_sentiment": -0.1,
+      "opec_action": 0.0,
+      "overall_price_pressure": 0.75
+    },
+    "pending_review": true,
+    "duplicate_candidate_of": "Iran says 4 oil tankers hit naval mines near Strait of Hormuz",
+    "matched_entity": "Strait Of Hormuz",
+    "similarity": 0.35,
+    "duplicate_review_notified": false
   }
 ]
