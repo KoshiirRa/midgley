@@ -470,5 +470,70 @@ def test_vintage_loader_enforces_publication_date_availability_issue_852(tmp_pat
     assert df_cut["m_val"].tolist() == [100.0, 105.0]
 
 
+def test_regional_retail_series_selection_truncation_invariance_issue_903():
+    """
+    Issue #903: a second publication on the higher-priority metro series at t_late must not
+    mutate the retail features, series provenance, or lag/return calculations of any origin
+    t_early < t_late, and earlier origins must match a run truncated at t_early.
+    """
+    from src.eia_retail_feed import EIARetailFeed, get_regional_retail_history
+    from src.feature_engineering import (
+        RETAIL_CAUSAL_HANDOFF_COL,
+        RETAIL_CAUSAL_REGIME_COL,
+        RETAIL_CAUSAL_SERIES_ID_COL,
+        RETAIL_CAUSAL_VALUE_COL,
+        build_causal_retail_history_column,
+        compute_same_series_retail_change,
+    )
 
+    dates = pd.bdate_range("2026-06-01", "2026-08-31")
+    t_late = pd.Timestamp("2026-07-21")  # publication day of metro survey 2026-07-20
+    state_hist = {
+        d.strftime("%Y-%m-%d"): round(3.40 + 0.05 * np.sin(i * 0.7), 4)
+        for i, d in enumerate(pd.date_range("2026-05-04", "2026-08-31", freq="W-MON"))
+    }
 
+    def _features(metro_hist, origin_dates):
+        histories = {"GASREGWIL": state_hist, "GASREGWCHI": metro_hist}
+
+        class _OfflineFeed(EIARetailFeed):
+            def fetch_series_history(self, series_id):
+                hist = histories.get(series_id)
+                if not hist:
+                    return {}
+                self._series_meta_cache[series_id] = self._default_series_meta(
+                    series_id, actual_source="eia_api_v2", actual_series_id=series_id
+                )
+                return dict(hist)
+
+        retail = get_regional_retail_history("Chicago_IL", pd.Series(origin_dates), feed=_OfflineFeed())
+        out = build_causal_retail_history_column(pd.DataFrame({"date": origin_dates}), retail)
+        out["filled"] = retail.to_numpy(dtype=float)
+        out["lag_change_1"] = compute_same_series_retail_change(out, periods=1)
+        out["lag_return_5"] = compute_same_series_retail_change(out, periods=5, as_return=True)
+        cols = [
+            RETAIL_CAUSAL_VALUE_COL,
+            RETAIL_CAUSAL_SERIES_ID_COL,
+            RETAIL_CAUSAL_REGIME_COL,
+            RETAIL_CAUSAL_HANDOFF_COL,
+            "filled",
+            "lag_change_1",
+            "lag_return_5",
+        ]
+        return out[cols], retail.attrs["retail_history_meta"]
+
+    base, base_meta = _features({"2026-06-15": 3.62}, dates)
+    late, late_meta = _features({"2026-06-15": 3.62, "2026-07-20": 3.71}, dates)
+    n_early = int((dates < t_late).sum())
+    pd.testing.assert_frame_equal(base.iloc[:n_early], late.iloc[:n_early])
+    assert base_meta["selected_series_id"] == "GASREGWIL"
+    assert late_meta["selected_series_id"] == "GASREGWCHI"
+    assert set(late[RETAIL_CAUSAL_SERIES_ID_COL].iloc[:n_early]) == {"GASREGWIL"}
+    assert set(late[RETAIL_CAUSAL_SERIES_ID_COL].iloc[n_early:]) == {"GASREGWCHI"}
+    assert bool(late[RETAIL_CAUSAL_HANDOFF_COL].iloc[n_early]) is True
+    assert pd.isna(late["lag_change_1"].iloc[n_early])
+
+    for cut in (pd.Timestamp("2026-07-10"), t_late):
+        trunc_dates = dates[dates <= cut]
+        trunc, _ = _features({"2026-06-15": 3.62, "2026-07-20": 3.71}, trunc_dates)
+        pd.testing.assert_frame_equal(trunc, late.iloc[: len(trunc_dates)])

@@ -152,6 +152,10 @@ def _load_vintage_timeseries(
 RETAIL_CAUSAL_VALUE_COL = "retail_causal_price"
 RETAIL_CAUSAL_OBS_DATE_COL = "retail_causal_obs_date"
 RETAIL_CAUSAL_PUBLISHED_AT_COL = "retail_causal_published_at"
+# Per-origin causal series provenance (Issue #903)
+RETAIL_CAUSAL_SERIES_ID_COL = "retail_causal_series_id"
+RETAIL_CAUSAL_REGIME_COL = "retail_causal_regime"
+RETAIL_CAUSAL_HANDOFF_COL = "retail_causal_series_handoff"
 
 
 def _parse_origin_timestamps_utc(
@@ -338,6 +342,12 @@ def build_causal_retail_history_column(
     fallbacks); legacy provenance falls back to `raw_observed_pub_dates` with midnight floors
     pushed to the end of the publication day. Proxy/fallback or missing provenance fails closed
     (all-`NaN` output).
+
+    When provenance carries per-origin `series_regimes` (Issue #903), each origin is joined only
+    against its own regime's series, so a later handoff to a higher-priority series never rewrites
+    earlier rows. The output also carries `retail_causal_series_id`, `retail_causal_regime`
+    (`-1` when unassigned), and `retail_causal_series_handoff`; use
+    `compute_same_series_retail_change()` for lags/returns that must not span a handoff.
     """
     origins = market_df[date_col] if date_col in market_df.columns else pd.Series(market_df.index, index=market_df.index)
     meta: Optional[Dict[str, Any]] = None
@@ -348,16 +358,166 @@ def build_causal_retail_history_column(
         if isinstance(prov_map, dict) and isinstance(prov_map.get(col_name), dict):
             meta = prov_map[col_name]
 
+    if isinstance(meta, dict):
+        regimes = meta.get("series_regimes")
+        series_obs = meta.get("series_observations")
+        if isinstance(regimes, list) and regimes and isinstance(series_obs, dict):
+            return _build_regime_aware_causal_retail(origins, regimes, series_obs, max_causal_age_days)
+
     if not meta or meta.get("is_proxy_or_fallback") is not False:
-        return align_retail_observations_causally(origins, {}, {})
+        return _with_series_regime_columns(align_retail_observations_causally(origins, {}, {}), origins, None)
 
     raw_prices = meta.get("raw_observed_prices")
-    return align_retail_observations_causally(
+    out = align_retail_observations_causally(
         origins,
         raw_prices if isinstance(raw_prices, dict) else {},
         retail_provenance_causal_availability(meta),
         max_causal_age_days=max_causal_age_days,
     )
+    raw_sid = meta.get("selected_series_id")
+    return _with_series_regime_columns(out, origins, raw_sid if isinstance(raw_sid, str) and raw_sid.strip() else "")
+
+
+def _with_series_regime_columns(
+    out: pd.DataFrame,
+    origins: Union[pd.Series, pd.DatetimeIndex, List[Any]],
+    series_id: Optional[str],
+) -> pd.DataFrame:
+    """
+    Adds single-series (legacy provenance) regime columns: every parseable origin is regime `0`
+    on `series_id` with no handoff; unparseable origins (or `series_id=None`, i.e. missing
+    provenance) are unassigned (`-1`, `None`) (Issue #903).
+    """
+    parsed = _parse_origin_timestamps_utc(origins)
+    assigned = parsed.notna().to_numpy() if series_id is not None else np.zeros(len(out), dtype=bool)
+    out[RETAIL_CAUSAL_SERIES_ID_COL] = pd.Series(
+        [series_id if flag else None for flag in assigned], index=out.index, dtype=object
+    )
+    out[RETAIL_CAUSAL_REGIME_COL] = pd.Series(np.where(assigned, 0, -1), index=out.index, dtype="int64")
+    out[RETAIL_CAUSAL_HANDOFF_COL] = pd.Series(False, index=out.index, dtype=bool)
+    return out
+
+
+def _build_regime_aware_causal_retail(
+    origin_timestamps: Union[pd.Series, pd.DatetimeIndex, List[Any]],
+    regimes: List[Any],
+    series_observations: Dict[str, Any],
+    max_causal_age_days: Optional[float] = None,
+) -> pd.DataFrame:
+    """
+    Causal retail join honoring per-origin series regimes from `get_regional_retail_history()`
+    provenance (Issue #903).
+
+    Each origin is assigned to the latest regime whose `start_origin <= origin` (origins before the
+    first regime are unassigned and stay `NaN`), then joined strictly against that regime's own
+    series observations with `published_at <= origin`. Proxy/fallback regimes keep their series id
+    and regime index but fail closed (`NaN`). Observations from different series are never mixed
+    for one origin, and `retail_causal_series_handoff` flags the first chronological origin of each
+    regime that follows a different, assigned regime. Malformed regime metadata fails closed.
+    """
+    from src.eia_retail_feed import _parse_utc_timestamp
+
+    origins_series = (
+        origin_timestamps
+        if isinstance(origin_timestamps, pd.Series)
+        else pd.Series(list(origin_timestamps), index=pd.RangeIndex(len(list(origin_timestamps))))
+    )
+    out = align_retail_observations_causally(origins_series, {}, {})
+    n_rows = len(out)
+    series_ids: List[Optional[str]] = [None] * n_rows
+    regime_pos = np.full(n_rows, -1, dtype="int64")
+    handoff = np.zeros(n_rows, dtype=bool)
+
+    def _finish() -> pd.DataFrame:
+        out[RETAIL_CAUSAL_SERIES_ID_COL] = pd.Series(series_ids, index=out.index, dtype=object)
+        out[RETAIL_CAUSAL_REGIME_COL] = pd.Series(regime_pos, index=out.index, dtype="int64")
+        out[RETAIL_CAUSAL_HANDOFF_COL] = pd.Series(handoff, index=out.index, dtype=bool)
+        return out
+
+    start_ns: List[int] = []
+    for regime in regimes:
+        if not isinstance(regime, dict):
+            return _finish()
+        sid = regime.get("series_id")
+        start_ts = _parse_utc_timestamp(regime.get("start_origin"), date_only_end_of_day=False)
+        if not isinstance(sid, str) or not sid.strip() or start_ts is None:
+            return _finish()
+        if start_ns and start_ts.value < start_ns[-1]:
+            return _finish()
+        start_ns.append(start_ts.value)
+
+    parsed = _parse_origin_timestamps_utc(origins_series)
+    valid_mask = parsed.notna().to_numpy()
+    if valid_mask.any():
+        parsed_ns = parsed[valid_mask].to_numpy(dtype="datetime64[ns]").astype(np.int64)
+        regime_pos[valid_mask] = np.searchsorted(np.asarray(start_ns, dtype=np.int64), parsed_ns, side="right") - 1
+
+    values = out[RETAIL_CAUSAL_VALUE_COL].to_numpy(copy=True)
+    obs_dates = out[RETAIL_CAUSAL_OBS_DATE_COL].to_numpy(copy=True)
+    pub_dates = out[RETAIL_CAUSAL_PUBLISHED_AT_COL].to_numpy(copy=True)
+    for k, regime in enumerate(regimes):
+        row_ids = np.flatnonzero(regime_pos == k)
+        if len(row_ids) == 0:
+            continue
+        sid = regime["series_id"].strip()
+        for i in row_ids:
+            series_ids[i] = sid
+        obs_meta = series_observations.get(sid)
+        if not isinstance(obs_meta, dict) or obs_meta.get("is_proxy_or_fallback") is not False:
+            continue
+        if regime.get("is_proxy_or_fallback") is True:
+            continue
+        raw_prices = obs_meta.get("raw_observed_prices")
+        sub = align_retail_observations_causally(
+            origins_series.iloc[row_ids],
+            raw_prices if isinstance(raw_prices, dict) else {},
+            retail_provenance_causal_availability(obs_meta),
+            max_causal_age_days=max_causal_age_days,
+        )
+        values[row_ids] = sub[RETAIL_CAUSAL_VALUE_COL].to_numpy(dtype=float)
+        obs_dates[row_ids] = sub[RETAIL_CAUSAL_OBS_DATE_COL].to_numpy(dtype="datetime64[ns]")
+        pub_dates[row_ids] = sub[RETAIL_CAUSAL_PUBLISHED_AT_COL].to_numpy(dtype="datetime64[ns]")
+    out[RETAIL_CAUSAL_VALUE_COL] = values
+    out[RETAIL_CAUSAL_OBS_DATE_COL] = obs_dates
+    out[RETAIL_CAUSAL_PUBLISHED_AT_COL] = pub_dates
+
+    if valid_mask.any():
+        valid_rows = np.flatnonzero(valid_mask)
+        chrono = valid_rows[np.argsort(parsed_ns, kind="mergesort")]
+        prev_regime = -1
+        for i in chrono:
+            cur = int(regime_pos[i])
+            if cur >= 0 and prev_regime >= 0 and cur != prev_regime:
+                handoff[i] = True
+            if cur >= 0:
+                prev_regime = cur
+    return _finish()
+
+
+def compute_same_series_retail_change(
+    causal_df: pd.DataFrame,
+    periods: int = 1,
+    as_return: bool = False,
+    value_col: str = RETAIL_CAUSAL_VALUE_COL,
+) -> pd.Series:
+    """
+    Lagged retail change (`value_t - value_{t-periods}`, or the simple return when `as_return=True`)
+    computed only within one continuous series regime (Issue #903).
+
+    Rows must be in chronological origin order (as returned by `build_causal_retail_history_column`
+    for a chronologically sorted `market_df`). Because regime indices are non-decreasing over
+    chronological origins, equal regime indices at both ends imply an unbroken same-series run, so
+    deltas never span a geographic series handoff; such pairs (and unassigned `-1` rows) are `NaN`.
+    Without a regime column the frame is treated as one regime.
+    """
+    vals = pd.to_numeric(causal_df[value_col], errors="coerce").astype(float)
+    prev = vals.shift(periods)
+    change = (vals / prev - 1.0) if as_return else (vals - prev)
+    if RETAIL_CAUSAL_REGIME_COL not in causal_df.columns:
+        return change
+    regime = causal_df[RETAIL_CAUSAL_REGIME_COL]
+    same_series = (regime == regime.shift(periods)) & (regime >= 0)
+    return change.where(same_series)
 
 
 
