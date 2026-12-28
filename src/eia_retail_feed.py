@@ -2226,133 +2226,61 @@ def get_observed_regional_retail_observations(
     return obs_dict, source_label
 
 
-def get_regional_retail_history(
+# Minimum number of distinct published observations (inside the eligibility window) a candidate
+# retail series needs before it can be selected for an origin (Issues #900, #903).
+RETAIL_SERIES_MIN_PUBLISHED_OBS = 2
+# Candidate observations dated earlier than `min(origin dates) - buffer` never count toward
+# eligibility, so stale/discontinued histories are skipped (Issue #781).
+RETAIL_SERIES_ELIGIBILITY_WINDOW_BUFFER_DAYS = 14
+RETAIL_SERIES_SELECTION_POLICY = "per_origin_causal_publication_coverage"
+SERIES_ELIGIBILITY_MIN_PUBLISHED = "min_published_observations"
+SERIES_ELIGIBILITY_SINGLE_PUBLISHED = "single_published_observation"
+SERIES_ELIGIBILITY_UNPUBLISHED = "no_published_observations"
+SERIES_ELIGIBILITY_UNPARSEABLE_ORIGIN = "unparseable_origin"
+
+
+def _format_origin_cutoff(ts: pd.Timestamp) -> str:
+    """Serializes a tz-naive UTC origin cutoff with microsecond precision (end-of-day safe)."""
+    return pd.Timestamp(ts).strftime("%Y-%m-%dT%H:%M:%S.%fZ")
+
+
+def _candidate_publication_availability(
+    candidate_hist: Dict[str, float],
+    obs_avail_map: Dict[str, Any],
+) -> List[Tuple[pd.Timestamp, pd.Timestamp]]:
+    """
+    Returns `(obs_date, causal_availability_ts)` pairs for every candidate observation with a
+    resolvable intraday-safe availability timestamp, sorted by availability (Issue #903).
+    Observations with malformed explicit availability fail closed (excluded).
+    """
+    pairs: List[Tuple[pd.Timestamp, pd.Timestamp]] = []
+    for d_k in candidate_hist.keys():
+        obs_dt = _parse_normalized_timestamp_date(d_k)
+        if obs_dt is None:
+            continue
+        causal = resolve_eia_obs_causal_availability(obs_dt, d_k, obs_avail_map)
+        if causal is None:
+            continue
+        pairs.append((obs_dt, causal[0]))
+    pairs.sort(key=lambda p: (p[1], p[0]))
+    return pairs
+
+
+def _classify_retail_series_selection(
     region: str,
-    dates: Union[pd.Series, pd.DatetimeIndex, List[Any]],
-    live_price: Optional[float] = None,
-    feed: Optional[EIARetailFeed] = None
-) -> pd.Series:
+    selected_sid: str,
+    primary_sid: str,
+    selected_meta: Dict[str, Any],
+    has_history: bool,
+) -> Dict[str, Any]:
     """
-    Constructs an authentic regional retail price history series aligned to target dates.
-    Uses EIA/FRED official regional survey series (Issues #607, #608).
-    Optionally level-anchors to live pump price while strictly preserving genuine historical variance.
-    Records explicit observation provenance metadata on `result.attrs["retail_history_meta"]` so
-    OOS retail validation gates never score static fallback constants, backward-filled prefixes,
-    forward-filled plateaus, broader-geography FRED fallbacks, collection-date snapshots, or
-    PADD proxies on isolated-basis markets as realized outcomes (Issue #900).
-    Provenance also carries intraday-safe per-observation availability
-    (`raw_observed_published_at`) and its precision (`raw_observed_pub_precision`: verified
-    intraday release timestamp vs. end-of-day date-only schedule fallback) for strict causal
-    joins against intraday market bars (Issue #904).
+    Classifies one selected retail series into explicit geographic/proxy provenance flags and a
+    `retail_source` label (Issue #900). Applied per selected series so every per-origin regime
+    carries its own provenance (Issue #903).
     """
-    if feed is None:
-        feed = EIARetailFeed()
-
-    series_info = REGION_TO_EIA_SERIES.get(region)
-    candidate_sids = [sid for sid, _ in series_info] if series_info else ["GASREGW"]
-    primary_sid = candidate_sids[0]
-
-    parsed_origin_cutoffs = [
-        _parse_utc_timestamp(d, date_only_end_of_day=True) for d in dates
-    ]
-    valid_origin_cutoffs = [ts for ts in parsed_origin_cutoffs if ts is not None]
-    cutoff_ts: Optional[pd.Timestamp] = max(valid_origin_cutoffs) if valid_origin_cutoffs else None
-
-    dt_index_raw = pd.to_datetime(dates)
-    if getattr(dt_index_raw, "tz", None) is not None:
-        dt_index = dt_index_raw.tz_convert("UTC").tz_localize(None)
-    elif isinstance(dt_index_raw, pd.Series) and getattr(dt_index_raw.dt, "tz", None) is not None:
-        dt_index = dt_index_raw.dt.tz_convert("UTC").dt.tz_localize(None)
-    else:
-        dt_index = dt_index_raw
-    min_dt = dt_index.min() if len(dt_index) > 0 else None
-    max_dt = dt_index.max() if len(dt_index) > 0 else None
-
-    history_dict: Dict[str, float] = {}
-    selected_sid = primary_sid
-    selected_meta: Dict[str, Any] = EIARetailFeed._default_series_meta(primary_sid, actual_source="none")
-    for sid in candidate_sids:
-        raw_hist = feed.fetch_series_history(sid)
-        if not raw_hist:
-            continue
-        cand_meta = _get_feed_series_meta(
-            feed,
-            sid,
-            region=region if region in REGION_TO_EIA_SERIES else None,
-        )
-        candidate_hist = {
-            str(k)[:10]: float(v)
-            for k, v in raw_hist.items()
-            if _is_plausible_fuel_price(v)
-        }
-        if not candidate_hist:
-            continue
-        # Select candidate series strictly by value-independent, publication-aware
-        # observation-date coverage (excluding unpublished or malformed-availability
-        # observations so future releases never flip series selection, Issue #900)
-        # while still skipping stale/discontinued histories ending decades before target span (Issue #781).
-        cand_obs_avail_map = cand_meta.get("obs_availability_dates")
-        if not isinstance(cand_obs_avail_map, dict):
-            cand_obs_avail_map = {}
-        if min_dt is not None and max_dt is not None and cutoff_ts is not None:
-            window_start = pd.Timestamp(min_dt).normalize() - pd.Timedelta(days=14)
-            window_end = pd.Timestamp(max_dt).normalize()
-            overlapping_dates: Set[pd.Timestamp] = set()
-            for d_k in candidate_hist.keys():
-                obs_dt = _parse_normalized_timestamp_date(d_k)
-                if obs_dt is None:
-                    continue
-                if not (window_start <= obs_dt <= window_end):
-                    continue
-                eff_pub_ts = _resolve_eia_obs_publication_timestamp(obs_dt, d_k, cand_obs_avail_map)
-                if eff_pub_ts is None:
-                    continue
-                if eff_pub_ts <= cutoff_ts:
-                    overlapping_dates.add(obs_dt)
-            has_date_coverage = len(overlapping_dates) >= 2
-        else:
-            valid_pub_dates: Set[pd.Timestamp] = set()
-            for d_k in candidate_hist.keys():
-                obs_dt = _parse_normalized_timestamp_date(d_k)
-                if obs_dt is None:
-                    continue
-                eff_pub_ts = _resolve_eia_obs_publication_timestamp(obs_dt, d_k, cand_obs_avail_map)
-                if eff_pub_ts is not None:
-                    valid_pub_dates.add(obs_dt)
-            has_date_coverage = len(valid_pub_dates) >= 2
-        if has_date_coverage:
-            history_dict = candidate_hist
-            selected_sid = sid
-            selected_meta = cand_meta
-            break
-        if not history_dict:
-            history_dict = candidate_hist
-            selected_sid = sid
-            selected_meta = cand_meta
-
-    if history_dict:
-        eia_series = pd.Series(history_dict, name="retail_price", dtype=float)
-        eia_series.index = pd.to_datetime(eia_series.index)
-        eia_series = eia_series.sort_index()
-        # Union index with target dates to properly forward-fill weekly survey to daily business dates
-        combined_index = eia_series.index.union(dt_index).sort_values()
-        aligned = eia_series.reindex(combined_index).ffill().bfill().reindex(dt_index)
-        fallback_val = FALLBACK_RETAIL_PRICES.get(selected_sid, FALLBACK_RETAIL_PRICES.get(primary_sid, 3.40))
-        aligned = aligned.fillna(fallback_val)
-    else:
-        fallback_val = FALLBACK_RETAIL_PRICES.get(primary_sid, 3.40)
-        aligned = pd.Series(fallback_val, index=dt_index, dtype=float)
-
-    # If live_price provided, level-anchor to live pump price while preserving historical variance
-    offset = 0.0
-    if live_price is not None and len(aligned) > 0 and pd.notna(live_price):
-        current_survey_latest = aligned.dropna().iloc[-1] if not aligned.dropna().empty else fallback_val
-        offset = float(live_price) - float(current_survey_latest)
-        aligned = aligned + offset
-
     is_national = region in _NATIONAL_REGION_KEYS
     actual_sid = str(selected_meta.get("actual_series_id") or "").strip()
-    is_static_fallback = not bool(history_dict)
+    is_static_fallback = not has_history
     is_isolated_padd_fallback = (region in ISOLATED_BASIS_REGIONS) and (selected_sid != primary_sid)
     is_national_for_local = (not is_national) and (
         _is_national_series_id(selected_sid) or _is_national_series_id(actual_sid)
@@ -2367,7 +2295,7 @@ def get_regional_retail_history(
         selected_sid,
         region=region if region in REGION_TO_EIA_SERIES else None,
     )
-    is_disallowed_actual_sid = bool(history_dict) and (
+    is_disallowed_actual_sid = has_history and (
         not is_isolated_padd_fallback
         and not is_national_for_local
         and not is_broader_geo_fallback
@@ -2376,7 +2304,7 @@ def get_regional_retail_history(
     )
     is_unverified_legacy_cache = (
         bool(selected_meta.get("is_unverified_legacy_cache", False))
-        or (bool(history_dict) and not actual_sid)
+        or (has_history and not actual_sid)
         or is_disallowed_actual_sid
     )
     is_proxy_or_fallback = bool(
@@ -2403,6 +2331,27 @@ def get_regional_retail_history(
     else:
         retail_source = "eia_weekly_filled"
 
+    return {
+        "retail_source": retail_source,
+        "actual_source": str(selected_meta.get("actual_source", "unknown")),
+        "actual_series_id": actual_sid,
+        "is_broader_geography_fallback": bool(is_broader_geo_fallback),
+        "is_snapshot_fallback": bool(is_snapshot_fallback),
+        "is_unverified_legacy_cache": bool(is_unverified_legacy_cache),
+        "is_proxy_or_fallback": is_proxy_or_fallback,
+    }
+
+
+def _retail_series_observation_provenance(
+    selected_meta: Dict[str, Any],
+    history_dict: Dict[str, float],
+    is_proxy_or_fallback: bool,
+) -> Dict[str, Dict[str, Any]]:
+    """
+    Builds the raw genuine observation provenance maps (`raw_observed_prices`,
+    `raw_observed_pub_dates`, `raw_observed_published_at`, `raw_observed_pub_precision`) for one
+    selected series (Issues #900, #904). Proxy/fallback series record no observations.
+    """
     raw_obs_prices: Dict[str, float] = {}
     obs_pub_dates: Dict[str, str] = {}
     obs_causal_published_at: Dict[str, str] = {}
@@ -2427,28 +2376,258 @@ def get_regional_retail_history(
             if causal_avail is not None:
                 obs_causal_published_at[d_k] = causal_avail[0].strftime("%Y-%m-%dT%H:%M:%S.%fZ")
                 obs_pub_precision[d_k] = causal_avail[1]
-
-    prov_meta: Dict[str, Any] = {
-        "region": str(region),
-        "retail_source": retail_source,
-        "selected_series_id": str(selected_sid),
-        "primary_series_id": str(primary_sid),
-        "actual_source": str(selected_meta.get("actual_source", "unknown")),
-        "actual_series_id": actual_sid,
-        "is_broader_geography_fallback": is_broader_geo_fallback,
-        "is_snapshot_fallback": is_snapshot_fallback,
-        "is_unverified_legacy_cache": is_unverified_legacy_cache,
-        "is_proxy_or_fallback": is_proxy_or_fallback,
-        "live_price_offset": float(offset),
+    return {
         "raw_observed_prices": raw_obs_prices,
         "raw_observed_pub_dates": obs_pub_dates,
         "raw_observed_published_at": obs_causal_published_at,
         "raw_observed_pub_precision": obs_pub_precision,
     }
 
+
+def get_regional_retail_history(
+    region: str,
+    dates: Union[pd.Series, pd.DatetimeIndex, List[Any]],
+    live_price: Optional[float] = None,
+    feed: Optional[EIARetailFeed] = None
+) -> pd.Series:
+    """
+    Constructs an authentic regional retail price history series aligned to target dates.
+    Uses EIA/FRED official regional survey series (Issues #607, #608).
+    Optionally level-anchors to live pump price while strictly preserving genuine historical variance.
+    Records explicit observation provenance metadata on `result.attrs["retail_history_meta"]` so
+    OOS retail validation gates never score static fallback constants, backward-filled prefixes,
+    forward-filled plateaus, broader-geography FRED fallbacks, collection-date snapshots, or
+    PADD proxies on isolated-basis markets as realized outcomes (Issue #900).
+    Provenance also carries intraday-safe per-observation availability
+    (`raw_observed_published_at`) and its precision (`raw_observed_pub_precision`: verified
+    intraday release timestamp vs. end-of-day date-only schedule fallback) for strict causal
+    joins against intraday market bars (Issue #904).
+
+    Causal per-origin series selection (Issue #903): the candidate series (metro -> state ->
+    PADD -> national order from `REGION_TO_EIA_SERIES`) used for each origin row `t` depends
+    strictly on observations published `<= t`. A candidate becomes eligible at the causal
+    availability timestamp of its `RETAIL_SERIES_MIN_PUBLISHED_OBS`-th observation dated inside
+    `[min(dates) - 14d, ...)`; each origin uses the highest-priority eligible candidate (else the
+    highest-priority candidate with one published observation, else the legacy first non-empty
+    candidate, flagged `no_published_observations`). A later publication on a higher-priority
+    series therefore only switches origins at or after that publication and never rewrites
+    earlier rows. Consecutive origins on the same series form `series_regimes`, each with its own
+    geographic provenance flags; `series_observations` holds the raw genuine observations per
+    selected series, and `series_handoffs` lists every series transition. Top-level
+    `selected_series_id` / flags / `raw_observed_*` keys describe the latest origin's series
+    (unchanged single-series contract when no handoff occurs).
+    """
+    if feed is None:
+        feed = EIARetailFeed()
+
+    series_info = REGION_TO_EIA_SERIES.get(region)
+    candidate_sids = [sid for sid, _ in series_info] if series_info else ["GASREGW"]
+    primary_sid = candidate_sids[0]
+    meta_region = region if region in REGION_TO_EIA_SERIES else None
+
+    origin_cutoffs: List[Optional[pd.Timestamp]] = [
+        _parse_utc_timestamp(d, date_only_end_of_day=True) for d in dates
+    ]
+    valid_origin_cutoffs = [ts for ts in origin_cutoffs if ts is not None]
+    min_origin_cutoff: Optional[pd.Timestamp] = min(valid_origin_cutoffs) if valid_origin_cutoffs else None
+
+    dt_index_raw = pd.to_datetime(dates)
+    if getattr(dt_index_raw, "tz", None) is not None:
+        dt_index = dt_index_raw.tz_convert("UTC").tz_localize(None)
+    elif isinstance(dt_index_raw, pd.Series) and getattr(dt_index_raw.dt, "tz", None) is not None:
+        dt_index = dt_index_raw.dt.tz_convert("UTC").dt.tz_localize(None)
+    else:
+        dt_index = dt_index_raw
+    min_dt = dt_index.min() if len(dt_index) > 0 else None
+    window_start: Optional[pd.Timestamp] = None
+    if min_origin_cutoff is not None and min_dt is not None and pd.notna(min_dt):
+        window_start = pd.Timestamp(min_dt).normalize() - pd.Timedelta(
+            days=RETAIL_SERIES_ELIGIBILITY_WINDOW_BUFFER_DAYS
+        )
+
+    # 1. Gather candidates in priority order with value-independent, publication-aware eligibility
+    #    timestamps. Stop fetching once a candidate is eligible at the earliest origin: eligibility
+    #    is monotone in time, so lower-priority candidates can then never be selected.
+    candidates: List[Dict[str, Any]] = []
+    legacy_cand: Optional[Dict[str, Any]] = None
+    for sid in candidate_sids:
+        raw_hist = feed.fetch_series_history(sid)
+        if not raw_hist:
+            continue
+        cand_meta = _get_feed_series_meta(feed, sid, region=meta_region)
+        candidate_hist = {
+            str(k)[:10]: float(v)
+            for k, v in raw_hist.items()
+            if _is_plausible_fuel_price(v)
+        }
+        if not candidate_hist:
+            continue
+        cand_obs_avail_map = cand_meta.get("obs_availability_dates")
+        if not isinstance(cand_obs_avail_map, dict):
+            cand_obs_avail_map = {}
+        avail_pairs = _candidate_publication_availability(candidate_hist, cand_obs_avail_map)
+        windowed_avail = [
+            a_ts for obs_dt, a_ts in avail_pairs if window_start is None or obs_dt >= window_start
+        ]
+        min_n = RETAIL_SERIES_MIN_PUBLISHED_OBS
+        cand = {
+            "sid": sid,
+            "hist": candidate_hist,
+            "meta": cand_meta,
+            "first_published_at": windowed_avail[0] if windowed_avail else None,
+            "eligible_at": windowed_avail[min_n - 1] if len(windowed_avail) >= min_n else None,
+        }
+        candidates.append(cand)
+        # Legacy (no parseable origins) selection: unwindowed value-independent coverage.
+        if legacy_cand is None and len(avail_pairs) >= min_n:
+            legacy_cand = cand
+        if (
+            min_origin_cutoff is not None
+            and cand["eligible_at"] is not None
+            and cand["eligible_at"] <= min_origin_cutoff
+        ):
+            break
+    if legacy_cand is None and candidates:
+        legacy_cand = candidates[0]
+
+    def _select_for_origin(tau: Optional[pd.Timestamp]) -> Tuple[Optional[Dict[str, Any]], str]:
+        if not candidates:
+            return None, SERIES_ELIGIBILITY_UNPUBLISHED
+        if tau is None:
+            return legacy_cand, SERIES_ELIGIBILITY_UNPARSEABLE_ORIGIN
+        for c in candidates:
+            if c["eligible_at"] is not None and c["eligible_at"] <= tau:
+                return c, SERIES_ELIGIBILITY_MIN_PUBLISHED
+        for c in candidates:
+            if c["first_published_at"] is not None and c["first_published_at"] <= tau:
+                return c, SERIES_ELIGIBILITY_SINGLE_PUBLISHED
+        return candidates[0], SERIES_ELIGIBILITY_UNPUBLISHED
+
+    selections = [_select_for_origin(tau) for tau in origin_cutoffs]
+
+    # 2. Per-row filled values drawn strictly from each origin's own selected series.
+    n_rows = len(origin_cutoffs)
+    aligned_vals: List[float] = [FALLBACK_RETAIL_PRICES.get(primary_sid, 3.40)] * n_rows
+    rows_by_sid: Dict[str, List[int]] = {}
+    cand_by_sid: Dict[str, Dict[str, Any]] = {}
+    for i, (c, _) in enumerate(selections):
+        if c is not None:
+            rows_by_sid.setdefault(c["sid"], []).append(i)
+            cand_by_sid[c["sid"]] = c
+    for sid, row_ids in rows_by_sid.items():
+        c = cand_by_sid[sid]
+        eia_series = pd.Series(c["hist"], name="retail_price", dtype=float)
+        eia_series.index = pd.to_datetime(eia_series.index)
+        eia_series = eia_series.sort_index()
+        # Union index with target dates to properly forward-fill weekly survey to daily business dates
+        combined_index = eia_series.index.union(dt_index).sort_values()
+        sid_aligned = eia_series.reindex(combined_index).ffill().bfill().reindex(dt_index)
+        sid_fallback = FALLBACK_RETAIL_PRICES.get(sid, FALLBACK_RETAIL_PRICES.get(primary_sid, 3.40))
+        sid_values = sid_aligned.fillna(sid_fallback).tolist()
+        for i in row_ids:
+            aligned_vals[i] = float(sid_values[i])
+
+    # If live_price provided, level-anchor to live pump price while preserving historical variance
+    offset = 0.0
+    if live_price is not None and n_rows > 0 and pd.notna(live_price):
+        offset = float(live_price) - float(aligned_vals[-1])
+        aligned_vals = [v + offset for v in aligned_vals]
+
+    # 3. Chronological series regimes (maximal runs of origins sharing one selected series).
+    chrono_rows = sorted(
+        (i for i in range(n_rows) if origin_cutoffs[i] is not None),
+        key=lambda i: origin_cutoffs[i],
+    )
+    regimes: List[Dict[str, Any]] = []
+    for i in chrono_rows:
+        c, eligibility = selections[i]
+        sid = c["sid"] if c is not None else primary_sid
+        tau_iso = _format_origin_cutoff(origin_cutoffs[i])
+        if regimes and regimes[-1]["series_id"] == sid:
+            regimes[-1]["end_origin"] = tau_iso
+            regimes[-1]["n_origins"] += 1
+            continue
+        regimes.append({
+            "regime_index": len(regimes),
+            "series_id": str(sid),
+            "start_origin": tau_iso,
+            "end_origin": tau_iso,
+            "n_origins": 1,
+            "eligibility_at_start": eligibility,
+            "handoff_from_series_id": regimes[-1]["series_id"] if regimes else None,
+        })
+
+    final_cand: Optional[Dict[str, Any]] = selections[chrono_rows[-1]][0] if chrono_rows else legacy_cand
+
+    series_classes: Dict[str, Dict[str, Any]] = {}
+    series_observations: Dict[str, Dict[str, Any]] = {}
+
+    def _describe_series(c: Optional[Dict[str, Any]]) -> Tuple[str, Dict[str, Any]]:
+        sid = c["sid"] if c is not None else primary_sid
+        if sid not in series_classes:
+            s_meta = c["meta"] if c is not None else EIARetailFeed._default_series_meta(primary_sid, actual_source="none")
+            s_hist = c["hist"] if c is not None else {}
+            cls = _classify_retail_series_selection(region, sid, primary_sid, s_meta, bool(s_hist))
+            series_classes[sid] = cls
+            series_observations[sid] = {
+                "series_id": str(sid),
+                **cls,
+                **_retail_series_observation_provenance(s_meta, s_hist, cls["is_proxy_or_fallback"]),
+            }
+        return sid, series_classes[sid]
+
+    for regime in regimes:
+        _, cls = _describe_series(cand_by_sid.get(regime["series_id"]))
+        regime.update({
+            "retail_source": cls["retail_source"],
+            "actual_series_id": cls["actual_series_id"],
+            "actual_source": cls["actual_source"],
+            "is_broader_geography_fallback": cls["is_broader_geography_fallback"],
+            "is_snapshot_fallback": cls["is_snapshot_fallback"],
+            "is_unverified_legacy_cache": cls["is_unverified_legacy_cache"],
+            "is_proxy_or_fallback": cls["is_proxy_or_fallback"],
+        })
+    selected_sid, final_cls = _describe_series(final_cand)
+    final_obs = series_observations[selected_sid]
+
+    series_handoffs = [
+        {
+            "origin": r["start_origin"],
+            "regime_index": r["regime_index"],
+            "from_series_id": r["handoff_from_series_id"],
+            "to_series_id": r["series_id"],
+        }
+        for r in regimes
+        if r["handoff_from_series_id"] is not None
+    ]
+
+    prov_meta: Dict[str, Any] = {
+        "region": str(region),
+        "retail_source": final_cls["retail_source"],
+        "selected_series_id": str(selected_sid),
+        "primary_series_id": str(primary_sid),
+        "actual_source": final_cls["actual_source"],
+        "actual_series_id": final_cls["actual_series_id"],
+        "is_broader_geography_fallback": final_cls["is_broader_geography_fallback"],
+        "is_snapshot_fallback": final_cls["is_snapshot_fallback"],
+        "is_unverified_legacy_cache": final_cls["is_unverified_legacy_cache"],
+        "is_proxy_or_fallback": final_cls["is_proxy_or_fallback"],
+        "live_price_offset": float(offset),
+        "raw_observed_prices": dict(final_obs["raw_observed_prices"]),
+        "raw_observed_pub_dates": dict(final_obs["raw_observed_pub_dates"]),
+        "raw_observed_published_at": dict(final_obs["raw_observed_published_at"]),
+        "raw_observed_pub_precision": dict(final_obs["raw_observed_pub_precision"]),
+        "selection_policy": RETAIL_SERIES_SELECTION_POLICY,
+        "min_published_observations": RETAIL_SERIES_MIN_PUBLISHED_OBS,
+        "eligibility_window_start": window_start.strftime("%Y-%m-%d") if window_start is not None else None,
+        "series_regimes": regimes,
+        "series_observations": series_observations,
+        "series_handoffs": series_handoffs,
+        "has_series_handoff": bool(series_handoffs),
+    }
+
     orig_index = dates.index if isinstance(dates, pd.Series) else None
-    result = pd.Series(aligned.values, index=orig_index, dtype=float)
+    result = pd.Series(aligned_vals, index=orig_index, dtype=float)
     result.attrs["retail_history_meta"] = prov_meta
 
     return result
-
