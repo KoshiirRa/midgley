@@ -120,9 +120,10 @@ def test_calibration_residuals_cascade_and_adaptive_alpha_pit():
     and compute_adaptive_conformal_alpha should decrease alpha after a streak of misses.
     """
     rows = []
-    # 15 retroactive rows + 4 recent live rows with misses
+    # 15 post-cutoff retroactive rows + 6 recent live rows with misses
     for i in range(15):
         rows.append({
+            "log_timestamp": "2026-12-26 04:00:00",
             "forecast_target_date": f"2026-08-{i + 1:02d}",
             "forecast_horizon_days": 5,
             "region": "Sparse_Metro",

@@ -79,7 +79,7 @@ SUMMARY FOR RUN [2026-12-28 02:32:12]: Baseline daily batch market conditions pr
 TECHNICAL DISCUSSION & MARKET DYNAMICS FOR THIS RUN:
 
 1. Qualitative Shock Integration & Decay Dynamics:
-During execution 2026-12-28 02:32:12 (Mode: LIVE_PROSPECTIVE), primary event trigger 'Daily Forecast Batch Execution (2026-12-28 02:32:12)' was processed by the extraction engine. Inspiration stream ingested 3 headline bulletins from sources (CME Group / NYMEX, NOAA NWS Storm Alert, Bloomberg Market Wire). Ingested factor vector: Supply Disruption S=0.10, Price Pressure ΔP=+0.02, Geopolitical Risk G=0.15. Exponential decay constant λ = ln(2)/5.0 = 0.13863 day⁻¹ dictates daily retention factor γ ≈ 0.87055. Initial shock retention schedule for this specific execution:
+During execution 2026-12-28 02:32:12 (Mode: LIVE_PROSPECTIVE), primary event trigger 'Daily Forecast Batch Execution (2026-12-28 02:32:12)' was processed by the extraction engine. Inspiration stream ingested 3 headline bulletins from sources (NOAA NWS Storm Alert, CME Group / NYMEX, Bloomberg Market Wire). Ingested factor vector: Supply Disruption S=0.10, Price Pressure ΔP=+0.02, Geopolitical Risk G=0.15. Exponential decay constant λ = ln(2)/5.0 = 0.13863 day⁻¹ dictates daily retention factor γ ≈ 0.87055. Initial shock retention schedule for this specific execution:
   - Day 0: M₀ = 0.1000
   - Day 1: M₁ = 0.0871
   - Day 5: M₅ = 0.0500 (50.0% residual memory acting on Day-5 target horizon).
@@ -126,8 +126,9 @@ $$P_{10} = P_{50} - 1.2815\sigma, \quad P_{90} = P_{50} + 1.2815\sigma$$
 ### Dynamic Volatility-Gated Persistence Blending (DV-GPB) (Issue #214)
 $$\lambda_{\text{vol}} = \frac{1}{1 + e^{-200.0 \cdot (\sigma_{14\text{d}} - 0.015)}}, \quad \hat{y}_{t+5} = \lambda_{\text{vol}} \hat{y}_{\text{model}} + (1 - \lambda_{\text{vol}}) y_t$$
 
-### Horizon-Specific Adaptive Conformal & RMSE 95% Prediction Intervals (Issues #214, #449, #732, #778)
+### Horizon-Specific Adaptive Conformal & RMSE 95% Prediction Intervals (Issues #214, #449, #732, #778, #882)
 $$\alpha_{t+1,h} = \alpha_{t,h} + \gamma(\alpha^* - \text{miss}_{t,h}), \quad \text{PI}_{95\%,h} = \hat{y}_{t+h} \pm \max\!\left(q_{1-\alpha_{t,h}}(|e_h|),\; t_{1-\alpha_{t,h}/2} \cdot \text{RMSE}_{r,h}\right)$$
+*(Residual calibration cascade: Tier 1 live horizon-specific and Tier 2 live all-horizon exclude all backtests; Tier 3 pools all-time live rows with post-`2026-12-26` causal backtests only, treating missing/unparseable `log_timestamp` as pre-cutoff. ACI $\alpha_{t,h}$ and `compute_regional_residual_std()` exclude all backtests; when no eligible Tier 3 rows exist (<3 residuals), sparse regions fall back to live-only `compute_regional_residual_std()`, defaulting to `$0.0612/gal * sqrt(h/5)` under 3 live rows.)*
 
 ### USGS 3D Hypocentral Attenuation & Ground Shaking Intensity (Issue #55)
 $$R = \sqrt{d^2 + h^2}, \quad w(R) = \frac{1}{1 + (R/35)^2}, \quad I = 10^{M - M_{\text{base}}} \times w(R)$$

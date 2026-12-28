@@ -447,6 +447,39 @@ def compute_regional_residual_std(
     return base_std
 
 
+TIER3_BACKTEST_MIN_LOG_TIMESTAMP = pd.Timestamp("2026-12-26", tz="UTC")
+
+
+def _filter_tier3_eligible_history(
+    frame: pd.DataFrame,
+    min_backtest_log_timestamp: pd.Timestamp = TIER3_BACKTEST_MIN_LOG_TIMESTAMP,
+) -> pd.DataFrame:
+    """
+    Excludes pre-fix retroactive backtest rows logged before `min_backtest_log_timestamp`
+    (or with missing/unparseable `log_timestamp`) from Tier 3 calibration while leaving
+    live prospective rows unaffected (Issue #882).
+    """
+    if frame.empty:
+        return frame
+    is_bt = pd.Series(False, index=frame.index, dtype=bool)
+    if 'is_retroactive_backtest' in frame.columns:
+        is_bt = is_bt | frame['is_retroactive_backtest'].astype(str).str.strip().str.lower().isin(['true', '1', '1.0', 't'])
+    if 'run_type' in frame.columns:
+        is_bt = is_bt | frame['run_type'].astype(str).str.upper().str.contains('BACKTEST', na=False)
+    if not is_bt.any():
+        return frame
+    if 'log_timestamp' not in frame.columns:
+        return frame[~is_bt]
+    log_ts = pd.to_datetime(frame['log_timestamp'], format='mixed', utc=True, errors='coerce')
+    cutoff_utc = pd.Timestamp(min_backtest_log_timestamp)
+    if cutoff_utc.tzinfo is None:
+        cutoff_utc = cutoff_utc.tz_localize("UTC")
+    else:
+        cutoff_utc = cutoff_utc.tz_convert("UTC")
+    keep_mask = (~is_bt) | (log_ts.notna() & (log_ts >= cutoff_utc))
+    return frame[keep_mask]
+
+
 def get_regional_calibration_residuals(
     region: Optional[str] = None,
     horizon_days: Optional[int | str] = None,
@@ -457,10 +490,15 @@ def get_regional_calibration_residuals(
 ) -> np.ndarray:
     """
     Extracts absolute out-of-sample prediction residuals |actual - predicted| for split/adaptive conformal
-    interval calibration (Issue #358, #436, #732).
+    interval calibration (Issues #358, #436, #732, #882).
     Strictly point-in-time safe when as_of_date is supplied (uses only matured targets with target_date <= as_of_date).
-    Cascades cleanly from horizon-specific live prospective -> all-horizon live prospective -> matured history
-    so new/sparse regions never collapse to narrow default fallback bands when < min_samples live rows exist.
+    Three-tier cascade:
+      - Tier 1: Matured live prospective residuals for exact (region, horizon) within window_days (no backtests).
+      - Tier 2: Matured live prospective residuals across all horizons for region within window_days (no backtests).
+      - Tier 3: Broader matured history (all-time live rows plus post-2026-12-26 causal retroactive backtests only;
+        pre-cutoff backtests or backtests with missing/unparseable log_timestamp are excluded) combined with any
+        recent live residuals. When no eligible Tier 3 rows exist (fewer than 3 residuals returned), callers fall
+        back to live-only compute_regional_residual_std() ($0.0612/gal default scaled by sqrt(h/5) under 3 rows).
     """
     def _extract_abs(frame: pd.DataFrame) -> np.ndarray:
         if frame.empty or 'actual_5d_price' not in frame.columns or 'predicted_5d_price' not in frame.columns:
@@ -502,24 +540,29 @@ def get_regional_calibration_residuals(
         if len(res_live_all) >= max(5, min_samples // 2):
             return res_live_all
 
-        # Tier 3: Broader matured history (including retroactive backtest) combined with any live residuals
-        hist_h = filter_evaluated_history_by_window(
-            df,
-            window_days="all",
-            region=region,
-            horizon_days=horizon_days,
-            include_retroactive=True,
-            as_of_date=as_of_date
-        )
-        res_hist = _extract_abs(hist_h)
-        if len(res_hist) < min_samples:
-            hist_all = filter_evaluated_history_by_window(
+        # Tier 3: Broader matured history (live rows + post-2026-12-26 causal backtests only; Issue #882)
+        # combined with any live residuals
+        hist_h = _filter_tier3_eligible_history(
+            filter_evaluated_history_by_window(
                 df,
                 window_days="all",
                 region=region,
-                horizon_days=None,
+                horizon_days=horizon_days,
                 include_retroactive=True,
                 as_of_date=as_of_date
+            )
+        )
+        res_hist = _extract_abs(hist_h)
+        if len(res_hist) < min_samples:
+            hist_all = _filter_tier3_eligible_history(
+                filter_evaluated_history_by_window(
+                    df,
+                    window_days="all",
+                    region=region,
+                    horizon_days=None,
+                    include_retroactive=True,
+                    as_of_date=as_of_date
+                )
             )
             res_hist = _extract_abs(hist_all)
 
