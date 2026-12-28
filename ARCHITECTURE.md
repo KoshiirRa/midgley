@@ -76,7 +76,7 @@ NYMEX Chapter 191 maximum RVP specifications enforce contract roll transitions (
 \text{ret}_t = \frac{P^{(c)}_t}{P^{(c)}_{t-1}} - 1, \qquad P_s^{\text{adj}} = P_s^{\text{old}} \times \frac{P_{\text{roll}}^{\text{new}}}{P_{\text{roll}}^{\text{old}}} \quad \forall s < t_{\text{roll}}
 \]
 
-### E. Adaptive Conformal Inference & Calibrated Quantile Formulations (Issue #449)
+### E. Adaptive Conformal Inference & Calibrated Quantile Formulations (Issues #449, #732, #778, #882)
 Online interval threshold tracking under distribution shift (Gibbs & Candès 2021):
 \[
 \alpha_{t+1} = \alpha_t + \gamma (\alpha^* - \text{miss}_t), \qquad \text{miss}_t = \mathbb{I}(y_t \notin [\hat{y}_{t}^{\text{low}}, \hat{y}_{t}^{\text{high}}])
@@ -85,6 +85,12 @@ Student-$t$ parametric predictive quantiles ($P_{10}, P_{50}, P_{90}$):
 \[
 \hat{Q}_{q}(y_{t+h}) = \hat{y}_{t+h} + t_{\nu}^{-1}(q) \cdot \hat{\sigma}_{\text{res}}
 \]
+
+**Prediction-Interval Residual Calibration Tiers & Backtest Eligibility (`src/prediction_logger.py`):**
+- **Tier 1 (Live Horizon-Specific):** Matured live prospective residuals for exact `(region, horizon)` within `window_days` (default 60d, requires $\ge 10$ rows). **Excludes all backtests.**
+- **Tier 2 (Live All-Horizon):** Matured live prospective residuals across all horizons for `region` within `window_days` (requires $\ge \max(5, \text{min\_samples} // 2)$ rows). **Excludes all backtests.**
+- **Tier 3 (Sparse-Region All-Time + Post-Fix Backtests):** When Tiers 1 and 2 have insufficient live rows, pools all-time matured live residuals for `region` with **post-`2026-12-26` causal retroactive backtests only** (rows where `is_retroactive_backtest` is true or `run_type` contains `BACKTEST` are admitted only if `log_timestamp >= 2026-12-26T00:00:00Z`; missing or unparseable `log_timestamp` is treated as pre-cutoff and excluded). Pre-fix backtests logged before `2026-12-26` are never consumed.
+- **Adaptive Alpha & Parametric Fallback (`compute_adaptive_conformal_alpha`, `compute_regional_residual_std`):** Both strictly **exclude all backtests** (even post-cutoff ones). When no eligible Tier 3 rows exist (fewer than 3 calibration residuals returned), `log_predictions()` falls back to live-only `compute_regional_residual_std()` ($\pm 1.96 \cdot \sigma_{\text{res}}(h)$), which defaults to $\$0.0612/\text{gal} \times \sqrt{h/5}$ when fewer than 3 live rows exist—yielding a narrower parametric band for sparse regions without post-fix backtests.
 
 ### F. Minimum Trace (MinT) Hierarchical Reconciliation (Issue #450)
 Reconciles incoherent multi-tier forecasts across National, PADD, and Metro levels via summing matrix $S$ ($n \times m$) and error covariance $W$ (Wickramasuriya et al. 2019):
@@ -184,12 +190,12 @@ All multi-horizon out-of-time forecasts are persisted directly to `data/predicti
 * `csv_path: Optional[str]`: Routes read/write operations to isolated evaluation test ledgers.
 * `force_eval: bool`: Bypasses `TESTING=1` execution guards to ensure 100% test coverage of evaluation logic without external API calls.
 
-### 4.2. Calibrated 95% Confidence Interval Coverage (Issue #394)
+### 4.2. Calibrated 95% Confidence Interval Coverage (Issues #394, #882)
 Prediction intervals are evaluated strictly against explicit forecast bounds without arbitrary fixed fallback bands:
 \[
 \text{Hit}_{95\text{CI}, i} = \begin{cases} 1 & \text{if } \hat{P}_{\text{lower}, 95, i} \le P_{\text{actual}, i} \le \hat{P}_{\text{upper}, 95, i} \\ 0 & \text{otherwise} \end{cases}
 \]
-When interval bounds are missing from legacy records, calibrated bands are dynamically reconstructed using regional residual standard error scaled by the forecast horizon:
+During forecast logging, `get_regional_calibration_residuals()` supplies conformal residuals via a 3-tier cascade: Tiers 1 and 2 use live prospective rows only, while Tier 3 pools live rows with post-`2026-12-26` causal backtests only (excluding pre-fix backtests and backtests with missing/unparseable `log_timestamp`). When fewer than 3 eligible calibration residuals exist (or when bounds are missing from legacy records), intervals fall back to live-only `compute_regional_residual_std()` (excluding all backtests; $\$0.0612/\text{gal}$ default under 3 live rows) scaled by the forecast horizon:
 \[
 \sigma_{\text{res}}(h) = \sigma_{\text{res}} \times \sqrt{\frac{h}{5}}, \quad \hat{P}_{\pm 95} = \hat{P}_{\text{pred}} \pm 1.96 \cdot \sigma_{\text{res}}(h)
 \]

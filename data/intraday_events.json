@@ -12334,5 +12334,105 @@
     "matched_entity": "Strait Of Hormuz",
     "similarity": 0.33,
     "duplicate_review_notified": false
+  },
+  {
+    "timestamp": "2026-12-27T12:52:05.732207",
+    "headline": "Iran says 4 oil tankers hit naval mines near Strait of Hormuz",
+    "source": "Geopolitical_Strait_of_Hormuz",
+    "url": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxNZnQwMFhlYk12UjZWTzNRcFBORXpDd3MwUGxHa3NMemV4VjFKc1J3b2ZOa3NJRGZLX1RYcGpXdTcxTW15Zmp3VGNnSTdxalJnc3BZd1BrcnI0dUdmQjBHSEV5aGZ3aU5PSGdzTTVWM2VkWFJBSlFqaTVwV0tvU0lubVFCdlo3cDdpT2ZraTRVSTJZcURFQWtnOFdjTzRFdU5HaVYtRURPNUlGUQ?oc=5",
+    "raw_url": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxNZnQwMFhlYk12UjZWTzNRcFBORXpDd3MwUGxHa3NMemV4VjFKc1J3b2ZOa3NJRGZLX1RYcGpXdTcxTW15Zmp3VGNnSTdxalJnc3BZd1BrcnI0dUdmQjBHSEV5aGZ3aU5PSGdzTTVWM2VkWFJBSlFqaTVwV0tvU0lubVFCdlo3cDdpT2ZraTRVSTJZcURFQWtnOFdjTzRFdU5HaVYtRURPNUlGUQ?oc=5",
+    "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMiqgFBVV95cUxNZnQwMFhlYk12UjZWTzNRcFBORXpDd3MwUGxHa3NMemV4VjFKc1J3b2ZOa3NJRGZLX1RYcGpXdTcxTW15Zmp3VGNnSTdxalJnc3BZd1BrcnI0dUdmQjBHSEV5aGZ3aU5PSGdzTTVWM2VkWFJBSlFqaTVwV0tvU0lubVFCdlo3cDdpT2ZraTRVSTJZcURFQWtnOFdjTzRFdU5HaVYtRURPNUlGUQ?oc=5",
+    "is_anomaly": true,
+    "target_locales": [
+      "National"
+    ],
+    "discovered_sources": [],
+    "scores": {
+      "geopolitical_risk": 0.85,
+      "supply_disruption": 0.55,
+      "upstream_offshore_shutin": 0.0,
+      "downstream_refinery_damage": 0.55,
+      "demand_sentiment": -0.05,
+      "opec_action": 0.0,
+      "overall_price_pressure": 0.7
+    },
+    "discord_notified": true
+  },
+  {
+    "timestamp": "2026-12-27T18:45:46.431432",
+    "headline": "Four oil tankers struck by naval mines near Strait of Hormuz: Iran",
+    "source": "Geopolitical_Strait_of_Hormuz",
+    "url": "https://news.google.com/rss/articles/CBMitAFBVV95cUxNUFhnT1hVRlVtNkVyZUhYZ3liMWpydm9tSU1QQ01FZ05QWHc2WGNidzZvQ1o0M3ZmeFFBZWRjR0tPSmQ2QV9leEY5T1JRQ09pbU1relQwNDIxWHhZNGlqUG5pRFVHbV94b00wcG0zLU1SLU5KVU1OS2JkRlFNbXg0ZUk1RmI4RzRPdm9rc2Nfb0xjamNmVkx3MnV3ZlAySGpMSlNzWGQwQmVRSDQwRkhjeGVQT0Y?oc=5",
+    "raw_url": "https://news.google.com/rss/articles/CBMitAFBVV95cUxNUFhnT1hVRlVtNkVyZUhYZ3liMWpydm9tSU1QQ01FZ05QWHc2WGNidzZvQ1o0M3ZmeFFBZWRjR0tPSmQ2QV9leEY5T1JRQ09pbU1relQwNDIxWHhZNGlqUG5pRFVHbV94b00wcG0zLU1SLU5KVU1OS2JkRlFNbXg0ZUk1RmI4RzRPdm9rc2Nfb0xjamNmVkx3MnV3ZlAySGpMSlNzWGQwQmVRSDQwRkhjeGVQT0Y?oc=5",
+    "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMitAFBVV95cUxNUFhnT1hVRlVtNkVyZUhYZ3liMWpydm9tSU1QQ01FZ05QWHc2WGNidzZvQ1o0M3ZmeFFBZWRjR0tPSmQ2QV9leEY5T1JRQ09pbU1relQwNDIxWHhZNGlqUG5pRFVHbV94b00wcG0zLU1SLU5KVU1OS2JkRlFNbXg0ZUk1RmI4RzRPdm9rc2Nfb0xjamNmVkx3MnV3ZlAySGpMSlNzWGQwQmVRSDQwRkhjeGVQT0Y?oc=5",
+    "is_anomaly": true,
+    "target_locales": [
+      "National"
+    ],
+    "discovered_sources": [],
+    "scores": {
+      "geopolitical_risk": 0.85,
+      "supply_disruption": 0.65,
+      "upstream_offshore_shutin": 0.0,
+      "downstream_refinery_damage": 0.65,
+      "demand_sentiment": 0.0,
+      "opec_action": 0.0,
+      "overall_price_pressure": 0.75
+    },
+    "pending_review": true,
+    "duplicate_candidate_of": "Iran says 4 oil tankers hit naval mines near Strait of Hormuz",
+    "matched_entity": "Strait Of Hormuz",
+    "similarity": 0.62,
+    "duplicate_review_notified": false
+  },
+  {
+    "timestamp": "2026-12-27T23:34:45.643709",
+    "headline": "IRGC says two tankers hit naval mines in Strait of Hormuz",
+    "source": "Geopolitical_Strait_of_Hormuz",
+    "url": "https://news.google.com/rss/articles/CBMiS0FVX3lxTE5NT0Z2UXF5Xy1BLVVrV3JXa3ZZZjV3eDhFcVgyRThKd2pFRldjR0ZvUjJyTGk4TjJpdndad0VFUUg1LTFrcXl6LUJQdw?oc=5",
+    "raw_url": "https://news.google.com/rss/articles/CBMiS0FVX3lxTE5NT0Z2UXF5Xy1BLVVrV3JXa3ZZZjV3eDhFcVgyRThKd2pFRldjR0ZvUjJyTGk4TjJpdndad0VFUUg1LTFrcXl6LUJQdw?oc=5",
+    "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMiS0FVX3lxTE5NT0Z2UXF5Xy1BLVVrV3JXa3ZZZjV3eDhFcVgyRThKd2pFRldjR0ZvUjJyTGk4TjJpdndad0VFUUg1LTFrcXl6LUJQdw?oc=5",
+    "is_anomaly": true,
+    "target_locales": [
+      "National"
+    ],
+    "discovered_sources": [],
+    "scores": {
+      "geopolitical_risk": 0.85,
+      "supply_disruption": 0.65,
+      "upstream_offshore_shutin": 0.0,
+      "downstream_refinery_damage": 0.65,
+      "demand_sentiment": 0.0,
+      "opec_action": 0.0,
+      "overall_price_pressure": 0.78
+    },
+    "pending_review": true,
+    "duplicate_candidate_of": "Iran says 4 oil tankers hit naval mines near Strait of Hormuz",
+    "matched_entity": "Strait Of Hormuz",
+    "similarity": 0.54,
+    "duplicate_review_notified": false
+  },
+  {
+    "timestamp": "2026-12-28T05:20:59.828651",
+    "headline": "Iranian army says it downed US drone near Strait of Hormuz",
+    "source": "Geopolitical_Strait_of_Hormuz",
+    "url": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxQV3BoTC1kYl80UHpxTDJMWXBsVWFNYlB4Rlp1TVhna2hMVGNzdUVyVGtDWDNtSEdZNTVpSkNndlhxbzVEM1BkQWFwVEFhSEdZQ2VwZm9BV094b0N3ancxX083RHl1RF83aUFnTVdfLVJ4OWszeWJfVWgzUlM3eVo4U3U2ei1zcDBveUJ0RldZeHBtS2NZTWNlVnZVYUFQMUFja2FNdzkwdEthUdIBrwFBVV95cUxOSnVuUEdPLUhGbU1idER3S3hQX3puMTRUS2NvZ0RMVXBwN05UMzZQeEhfaGdnWllUZlV3d1pUbjZiWmVYTnFsMExPUTF0NUhuNFJtOE1GMTNKYm1HYm14RlBhSWFjaGhMalVuWkNUWkw4TWhfWFhIUGoyUEkzVlZoQWw1SlBFMTctaHFlR3d6SGFVTlRpV0pUOTQ2S0lTU0V3OEJsTTgzWGxjVElZWFZn?oc=5",
+    "raw_url": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxQV3BoTC1kYl80UHpxTDJMWXBsVWFNYlB4Rlp1TVhna2hMVGNzdUVyVGtDWDNtSEdZNTVpSkNndlhxbzVEM1BkQWFwVEFhSEdZQ2VwZm9BV094b0N3ancxX083RHl1RF83aUFnTVdfLVJ4OWszeWJfVWgzUlM3eVo4U3U2ei1zcDBveUJ0RldZeHBtS2NZTWNlVnZVYUFQMUFja2FNdzkwdEthUdIBrwFBVV95cUxOSnVuUEdPLUhGbU1idER3S3hQX3puMTRUS2NvZ0RMVXBwN05UMzZQeEhfaGdnWllUZlV3d1pUbjZiWmVYTnFsMExPUTF0NUhuNFJtOE1GMTNKYm1HYm14RlBhSWFjaGhMalVuWkNUWkw4TWhfWFhIUGoyUEkzVlZoQWw1SlBFMTctaHFlR3d6SGFVTlRpV0pUOTQ2S0lTU0V3OEJsTTgzWGxjVElZWFZn?oc=5",
+    "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMiqgFBVV95cUxQV3BoTC1kYl80UHpxTDJMWXBsVWFNYlB4Rlp1TVhna2hMVGNzdUVyVGtDWDNtSEdZNTVpSkNndlhxbzVEM1BkQWFwVEFhSEdZQ2VwZm9BV094b0N3ancxX083RHl1RF83aUFnTVdfLVJ4OWszeWJfVWgzUlM3eVo4U3U2ei1zcDBveUJ0RldZeHBtS2NZTWNlVnZVYUFQMUFja2FNdzkwdEthUdIBrwFBVV95cUxOSnVuUEdPLUhGbU1idER3S3hQX3puMTRUS2NvZ0RMVXBwN05UMzZQeEhfaGdnWllUZlV3d1pUbjZiWmVYTnFsMExPUTF0NUhuNFJtOE1GMTNKYm1HYm14RlBhSWFjaGhMalVuWkNUWkw4TWhfWFhIUGoyUEkzVlZoQWw1SlBFMTctaHFlR3d6SGFVTlRpV0pUOTQ2S0lTU0V3OEJsTTgzWGxjVElZWFZn?oc=5",
+    "is_anomaly": true,
+    "target_locales": [
+      "National"
+    ],
+    "discovered_sources": [],
+    "scores": {
+      "geopolitical_risk": 0.65,
+      "supply_disruption": 0.15,
+      "upstream_offshore_shutin": 0.0,
+      "downstream_refinery_damage": 0.15,
+      "demand_sentiment": 0.0,
+      "opec_action": 0.0,
+      "overall_price_pressure": 0.45
+    },
+    "discord_notified": true
   }
 ]
