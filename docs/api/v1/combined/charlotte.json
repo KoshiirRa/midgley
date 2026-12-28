@@ -1,6 +1,6 @@
 {
   "status": "success",
-  "timestamp": "2026-12-27T12:52:36.074261",
+  "timestamp": "2026-12-28T02:32:31.914285",
   "locale": {
     "code": "charlotte",
     "region_id": "Charlotte_NC",
@@ -18,7 +18,7 @@
       "served_granularity": "METRO",
       "is_fallback_granularity": false,
       "cache_status": "HIT_FRESH",
-      "timestamp": "2026-12-27T12:52:10Z"
+      "timestamp": "2026-12-28T02:32:17Z"
     },
     "cache_hit": false,
     "cache_age_seconds": 0.0,
@@ -29,22 +29,22 @@
     "forecast_horizon_days": 5,
     "target_date": "2027-01-04",
     "current_base_price": 3.116,
-    "predicted_price_per_gal": 3.159,
-    "expected_change_dollars": 0.043,
-    "expected_change_percent": 1.38,
+    "predicted_price_per_gal": 3.158,
+    "expected_change_dollars": 0.042,
+    "expected_change_percent": 1.35,
     "projected_direction": "UP",
-    "prediction_lower_95ci": 2.774,
-    "prediction_upper_95ci": 3.544,
+    "prediction_lower_95ci": 2.79,
+    "prediction_upper_95ci": 3.526,
     "calibration_method": "conformal",
-    "calibration_sample_size": 69,
-    "directional_hit_rate_historical": 0.7105,
-    "historical_mae_dollars": 0.1415,
-    "evaluation_sample_size": 38,
-    "day_1_price": 3.116,
+    "calibration_sample_size": 70,
+    "directional_hit_rate_historical": 0.6667,
+    "historical_mae_dollars": 0.1269,
+    "evaluation_sample_size": 39,
+    "day_1_price": 3.124,
     "day_2_price": 3.146,
-    "day_3_price": 3.154,
-    "day_4_price": 3.157,
-    "day_5_price": 3.159,
+    "day_3_price": 3.15,
+    "day_4_price": 3.154,
+    "day_5_price": 3.158,
     "feature_attributions": {
       "regional_logistics": {
         "name": "Regional Logistics & Hub Delivery",
@@ -89,14 +89,14 @@
       "tax_regulatory": {
         "name": "Tax & Regulatory Overhead",
         "category": "tax_regulatory",
-        "delta_dollars": 0.003,
+        "delta_dollars": 0.002,
         "share_pct": 5.0,
         "direction": "UP",
         "description": "Statutory motor fuel tax fees & CARB summer-blend compliance overhead"
       }
     },
     "driver_breakdown": {
-      "summary_text": "Charlotte NC forecast +$0.043/gal (+1.38%): Driven primarily by Regional Logistics & Hub Delivery (+$0.017/gal), Futures & Commodity Benchmark (+$0.011/gal).",
+      "summary_text": "Charlotte NC forecast +$0.042/gal (+1.35%): Driven primarily by Regional Logistics & Hub Delivery (+$0.017/gal), Futures & Commodity Benchmark (+$0.011/gal).",
       "key_drivers": [
         {
           "category": "Regional Logistics & Hub Delivery",
@@ -131,16 +131,16 @@
           "direction": "UP"
         },
         {
-          "category": "Tax & Regulatory Overhead",
-          "description": "Statutory motor fuel tax fees & CARB summer-blend compliance overhead",
-          "impact_dollars": 0.003,
-          "impact_pct": 0.1,
+          "category": "Unstructured Intelligence & Sentiment",
+          "description": "Geopolitical supply risk news & executive social media hawkish posts",
+          "impact_dollars": 0.002,
+          "impact_pct": 0.06,
           "share_pct": 5.0,
           "direction": "UP"
         },
         {
-          "category": "Unstructured Intelligence & Sentiment",
-          "description": "Geopolitical supply risk news & executive social media hawkish posts",
+          "category": "Tax & Regulatory Overhead",
+          "description": "Statutory motor fuel tax fees & CARB summer-blend compliance overhead",
           "impact_dollars": 0.002,
           "impact_pct": 0.06,
           "share_pct": 5.0,
@@ -183,16 +183,16 @@
       "direction": "UP"
     },
     {
-      "category": "Tax & Regulatory Overhead",
-      "description": "Statutory motor fuel tax fees & CARB summer-blend compliance overhead",
-      "impact_dollars": 0.003,
-      "impact_pct": 0.1,
+      "category": "Unstructured Intelligence & Sentiment",
+      "description": "Geopolitical supply risk news & executive social media hawkish posts",
+      "impact_dollars": 0.002,
+      "impact_pct": 0.06,
       "share_pct": 5.0,
       "direction": "UP"
     },
     {
-      "category": "Unstructured Intelligence & Sentiment",
-      "description": "Geopolitical supply risk news & executive social media hawkish posts",
+      "category": "Tax & Regulatory Overhead",
+      "description": "Statutory motor fuel tax fees & CARB summer-blend compliance overhead",
       "impact_dollars": 0.002,
       "impact_pct": 0.06,
       "share_pct": 5.0,
@@ -200,7 +200,7 @@
     }
   ],
   "driver_breakdown": {
-    "summary_text": "Charlotte NC forecast +$0.043/gal (+1.38%): Driven primarily by Regional Logistics & Hub Delivery (+$0.017/gal), Futures & Commodity Benchmark (+$0.011/gal).",
+    "summary_text": "Charlotte NC forecast +$0.042/gal (+1.35%): Driven primarily by Regional Logistics & Hub Delivery (+$0.017/gal), Futures & Commodity Benchmark (+$0.011/gal).",
     "components": {
       "regional_logistics": {
         "name": "Regional Logistics & Hub Delivery",
@@ -245,7 +245,7 @@
       "tax_regulatory": {
         "name": "Tax & Regulatory Overhead",
         "category": "tax_regulatory",
-        "delta_dollars": 0.003,
+        "delta_dollars": 0.002,
         "share_pct": 5.0,
         "direction": "UP",
         "description": "Statutory motor fuel tax fees & CARB summer-blend compliance overhead"

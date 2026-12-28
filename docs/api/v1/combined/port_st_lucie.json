@@ -1,6 +1,6 @@
 {
   "status": "success",
-  "timestamp": "2026-12-27T12:52:36.706281",
+  "timestamp": "2026-12-28T02:32:32.368512",
   "locale": {
     "code": "port_st_lucie",
     "region_id": "Port_St_Lucie_FL",
@@ -18,7 +18,7 @@
       "served_granularity": "METRO",
       "is_fallback_granularity": false,
       "cache_status": "HIT_FRESH",
-      "timestamp": "2026-12-27T12:52:10Z"
+      "timestamp": "2026-12-28T02:32:17Z"
     },
     "cache_hit": false,
     "cache_age_seconds": 0.0,
@@ -29,27 +29,27 @@
     "forecast_horizon_days": 5,
     "target_date": "2027-01-04",
     "current_base_price": 3.293,
-    "predicted_price_per_gal": 3.315,
-    "expected_change_dollars": 0.022,
-    "expected_change_percent": 0.67,
+    "predicted_price_per_gal": 3.313,
+    "expected_change_dollars": 0.02,
+    "expected_change_percent": 0.61,
     "projected_direction": "UP",
-    "prediction_lower_95ci": 3.093,
-    "prediction_upper_95ci": 3.537,
+    "prediction_lower_95ci": 3.123,
+    "prediction_upper_95ci": 3.503,
     "calibration_method": "conformal",
-    "calibration_sample_size": 69,
-    "directional_hit_rate_historical": 0.6053,
-    "historical_mae_dollars": 0.0935,
-    "evaluation_sample_size": 38,
-    "day_1_price": 3.3,
+    "calibration_sample_size": 70,
+    "directional_hit_rate_historical": 0.6923,
+    "historical_mae_dollars": 0.083,
+    "evaluation_sample_size": 39,
+    "day_1_price": 3.297,
     "day_2_price": 3.312,
-    "day_3_price": 3.317,
-    "day_4_price": 3.316,
-    "day_5_price": 3.315,
+    "day_3_price": 3.312,
+    "day_4_price": 3.313,
+    "day_5_price": 3.313,
     "feature_attributions": {
       "regional_logistics": {
         "name": "Regional Logistics & Hub Delivery",
         "category": "regional_logistics",
-        "delta_dollars": 0.008,
+        "delta_dollars": 0.007,
         "share_pct": 35.0,
         "direction": "UP",
         "description": "Delivery hub rack margin expansion & pipeline/barge throughput constraints"
@@ -73,7 +73,7 @@
       "tax_regulatory": {
         "name": "Tax & Regulatory Overhead",
         "category": "tax_regulatory",
-        "delta_dollars": 0.003,
+        "delta_dollars": 0.002,
         "share_pct": 12.0,
         "direction": "UP",
         "description": "Statutory motor fuel tax fees & CARB summer-blend compliance overhead"
@@ -96,13 +96,13 @@
       }
     },
     "driver_breakdown": {
-      "summary_text": "Port St Lucie FL forecast +$0.022/gal (+0.67%): Driven primarily by Regional Logistics & Hub Delivery (+$0.008/gal), Futures & Commodity Benchmark (+$0.005/gal).",
+      "summary_text": "Port St Lucie FL forecast +$0.020/gal (+0.61%): Driven primarily by Regional Logistics & Hub Delivery (+$0.007/gal), Futures & Commodity Benchmark (+$0.005/gal).",
       "key_drivers": [
         {
           "category": "Regional Logistics & Hub Delivery",
           "description": "Delivery hub rack margin expansion & pipeline/barge throughput constraints",
-          "impact_dollars": 0.008,
-          "impact_pct": 0.24,
+          "impact_dollars": 0.007,
+          "impact_pct": 0.21,
           "share_pct": 35.0,
           "direction": "UP"
         },
@@ -125,8 +125,8 @@
         {
           "category": "Tax & Regulatory Overhead",
           "description": "Statutory motor fuel tax fees & CARB summer-blend compliance overhead",
-          "impact_dollars": 0.003,
-          "impact_pct": 0.09,
+          "impact_dollars": 0.002,
+          "impact_pct": 0.06,
           "share_pct": 12.0,
           "direction": "UP"
         },
@@ -153,8 +153,8 @@
     {
       "category": "Regional Logistics & Hub Delivery",
       "description": "Delivery hub rack margin expansion & pipeline/barge throughput constraints",
-      "impact_dollars": 0.008,
-      "impact_pct": 0.24,
+      "impact_dollars": 0.007,
+      "impact_pct": 0.21,
       "share_pct": 35.0,
       "direction": "UP"
     },
@@ -177,8 +177,8 @@
     {
       "category": "Tax & Regulatory Overhead",
       "description": "Statutory motor fuel tax fees & CARB summer-blend compliance overhead",
-      "impact_dollars": 0.003,
-      "impact_pct": 0.09,
+      "impact_dollars": 0.002,
+      "impact_pct": 0.06,
       "share_pct": 12.0,
       "direction": "UP"
     },
@@ -200,12 +200,12 @@
     }
   ],
   "driver_breakdown": {
-    "summary_text": "Port St Lucie FL forecast +$0.022/gal (+0.67%): Driven primarily by Regional Logistics & Hub Delivery (+$0.008/gal), Futures & Commodity Benchmark (+$0.005/gal).",
+    "summary_text": "Port St Lucie FL forecast +$0.020/gal (+0.61%): Driven primarily by Regional Logistics & Hub Delivery (+$0.007/gal), Futures & Commodity Benchmark (+$0.005/gal).",
     "components": {
       "regional_logistics": {
         "name": "Regional Logistics & Hub Delivery",
         "category": "regional_logistics",
-        "delta_dollars": 0.008,
+        "delta_dollars": 0.007,
         "share_pct": 35.0,
         "direction": "UP",
         "description": "Delivery hub rack margin expansion & pipeline/barge throughput constraints"
@@ -229,7 +229,7 @@
       "tax_regulatory": {
         "name": "Tax & Regulatory Overhead",
         "category": "tax_regulatory",
-        "delta_dollars": 0.003,
+        "delta_dollars": 0.002,
         "share_pct": 12.0,
         "direction": "UP",
         "description": "Statutory motor fuel tax fees & CARB summer-blend compliance overhead"
