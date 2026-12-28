@@ -919,13 +919,13 @@
     "error": "HTTP Error 429: TOO MANY REQUESTS"
   },
   "https://news.google.com/rss/articles/CBMikgFBVV95cUxNZW9ES25nSXgzZ0s3NnctU2Z4ZzlfOFVzSC1IUE5oT2V6bERpcDdBcUhkcm9FZ0ZWQUR1N3dRZ2pmM1dVZUpVU3o1UjJXQXQzaHZNekpGTUZfYjNXX3ZJVUdyaGRzQmpVMWI3YXBUVFJVOU1sTW00NHpGTDlkeDBXLXpaaF9rSkh0UU84RUpzTnZPdw?oc=5": {
-    "timestamp": "2026-12-25T23:47:17.908089+00:00",
+    "timestamp": "2026-12-28T05:20:46.530156+00:00",
     "status": "FALLBACK_PENDING",
     "url": "https://news.google.com/rss/articles/CBMikgFBVV95cUxNZW9ES25nSXgzZ0s3NnctU2Z4ZzlfOFVzSC1IUE5oT2V6bERpcDdBcUhkcm9FZ0ZWQUR1N3dRZ2pmM1dVZUpVU3o1UjJXQXQzaHZNekpGTUZfYjNXX3ZJVUdyaGRzQmpVMWI3YXBUVFJVOU1sTW00NHpGTDlkeDBXLXpaaF9rSkh0UU84RUpzTnZPdw?oc=5",
     "canonical_url": "https://news.google.com/rss/articles/CBMikgFBVV95cUxNZW9ES25nSXgzZ0s3NnctU2Z4ZzlfOFVzSC1IUE5oT2V6bERpcDdBcUhkcm9FZ0ZWQUR1N3dRZ2pmM1dVZUpVU3o1UjJXQXQzaHZNekpGTUZfYjNXX3ZJVUdyaGRzQmpVMWI3YXBUVFJVOU1sTW00NHpGTDlkeDBXLXpaaF9rSkh0UU84RUpzTnZPdw?oc=5",
     "headline": "US Crude Refiners Are Pushing Run Rates to Maximum Levels - EnergyNow.com",
     "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMikgFBVV95cUxNZW9ES25nSXgzZ0s3NnctU2Z4ZzlfOFVzSC1IUE5oT2V6bERpcDdBcUhkcm9FZ0ZWQUR1N3dRZ2pmM1dVZUpVU3o1UjJXQXQzaHZNekpGTUZfYjNXX3ZJVUdyaGRzQmpVMWI3YXBUVFJVOU1sTW00NHpGTDlkeDBXLXpaaF9rSkh0UU84RUpzTnZPdw?oc=5",
-    "error": "<urlopen error timed out>"
+    "error": "The read operation timed out"
   },
   "https://news.google.com/rss/articles/CBMib0FVX3lxTE1YSnN3Sjd3ei04TUhDMUstTWhfWGR0R19aR0Y1SWJxWlZSenNpR0NzYko5bmhqbEQ4amd5M1RtVkFvRldNbjNzOGJxOXdTaGRGRGRxUXd5OHFfaXFyZnhNSUQ1TUJHZlpZb2hnaTdaNA?oc=5": {
     "timestamp": "2026-09-06T04:45:22.815148",
@@ -33271,5 +33271,33 @@
     "headline": "IRGC says two tankers hit naval mines in Strait of Hormuz",
     "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMiS0FVX3lxTE5NT0Z2UXF5Xy1BLVVrV3JXa3ZZZjV3eDhFcVgyRThKd2pFRldjR0ZvUjJyTGk4TjJpdndad0VFUUg1LTFrcXl6LUJQdw?oc=5",
     "error": "<urlopen error timed out>"
+  },
+  "https://news.google.com/rss/articles/CBMijgFBVV95cUxPbFdZTjBIZHBjaTN4bFg2RkVHRTBOVk5LbDdpN3MtZjlIRzhOVTY1dlZMeUx2WEtMSjFmeWlnUnAyWW5iWFBhNGs1RVBQZFFIcm01NWlNUmdfQzdHV01hYkx1VTFsUlZJUnNILVdCMHNMSUNNa19tV1hBelE3N3U5Q1QxUzByb2V1WmVieHN3?oc=5": {
+    "timestamp": "2026-12-28T05:20:25.049861+00:00",
+    "status": "FALLBACK_PENDING",
+    "url": "https://news.google.com/rss/articles/CBMijgFBVV95cUxPbFdZTjBIZHBjaTN4bFg2RkVHRTBOVk5LbDdpN3MtZjlIRzhOVTY1dlZMeUx2WEtMSjFmeWlnUnAyWW5iWFBhNGs1RVBQZFFIcm01NWlNUmdfQzdHV01hYkx1VTFsUlZJUnNILVdCMHNMSUNNa19tV1hBelE3N3U5Q1QxUzByb2V1WmVieHN3?oc=5",
+    "canonical_url": "https://news.google.com/rss/articles/CBMijgFBVV95cUxPbFdZTjBIZHBjaTN4bFg2RkVHRTBOVk5LbDdpN3MtZjlIRzhOVTY1dlZMeUx2WEtMSjFmeWlnUnAyWW5iWFBhNGs1RVBQZFFIcm01NWlNUmdfQzdHV01hYkx1VTFsUlZJUnNILVdCMHNMSUNNa19tV1hBelE3N3U5Q1QxUzByb2V1WmVieHN3?oc=5",
+    "headline": "Arkansas Gas Prices Fall: Searcy $2.68, Diesel $3.91 - Arkansas Radio",
+    "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMijgFBVV95cUxPbFdZTjBIZHBjaTN4bFg2RkVHRTBOVk5LbDdpN3MtZjlIRzhOVTY1dlZMeUx2WEtMSjFmeWlnUnAyWW5iWFBhNGs1RVBQZFFIcm01NWlNUmdfQzdHV01hYkx1VTFsUlZJUnNILVdCMHNMSUNNa19tV1hBelE3N3U5Q1QxUzByb2V1WmVieHN3?oc=5",
+    "error": "The read operation timed out"
+  },
+  "https://news.google.com/rss/articles/CBMi9gFBVV95cUxNOE9Qdkh4akJxZFBHRk15Zm1UVGFKYmtTaTFnZUJhdUNzVjJVVGhnTVp2aFF6TVBuMTJueXRPYkc5aFQ5S3dQQndveTBGakhNcTlUMFJYUFVycXJjS1ZNS2FUcUxLcjhfOFhjc210bXNZRms3ZkxXYUxZLW9tZjJhQ3RNanVoT3JxOHRFTk1Ta0tPSjhLY3NvRWozOXQzRHhWWWd4aUxJWF81WUs0Q3BoaTlVTDFOZS1DenNIV1BNS3REck4wbWN3MXgzNTJRd2dGWFhabUJ2cU9TUm5Wc0RUa3NtaGs0ejNvRnU0MEFaRHFIbmVVTEE?oc=5": {
+    "timestamp": "2026-12-28T05:20:35.755051+00:00",
+    "status": "FALLBACK_PENDING",
+    "url": "https://news.google.com/rss/articles/CBMi9gFBVV95cUxNOE9Qdkh4akJxZFBHRk15Zm1UVGFKYmtTaTFnZUJhdUNzVjJVVGhnTVp2aFF6TVBuMTJueXRPYkc5aFQ5S3dQQndveTBGakhNcTlUMFJYUFVycXJjS1ZNS2FUcUxLcjhfOFhjc210bXNZRms3ZkxXYUxZLW9tZjJhQ3RNanVoT3JxOHRFTk1Ta0tPSjhLY3NvRWozOXQzRHhWWWd4aUxJWF81WUs0Q3BoaTlVTDFOZS1DenNIV1BNS3REck4wbWN3MXgzNTJRd2dGWFhabUJ2cU9TUm5Wc0RUa3NtaGs0ejNvRnU0MEFaRHFIbmVVTEE?oc=5",
+    "canonical_url": "https://news.google.com/rss/articles/CBMi9gFBVV95cUxNOE9Qdkh4akJxZFBHRk15Zm1UVGFKYmtTaTFnZUJhdUNzVjJVVGhnTVp2aFF6TVBuMTJueXRPYkc5aFQ5S3dQQndveTBGakhNcTlUMFJYUFVycXJjS1ZNS2FUcUxLcjhfOFhjc210bXNZRms3ZkxXYUxZLW9tZjJhQ3RNanVoT3JxOHRFTk1Ta0tPSjhLY3NvRWozOXQzRHhWWWd4aUxJWF81WUs0Q3BoaTlVTDFOZS1DenNIV1BNS3REck4wbWN3MXgzNTJRd2dGWFhabUJ2cU9TUm5Wc0RUa3NtaGs0ejNvRnU0MEFaRHFIbmVVTEE?oc=5",
+    "headline": "Where to find the cheapest fuel in South Coast - The Daily Telegraph",
+    "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMi9gFBVV95cUxNOE9Qdkh4akJxZFBHRk15Zm1UVGFKYmtTaTFnZUJhdUNzVjJVVGhnTVp2aFF6TVBuMTJueXRPYkc5aFQ5S3dQQndveTBGakhNcTlUMFJYUFVycXJjS1ZNS2FUcUxLcjhfOFhjc210bXNZRms3ZkxXYUxZLW9tZjJhQ3RNanVoT3JxOHRFTk1Ta0tPSjhLY3NvRWozOXQzRHhWWWd4aUxJWF81WUs0Q3BoaTlVTDFOZS1DenNIV1BNS3REck4wbWN3MXgzNTJRd2dGWFhabUJ2cU9TUm5Wc0RUa3NtaGs0ejNvRnU0MEFaRHFIbmVVTEE?oc=5",
+    "error": "The read operation timed out"
+  },
+  "https://news.google.com/rss/articles/CBMif0FVX3lxTFAtVVQtbWNBbERiT1RObXNJWlJYc21wVUtHRnpDSG44aS12VzhoWVBJbi1uSXZwQTN2X19SZ3NPNW5JdzRqb2lYRjRXbUc0NndFS3FDYi1FZm5ZM3lTdmxUcWRIdWs2elZDY05tbnZsc0JydFdvUXNmN2sxZVJrWVk?oc=5": {
+    "timestamp": "2026-12-28T05:20:51.321642+00:00",
+    "status": "FALLBACK_PENDING",
+    "http_status": 429,
+    "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTFAtVVQtbWNBbERiT1RObXNJWlJYc21wVUtHRnpDSG44aS12VzhoWVBJbi1uSXZwQTN2X19SZ3NPNW5JdzRqb2lYRjRXbUc0NndFS3FDYi1FZm5ZM3lTdmxUcWRIdWs2elZDY05tbnZsc0JydFdvUXNmN2sxZVJrWVk?oc=5",
+    "canonical_url": "https://news.google.com/rss/articles/CBMif0FVX3lxTFAtVVQtbWNBbERiT1RObXNJWlJYc21wVUtHRnpDSG44aS12VzhoWVBJbi1uSXZwQTN2X19SZ3NPNW5JdzRqb2lYRjRXbUc0NndFS3FDYi1FZm5ZM3lTdmxUcWRIdWs2elZDY05tbnZsc0JydFdvUXNmN2sxZVJrWVk?oc=5",
+    "headline": "U.S Diesel Prices Fall Below $5 a Gallon as Refinery Output and Mild Weather Ease Supply Pressure - Latin Times",
+    "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMif0FVX3lxTFAtVVQtbWNBbERiT1RObXNJWlJYc21wVUtHRnpDSG44aS12VzhoWVBJbi1uSXZwQTN2X19SZ3NPNW5JdzRqb2lYRjRXbUc0NndFS3FDYi1FZm5ZM3lTdmxUcWRIdWs2elZDY05tbnZsc0JydFdvUXNmN2sxZVJrWVk?oc=5",
+    "error": "HTTP Error 429: TOO MANY REQUESTS"
   }
 }

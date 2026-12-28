@@ -12411,5 +12411,28 @@
     "matched_entity": "Strait Of Hormuz",
     "similarity": 0.54,
     "duplicate_review_notified": false
+  },
+  {
+    "timestamp": "2026-12-28T05:20:59.828651",
+    "headline": "Iranian army says it downed US drone near Strait of Hormuz",
+    "source": "Geopolitical_Strait_of_Hormuz",
+    "url": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxQV3BoTC1kYl80UHpxTDJMWXBsVWFNYlB4Rlp1TVhna2hMVGNzdUVyVGtDWDNtSEdZNTVpSkNndlhxbzVEM1BkQWFwVEFhSEdZQ2VwZm9BV094b0N3ancxX083RHl1RF83aUFnTVdfLVJ4OWszeWJfVWgzUlM3eVo4U3U2ei1zcDBveUJ0RldZeHBtS2NZTWNlVnZVYUFQMUFja2FNdzkwdEthUdIBrwFBVV95cUxOSnVuUEdPLUhGbU1idER3S3hQX3puMTRUS2NvZ0RMVXBwN05UMzZQeEhfaGdnWllUZlV3d1pUbjZiWmVYTnFsMExPUTF0NUhuNFJtOE1GMTNKYm1HYm14RlBhSWFjaGhMalVuWkNUWkw4TWhfWFhIUGoyUEkzVlZoQWw1SlBFMTctaHFlR3d6SGFVTlRpV0pUOTQ2S0lTU0V3OEJsTTgzWGxjVElZWFZn?oc=5",
+    "raw_url": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxQV3BoTC1kYl80UHpxTDJMWXBsVWFNYlB4Rlp1TVhna2hMVGNzdUVyVGtDWDNtSEdZNTVpSkNndlhxbzVEM1BkQWFwVEFhSEdZQ2VwZm9BV094b0N3ancxX083RHl1RF83aUFnTVdfLVJ4OWszeWJfVWgzUlM3eVo4U3U2ei1zcDBveUJ0RldZeHBtS2NZTWNlVnZVYUFQMUFja2FNdzkwdEthUdIBrwFBVV95cUxOSnVuUEdPLUhGbU1idER3S3hQX3puMTRUS2NvZ0RMVXBwN05UMzZQeEhfaGdnWllUZlV3d1pUbjZiWmVYTnFsMExPUTF0NUhuNFJtOE1GMTNKYm1HYm14RlBhSWFjaGhMalVuWkNUWkw4TWhfWFhIUGoyUEkzVlZoQWw1SlBFMTctaHFlR3d6SGFVTlRpV0pUOTQ2S0lTU0V3OEJsTTgzWGxjVElZWFZn?oc=5",
+    "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMiqgFBVV95cUxQV3BoTC1kYl80UHpxTDJMWXBsVWFNYlB4Rlp1TVhna2hMVGNzdUVyVGtDWDNtSEdZNTVpSkNndlhxbzVEM1BkQWFwVEFhSEdZQ2VwZm9BV094b0N3ancxX083RHl1RF83aUFnTVdfLVJ4OWszeWJfVWgzUlM3eVo4U3U2ei1zcDBveUJ0RldZeHBtS2NZTWNlVnZVYUFQMUFja2FNdzkwdEthUdIBrwFBVV95cUxOSnVuUEdPLUhGbU1idER3S3hQX3puMTRUS2NvZ0RMVXBwN05UMzZQeEhfaGdnWllUZlV3d1pUbjZiWmVYTnFsMExPUTF0NUhuNFJtOE1GMTNKYm1HYm14RlBhSWFjaGhMalVuWkNUWkw4TWhfWFhIUGoyUEkzVlZoQWw1SlBFMTctaHFlR3d6SGFVTlRpV0pUOTQ2S0lTU0V3OEJsTTgzWGxjVElZWFZn?oc=5",
+    "is_anomaly": true,
+    "target_locales": [
+      "National"
+    ],
+    "discovered_sources": [],
+    "scores": {
+      "geopolitical_risk": 0.65,
+      "supply_disruption": 0.15,
+      "upstream_offshore_shutin": 0.0,
+      "downstream_refinery_damage": 0.15,
+      "demand_sentiment": 0.0,
+      "opec_action": 0.0,
+      "overall_price_pressure": 0.45
+    },
+    "discord_notified": true
   }
 ]
