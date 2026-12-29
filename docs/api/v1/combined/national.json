@@ -1,6 +1,6 @@
 {
   "status": "success",
-  "timestamp": "2026-12-28T05:21:23.189364",
+  "timestamp": "2026-12-29T04:40:20.056965",
   "locale": {
     "code": "national",
     "region_id": "National",
@@ -8,7 +8,7 @@
     "padd_region": "US National"
   },
   "live_lookup": {
-    "current_price_per_gal": 3.371,
+    "current_price_per_gal": 3.344,
     "source": "AAA National Daily CSV (US Average)",
     "provenance": {
       "source": "AAA National Daily CSV (US Average)",
@@ -18,7 +18,7 @@
       "served_granularity": "NATIONAL",
       "is_fallback_granularity": false,
       "cache_status": "HIT_FRESH",
-      "timestamp": "2026-12-28T05:21:22Z"
+      "timestamp": "2026-12-29T04:40:19Z"
     },
     "cache_hit": false,
     "cache_age_seconds": 0.0,
@@ -27,24 +27,24 @@
   "forecast": {
     "model_version": "v1.6 Ipatieff",
     "forecast_horizon_days": 5,
-    "target_date": "2027-01-04",
-    "current_base_price": 3.371,
-    "predicted_price_per_gal": 3.371,
+    "target_date": "2027-01-05",
+    "current_base_price": 3.344,
+    "predicted_price_per_gal": 3.344,
     "expected_change_dollars": 0.0,
     "expected_change_percent": 0.0,
     "projected_direction": "FLAT",
-    "prediction_lower_95ci": 3.178,
-    "prediction_upper_95ci": 3.564,
+    "prediction_lower_95ci": 3.169,
+    "prediction_upper_95ci": 3.519,
     "calibration_method": "conformal",
-    "calibration_sample_size": 69,
-    "directional_hit_rate_historical": 0.5263,
-    "historical_mae_dollars": 0.084,
-    "evaluation_sample_size": 38,
-    "day_1_price": 3.371,
-    "day_2_price": 3.371,
-    "day_3_price": 3.371,
-    "day_4_price": 3.371,
-    "day_5_price": 3.371,
+    "calibration_sample_size": 70,
+    "directional_hit_rate_historical": 0.5385,
+    "historical_mae_dollars": 0.0732,
+    "evaluation_sample_size": 39,
+    "day_1_price": 3.344,
+    "day_2_price": 3.344,
+    "day_3_price": 3.344,
+    "day_4_price": 3.344,
+    "day_5_price": 3.344,
     "feature_attributions": {
       "futures_commodity": {
         "name": "Futures & Commodity Benchmark",
