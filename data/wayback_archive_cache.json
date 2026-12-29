@@ -33717,5 +33717,14 @@
     "headline": "Georgia gas prices continue to fall before New Year holiday weekend - WSB-TV",
     "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMizgFBVV95cUxObHJoSDQ5MklwY3NuMzRXT2tJaEtSVUlTRHFORVV0clNCMDRkdzUycnhrakZWNG5MakJpMjRSZEJRMi0zTXdSdk9hZHFuN2ttX1A5WWFyNzRvWGhOV0ZmNGpQTko3d2RMelFFVVhOSExIWFNYN0xXRTVNdDdUXzNRWi04N08yT1ZBOG00OFpncVluOHRmeXhuTW5Zc3ZYWmEtMy1iVkVVeVplYVVEc1FUMFpQSVotN1p1MTBkbURNMXltd2cxNVdQc0U0cXd6QdIB4gFBVV95cUxNamJmT0FMMHNFX2s0Z2pFQnc2WnMxSnJTMEVFUWNRRjZCaTkxRE5SYmw2c2NwZURhY3RMVEF6LVYzTUJVS1BVcFNSVkUxQUlrclV3NzI5TDE0aGhydEJsTGhIU19GY2EweloxSEhhdzNKUVRLLVRId0d2aG55U1hPTVgwajBYVTRrdUlyZjdDc2JlVk0tRjlhU3VYQTJqNlJwZ3MyVDQ5MnZrRGduZHpsOFdlZ2ZRMDZXQURYc292TkpsN1lNMjJraW1uT2l1dnJIdTJabHI3UVQxNjY1cFhJbUJ3?oc=5",
     "error": "HTTP Error 429: TOO MANY REQUESTS"
+  },
+  "https://www.nytimes.com/2026/12/29/climate/climate-change-good-news-hope.html": {
+    "timestamp": "2026-12-29T17:49:06.550270+00:00",
+    "status": "FALLBACK_PENDING",
+    "url": "https://www.nytimes.com/2026/12/29/climate/climate-change-good-news-hope.html",
+    "canonical_url": "https://www.nytimes.com/2026/12/29/climate/climate-change-good-news-hope.html",
+    "headline": "5 Glimmers of Hope in a Doomy, Gloomy Year for the Climate",
+    "archive_url": "https://web.archive.org/web/*/https://www.nytimes.com/2026/12/29/climate/climate-change-good-news-hope.html",
+    "error": "The read operation timed out"
   }
 }
