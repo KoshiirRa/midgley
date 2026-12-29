@@ -117,16 +117,14 @@ class TestEIARetailFeed(unittest.TestCase):
             "timestamp": "2026-09-22 00:00:00",
             "regional_retail_prices": {"National": 3.45}
         }
-        test_path = "data/test_eia_retail_vintages_tmp.json"
-        try:
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            test_path = os.path.join(tmp_dir, "test_eia_retail_vintages_tmp.json")
             with patch.dict(os.environ, {"TESTING": "0"}):
                 self.feed.save_eia_retail_vintage_record(test_rec, filepath=test_path)
                 loaded = self.feed.load_eia_retail_vintages(filepath=test_path)
                 self.assertGreaterEqual(len(loaded), 1)
                 self.assertEqual(loaded[-1]["regional_retail_prices"]["National"], 3.45)
-        finally:
-            if os.path.exists(test_path):
-                os.remove(test_path)
 
     def test_eia_dnav_leafhandler_parsing_fallback(self):
         """Verify zero-API-key EIA DNAV LeafHandler HTML parsing and alias resolution."""

@@ -566,7 +566,7 @@ class HeadlineArenaConnector:
             return self._token_cache.get("access_token")
 
         # Test environment bypass
-        if os.environ.get("TESTING") == "1":
+        if os.environ.get("TESTING") == "1" or os.environ.get("SUPPRESS_OUTBOUND_APIS") == "1":
             mock_token = "mock_ha_token_test_12345"
             self._token_cache = {"access_token": mock_token, "expires_at": now + 3600}
             return mock_token
@@ -607,7 +607,7 @@ class HeadlineArenaConnector:
         if self._settlement_rules_cache:
             return self._settlement_rules_cache
 
-        if os.environ.get("TESTING") == "1":
+        if os.environ.get("TESTING") == "1" or os.environ.get("SUPPRESS_OUTBOUND_APIS") == "1":
             self._settlement_rules_cache = DEFAULT_SETTLEMENT_RULES
             return self._settlement_rules_cache
 
@@ -650,7 +650,7 @@ class HeadlineArenaConnector:
         if scope_clean in self._subscribed_scopes:
             return True
 
-        if os.environ.get("TESTING") == "1":
+        if os.environ.get("TESTING") == "1" or os.environ.get("SUPPRESS_OUTBOUND_APIS") == "1":
             self._subscribed_scopes.add(scope_clean)
             return True
 
@@ -685,7 +685,7 @@ class HeadlineArenaConnector:
         """
         Fetches active challenges from GET /api/v1/eval/challenges/active.
         """
-        if os.environ.get("TESTING") == "1":
+        if os.environ.get("TESTING") == "1" or os.environ.get("SUPPRESS_OUTBOUND_APIS") == "1":
             return [
                 {
                     "challenge": {
@@ -806,7 +806,7 @@ class HeadlineArenaConnector:
         if scopes is None:
             scopes = ["prediction:submit", "challenge:read"]
 
-        if os.environ.get("TESTING") == "1":
+        if os.environ.get("TESTING") == "1" or os.environ.get("SUPPRESS_OUTBOUND_APIS") == "1":
             return {
                 "status": "SUCCESS",
                 "client_id": "test_ha_client_id_123",
@@ -1027,7 +1027,7 @@ class HeadlineArenaConnector:
             }
 
         # 1. Test environment suppression
-        if os.environ.get("TESTING") == "1":
+        if os.environ.get("TESTING") == "1" or os.environ.get("SUPPRESS_OUTBOUND_APIS") == "1":
             latency = (time.time() - start_time) * 1000.0
             record_submitted_challenge(challenge_id, asset, {"status": "SUCCESS", "mode": "TEST_MOCKED"})
             log_connector_event(
@@ -1205,7 +1205,7 @@ class HeadlineArenaConnector:
         asset = payload.get("asset", "UNKNOWN")
 
         # 1. Test environment suppression
-        if os.environ.get("TESTING") == "1":
+        if os.environ.get("TESTING") == "1" or os.environ.get("SUPPRESS_OUTBOUND_APIS") == "1":
             latency = (time.time() - start_time) * 1000.0
             log_connector_event(
                 connector_name="HeadlineArena",

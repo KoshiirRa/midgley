@@ -191,8 +191,12 @@ def generate_release_manifest() -> Dict[str, Any]:
     return manifest
 
 
-def save_release_manifest(filepath: str = MANIFEST_FILE_PATH) -> str:
+def save_release_manifest(filepath: str | None = None) -> str:
     """Compiles and writes RELEASE_MANIFEST.json and docs/api/v1/system/releases/latest.json to disk."""
+    from src.storage_config import resolve_docs_path
+
+    if filepath is None:
+        filepath = MANIFEST_FILE_PATH
     manifest = generate_release_manifest()
     try:
         with open(filepath, "w", encoding="utf-8") as f:
@@ -200,7 +204,7 @@ def save_release_manifest(filepath: str = MANIFEST_FILE_PATH) -> str:
         logger.info(f"Generated release manifest at {filepath}")
 
         # Also write static endpoint for GitHub Pages / docs
-        static_api_path = os.path.join(PROJECT_ROOT, "docs", "api", "v1", "system", "releases", "latest.json")
+        static_api_path = resolve_docs_path("api", "v1", "system", "releases", "latest.json")
         os.makedirs(os.path.dirname(static_api_path), exist_ok=True)
         with open(static_api_path, "w", encoding="utf-8") as f:
             json.dump(manifest, f, indent=2)

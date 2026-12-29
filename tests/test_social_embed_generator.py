@@ -8,7 +8,8 @@ import pytest
 from PIL import Image
 
 from src.social_embed_generator import generate_social_embed_images, render_single_embed_card, LOCALE_SPECS
-from src.dashboard_generator import get_head_meta_tags, generate_public_dashboard, DOCS_DIR
+import src.dashboard_generator as dg
+from src.dashboard_generator import get_head_meta_tags, generate_public_dashboard
 
 
 def test_get_head_meta_tags():
@@ -50,17 +51,17 @@ def test_dashboard_generator_head_meta_injection():
     generate_public_dashboard()
 
     html_files = [
-        os.path.join(DOCS_DIR, "index.html"),
-        os.path.join(DOCS_DIR, "national.html"),
-        os.path.join(DOCS_DIR, "tulsa.html"),
-        os.path.join(DOCS_DIR, "newark.html"),
-        os.path.join(DOCS_DIR, "cincinnati.html"),
-        os.path.join(DOCS_DIR, "greenville.html"),
-        os.path.join(DOCS_DIR, "charlotte.html"),
-        os.path.join(DOCS_DIR, "oakland.html"),
-        os.path.join(DOCS_DIR, "bayarea.html"),
-        os.path.join(DOCS_DIR, "math.html"),
-        os.path.join(DOCS_DIR, "technical_breakdown.html"),
+        os.path.join(dg.DOCS_DIR, "index.html"),
+        os.path.join(dg.DOCS_DIR, "national.html"),
+        os.path.join(dg.DOCS_DIR, "tulsa.html"),
+        os.path.join(dg.DOCS_DIR, "newark.html"),
+        os.path.join(dg.DOCS_DIR, "cincinnati.html"),
+        os.path.join(dg.DOCS_DIR, "greenville.html"),
+        os.path.join(dg.DOCS_DIR, "charlotte.html"),
+        os.path.join(dg.DOCS_DIR, "oakland.html"),
+        os.path.join(dg.DOCS_DIR, "bayarea.html"),
+        os.path.join(dg.DOCS_DIR, "math.html"),
+        os.path.join(dg.DOCS_DIR, "technical_breakdown.html"),
     ]
 
     for filepath in html_files:

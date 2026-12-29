@@ -286,6 +286,9 @@ class FirecrawlConnector:
         """
         t0 = time.time()
         try:
+            from src.http_client import is_offline_test_fast_path
+            if is_offline_test_fast_path(urllib.request.urlopen):
+                raise RuntimeError("Offline test fast path")
             req = urllib.request.Request(
                 url,
                 headers={"User-Agent": "Midgley-Energy-Scraper/1.0 (Commodity Market Research)"}

@@ -157,6 +157,8 @@ class ExecutiveSocialFeedConnector:
             return cached["posts"]
 
         live_posts = []
+        if os.environ.get("TESTING") == "1" and os.environ.get("TEST_ALLOW_NETWORK") != "1":
+            return live_posts
 
         # Tier 1: Truth Social Public Mastodon-Compatible REST API
         try:

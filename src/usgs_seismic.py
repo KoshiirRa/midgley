@@ -401,6 +401,11 @@ class USGSSeismicConnector:
                 f"&minlongitude={bbox['minlongitude']}&maxlongitude={bbox['maxlongitude']}"
             )
 
+            if os.environ.get("TESTING") == "1" and os.environ.get("TEST_ALLOW_NETWORK") != "1":
+                status = "FALLBACK_BASELINE"
+                corridor_data[corr_id] = self._generate_synthetic_baseline(corr_id)
+                continue
+
             try:
                 req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
                 with urllib.request.urlopen(req, timeout=DEFAULT_TIMEOUT) as response:

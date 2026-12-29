@@ -161,6 +161,8 @@ class BTSTransportationConnector:
 
         # Tier 1: Query Official BTS Open Data (SODA API)
         try:
+            if os.environ.get("TESTING") == "1" and os.environ.get("TEST_ALLOW_NETWORK") != "1":
+                raise RuntimeError("Offline test fast path")
             url = f"{BTS_SODA_URL}?$order=obs_date%20ASC&$limit={limit}"
             if start_date:
                 start_iso = f"{start_date}T00:00:00.000"
@@ -304,6 +306,9 @@ class BTSTransportationConnector:
         """
         Secondary fallback: ingests Freight TSI (TSIFRGHT) and Truck Tonnage (TRUCKD11) from FRED open CSVs.
         """
+        from src.http_client import is_offline_test_fast_path
+        if is_offline_test_fast_path(urllib.request.urlopen):
+            return None
         try:
             tsi_url = "https://fred.stlouisfed.org/graph/fredgraph.csv?id=TSIFRGHT"
             req = urllib.request.Request(tsi_url, headers={"User-Agent": USER_AGENT})

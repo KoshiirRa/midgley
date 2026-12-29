@@ -40,6 +40,16 @@ from src.dashboard_generator import (
 )
 
 
+@pytest.fixture(autouse=True)
+def _sync_isolated_dashboard_paths(monkeypatch):
+    """Keep module-level path imports synchronized with conftest's tmp_path docs dir."""
+    import src.dashboard_generator as dg
+
+    for name in list(globals()):
+        if (name.endswith("_PATH") or name.endswith("_DIR")) and hasattr(dg, name):
+            monkeypatch.setitem(globals(), name, getattr(dg, name))
+
+
 def test_dashboard_generation_and_math_katex():
     """Verify that generate_public_dashboard generates clean HTML files
     and that docs/math.html contains valid KaTeX markup without Python

@@ -3,6 +3,7 @@ arXiv Research Paper Monitor Module (src/arxiv_monitor.py)
 Fetches and filters recent research preprints from arXiv API for weekly review reports.
 """
 
+import os
 import urllib.request
 import urllib.parse
 import defusedxml.ElementTree as ET
@@ -52,6 +53,9 @@ def fetch_recent_arxiv_articles(days_back: int = 7, max_results: int = 10) -> Li
     Queries arXiv API for relevant energy/commodity forecasting papers published in the last `days_back` days.
     Returns list of dicts: [{'id': str, 'title': str, 'authors': List[str], 'published': str, 'summary': str, 'url': str, 'pdf_url': str}]
     """
+    from src.http_client import is_offline_test_fast_path
+    if is_offline_test_fast_path(urllib.request.urlopen):
+        return []
     params = {
         "search_query": DEFAULT_QUERY,
         "sortBy": "submittedDate",

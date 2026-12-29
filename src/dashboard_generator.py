@@ -1730,7 +1730,7 @@ def build_spc_style_synopsis(
     }
 
 
-def generate_technical_breakdown_file(audit_data: dict, docs_dir: str = DOCS_DIR):
+def generate_technical_breakdown_file(audit_data: dict, docs_dir: Optional[str] = None):
     """
     Generates docs/technical_breakdown.html and docs/technical_breakdown.md,
     plus long-term archived files in docs/reports/ and data/reports/,
@@ -1739,12 +1739,16 @@ def generate_technical_breakdown_file(audit_data: dict, docs_dir: str = DOCS_DIR
     """
     import math
     import json
+    from src.storage_config import resolve_data_path
+
+    if docs_dir is None:
+        docs_dir = DOCS_DIR
 
     os.makedirs(docs_dir, exist_ok=True)
     docs_reports_dir = os.path.join(docs_dir, "reports")
     docs_runs_dir = os.path.join(docs_dir, "runs")
-    data_reports_dir = os.path.join("data", "reports")
-    data_runs_dir = os.path.join("data", "runs")
+    data_reports_dir = resolve_data_path("reports")
+    data_runs_dir = resolve_data_path("runs")
     os.makedirs(docs_reports_dir, exist_ok=True)
     os.makedirs(docs_runs_dir, exist_ok=True)
     os.makedirs(data_reports_dir, exist_ok=True)
@@ -2698,7 +2702,10 @@ def generate_public_dashboard():
     # Generate Social Embed Preview Cards (docs/assets/embeds/*.png)
     try:
         from src.social_embed_generator import generate_social_embed_images
-        generate_social_embed_images(output_dir=os.path.join(DOCS_DIR, "assets", "embeds"))
+        generate_social_embed_images(
+            runs_json_path=os.path.join(DOCS_DIR, "runs", "latest.json"),
+            output_dir=os.path.join(DOCS_DIR, "assets", "embeds"),
+        )
     except Exception as embed_err:
         logger.warning(f"Could not generate social embed preview cards: {embed_err}")
 
@@ -7049,10 +7056,12 @@ def generate_savings_advisor_page():
     generate_data_sources_page()
 
 
-def generate_quantstats_tearsheet_page(output_dir: str = "docs"):
+def generate_quantstats_tearsheet_page(output_dir: Optional[str] = None):
     """
     Generates interactive QuantStats Performance Tear Sheet page at docs/quantstats_tearsheet.html & docs/quantstats/index.html (Issue #120).
     """
+    if output_dir is None:
+        output_dir = DOCS_DIR
     os.makedirs(output_dir, exist_ok=True)
     sub_dir = os.path.join(output_dir, "quantstats")
     os.makedirs(sub_dir, exist_ok=True)
@@ -7955,10 +7964,12 @@ def generate_telemetry_page():
         logger.warning(f"Could not export static API endpoints: {api_err}")
 
 
-def generate_data_sources_page(docs_dir: str = DOCS_DIR):
+def generate_data_sources_page(docs_dir: Optional[str] = None):
     """
     Generates docs/sources.html & docs/sources/index.html documenting all 26 model data sources.
     """
+    if docs_dir is None:
+        docs_dir = DOCS_DIR
     from src.sources_generator import generate_data_sources_page as _gen_sources
     _gen_sources(docs_dir=docs_dir)
 

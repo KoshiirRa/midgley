@@ -337,6 +337,9 @@ def fetch_gasbuddy_prices_by_zip(zip_code: str = "74103") -> dict:
     }
     
     try:
+        from src.http_client import is_offline_test_fast_path
+        if is_offline_test_fast_path(urllib.request.urlopen):
+            return None
         req = urllib.request.Request(GASBUDDY_GRAPHQL_URL, data=payload, headers=headers)
         with urllib.request.urlopen(req, timeout=5) as response:
             if response.status == 200:
@@ -431,7 +434,7 @@ def fetch_aaa_csv_prices(region_or_state: str, is_state: bool = False) -> Option
     if cached_data and isinstance(cached_data, dict) and cached_data.get("csv_text"):
         csv_text = cached_data["csv_text"]
         as_of_date = cached_data.get("date")
-    elif os.environ.get("TESTING") != "1":
+    elif not __import__("src.http_client", fromlist=["is_offline_test_fast_path"]).is_offline_test_fast_path(urllib.request.urlopen):
         with _AAA_CSV_FETCH_LOCK:
             cached_data = global_cache.get(cache_key)
             if cached_data and isinstance(cached_data, dict) and cached_data.get("csv_text"):
@@ -1050,6 +1053,9 @@ def fetch_aaa_metro_price(region_code: str) -> dict:
     Scrapes AAA Gas Prices (gasprices.aaa.com) for targeted metro average gas prices.
     Parses metro area accordion headers and tables before falling back to state averages.
     """
+    from src.http_client import is_offline_test_fast_path
+    if is_offline_test_fast_path(urllib.request.urlopen):
+        return None
     meta = REGION_METADATA.get(region_code, {})
     state = meta.get("state", "US")
     keywords = meta.get("aaa_keywords", ["Current Avg."])
@@ -1058,6 +1064,9 @@ def fetch_aaa_metro_price(region_code: str) -> dict:
         "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
     }
     try:
+        from src.http_client import is_offline_test_fast_path
+        if is_offline_test_fast_path(urllib.request.urlopen):
+            raise RuntimeError("Offline test fast path")
         req = urllib.request.Request(url, headers=headers)
         with urllib.request.urlopen(req, timeout=5) as response:
             if response.status == 200:
@@ -1143,6 +1152,9 @@ def fetch_aaa_fuel_prices_all_grades(region_code: str = "National") -> dict:
     }
     
     try:
+        from src.http_client import is_offline_test_fast_path
+        if is_offline_test_fast_path(urllib.request.urlopen):
+            raise RuntimeError("Offline test fast path")
         req = urllib.request.Request(url, headers=headers)
         with urllib.request.urlopen(req, timeout=5) as response:
             if response.status == 200:

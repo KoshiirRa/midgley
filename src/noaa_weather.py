@@ -40,6 +40,9 @@ def fetch_live_noaa_alerts(zones: list = None) -> list:
         return cached["alerts"]
 
     alerts = []
+    from src.http_client import is_offline_test_fast_path
+    if is_offline_test_fast_path(urllib.request.urlopen):
+        return alerts
     headers = {"User-Agent": USER_AGENT, "Accept": "application/geo+json"}
     
     for zone in zones:
@@ -836,6 +839,8 @@ def fetch_wxs_weather_data(location_or_zip: str = "74101", timeout_sec: int = 5)
     from wxs.us lightweight endpoint in structured JSON format.
     Reduces prompt payload by 90-95% vs raw NOAA NWS bulletin text.
     """
+    if os.environ.get("TESTING") == "1" and os.environ.get("TEST_ALLOW_NETWORK") != "1":
+        return {}
     url = f"{WXS_API_BASE}/{location_or_zip}?format=json"
     headers = {"User-Agent": USER_AGENT, "Accept": "application/json"}
     
@@ -1115,8 +1120,10 @@ class OpenMeteoDegreeDaysConnector:
         lat, lon = hub["lat"], hub["lon"]
         url = f"https://api.open-meteo.com/v1/forecast?latitude={lat}&longitude={lon}&daily=temperature_2m_max,temperature_2m_min&temperature_unit=fahrenheit&timezone=auto"
         headers = {"User-Agent": "Midgley-OpenMeteoConnector/1.0"}
-        
+
         try:
+            if os.environ.get("TESTING") == "1" and os.environ.get("TEST_ALLOW_NETWORK") != "1":
+                raise RuntimeError("Offline test fast path")
             req = urllib.request.Request(url, headers=headers)
             with urllib.request.urlopen(req, timeout=5) as resp:
                 if resp.status == 200:
