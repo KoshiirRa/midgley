@@ -22,11 +22,21 @@ logger = logging.getLogger(__name__)
 def main():
     parser = argparse.ArgumentParser(description="Update live forecast summary table in README.md")
     parser.add_argument("--readme", type=str, default="README.md", help="Path to README.md file (default: README.md)")
+    parser.add_argument(
+        "--docs-readme",
+        type=str,
+        default=None,
+        help="Optional path to mirrored docs/README.md (defaults to sibling docs/README.md when updating README.md)",
+    )
     parser.add_argument("--history", type=str, default=os.path.join("data", "prediction_history.csv"), help="Path to prediction history CSV")
     args = parser.parse_args()
 
     logger.info(f"Updating live forecast summary table in {args.readme} from {args.history}...")
-    update_readme_forecasts(readme_path=args.readme, history_csv_path=args.history)
+    update_readme_forecasts(
+        readme_path=args.readme,
+        history_csv_path=args.history,
+        docs_readme_path=args.docs_readme,
+    )
     logger.info("README live forecast table update completed successfully.")
 
 
