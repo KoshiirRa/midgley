@@ -636,7 +636,7 @@ python3 -m scripts.benchmark_qlib_rd_agent
 ```
 
 ### Step 4: Verify Multi-Horizon Scoreboard & MLOps Accuracy Metrics
-Query the rolling scoreboard across discrete forecast horizons (1d through 5d) (Issue #209):
+Query the rolling scoreboard across discrete forecast horizons (1d through 5d) (Issues #209, #884):
 ```bash
 # Query 5-day horizon scoreboard metrics
 curl -X GET "http://localhost:8000/api/v1/forecast/scoreboard?locale=national&window=30&horizon=5"
@@ -644,6 +644,7 @@ curl -X GET "http://localhost:8000/api/v1/forecast/scoreboard?locale=national&wi
 # Query 1-day (24h tactical) horizon scoreboard metrics
 curl -X GET "http://localhost:8000/api/v1/forecast/scoreboard?locale=tulsa&window=30&horizon=1"
 ```
+> **Note (Nullable Quant-Comparison Fields, Issue #884):** When no paired `quant_baseline_5d_price` rows exist in a window (`quant_compared_evaluations: 0`), `quant_baseline_mae`, `quant_compared_hybrid_mae`, `llm_mae_uplift_pct`, `llm_vs_quant_win_rate_pct`, and `llm_active_win_rate_pct` return JSON `null` (never copies of naive persistence or `0.0`), while overall model and persistence metrics continue to evaluate normally.
 
 ---
 
@@ -1142,8 +1143,8 @@ Run the quantitative research validation auditor to verify point-in-time tempora
 python3 scripts/audit_feature_leakage.py --region Tulsa_OK --horizons 1,3,5,10,14,20 --output data/feature_audit_report.json
 ```
 
-### 6. Verify Model Learning & Longitudinal Adaptation Tracker (Issue #255)
-Generate the model learning journal and verify that longitudinal learning curves and multi-window scoreboards calculate cleanly:
+### 6. Verify Model Learning & Longitudinal Adaptation Tracker (Issues #255, #884)
+Generate the model learning journal and verify that longitudinal learning curves and multi-window scoreboards calculate cleanly (showing paired quant counts beside LLM Win Rate, or `N/A (0 paired)` when no paired quant rows exist):
 ```bash
 python3 -c "from src.learning_tracker import generate_learning_journal_markdown; generate_learning_journal_markdown()"
 head -n 30 MODEL_LEARNING.md

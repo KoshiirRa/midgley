@@ -30,9 +30,9 @@ from src.weekly_issue_reporter import (
 
 def test_load_prediction_records_recovers_quant_baseline_from_db_pit_json_and_csv(tmp_path, monkeypatch):
     """
-    DB records must recover quant_baseline_5d_price from point_in_time_features JSON
-    and enrich missing values from CSV by (region, target_date, horizon) so LLM-vs-Quant
-    never silently degrades into a naive-persistence comparison.
+    DB records recover quant_baseline_5d_price from their own point_in_time_features JSON,
+    enrich missing current_base_price from CSV when forecast_ids differ, and NEVER borrow
+    quant_baseline_5d_price across mismatched forecast_ids/issuances (Issues #789, #884).
     """
     csv_path = tmp_path / "prediction_history.csv"
     csv_df = pd.DataFrame([
@@ -80,7 +80,8 @@ def test_load_prediction_records_recovers_quant_baseline_from_db_pit_json_and_cs
             "directional_hit": 1,
             "within_95ci_hit": 1,
         },
-        # Row 2: mismatched forecast_id and no quant_baseline in JSON -> must enrich from CSV
+        # Row 2: mismatched forecast_id, missing current_base_price and quant_baseline in JSON ->
+        # current_base_price is enriched from CSV, but quant_baseline_5d_price MUST remain NaN (Issue #884)
         {
             "forecast_id": "db_mismatched_2",
             "region": "National",
@@ -93,7 +94,7 @@ def test_load_prediction_records_recovers_quant_baseline_from_db_pit_json_and_cs
             "prediction_upper_95ci": 2.80,
             "llm_price_pressure": 0.20,
             "llm_supply_disruption": 0.10,
-            "point_in_time_features": json.dumps({"current_base_price": 2.40}),
+            "point_in_time_features": json.dumps({}),
             "run_type": "LIVE_PROSPECTIVE",
             "actual_5d_price": 2.45,
             "error_dollars": 0.10,
@@ -118,13 +119,15 @@ def test_load_prediction_records_recovers_quant_baseline_from_db_pit_json_and_cs
     assert r1["data_source_provenance"] == "yfinance:RB=F"
 
     r2 = loaded[loaded["forecast_id"] == "db_mismatched_2"].iloc[0]
-    assert float(r2["quant_baseline_5d_price"]) == pytest.approx(2.46, abs=1e-4)
+    assert float(r2["current_base_price"]) == pytest.approx(2.40, abs=1e-4)
+    assert pd.isna(r2["quant_baseline_5d_price"])
 
-    # In both DB rows, hybrid error (0.10) > quant error (0.01), whereas base error is 0.05..0.13.
-    # Pure-quant win rate must be 0.0% (NOT inflated by persistence fallback).
+    # Only Row 1 has a genuine paired quant baseline (hybrid err 0.10 > quant err 0.01);
+    # Row 2 is excluded from paired quant attribution rather than borrowing another row's quant.
     db_only_slice = loaded[loaded["forecast_id"].isin(["db_only_1", "db_mismatched_2"])]
     obs = compute_mlops_observability_summary(window_days=30, include_retroactive=False, df=db_only_slice, as_of_date="2026-11-29")
-    assert obs["quant_compared_evaluations"] == 2
+    assert obs["total_evaluations"] == 2
+    assert obs["quant_compared_evaluations"] == 1
     assert obs["llm_augmentation_win_rate_pct"] == 0.0
     assert obs["llm_active_win_rate_pct"] == 0.0
     assert obs["llm_mae_uplift_pct"] < 0.0

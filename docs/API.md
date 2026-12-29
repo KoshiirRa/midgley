@@ -184,13 +184,20 @@ curl -X POST "http://localhost:8000/api/v1/combined/batch" \
 ---
 
 ### 6. `GET /api/v1/forecast/scoreboard`
-Returns continuous out-of-time MLOps model accuracy metrics (MAE, RMSE, MAPE, Directional Hit Rate %, Naive Persistence MAE, and Model MAE Uplift %) evaluated against actual ground-truth market prices.
+Returns continuous out-of-time MLOps model accuracy metrics (MAE, RMSE, MAPE, Directional Hit Rate %, Naive Persistence MAE, Model MAE Uplift %, and paired Quant-vs-LLM attribution metrics) evaluated against actual ground-truth market prices.
 
 **Query Parameters:**
 * `locale` (optional, string): Filter by locale (`national`, `tulsa`, `newark`, `cincinnati`, `greenville`, `charlotte`, `port_st_lucie`, `chicago`, `houston`, `los_angeles`, `denver`, `new_york`, `oakland`, `bayarea`, `all`). Default: `all`.
 * `window` (optional, string): Rolling evaluation window in days (`30`, `60`, `90`, `all`). Default: `30`.
 * `horizon` (optional, string): Filter by forecast target horizon in days (`1`, `2`, `3`, `4`, `5`, `all`). Default: `all`.
 * `include_retroactive` (optional, boolean): Restrict strictly to forward out-of-time predictions (`false`). Default: `false`.
+
+**Nullable Quant-Comparison Fields (Issue #884):**
+Rows without a recorded pure-quantitative baseline (`quant_baseline_5d_price`) remain in overall forecast and naive persistence metrics (`total_evaluations`, `mae_dollars`, `naive_persistence_mae`, `model_uplift_mae_pct`, `model_vs_persistence_win_rate_pct`) and are never imputed from persistence, hybrid forecasts, or other rows. In `summary`, `horizon_breakdown[*]`, and `regional_breakdown[*]`:
+* `quant_compared_evaluations`, `llm_active_evaluations`, and `llm_tie_evaluations` are always integers (reporting `0` when no paired quant rows exist).
+* `quant_baseline_mae`, `quant_baseline_mae_exact`, `quant_compared_hybrid_mae`, `quant_compared_hybrid_mae_exact`, `llm_mae_uplift_pct`, and `llm_vs_quant_win_rate_pct` return JSON `null` when `quant_compared_evaluations == 0` (rendered as `N/A` alongside the paired count in reports and telemetry views).
+* `llm_active_win_rate_pct` returns JSON `null` when `llm_active_evaluations == 0` (including zero-pair and all-tie windows).
+* Genuine ties where `quant_baseline_5d_price` equals the base or hybrid forecast are preserved and counted in `quant_compared_evaluations` and `llm_tie_evaluations`.
 
 **Example Request:**
 ```bash

@@ -15,6 +15,7 @@ Usage:
 import os
 import sys
 import json
+import math
 import time
 import uuid
 import argparse
@@ -155,6 +156,25 @@ def backfill_to_turso(csv_path: str = "data/prediction_history.csv", batch_size:
             llm_pressure = float(row.get("llm_price_pressure", 0.0)) if pd.notna(row.get("llm_price_pressure")) else 0.0
             llm_supply = float(row.get("llm_supply_disruption", 0.0)) if pd.notna(row.get("llm_supply_disruption")) else 0.0
 
+            quant_raw = row.get("quant_baseline_5d_price")
+            delta_raw = row.get("llm_augmentation_delta")
+            quant_val = None
+            if pd.notna(quant_raw):
+                try:
+                    _qf = float(quant_raw)
+                    if math.isfinite(_qf):
+                        quant_val = _qf
+                except (TypeError, ValueError):
+                    pass
+            delta_val = None
+            if pd.notna(delta_raw):
+                try:
+                    _df = float(delta_raw)
+                    if math.isfinite(_df):
+                        delta_val = _df
+                except (TypeError, ValueError):
+                    pass
+
             # Args for prediction_history
             pred_args.extend([
                 {"type": "text", "value": f_id},
@@ -175,8 +195,8 @@ def backfill_to_turso(csv_path: str = "data/prediction_history.csv", batch_size:
                 {"type": "float", "value": float(row.get("directional_hit", 0.0)) if pd.notna(row.get("directional_hit")) else 0.0},
                 {"type": "float", "value": llm_pressure},
                 {"type": "float", "value": llm_supply},
-                {"type": "float", "value": float(row.get("quant_baseline_5d_price", 0.0)) if pd.notna(row.get("quant_baseline_5d_price")) else 0.0},
-                {"type": "float", "value": float(row.get("llm_augmentation_delta", 0.0)) if pd.notna(row.get("llm_augmentation_delta")) else 0.0},
+                {"type": "float", "value": quant_val} if quant_val is not None else {"type": "null"},
+                {"type": "float", "value": delta_val} if delta_val is not None else {"type": "null"},
                 {"type": "float", "value": low_95} if low_95 is not None else {"type": "null"},
                 {"type": "float", "value": high_95} if high_95 is not None else {"type": "null"},
                 {"type": "float", "value": float(row.get("within_95ci_hit", 0.0)) if pd.notna(row.get("within_95ci_hit")) else 0.0},

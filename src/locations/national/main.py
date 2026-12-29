@@ -204,17 +204,32 @@ def run_national_pipeline(use_llm_api: bool = False, model_type: str = "ridge"):
 
         # Construct today's live prediction row
         live_pred = float(h_res['live_pred_price'])
-        live_quant_pred = float(h_res.get('live_pred_quant_price', live_pred))
+        raw_live_quant = h_res.get('live_pred_quant_price')
+        has_live_quant = False
+        live_quant_for_guardrail = live_pred
+        if raw_live_quant is not None and pd.notna(raw_live_quant):
+            try:
+                _q_float = float(raw_live_quant)
+                if np.isfinite(_q_float):
+                    has_live_quant = True
+                    live_quant_for_guardrail = _q_float
+            except (TypeError, ValueError):
+                pass
         live_pred, live_guard_meta = apply_live_skill_guardrail(
             raw_hybrid_price=live_pred,
-            raw_quant_price=live_quant_pred,
+            raw_quant_price=live_quant_for_guardrail,
             current_base_price=current_live_price,
             live_scoreboard=sb_nat
         )
-        live_quant_pred = float(live_guard_meta.get("gated_quant_price", live_quant_pred))
+        live_quant_pred = (
+            float(live_guard_meta.get("gated_quant_price", live_quant_for_guardrail))
+            if has_live_quant
+            else np.nan
+        )
         if live_guard_meta["live_guardrail_active"]:
             h_res['live_pred_price'] = live_pred
-            h_res['live_pred_quant_price'] = live_quant_pred
+            if has_live_quant:
+                h_res['live_pred_quant_price'] = live_quant_pred
             h_res['live_guardrail_meta'] = live_guard_meta
             logger.info(
                 f"Closed-loop live skill guardrail active for National h={h} "

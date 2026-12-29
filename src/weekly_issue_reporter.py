@@ -1057,13 +1057,20 @@ def format_mlops_observability_markdown_section(
         if n_eval == 0:
             return "ℹ️ *No evaluated prediction history available for MLOps observability metrics.*"
             
-        win_rate = obs.get("llm_augmentation_win_rate_pct", 0.0)
-        active_win_rate = obs.get("llm_active_win_rate_pct", 0.0)
+        quant_compared = int(obs.get("quant_compared_evaluations", 0) or 0)
+        raw_win_rate = obs.get("llm_augmentation_win_rate_pct")
+        raw_active_win_rate = obs.get("llm_active_win_rate_pct")
         active_evals = int(obs.get("llm_active_evaluations", 0) or 0)
         tie_evals = int(obs.get("llm_tie_evaluations", 0) or 0)
-        llm_mae_uplift = float(obs.get("llm_mae_uplift_pct", 0.0) or 0.0)
+        raw_llm_mae_uplift = obs.get("llm_mae_uplift_pct")
         hybrid_mae = float(obs.get("hybrid_mae_dollars", 0.0) or 0.0)
-        quant_mae = float(obs.get("quant_baseline_mae", 0.0) or 0.0)
+        raw_paired_hybrid_mae = obs.get("quant_compared_hybrid_mae")
+        paired_hybrid_mae = (
+            float(raw_paired_hybrid_mae)
+            if raw_paired_hybrid_mae is not None and pd.notna(raw_paired_hybrid_mae)
+            else hybrid_mae
+        )
+        raw_quant_mae = obs.get("quant_baseline_mae")
         pers_win_rate = float(obs.get("model_vs_persistence_win_rate_pct", 0.0) or 0.0)
         ci_cov = obs.get("ci_95_coverage_pct", 0.0)
         avg_press = obs.get("avg_llm_price_pressure", 0.0)
@@ -1082,22 +1089,47 @@ def format_mlops_observability_markdown_section(
             gen_status = "🟢 Optimal" if generation_time < 10.0 else "⚠️ SLOW"
             gen_time_row = f"\n| **Report Generation Latency** | **`{generation_time:.1f}s`** | `< 10.0s` | {gen_status} |"
 
-        if active_evals > 0:
-            active_wr_val = f"**`{active_win_rate:.1f}%`** ({active_evals} active / {tie_evals} ties)"
-            active_wr_status = "✅ Outperforming" if active_win_rate >= 50.0 else "⚠️ Calibration Active"
+        if quant_compared > 0 and raw_win_rate is not None and pd.notna(raw_win_rate):
+            win_rate = float(raw_win_rate)
+            win_rate_val = f"**`{win_rate:.1f}%`** ({quant_compared} paired)"
+            win_rate_status = "✅ Outperforming" if win_rate >= 55 else "⚠️ Calibration Active"
         else:
-            active_wr_val = f"**`N/A`** (0 active / {tie_evals} ties)"
-            active_wr_status = "ℹ️ No Active Deltas"
+            win_rate_val = f"**`N/A`** ({quant_compared} paired)"
+            win_rate_status = "ℹ️ No Paired Quant"
 
-        llm_uplift_status = "✅ Improving Quant" if llm_mae_uplift >= 0.0 else "⚠️ Degrading Quant"
+        if quant_compared > 0 and active_evals > 0 and raw_active_win_rate is not None and pd.notna(raw_active_win_rate):
+            active_win_rate = float(raw_active_win_rate)
+            active_wr_val = f"**`{active_win_rate:.1f}%`** ({active_evals} active / {tie_evals} ties, {quant_compared} paired)"
+            active_wr_status = "✅ Outperforming" if active_win_rate >= 50.0 else "⚠️ Calibration Active"
+        elif quant_compared > 0:
+            active_wr_val = f"**`N/A`** (0 active / {tie_evals} ties, {quant_compared} paired)"
+            active_wr_status = "ℹ️ No Active Deltas"
+        else:
+            active_wr_val = "**`N/A`** (0 active / 0 ties, 0 paired)"
+            active_wr_status = "ℹ️ No Paired Quant"
+
+        if (
+            quant_compared > 0
+            and raw_llm_mae_uplift is not None
+            and pd.notna(raw_llm_mae_uplift)
+            and raw_quant_mae is not None
+            and pd.notna(raw_quant_mae)
+        ):
+            llm_mae_uplift = float(raw_llm_mae_uplift)
+            quant_mae = float(raw_quant_mae)
+            llm_uplift_val = f"**`{llm_mae_uplift:+.2f}%`** (`${paired_hybrid_mae:.4f}` vs `${quant_mae:.4f}`, {quant_compared} paired)"
+            llm_uplift_status = "✅ Improving Quant" if llm_mae_uplift >= 0.0 else "⚠️ Degrading Quant"
+        else:
+            llm_uplift_val = f"**`N/A`** ({quant_compared} paired)"
+            llm_uplift_status = "ℹ️ No Paired Quant"
 
         section = f"""## 📊 Extended MLOps Observability & Feature Attribution (30-Day Window)
 
 | Metric / Dimension | Metric Value | Benchmark Target | Status |
 | :--- | :---: | :---: | :---: |
-| **LLM Augmentation Win Rate (vs Pure Quant)** | **`{win_rate:.1f}%`** | `> 55.0%` | {"✅ Outperforming" if win_rate >= 55 else "⚠️ Calibration Active"} |
+| **LLM Augmentation Win Rate (vs Pure Quant)** | {win_rate_val} | `> 55.0%` | {win_rate_status} |
 | **Active-Delta LLM Win Rate (Excl. Ties)** | {active_wr_val} | `> 50.0%` | {active_wr_status} |
-| **LLM vs Pure Quant MAE Uplift** | **`{llm_mae_uplift:+.2f}%`** (`${hybrid_mae:.4f}` vs `${quant_mae:.4f}`) | `>= 0.0%` | {llm_uplift_status} |
+| **LLM vs Pure Quant MAE Uplift** | {llm_uplift_val} | `>= 0.0%` | {llm_uplift_status} |
 | **Model vs Naive Persistence Win Rate** | **`{pers_win_rate:.1f}%`** | `> 55.0%` | {"✅ Outperforming" if pers_win_rate >= 55 else "⚠️ Calibration Active"} |
 | **95% Confidence Interval Coverage** | **`{ci_cov:.1f}%`** | `> 90.0%` | {"✅ Well Calibrated" if ci_cov >= 90 else "ℹ️ Active Tracking"} |
 | **Weights & Biases (W&B) Dashboard** | [wandb.ai/midgley-gas-forecasting](https://wandb.ai) | Continuous Run Tracking | {wandb_status} |
@@ -1776,7 +1808,8 @@ def _extract_pit_feature_columns(pit_series: pd.Series) -> tuple[List[float], Li
             except (TypeError, ValueError):
                 base_prices.append(np.nan)
             try:
-                quant_prices.append(float(qp) if qp is not None else np.nan)
+                _qf = float(qp) if qp is not None else np.nan
+                quant_prices.append(_qf if np.isfinite(_qf) else np.nan)
             except (TypeError, ValueError):
                 quant_prices.append(np.nan)
             provenances.append(pv if pv else np.nan)
@@ -2033,12 +2066,13 @@ def load_prediction_records(
             csv_only_order = [idx for idx in csv_indexed.index if idx not in db_indexed.index]
             df = merged.loc[db_order + csv_only_order].reset_index()
 
-            # Secondary horizon-aware base-price & quant-baseline enrichment when DB and CSV forecast_ids differ (Issues #737, #789)
+            # Secondary horizon-aware base-price enrichment when DB and CSV forecast_ids differ (Issues #737, #884).
+            # Never borrow quant_baseline_5d_price from other CSV rows across distinct forecast_ids/issuances (Issue #884).
             if (
                 {'region', 'forecast_target_date', 'forecast_horizon_days'}.issubset(df.columns)
                 and {'region', 'forecast_target_date', 'forecast_horizon_days'}.issubset(csv_dedup.columns)
             ):
-                for enrich_col in ('current_base_price', 'quant_baseline_5d_price'):
+                for enrich_col in ('current_base_price',):
                     if enrich_col not in csv_dedup.columns:
                         continue
                     if enrich_col not in df.columns:
