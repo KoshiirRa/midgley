@@ -115,6 +115,7 @@ def calculate_longitudinal_learning_curves(
             "uplift_pct": [],
             "hit_rate_pct": [],
             "llm_win_rate_pct": [],
+            "quant_compared_evaluations": [],
             "total_points": 0
         }
 
@@ -138,7 +139,7 @@ def calculate_longitudinal_learning_curves(
         df['quant_base'] = pd.to_numeric(df['quant_baseline_5d_price'], errors='coerce')
         llm_err = np.abs(df['actual'] - df['pred'])
         quant_err = np.abs(df['actual'] - df['quant_base'])
-        has_quant = df['quant_base'].notna()
+        has_quant = np.isfinite(df['quant_base'].to_numpy(dtype=float, na_value=np.nan))
         df['llm_won'] = np.where(has_quant, np.where(llm_err <= quant_err, 1.0, 0.0), np.nan)
     else:
         df['llm_won'] = np.nan
@@ -152,6 +153,7 @@ def calculate_longitudinal_learning_curves(
             "uplift_pct": [],
             "hit_rate_pct": [],
             "llm_win_rate_pct": [],
+            "quant_compared_evaluations": [],
             "total_points": 0
         }
 
@@ -163,7 +165,8 @@ def calculate_longitudinal_learning_curves(
     naive_mae_list = []
     uplift_list = []
     hit_rate_list = []
-    llm_win_rate_list = []
+    llm_win_rate_list: List[Optional[float]] = []
+    quant_compared_list: List[int] = []
 
     # Slide window from min_date + window_days up to max_date
     current_end = min_date + pd.Timedelta(days=int(window_days))
@@ -183,7 +186,8 @@ def calculate_longitudinal_learning_curves(
             uplift = float(((n_mae - m_mae) / n_mae) * 100.0) if n_mae > 0 else 0.0
             h_rate = float(np.mean(window_df['hit']) * 100.0)
             valid_llm = window_df['llm_won'].dropna()
-            llm_win = float(valid_llm.mean() * 100.0) if len(valid_llm) > 0 else 50.0
+            q_compared = int(len(valid_llm))
+            llm_win: Optional[float] = round(float(valid_llm.mean() * 100.0), 2) if q_compared > 0 else None
 
             date_str = current_end.strftime("%Y-%m-%d")
             date_points.append(date_str)
@@ -191,7 +195,8 @@ def calculate_longitudinal_learning_curves(
             naive_mae_list.append(round(n_mae, 4))
             uplift_list.append(round(uplift, 2))
             hit_rate_list.append(round(h_rate, 2))
-            llm_win_rate_list.append(round(llm_win, 2))
+            llm_win_rate_list.append(llm_win)
+            quant_compared_list.append(q_compared)
 
         current_end += pd.Timedelta(days=int(step_days))
 
@@ -202,6 +207,7 @@ def calculate_longitudinal_learning_curves(
         "uplift_pct": uplift_list,
         "hit_rate_pct": hit_rate_list,
         "llm_win_rate_pct": llm_win_rate_list,
+        "quant_compared_evaluations": quant_compared_list,
         "total_points": len(date_points)
     }
 
@@ -237,7 +243,7 @@ def get_multi_window_performance_summary(
         df['quant_base'] = pd.to_numeric(df['quant_baseline_5d_price'], errors='coerce')
         llm_err = np.abs(df['actual'] - df['pred'])
         quant_err = np.abs(df['actual'] - df['quant_base'])
-        has_quant = df['quant_base'].notna()
+        has_quant = np.isfinite(df['quant_base'].to_numpy(dtype=float, na_value=np.nan))
         df['llm_won'] = np.where(has_quant, np.where(llm_err <= quant_err, 1.0, 0.0), np.nan)
     else:
         df['llm_won'] = np.nan
@@ -284,17 +290,19 @@ def get_multi_window_performance_summary(
         uplift = float(((n_mae - m_mae) / n_mae) * 100.0) if n_mae > 0 else 0.0
         hit_rate = float(np.mean(w_df['hit']) * 100.0)
         valid_llm = w_df['llm_won'].dropna()
-        llm_win = float(valid_llm.mean() * 100.0) if len(valid_llm) > 0 else 50.0
+        quant_compared = int(len(valid_llm))
+        llm_win: Optional[float] = round(float(valid_llm.mean() * 100.0), 2) if quant_compared > 0 else None
 
         results.append({
             "window_name": label,
             "days": days or "All",
             "evaluations": n_eval,
+            "quant_compared_evaluations": quant_compared,
             "model_mae": round(m_mae, 4),
             "naive_mae": round(n_mae, 4),
             "uplift_pct": round(uplift, 2),
             "directional_hit_pct": round(hit_rate, 2),
-            "llm_win_rate_pct": round(llm_win, 2),
+            "llm_win_rate_pct": llm_win,
             "status": "🟢 Optimal" if uplift > 0 else "⚠️ Calibration Active"
         })
 
@@ -455,8 +463,11 @@ def generate_learning_journal_markdown(
 
     for w in windows:
         uplift_str = f"**`{w['uplift_pct']:+.2f}%`**" if w['uplift_pct'] > 0 else f"`{w['uplift_pct']:+.2f}%`"
+        q_paired = int(w.get('quant_compared_evaluations', 0) or 0)
+        llm_wr = w.get('llm_win_rate_pct')
+        llm_wr_str = f"`{llm_wr:.1f}%` ({q_paired} paired)" if llm_wr is not None else f"`N/A` ({q_paired} paired)"
         lines.append(
-            f"| **{w['window_name']}** | {w['evaluations']} | `${w['model_mae']:.4f}/gal` | `${w['naive_mae']:.4f}/gal` | {uplift_str} | **`{w['directional_hit_pct']:.2f}%`** | `{w['llm_win_rate_pct']:.1f}%` | {w['status']} |"
+            f"| **{w['window_name']}** | {w['evaluations']} | `${w['model_mae']:.4f}/gal` | `${w['naive_mae']:.4f}/gal` | {uplift_str} | **`{w['directional_hit_pct']:.2f}%`** | {llm_wr_str} | {w['status']} |"
         )
 
     lines.extend([
@@ -590,6 +601,13 @@ def generate_learning_telemetry_html_snippet(
     for w in windows:
         badge_color = "bg-emerald-500/20 text-emerald-400 border-emerald-500/30" if w['uplift_pct'] > 0 else "bg-amber-500/20 text-amber-400 border-amber-500/30"
         uplift_class = "text-emerald-400 font-bold" if w['uplift_pct'] > 0 else "text-amber-400"
+        q_paired = int(w.get('quant_compared_evaluations', 0) or 0)
+        llm_wr = w.get('llm_win_rate_pct')
+        llm_wr_html = (
+            f'{llm_wr:.1f}% <span class="text-slate-500 text-[10px]">({q_paired} paired)</span>'
+            if llm_wr is not None
+            else f'N/A <span class="text-slate-500 text-[10px]">({q_paired} paired)</span>'
+        )
         window_rows_html += f"""
         <tr class="border-b border-slate-800/60 hover:bg-slate-800/30 transition text-xs">
             <td class="py-3 px-4 font-semibold text-slate-200">{w['window_name']}</td>
@@ -598,7 +616,7 @@ def generate_learning_telemetry_html_snippet(
             <td class="py-3 px-4 font-mono text-slate-400">${w['naive_mae']:.4f}</td>
             <td class="py-3 px-4 font-mono {uplift_class}">{w['uplift_pct']:+.2f}%</td>
             <td class="py-3 px-4 font-mono text-slate-200">{w['directional_hit_pct']:.1f}%</td>
-            <td class="py-3 px-4 font-mono text-indigo-400">{w['llm_win_rate_pct']:.1f}%</td>
+            <td class="py-3 px-4 font-mono text-indigo-400">{llm_wr_html}</td>
             <td class="py-3 px-4">
                 <span class="px-2 py-0.5 rounded text-[10px] font-semibold border {badge_color}">{w['status']}</span>
             </td>

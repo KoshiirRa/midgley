@@ -532,11 +532,21 @@ def _replay_causal_remediation(
         base_p = float(row.current_base_price)
         prod_p = float(row.predicted_5d_price)
         add_p = float(row.add_pred)
-        prod_q = float(row.quant_baseline_5d_price) if pd.notna(row.quant_baseline_5d_price) else prod_p
+        raw_q = row.quant_baseline_5d_price
+        has_prod_q = False
+        prod_q_for_gate = prod_p
+        if pd.notna(raw_q):
+            try:
+                _q_val = float(raw_q)
+                if np.isfinite(_q_val):
+                    has_prod_q = True
+                    prod_q_for_gate = _q_val
+            except (TypeError, ValueError):
+                pass
 
         gated_h, gated_q, _ = apply_regional_ecm_validation_gating(
             ecm_hybrid_price=prod_p,
-            ecm_quant_price=prod_q,
+            ecm_quant_price=prod_q_for_gate,
             prop_hybrid_price=add_p,
             prop_quant_price=add_p,
             base_price=base_p,
@@ -551,7 +561,7 @@ def _replay_causal_remediation(
             live_scoreboard=active_sb,
             adaptive_persistence_alpha=True,
         )
-        final_q = float(guard_meta.get("gated_quant_price", gated_q))
+        final_q = float(guard_meta.get("gated_quant_price", gated_q)) if has_prod_q else np.nan
         remediated_h[idx] = float(final_p)
         remediated_q[idx] = final_q
 

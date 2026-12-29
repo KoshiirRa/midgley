@@ -751,7 +751,11 @@ def get_forecast_scoreboard(
 ):
     """
     Returns rolling out-of-time forecast accuracy metrics (MAE, RMSE, MAPE, Directional Hit Rate %,
-    Naive Persistence MAE, and Model MAE Uplift %) evaluated against actual ground-truth market prices.
+    Naive Persistence MAE, Model MAE Uplift %, and paired Quant-vs-LLM attribution metrics) evaluated
+    against actual ground-truth market prices. Paired quant-comparison fields (`quant_baseline_mae`,
+    `quant_baseline_mae_exact`, `quant_compared_hybrid_mae`, `quant_compared_hybrid_mae_exact`,
+    `llm_mae_uplift_pct`, `llm_vs_quant_win_rate_pct`, `llm_active_win_rate_pct`) return `null` with
+    `quant_compared_evaluations: 0` when no paired quant baselines are available (Issue #884).
     Supports granular filtering by forecast horizon (1d through 5d) and retroactive backtest segregation (Issue #389).
     """
     region_code = _normalize_locale(locale) if (locale and str(locale).lower() not in ["all", "none", ""]) else None
