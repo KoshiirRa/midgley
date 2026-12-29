@@ -1,7 +1,7 @@
 {
   "benchmark_key": "key_movers",
-  "last_refreshed_utc": "2026-12-28 02:31:44",
-  "records_count": 52,
+  "last_refreshed_utc": "2026-12-29 04:29:21",
+  "records_count": 56,
   "data": [
     {
       "date": "2015-07-01",
@@ -518,6 +518,46 @@
       "entity": "Jerome_Powell",
       "person": "Jerome Powell",
       "headline": "Jerome Powell Says He\u2019s Sticking Around - Bloomberg.com",
+      "impact_category": "Jerome_Powell_Statement",
+      "category": "Jerome_Powell_Statement",
+      "source": "Key Movers Live RSS (Jerome_Powell)",
+      "market_reaction_pct": 0.0
+    },
+    {
+      "date": "2026-03-18",
+      "entity": "Jerome_Powell",
+      "person": "Jerome Powell",
+      "headline": "Jerome Powell Says He\u2019s Sticking Around - Bloomberg",
+      "impact_category": "Jerome_Powell_Statement",
+      "category": "Jerome_Powell_Statement",
+      "source": "Key Movers Live RSS (Jerome_Powell)",
+      "market_reaction_pct": 0.0
+    },
+    {
+      "date": "2026-03-18",
+      "entity": "Jerome_Powell",
+      "person": "Jerome Powell",
+      "headline": "Jerome Powell Says He\u2019s Sticking Around - Bloomberg",
+      "impact_category": "Jerome_Powell_Statement",
+      "category": "Jerome_Powell_Statement",
+      "source": "Key Movers Live RSS (Jerome_Powell)",
+      "market_reaction_pct": 0.0
+    },
+    {
+      "date": "2026-03-18",
+      "entity": "Jerome_Powell",
+      "person": "Jerome Powell",
+      "headline": "Jerome Powell Says He\u2019s Sticking Around - Bloomberg",
+      "impact_category": "Jerome_Powell_Statement",
+      "category": "Jerome_Powell_Statement",
+      "source": "Key Movers Live RSS (Jerome_Powell)",
+      "market_reaction_pct": 0.0
+    },
+    {
+      "date": "2026-03-18",
+      "entity": "Jerome_Powell",
+      "person": "Jerome Powell",
+      "headline": "Jerome Powell Says He\u2019s Sticking Around - Bloomberg",
       "impact_category": "Jerome_Powell_Statement",
       "category": "Jerome_Powell_Statement",
       "source": "Key Movers Live RSS (Jerome_Powell)",

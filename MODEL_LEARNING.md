@@ -1,6 +1,6 @@
 # 🧠 Model Learning, Adaptation & Longitudinal Evolution Journal
 
-> **Last Evaluated & Synced:** `2026-12-28 05:21 UTC` | **Repository Architecture:** `v1.6 Ipatieff`
+> **Last Evaluated & Synced:** `2026-12-29 04:40 UTC` | **Repository Architecture:** `v1.6 Ipatieff`
 
 This journal tracks and documents how Midgley's multi-agent quantitative and LLM system learns, recalibrates, and adapts over time through **Rolling Ridge Re-weighting**, **Episodic Outlier Reflection (Retain-Recall-Reflect)**, and **Sapient PRAXIST Autonomous Hypothesis Testing**.
 
@@ -10,11 +10,11 @@ This journal tracks and documents how Midgley's multi-agent quantitative and LLM
 
 | Time Window | Evaluations | Model MAE | Naive Baseline MAE | Model Uplift vs. Naive | Directional Hit Rate | LLM Win Rate | Status |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **7-Day Window** | 824 | `$0.1193/gal` | `$0.1222/gal` | **`+2.39%`** | **`53.40%`** | `97.1%` | 🟢 Optimal |
-| **14-Day Window** | 1641 | `$0.1218/gal` | `$0.1280/gal` | **`+4.86%`** | **`59.84%`** | `95.2%` | 🟢 Optimal |
-| **30-Day Window** | 3430 | `$0.1261/gal` | `$0.1327/gal` | **`+4.98%`** | **`62.68%`** | `85.9%` | 🟢 Optimal |
-| **90-Day Window** | 8129 | `$0.1546/gal` | `$0.1545/gal` | `-0.01%` | **`52.39%`** | `70.6%` | ⚠️ Calibration Active |
-| **All-Time Window** | 8177 | `$0.1542/gal` | `$0.1543/gal` | **`+0.05%`** | **`52.45%`** | `70.6%` | 🟢 Optimal |
+| **7-Day Window** | 711 | `$0.1128/gal` | `$0.1152/gal` | **`+2.02%`** | **`50.35%`** | `96.8%` | 🟢 Optimal |
+| **14-Day Window** | 1490 | `$0.1201/gal` | `$0.1260/gal` | **`+4.67%`** | **`58.39%`** | `96.2%` | 🟢 Optimal |
+| **30-Day Window** | 3469 | `$0.1249/gal` | `$0.1314/gal` | **`+4.97%`** | **`62.38%`** | `86.1%` | 🟢 Optimal |
+| **90-Day Window** | 8118 | `$0.1542/gal` | `$0.1541/gal` | `-0.03%` | **`52.24%`** | `70.9%` | ⚠️ Calibration Active |
+| **All-Time Window** | 8216 | `$0.1536/gal` | `$0.1536/gal` | **`+0.05%`** | **`52.37%`** | `70.8%` | 🟢 Optimal |
 
 ---
 
@@ -61,7 +61,7 @@ This journal tracks and documents how Midgley's multi-agent quantitative and LLM
 
 ## 🧠 Episodic Qualitative Failure Modes & Reflection Archive
 
-Total indexed episodic memories in local store: **`0`** | Total synthesized reflections: **`0`**
+Total indexed episodic memories in local store: **`185`** | Total synthesized reflections: **`13`**
 
 ### 📂 Categorized Anomaly Case Studies
 
@@ -77,8 +77,21 @@ _No anomalies logged in this category._
 #### 🏷️ Geopolitical & OPEC Shock (0 case studies)
 _No anomalies logged in this category._
 
-#### 🏷️ Price Discrepancy & General Outliers (0 case studies)
-_No anomalies logged in this category._
+#### 🏷️ Price Discrepancy & General Outliers (12 case studies)
+- **Tulsa_OK Price Discrepancy ($+0.5084/gal)** (`Tulsa_OK` | `2026-12-26`)
+  - **Root Cause:** Model underestimated price surge by -$0.5084/gal. Physical supply constraints or rack margin spikes expanded faster than captured by baseline futures curves. Associated context: 'Historical shock record on 2026-12-15 (Tulsa_OK)'.
+  - **Historical Analogy:** Similar to historical Tulsa_OK turnaround shocks where market pricing normalized post-event.
+  - **Calibration Suggestion:** `Increase Cushing/PADD crack spread momentum weight or verify local NOAA freeze alerts.`
+
+- **Tulsa_OK Price Discrepancy ($+0.5094/gal)** (`Tulsa_OK` | `2026-12-26`)
+  - **Root Cause:** Model underestimated price surge by -$0.5094/gal. Physical supply constraints or rack margin spikes expanded faster than captured by baseline futures curves. Associated context: 'Historical shock record on 2026-12-14 (Tulsa_OK)'.
+  - **Historical Analogy:** Similar to historical Tulsa_OK turnaround shocks where market pricing normalized post-event.
+  - **Calibration Suggestion:** `Increase Cushing/PADD crack spread momentum weight or verify local NOAA freeze alerts.`
+
+- **Tulsa_OK Price Discrepancy ($+0.5110/gal)** (`Tulsa_OK` | `2026-12-26`)
+  - **Root Cause:** Model underestimated price surge by -$0.5110/gal. Physical supply constraints or rack margin spikes expanded faster than captured by baseline futures curves. Associated context: 'Historical shock record on 2026-12-18 (Tulsa_OK)'.
+  - **Historical Analogy:** Similar to historical Tulsa_OK turnaround shocks where market pricing normalized post-event.
+  - **Calibration Suggestion:** `Increase Cushing/PADD crack spread momentum weight or verify local NOAA freeze alerts.`
 
 ---
 

@@ -69,6 +69,10 @@ def _fetch_upstream_text(
 DATA_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data")
 VINTAGES_FILE = os.path.join(DATA_DIR, "eia_retail_vintages.json")
 
+# Multi-revision bitemporal retail cube (Issue #902): obs_date -> [(published_at, value), ...]
+RetailRevisions = Dict[str, List[Tuple[Any, Any]]]
+RETAIL_REVISIONS_CACHE_PREFIX = "eia_retail_revisions_"
+
 # Mapping of FRED series IDs to official U.S. EIA API v2 Series IDs (Issue #608, Section 4.1)
 FRED_TO_EIA_V2_SERIES: Dict[str, str] = {
     "GASREGW": "EMM_EPMR_PTE_NUS_DPG",
@@ -726,6 +730,8 @@ class EIARetailFeed:
         self.cost_per_query = 0.0
         self._series_cache: Dict[str, Dict[str, float]] = {}
         self._series_meta_cache: Dict[str, Dict[str, Any]] = {}
+        # Multi-revision bitemporal cube per series (Issue #902): obs_date -> [(published_at, value)]
+        self._series_revisions_cache: Dict[str, RetailRevisions] = {}
 
     @staticmethod
     def _default_series_meta(
@@ -769,6 +775,178 @@ class EIARetailFeed:
         history = self.fetch_series_history(series_id)
         return history, self.get_series_metadata(series_id)
 
+    def get_series_revisions(self, series_id: str) -> RetailRevisions:
+        """
+        Returns the multi-revision bitemporal cube (`obs_date -> [(published_at, value), ...]`)
+        recorded by the last `fetch_series_history(series_id)` call, without fetching (Issue #902).
+        """
+        revs = self._series_revisions_cache.get(series_id)
+        if not isinstance(revs, dict):
+            return {}
+        return {d_k: list(r) for d_k, r in revs.items()}
+
+    def fetch_series_revisions(self, series_id: str) -> RetailRevisions:
+        """
+        Fetches the multi-revision bitemporal cube for `series_id` (Issue #902). Falls back to the
+        flat history wrapped as single revisions when no consistent revision history is recorded.
+        """
+        history = self.fetch_series_history(series_id)
+        return _get_feed_series_revisions(self, series_id, history, self.get_series_metadata(series_id))
+
+    def fetch_series_history_as_of(
+        self,
+        series_id: str,
+        as_of: Optional[Union[str, date, datetime, pd.Timestamp]] = None,
+        *,
+        causal: bool = True,
+    ) -> Tuple[Dict[str, float], Dict[str, str]]:
+        """
+        Truncation-invariant point-in-time view of `series_id` (Issue #902): every obs_date resolves
+        to its latest revision available `<= as_of` (date-only `as_of` means end of that UTC day;
+        `None` means latest). Returns `(obs_date -> value, obs_date -> availability UTC ISO)`.
+        Obs dates with no revision available by `as_of` are absent; an unparseable `as_of` fails
+        closed (empty result). `causal=True` uses intraday-safe availability
+        (`resolve_eia_obs_causal_availability`).
+        """
+        cutoff: Optional[pd.Timestamp] = None
+        if as_of is not None:
+            cutoff = _parse_utc_timestamp(as_of, date_only_end_of_day=True)
+            if cutoff is None:
+                return {}, {}
+        values: Dict[str, float] = {}
+        published: Dict[str, str] = {}
+        for d_k, revs in self.fetch_series_revisions(series_id).items():
+            res = resolve_retail_revision_as_of(d_k, revs, cutoff, causal=causal)
+            if res is None or not _is_plausible_fuel_price(res[0]):
+                continue
+            values[d_k] = float(res[0])
+            published[d_k] = _format_revision_timestamp(res[1])
+        return values, published
+
+    @staticmethod
+    def _load_vintage_store_revisions(entity: str, db: Any = None) -> RetailRevisions:
+        """
+        Loads every genuine `eia_retail` revision recorded for `entity` in the `data_vintages`
+        table as `RetailRevisions` (Issue #902). Each revision's availability is
+        `max(published_at, fetched_at)` (conservative); rows with malformed timestamps,
+        unparseable values, or implausible prices are skipped.
+        """
+        if db is None:
+            from src.db.client import get_db
+            db = get_db()
+        v_rows = db.execute(
+            "SELECT obs_date, published_at, fetched_at, values_json "
+            "FROM data_vintages "
+            "WHERE feed = 'eia_retail' AND entity = ? "
+            "AND quality IN ('LIVE', 'CACHED', 'BENCHMARK') "
+            "ORDER BY obs_date ASC, published_at ASC, fetched_at ASC",
+            (entity,),
+        )
+        staged: List[Tuple[str, pd.Timestamp, pd.Timestamp, Optional[str], float]] = []
+        epoch = pd.Timestamp("1970-01-01")
+        for r in (v_rows or []):
+            od_raw = str(r.get("obs_date", "") or "")[:10]
+            obs_ts = _parse_normalized_timestamp_date(od_raw)
+            vj = r.get("values_json")
+            if obs_ts is None or not vj:
+                continue
+            od = obs_ts.strftime("%Y-%m-%d")
+            raw_pub = r.get("published_at")
+            raw_fetch = r.get("fetched_at")
+            has_pub = raw_pub is not None and (not isinstance(raw_pub, str) or bool(raw_pub.strip()))
+            has_fetch = raw_fetch is not None and (not isinstance(raw_fetch, str) or bool(raw_fetch.strip()))
+            pub_ts = _parse_utc_timestamp(raw_pub, date_only_end_of_day=False) if has_pub else None
+            fetch_ts = _parse_utc_timestamp(raw_fetch, date_only_end_of_day=False) if has_fetch else None
+            if (has_pub and pub_ts is None) or (has_fetch and fetch_ts is None):
+                continue
+            if pub_ts is not None and fetch_ts is not None:
+                avail_ts: Optional[pd.Timestamp] = max(pub_ts, fetch_ts)
+            else:
+                avail_ts = pub_ts if pub_ts is not None else fetch_ts
+            try:
+                parsed_v = json.loads(vj) if isinstance(vj, str) else vj
+                p_raw = parsed_v.get("price") if isinstance(parsed_v, dict) else None
+            except Exception:
+                continue
+            if not _is_plausible_fuel_price(p_raw):
+                continue
+            staged.append((
+                od,
+                avail_ts if avail_ts is not None else epoch,
+                fetch_ts if fetch_ts is not None else epoch,
+                _format_revision_timestamp(avail_ts) if avail_ts is not None else None,
+                round(float(p_raw), 3),
+            ))
+        staged.sort(key=lambda item: (item[0], item[1], item[2]))
+        raw_revs: Dict[str, List[Tuple[Optional[str], float]]] = {}
+        for od, _, _, pub_str, price in staged:
+            raw_revs.setdefault(od, []).append((pub_str, price))
+        return normalize_retail_revisions(raw_revs)
+
+    def _merge_v2_with_vintage_revisions(
+        self,
+        eia_v2_id: str,
+        v2_history: Dict[str, float],
+        v2_obs_avail: Dict[str, str],
+    ) -> RetailRevisions:
+        """
+        Merges the current EIA API v2 snapshot with the persisted `eia_retail` revision history for
+        `eia_v2_id` (Issue #902). The API only serves the latest value of each survey, so the
+        original publication keeps its scheduled release stamp while later persisted revisions
+        keep their detection stamps. If the API value differs from the latest persisted revision
+        (persistence unavailable), it is appended at the current detection time; it is never
+        back-dated onto the original release stamp.
+        """
+        try:
+            store_revs = self._load_vintage_store_revisions(eia_v2_id)
+        except Exception as e:
+            logger.debug(f"VintageStore revision merge notice for {eia_v2_id}: {e}")
+            store_revs = {}
+        now_str = _format_revision_timestamp(pd.Timestamp(datetime.now(timezone.utc).replace(tzinfo=None)))
+        merged: Dict[str, List[Tuple[Any, Any]]] = {}
+        for d_k, val in v2_history.items():
+            api_pub = v2_obs_avail.get(d_k)
+            persisted = store_revs.get(d_k) or []
+            if persisted:
+                revs: List[Tuple[Any, Any]] = [(api_pub, persisted[0][1])] + list(persisted[1:])
+                if abs(float(persisted[-1][1]) - float(val)) > 1e-9:
+                    revs.append((now_str, val))
+            else:
+                revs = [(api_pub, val)]
+            merged[d_k] = revs
+        return normalize_retail_revisions(merged)
+
+    @staticmethod
+    def _load_cached_revisions(
+        cache: Any,
+        revisions_key: str,
+        flat_hist: Dict[str, Any],
+        series_meta: Dict[str, Any],
+    ) -> RetailRevisions:
+        """
+        Rebuilds `RetailRevisions` from a lookup-cache hit (Issue #902): the flat history wrapped as
+        single revisions, overridden by cached multi-revision entries whose latest value matches the
+        cached flat value (stale or malformed revision entries are ignored).
+        """
+        revisions = _single_retail_revisions_from_flat(flat_hist, series_meta.get("obs_availability_dates"))
+        try:
+            cached_revs = cache.get(revisions_key)
+        except Exception:
+            cached_revs = None
+        if isinstance(cached_revs, dict):
+            multi = normalize_retail_revisions(
+                {k: v for k, v in cached_revs.items() if not str(k).startswith("_")}
+            )
+            for d_k, revs in multi.items():
+                if d_k not in revisions or len(revs) < 2:
+                    continue
+                try:
+                    if abs(float(revs[-1][1]) - float(revisions[d_k][0][1])) <= 1e-9:
+                        revisions[d_k] = revs
+                except (TypeError, ValueError):
+                    continue
+        return revisions
+
     def fetch_series_history(self, series_id: str) -> Dict[str, float]:
         """
         Fetches historical weekly prices for a FRED/EIA series ID.
@@ -806,6 +984,7 @@ class EIARetailFeed:
             self._series_meta_cache[series_id] = self._default_series_meta(
                 series_id, actual_source="testing_mock", actual_series_id=series_id
             )
+            self._series_revisions_cache[series_id] = _single_retail_revisions_from_flat(date_map, {})
             return date_map
 
         # Check lookup cache (strip internal LookupCache `_cache_*` decoration keys before
@@ -813,6 +992,8 @@ class EIARetailFeed:
         # corrupted non-fuel entries such as FRED retail sales $275k, Issues #781, #900).
         cache_key = f"eia_retail_series_{series_id}"
         meta_cache_key = f"eia_retail_series_meta_{series_id}"
+        revisions_cache_key = f"{RETAIL_REVISIONS_CACHE_PREFIX}{series_id}"
+        revisions: RetailRevisions = {}
         try:
             from src.lookup_cache import global_cache
             cached = global_cache.get(cache_key)
@@ -851,6 +1032,9 @@ class EIARetailFeed:
                     )
                 self._series_cache[series_id] = clean_cached
                 self._series_meta_cache[series_id] = resolved_meta
+                self._series_revisions_cache[series_id] = self._load_cached_revisions(
+                    global_cache, revisions_cache_key, clean_cached, resolved_meta
+                )
                 return clean_cached
         except Exception:
             pass
@@ -875,6 +1059,11 @@ class EIARetailFeed:
                             pub_ts = _parse_utc_timestamp(raw_pub, date_only_end_of_day=False)
                             if pub_ts is not None and _has_time_of_day_component(raw_pub):
                                 v2_obs_avail[d_key] = pub_ts.strftime("%Y-%m-%dT%H:%M:%SZ")
+                    if date_map:
+                        # Merge persisted revision history so earlier publications survive later
+                        # API-side revisions (Issue #902).
+                        revisions = self._merge_v2_with_vintage_revisions(eia_v2_id, date_map, v2_obs_avail)
+                        date_map, v2_obs_avail = _flatten_retail_revisions(revisions)
                     if date_map:
                         series_meta = self._default_series_meta(
                             series_id,
@@ -962,7 +1151,8 @@ class EIARetailFeed:
                 except Exception as e:
                     logger.debug(f"FRED fetch failed for {fred_query_id} ({e}), trying fallback.")
 
-        # 4. Fallback to VintageStore (data_vintages table where feed='eia_retail')
+        # 4. Fallback to VintageStore (data_vintages table where feed='eia_retail'), preserving every
+        #    recorded revision keyed by (obs_date, published_at) (Issue #902).
         if not date_map:
             try:
                 from src.db.client import get_db
@@ -970,50 +1160,13 @@ class EIARetailFeed:
                 target_entities = [series_id]
                 if eia_v2_id and eia_v2_id not in target_entities:
                     target_entities.append(eia_v2_id)
-                obs_avail: Dict[str, str] = {}
+                obs_avail: Dict[str, Any] = {}
                 matched_ent = series_id
                 for ent in target_entities:
-                    v_rows = db.execute(
-                        "SELECT obs_date, published_at, fetched_at, values_json "
-                        "FROM data_vintages "
-                        "WHERE feed = 'eia_retail' AND entity = ? "
-                        "AND quality IN ('LIVE', 'CACHED', 'BENCHMARK') "
-                        "ORDER BY obs_date ASC, published_at ASC, fetched_at ASC",
-                        (ent,),
-                    )
-                    ent_dates: Dict[str, float] = {}
-                    ent_avail: Dict[str, str] = {}
-                    for r in (v_rows or []):
-                        od_raw = str(r.get("obs_date", "") or "")[:10]
-                        obs_ts = _parse_normalized_timestamp_date(od_raw)
-                        vj = r.get("values_json")
-                        if obs_ts is None or not vj:
-                            continue
-                        od = obs_ts.strftime("%Y-%m-%d")
-                        raw_pub = r.get("published_at")
-                        raw_fetch = r.get("fetched_at")
-                        has_pub = raw_pub is not None and (not isinstance(raw_pub, str) or bool(raw_pub.strip()))
-                        has_fetch = raw_fetch is not None and (not isinstance(raw_fetch, str) or bool(raw_fetch.strip()))
-                        pub_ts = _parse_utc_timestamp(raw_pub, date_only_end_of_day=False) if has_pub else None
-                        fetch_ts = _parse_utc_timestamp(raw_fetch, date_only_end_of_day=False) if has_fetch else None
-                        if (has_pub and pub_ts is None) or (has_fetch and fetch_ts is None):
-                            continue
-                        if pub_ts is not None and fetch_ts is not None:
-                            avail_ts: Optional[pd.Timestamp] = max(pub_ts, fetch_ts)
-                        else:
-                            avail_ts = pub_ts if pub_ts is not None else fetch_ts
-                        try:
-                            parsed_v = json.loads(vj) if isinstance(vj, str) else vj
-                            p_raw = parsed_v.get("price") if isinstance(parsed_v, dict) else None
-                            if _is_plausible_fuel_price(p_raw):
-                                ent_dates[od] = round(float(p_raw), 3)
-                                if avail_ts is not None:
-                                    ent_avail[od] = avail_ts.strftime("%Y-%m-%dT%H:%M:%SZ")
-                        except Exception:
-                            continue
-                    if ent_dates:
-                        date_map.update(ent_dates)
-                        obs_avail.update(ent_avail)
+                    ent_revs = self._load_vintage_store_revisions(ent, db=db)
+                    if ent_revs:
+                        revisions = ent_revs
+                        date_map, obs_avail = _flatten_retail_revisions(ent_revs)
                         matched_ent = ent
                         break
                 if date_map:
@@ -1037,7 +1190,8 @@ class EIARetailFeed:
             # First pass: exact per-series historical observations keyed by survey date
             # Preserve record-level (`as_of`/`published_at`/`fetched_at`/`timestamp`) and per-date
             # availability timestamps as full UTC ISO strings; skip malformed availability cleanly.
-            json_obs_avail: Dict[str, str] = {}
+            json_obs_avail: Dict[str, Any] = {}
+            json_raw_revisions: Dict[str, List[Tuple[Optional[str], float]]] = {}
             for rec in vintages:
                 if not isinstance(rec, dict):
                     continue
@@ -1119,20 +1273,15 @@ class EIARetailFeed:
                             eff_avail_ts = date_avail_ts if date_avail_ts is not None else rec_avail_ts
 
                         rounded_p = round(float(p_v), 3)
-                        if d_str not in date_map or date_map[d_str] != rounded_p:
-                            date_map[d_str] = rounded_p
-                            if eff_avail_ts is not None:
-                                json_obs_avail[d_str] = eff_avail_ts.strftime("%Y-%m-%dT%H:%M:%SZ")
-                            else:
-                                json_obs_avail.pop(d_str, None)
-                        elif eff_avail_ts is not None:
-                            prev_avail = (
-                                _parse_utc_timestamp(json_obs_avail.get(d_str), date_only_end_of_day=False)
-                                if d_str in json_obs_avail
-                                else None
-                            )
-                            if prev_avail is None or eff_avail_ts < prev_avail:
-                                json_obs_avail[d_str] = eff_avail_ts.strftime("%Y-%m-%dT%H:%M:%SZ")
+                        # Every (obs_date, availability) pair is a revision in the bitemporal cube
+                        # (Issue #902); later revisions never overwrite earlier publications.
+                        json_raw_revisions.setdefault(d_str, []).append((
+                            _format_revision_timestamp(eff_avail_ts) if eff_avail_ts is not None else None,
+                            rounded_p,
+                        ))
+            if json_raw_revisions:
+                revisions = normalize_retail_revisions(json_raw_revisions)
+                date_map, json_obs_avail = _flatten_retail_revisions(revisions)
             if date_map:
                 series_meta = self._default_series_meta(
                     series_id,
@@ -1167,8 +1316,11 @@ class EIARetailFeed:
                         is_snapshot_fallback=True,
                     )
 
+        if not revisions:
+            revisions = _single_retail_revisions_from_flat(date_map, series_meta.get("obs_availability_dates"))
         self._series_cache[series_id] = date_map
         self._series_meta_cache[series_id] = series_meta
+        self._series_revisions_cache[series_id] = revisions
 
         if (
             date_map
@@ -1177,6 +1329,16 @@ class EIARetailFeed:
         ):
             try:
                 from src.lookup_cache import global_cache
+                # Cache parity (Issue #902): persist multi-revision entries alongside the flat view
+                # (written first so the flat/meta pair stays the last write). Cached revision entries
+                # are only honored when their latest value matches the cached flat value.
+                multi_revs = {
+                    d_k: [[pub, val] for pub, val in revs]
+                    for d_k, revs in revisions.items()
+                    if len(revs) > 1
+                }
+                if multi_revs:
+                    global_cache.set(revisions_cache_key, multi_revs, ttl_seconds=86400)
                 global_cache.set(cache_key, date_map, ttl_seconds=86400)
                 global_cache.set(meta_cache_key, series_meta, ttl_seconds=86400)
             except Exception:
@@ -1249,49 +1411,44 @@ class EIARetailFeed:
             if raw_avail is not None and not isinstance(raw_avail, dict):
                 continue
             obs_avail_map = raw_avail if isinstance(raw_avail, dict) else {}
+            # Multi-revision cube (Issue #902): each survey date resolves to its latest revision
+            # published by `now_utc` (never dropping an earlier publication of a revised survey).
+            revisions = _get_feed_series_revisions(
+                self, series_id, history, {"obs_availability_dates": obs_avail_map}
+            )
 
-            def _resolve_available_pub_ts(obs_d_str: str) -> Optional[pd.Timestamp]:
-                obs_ts = _parse_normalized_timestamp_date(obs_d_str)
-                if obs_ts is None:
+            def _resolve_available(obs_d_str: str) -> Optional[Tuple[Any, pd.Timestamp]]:
+                res = resolve_retail_revision_as_of(obs_d_str, revisions.get(obs_d_str), now_utc, causal=False)
+                if res is None:
                     return None
-                pub_ts = _resolve_eia_obs_publication_timestamp(obs_ts, obs_d_str, obs_avail_map)
-                if pub_ts is None or pub_ts > now_utc:
-                    return None
-                return pub_ts
+                return res[0], res[1]
 
-            exact_key = target_key if target_key in history else None
-            if exact_key is None:
-                for raw_d in history.keys():
-                    if str(raw_d)[:10] == target_key:
-                        exact_key = raw_d
-                        break
-            if exact_key is not None:
-                exact_pub_ts = _resolve_available_pub_ts(target_key)
-                if exact_pub_ts is not None and _is_plausible_fuel_price(history[exact_key]):
+            if target_key in revisions:
+                exact_res = _resolve_available(target_key)
+                if exact_res is not None and _is_plausible_fuel_price(exact_res[0]):
                     return (
-                        float(history[exact_key]),
-                        exact_pub_ts.strftime("%Y-%m-%dT%H:%M:%SZ"),
+                        float(exact_res[0]),
+                        exact_res[1].strftime("%Y-%m-%dT%H:%M:%SZ"),
                     )
                 # Exact survey date exists in history but is unpublished or malformed:
                 # never fall back to settling this date with a prior week's survey.
                 continue
 
             # Strictly prioritize lookahead-safe, already-published dates within 7-day weekly survey cycle
-            past_dates: List[Tuple[pd.Timestamp, str, pd.Timestamp]] = []
-            for raw_d in history.keys():
-                d_str = str(raw_d)[:10]
+            past_dates: List[Tuple[pd.Timestamp, Any, pd.Timestamp]] = []
+            for d_str in revisions.keys():
                 d_ts = _parse_normalized_timestamp_date(d_str)
                 if d_ts is None:
                     continue
                 if 0 <= (target_dt - d_ts).days <= 7:
-                    pub_ts = _resolve_available_pub_ts(d_str)
-                    if pub_ts is not None:
-                        past_dates.append((d_ts, raw_d, pub_ts))
+                    res_d = _resolve_available(d_str)
+                    if res_d is not None:
+                        past_dates.append((d_ts, res_d[0], res_d[1]))
             if past_dates:
-                _, closest_key, closest_pub_ts = max(past_dates, key=lambda pair: pair[0])
-                if _is_plausible_fuel_price(history[closest_key]):
+                _, closest_val, closest_pub_ts = max(past_dates, key=lambda pair: pair[0])
+                if _is_plausible_fuel_price(closest_val):
                     return (
-                        float(history[closest_key]),
+                        float(closest_val),
                         closest_pub_ts.strftime("%Y-%m-%dT%H:%M:%SZ"),
                     )
 
@@ -1934,6 +2091,227 @@ def _resolve_eia_obs_publication_timestamp(
     return sched_pub_ts
 
 
+# ---------------------------------------------------------------------------------------------
+# Multi-revision bitemporal retail cube (Issue #902)
+#
+# `RetailRevisions` maps `obs_date ('YYYY-MM-DD') -> [(published_at, value), ...]`, ordered by causal
+# availability. `published_at=None` means "no explicit stamp" (the holiday-aware scheduled EIA
+# publication floor applies, exactly like a missing `obs_availability_dates` entry); an explicit
+# but missing/malformed stamp is kept verbatim (e.g. `""`) so as-of resolution fails closed.
+# For any `as_of`, each obs_date resolves to its latest revision available `<= as_of`; it is absent
+# when no revision was available by then. Appending a revision `(d, t2, v2)` therefore never changes
+# what any `as_of < t2` sees. (`RetailRevisions` is defined near the top of this module.)
+# ---------------------------------------------------------------------------------------------
+
+
+def _format_revision_timestamp(ts: pd.Timestamp) -> str:
+    """Serializes a tz-naive UTC revision stamp, keeping sub-second precision only when present."""
+    ts = pd.Timestamp(ts)
+    if ts.microsecond or ts.nanosecond:
+        return ts.strftime("%Y-%m-%dT%H:%M:%S.%fZ")
+    return ts.strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def _retail_revision_availability(
+    obs_ts: pd.Timestamp,
+    d_k: str,
+    raw_pub: Any,
+    *,
+    causal: bool,
+) -> Optional[pd.Timestamp]:
+    """
+    Availability timestamp of one retail revision (Issue #902): the intraday-safe causal
+    availability (`resolve_eia_obs_causal_availability`) when `causal=True`, else the date-floor
+    publication timestamp (`_resolve_eia_obs_publication_timestamp`). `None` fails closed.
+    """
+    avail_map: Dict[str, Any] = {} if raw_pub is None else {d_k: raw_pub}
+    if causal:
+        res = resolve_eia_obs_causal_availability(obs_ts, d_k, avail_map)
+        return res[0] if res is not None else None
+    return _resolve_eia_obs_publication_timestamp(obs_ts, d_k, avail_map)
+
+
+def normalize_retail_revisions(raw: Any) -> RetailRevisions:
+    """
+    Normalizes a raw `obs_date -> [(published_at, value), ...]` mapping into `RetailRevisions`
+    (Issue #902): canonical `YYYY-MM-DD` keys, plausible fuel prices only, a stable sort by causal
+    availability, and consecutive identical values collapsed onto their earliest publication.
+    Structurally malformed observation entries are dropped; observations carrying an unresolvable
+    stamp are kept in recorded order so as-of resolution fails closed for them.
+    """
+    if not isinstance(raw, dict):
+        return {}
+    grouped: Dict[str, List[Any]] = {}
+    bad_keys: Set[str] = set()
+    for d_k, revs in raw.items():
+        obs_ts = _parse_normalized_timestamp_date(str(d_k)[:10])
+        if obs_ts is None:
+            continue
+        d_str = obs_ts.strftime("%Y-%m-%d")
+        if not isinstance(revs, (list, tuple)) or any(
+            not isinstance(rev, (list, tuple)) or len(rev) != 2 for rev in revs
+        ):
+            bad_keys.add(d_str)
+            continue
+        grouped.setdefault(d_str, []).extend(revs)
+
+    out: RetailRevisions = {}
+    for d_str, revs in grouped.items():
+        if d_str in bad_keys:
+            continue
+        obs_ts = pd.Timestamp(d_str)
+        parsed: List[Tuple[Optional[pd.Timestamp], Any, float]] = []
+        malformed = False
+        for raw_pub, raw_val in revs:
+            if not _is_plausible_fuel_price(raw_val):
+                continue
+            avail = _retail_revision_availability(obs_ts, d_str, raw_pub, causal=True)
+            if avail is None:
+                malformed = True
+            parsed.append((avail, raw_pub, float(raw_val)))
+        if not parsed:
+            continue
+        if not malformed:
+            parsed.sort(key=lambda item: item[0])
+        collapsed: List[Tuple[Any, Any]] = []
+        for _, raw_pub, val in parsed:
+            if collapsed and abs(float(collapsed[-1][1]) - val) <= 1e-9:
+                continue
+            collapsed.append((raw_pub, val))
+        out[d_str] = collapsed
+    return out
+
+
+def _flatten_retail_revisions(revisions: RetailRevisions) -> Tuple[Dict[str, float], Dict[str, Any]]:
+    """
+    Collapses `RetailRevisions` into the legacy flat `(obs_date -> latest value,
+    obs_date -> latest revision's explicit stamp)` view (Issue #902). The flat view is
+    leak-free (the latest value always carries the latest revision's stamp) but drops revised
+    observations at origins before their latest revision; use the revision-aware resolvers for
+    truncation-invariant point-in-time reads.
+    """
+    date_map: Dict[str, float] = {}
+    avail: Dict[str, Any] = {}
+    for d_k, revs in revisions.items():
+        if not revs:
+            continue
+        pub, val = revs[-1]
+        date_map[d_k] = float(val)
+        if pub is not None:
+            avail[d_k] = pub
+    return date_map, avail
+
+
+def _single_retail_revisions_from_flat(
+    flat_hist: Dict[str, Any],
+    obs_avail_map: Optional[Dict[str, Any]],
+) -> RetailRevisions:
+    """
+    Wraps a legacy flat history as single-revision `RetailRevisions` (Issue #902), preserving raw
+    values and availability entries verbatim so downstream plausibility/malformed-stamp checks are
+    unchanged (an explicit `None` stamp becomes `""`, which fails closed).
+    """
+    avail = obs_avail_map if isinstance(obs_avail_map, dict) else {}
+    out: RetailRevisions = {}
+    for k, v in (flat_hist or {}).items():
+        d_k = str(k)[:10]
+        if d_k in avail:
+            raw_pub = avail[d_k]
+            pub = raw_pub if raw_pub is not None else ""
+        else:
+            pub = None
+        out[d_k] = [(pub, v)]
+    return out
+
+
+def _revisions_consistent_with_flat(revisions: RetailRevisions, flat_hist: Dict[str, Any]) -> bool:
+    """True when `revisions` covers exactly the flat history's dates with matching latest values."""
+    flat_norm = {str(k)[:10]: v for k, v in (flat_hist or {}).items()}
+    if not revisions or set(revisions.keys()) != set(flat_norm.keys()):
+        return False
+    for d_k, revs in revisions.items():
+        if not revs:
+            return False
+        try:
+            if abs(float(revs[-1][1]) - float(flat_norm[d_k])) > 1e-9:
+                return False
+        except (TypeError, ValueError):
+            return False
+    return True
+
+
+def _get_feed_series_revisions(
+    feed: Any,
+    series_id: str,
+    flat_hist: Dict[str, Any],
+    series_meta: Optional[Dict[str, Any]],
+) -> RetailRevisions:
+    """
+    Returns the multi-revision cube for `series_id` recorded on `feed` (via
+    `get_series_revisions()`), provided it is consistent with the flat history the feed returned;
+    otherwise (legacy/mock feeds, overridden `fetch_series_history`, stale caches) wraps the flat
+    history as single revisions so behavior is exactly the legacy flat contract (Issue #902).
+    """
+    obs_avail = series_meta.get("obs_availability_dates") if isinstance(series_meta, dict) else None
+    getter = getattr(feed, "get_series_revisions", None)
+    if callable(getter):
+        try:
+            raw = getter(series_id)
+        except Exception:
+            raw = None
+        if isinstance(raw, dict) and raw:
+            revs = normalize_retail_revisions(raw)
+            if _revisions_consistent_with_flat(revs, flat_hist):
+                return revs
+    return _single_retail_revisions_from_flat(flat_hist, obs_avail if isinstance(obs_avail, dict) else {})
+
+
+def resolve_retail_revision_as_of(
+    d_k: str,
+    revisions: Optional[List[Tuple[Any, Any]]],
+    as_of: Optional[pd.Timestamp],
+    *,
+    causal: bool = False,
+) -> Optional[Tuple[Any, pd.Timestamp, Any]]:
+    """
+    Resolves observation `d_k` to its latest revision available `<= as_of` (Issue #902), returning
+    `(value, availability_ts, raw_published_at)`; `as_of=None` returns the latest revision.
+    Returns `None` when no revision was available by `as_of` (the obs is absent at that origin) or
+    when any revision carries an unresolvable stamp (fail closed). Equal availability ties resolve
+    to the later-recorded revision.
+    """
+    obs_ts = _parse_normalized_timestamp_date(d_k)
+    if obs_ts is None or not revisions:
+        return None
+    best: Optional[Tuple[Any, pd.Timestamp, Any]] = None
+    for raw_pub, val in revisions:
+        avail = _retail_revision_availability(obs_ts, str(d_k)[:10], raw_pub, causal=causal)
+        if avail is None:
+            return None
+        if as_of is not None and avail > as_of:
+            continue
+        if best is None or avail >= best[1]:
+            best = (val, avail, raw_pub)
+    return best
+
+
+def _retail_revision_first_availability(
+    d_k: str,
+    revisions: Optional[List[Tuple[Any, Any]]],
+) -> Optional[pd.Timestamp]:
+    """Causal availability of an observation's first revision (when it first became known)."""
+    obs_ts = _parse_normalized_timestamp_date(d_k)
+    if obs_ts is None or not revisions:
+        return None
+    avails: List[pd.Timestamp] = []
+    for raw_pub, _ in revisions:
+        avail = _retail_revision_availability(obs_ts, str(d_k)[:10], raw_pub, causal=True)
+        if avail is None:
+            return None
+        avails.append(avail)
+    return min(avails)
+
+
 def get_observed_regional_retail_observations_with_metadata(
     region: str,
     dates: Union[pd.Series, pd.DatetimeIndex, List[Any]],
@@ -2181,22 +2559,20 @@ def get_observed_regional_retail_observations_with_metadata(
         obs_avail_map = s_meta.get("obs_availability_dates")
         if not isinstance(obs_avail_map, dict):
             obs_avail_map = {}
+        # Multi-revision cube (Issue #902): each survey date resolves to its latest revision
+        # published `<= cutoff_dt`, so later revisions never leak into, or drop dates from,
+        # earlier cutoffs.
+        revisions = _get_feed_series_revisions(
+            active_feed, sid, raw_hist, {"obs_availability_dates": obs_avail_map}
+        )
         obs: Dict[str, float] = {}
         pub_dates: Dict[str, str] = {}
-        for k, v in raw_hist.items():
-            if not _is_plausible_fuel_price(v):
+        for d_k, revs in revisions.items():
+            res = resolve_retail_revision_as_of(d_k, revs, cutoff_dt, causal=False)
+            if res is None or not _is_plausible_fuel_price(res[0]):
                 continue
-            d_k = str(k)[:10]
-            obs_ts = _parse_normalized_timestamp_date(d_k)
-            if obs_ts is None:
-                continue
-            pub_ts = _resolve_eia_obs_publication_timestamp(obs_ts, d_k, obs_avail_map)
-            if pub_ts is None:
-                continue
-            if cutoff_dt is not None and pub_ts > cutoff_dt:
-                continue
-            obs[d_k] = round(float(v), 4)
-            pub_dates[d_k] = pub_ts.strftime("%Y-%m-%dT%H:%M:%SZ")
+            obs[d_k] = round(float(res[0]), 4)
+            pub_dates[d_k] = res[1].strftime("%Y-%m-%dT%H:%M:%SZ")
         if obs:
             return obs, pub_dates, f"eia_weekly_observed:{sid}"
 
@@ -2247,16 +2623,26 @@ def _format_origin_cutoff(ts: pd.Timestamp) -> str:
 def _candidate_publication_availability(
     candidate_hist: Dict[str, float],
     obs_avail_map: Dict[str, Any],
+    revisions: Optional[RetailRevisions] = None,
 ) -> List[Tuple[pd.Timestamp, pd.Timestamp]]:
     """
     Returns `(obs_date, causal_availability_ts)` pairs for every candidate observation with a
     resolvable intraday-safe availability timestamp, sorted by availability (Issue #903).
-    Observations with malformed explicit availability fail closed (excluded).
+    Observations with malformed explicit availability fail closed (excluded). Revised observations
+    count from their FIRST revision's availability (Issue #902), so appending a later revision never
+    delays eligibility at earlier origins.
     """
     pairs: List[Tuple[pd.Timestamp, pd.Timestamp]] = []
     for d_k in candidate_hist.keys():
         obs_dt = _parse_normalized_timestamp_date(d_k)
         if obs_dt is None:
+            continue
+        revs = revisions.get(d_k) if isinstance(revisions, dict) else None
+        if revs and len(revs) > 1:
+            first_avail = _retail_revision_first_availability(d_k, revs)
+            if first_avail is None:
+                continue
+            pairs.append((obs_dt, first_avail))
             continue
         causal = resolve_eia_obs_causal_availability(obs_dt, d_k, obs_avail_map)
         if causal is None:
@@ -2346,16 +2732,23 @@ def _retail_series_observation_provenance(
     selected_meta: Dict[str, Any],
     history_dict: Dict[str, float],
     is_proxy_or_fallback: bool,
+    revisions: Optional[RetailRevisions] = None,
 ) -> Dict[str, Dict[str, Any]]:
     """
     Builds the raw genuine observation provenance maps (`raw_observed_prices`,
     `raw_observed_pub_dates`, `raw_observed_published_at`, `raw_observed_pub_precision`) for one
     selected series (Issues #900, #904). Proxy/fallback series record no observations.
+
+    Flat maps carry each observation's latest revision with that revision's availability (leak-free).
+    `raw_observed_revisions` additionally lists, for every observation with more than one revision,
+    `[[causal_published_at, value], ...]` in availability order so causal joins resolve each origin
+    to the revision available at that origin (Issue #902).
     """
     raw_obs_prices: Dict[str, float] = {}
     obs_pub_dates: Dict[str, str] = {}
     obs_causal_published_at: Dict[str, str] = {}
     obs_pub_precision: Dict[str, str] = {}
+    obs_revisions: Dict[str, List[List[Any]]] = {}
     if not is_proxy_or_fallback and history_dict:
         obs_avail_map = selected_meta.get("obs_availability_dates")
         if not isinstance(obs_avail_map, dict):
@@ -2376,11 +2769,23 @@ def _retail_series_observation_provenance(
             if causal_avail is not None:
                 obs_causal_published_at[d_k] = causal_avail[0].strftime("%Y-%m-%dT%H:%M:%S.%fZ")
                 obs_pub_precision[d_k] = causal_avail[1]
+            revs = revisions.get(d_k) if isinstance(revisions, dict) else None
+            if revs and len(revs) > 1:
+                rev_rows: List[List[Any]] = []
+                for raw_pub, rev_val in revs:
+                    rev_avail = _retail_revision_availability(obs_ts, d_k, raw_pub, causal=True)
+                    if rev_avail is None or not _is_plausible_fuel_price(rev_val):
+                        rev_rows = []
+                        break
+                    rev_rows.append([rev_avail.strftime("%Y-%m-%dT%H:%M:%S.%fZ"), float(rev_val)])
+                if rev_rows:
+                    obs_revisions[d_k] = rev_rows
     return {
         "raw_observed_prices": raw_obs_prices,
         "raw_observed_pub_dates": obs_pub_dates,
         "raw_observed_published_at": obs_causal_published_at,
         "raw_observed_pub_precision": obs_pub_precision,
+        "raw_observed_revisions": obs_revisions,
     }
 
 
@@ -2465,7 +2870,14 @@ def get_regional_retail_history(
         cand_obs_avail_map = cand_meta.get("obs_availability_dates")
         if not isinstance(cand_obs_avail_map, dict):
             cand_obs_avail_map = {}
-        avail_pairs = _candidate_publication_availability(candidate_hist, cand_obs_avail_map)
+        cand_revisions = {
+            d_k: revs
+            for d_k, revs in _get_feed_series_revisions(
+                feed, sid, raw_hist, {"obs_availability_dates": cand_obs_avail_map}
+            ).items()
+            if d_k in candidate_hist
+        }
+        avail_pairs = _candidate_publication_availability(candidate_hist, cand_obs_avail_map, cand_revisions)
         windowed_avail = [
             a_ts for obs_dt, a_ts in avail_pairs if window_start is None or obs_dt >= window_start
         ]
@@ -2474,6 +2886,7 @@ def get_regional_retail_history(
             "sid": sid,
             "hist": candidate_hist,
             "meta": cand_meta,
+            "revisions": cand_revisions,
             "first_published_at": windowed_avail[0] if windowed_avail else None,
             "eligible_at": windowed_avail[min_n - 1] if len(windowed_avail) >= min_n else None,
         }
@@ -2524,6 +2937,27 @@ def get_regional_retail_history(
         sid_aligned = eia_series.reindex(combined_index).ffill().bfill().reindex(dt_index)
         sid_fallback = FALLBACK_RETAIL_PRICES.get(sid, FALLBACK_RETAIL_PRICES.get(primary_sid, 3.40))
         sid_values = sid_aligned.fillna(sid_fallback).tolist()
+        # Revised surveys (Issue #902): each row uses the revision available at its own origin, or
+        # the survey's first publication when none was available yet, so appending a revision
+        # (d, t2, v2) never changes rows whose origin precedes t2.
+        multi_revs = {d_k: revs for d_k, revs in c.get("revisions", {}).items() if len(revs) > 1}
+        if multi_revs:
+            src_dates = pd.Series(eia_series.index, index=eia_series.index)
+            src_aligned = src_dates.reindex(combined_index).ffill().bfill().reindex(dt_index).tolist()
+            for i in row_ids:
+                src_ts = src_aligned[i]
+                if src_ts is None or pd.isna(src_ts):
+                    continue
+                d_key = pd.Timestamp(src_ts).strftime("%Y-%m-%d")
+                revs = multi_revs.get(d_key)
+                if not revs:
+                    continue
+                res = (
+                    resolve_retail_revision_as_of(d_key, revs, origin_cutoffs[i], causal=True)
+                    if origin_cutoffs[i] is not None
+                    else None
+                )
+                sid_values[i] = float(res[0]) if res is not None else float(revs[0][1])
         for i in row_ids:
             aligned_vals[i] = float(sid_values[i])
 
@@ -2567,12 +3001,13 @@ def get_regional_retail_history(
         if sid not in series_classes:
             s_meta = c["meta"] if c is not None else EIARetailFeed._default_series_meta(primary_sid, actual_source="none")
             s_hist = c["hist"] if c is not None else {}
+            s_revs = c.get("revisions") if c is not None else None
             cls = _classify_retail_series_selection(region, sid, primary_sid, s_meta, bool(s_hist))
             series_classes[sid] = cls
             series_observations[sid] = {
                 "series_id": str(sid),
                 **cls,
-                **_retail_series_observation_provenance(s_meta, s_hist, cls["is_proxy_or_fallback"]),
+                **_retail_series_observation_provenance(s_meta, s_hist, cls["is_proxy_or_fallback"], s_revs),
             }
         return sid, series_classes[sid]
 
@@ -2617,6 +3052,9 @@ def get_regional_retail_history(
         "raw_observed_pub_dates": dict(final_obs["raw_observed_pub_dates"]),
         "raw_observed_published_at": dict(final_obs["raw_observed_published_at"]),
         "raw_observed_pub_precision": dict(final_obs["raw_observed_pub_precision"]),
+        "raw_observed_revisions": {
+            d_k: [list(r) for r in revs] for d_k, revs in final_obs["raw_observed_revisions"].items()
+        },
         "selection_policy": RETAIL_SERIES_SELECTION_POLICY,
         "min_published_observations": RETAIL_SERIES_MIN_PUBLISHED_OBS,
         "eligibility_window_start": window_start.strftime("%Y-%m-%d") if window_start is not None else None,

@@ -537,3 +537,111 @@ def test_regional_retail_series_selection_truncation_invariance_issue_903():
         trunc_dates = dates[dates <= cut]
         trunc, _ = _features({"2026-06-15": 3.62, "2026-07-20": 3.71}, trunc_dates)
         pd.testing.assert_frame_equal(trunc, late.iloc[: len(trunc_dates)])
+
+
+def test_multi_revision_retail_vintage_truncation_invariance_issue_902():
+    """
+    Issue #902: survey date d first published at t1 with v1 and later revised at t2 > t1 with v2.
+    Appending the revision (d, t2, v2) must not change retail features at any origin < t2 (they
+    keep v1 -- never v2, never dropped), origins >= t2 must see v2 published at t2, and earlier
+    origins must match runs truncated before t2 even though the revision is already recorded.
+    """
+    from src.eia_retail_feed import (
+        EIARetailFeed,
+        _flatten_retail_revisions,
+        get_observed_regional_retail_observations_with_metadata,
+        get_regional_retail_history,
+        normalize_retail_revisions,
+    )
+    from src.feature_engineering import (
+        RETAIL_CAUSAL_OBS_DATE_COL,
+        RETAIL_CAUSAL_PUBLISHED_AT_COL,
+        RETAIL_CAUSAL_VALUE_COL,
+        build_causal_retail_history_column,
+        compute_same_series_retail_change,
+    )
+
+    dates = pd.bdate_range("2026-06-01", "2026-08-31")
+    d_rev = "2026-07-13"  # Monday survey, scheduled publication Tue 2026-07-14 (date-only stamp)
+    t2_raw = "2026-07-16T15:30:00Z"
+    t2 = pd.Timestamp("2026-07-16 15:30:00")
+    mondays = pd.date_range("2026-05-04", "2026-08-31", freq="W-MON")
+    base_raw = {
+        d.strftime("%Y-%m-%d"): [[None, round(3.50 + 0.04 * np.sin(i * 0.6), 3)]]
+        for i, d in enumerate(mondays)
+    }
+    v1 = base_raw[d_rev][0][1]
+    v2 = round(v1 + 0.137, 3)
+    revised_raw = {k: [list(r) for r in v] for k, v in base_raw.items()}
+    revised_raw[d_rev].append([t2_raw, v2])
+
+    class _RevisionFeed(EIARetailFeed):
+        def __init__(self, raw):
+            super().__init__()
+            self._raw = raw
+
+        def fetch_series_history(self, series_id):
+            if series_id != "GASREGWCHI":
+                return {}
+            revs = normalize_retail_revisions(self._raw)
+            flat, avail = _flatten_retail_revisions(revs)
+            self._series_meta_cache[series_id] = self._default_series_meta(
+                series_id,
+                actual_source="eia_api_v2",
+                actual_series_id=series_id,
+                obs_availability_dates=avail,
+            )
+            self._series_revisions_cache[series_id] = revs
+            return flat
+
+    def _features(raw, origin_dates):
+        retail = get_regional_retail_history("Chicago_IL", pd.Series(origin_dates), feed=_RevisionFeed(raw))
+        out = build_causal_retail_history_column(pd.DataFrame({"date": origin_dates}), retail)
+        out["filled"] = retail.to_numpy(dtype=float)
+        out["lag_change_1"] = compute_same_series_retail_change(out, periods=1)
+        out["lag_return_5"] = compute_same_series_retail_change(out, periods=5, as_return=True)
+        return out.reset_index(drop=True), retail.attrs["retail_history_meta"]
+
+    base, _ = _features(base_raw, dates)
+    revised, revised_meta = _features(revised_raw, dates)
+    n_early = int((dates < t2.normalize()).sum())  # daily origins resolve to end of day
+
+    # 1. Appending the revision leaves every origin < t2 untouched.
+    pd.testing.assert_frame_equal(base.iloc[:n_early], revised.iloc[:n_early])
+
+    by_date = revised.set_index(pd.DatetimeIndex(dates))
+    for day in ("2026-07-14", "2026-07-15"):  # t1 <= origin < t2 -> v1, never dropped, never v2
+        row = by_date.loc[pd.Timestamp(day)]
+        assert row[RETAIL_CAUSAL_VALUE_COL] == pytest.approx(v1)
+        assert row[RETAIL_CAUSAL_OBS_DATE_COL] == pd.Timestamp(d_rev)
+        assert row["filled"] == pytest.approx(v1)
+    for day in ("2026-07-16", "2026-07-17", "2026-07-20"):  # origin >= t2 -> v2 published at t2
+        row = by_date.loc[pd.Timestamp(day)]
+        assert row[RETAIL_CAUSAL_VALUE_COL] == pytest.approx(v2)
+        assert row[RETAIL_CAUSAL_OBS_DATE_COL] == pd.Timestamp(d_rev)
+        assert row[RETAIL_CAUSAL_PUBLISHED_AT_COL] == t2
+    assert by_date.loc[pd.Timestamp("2026-07-16"), "filled"] == pytest.approx(v2)
+    assert revised_meta["raw_observed_prices"][d_rev] == pytest.approx(v2)
+    assert [r[1] for r in revised_meta["raw_observed_revisions"][d_rev]] == [v1, v2]
+
+    # 2. Runs truncated before/at t2 (revision already recorded) match the full run's prefix.
+    for cut in (pd.Timestamp("2026-07-15"), pd.Timestamp("2026-07-16"), pd.Timestamp("2026-07-20")):
+        trunc_dates = dates[dates <= cut]
+        trunc, _ = _features(revised_raw, trunc_dates)
+        pd.testing.assert_frame_equal(trunc, revised.iloc[: len(trunc_dates)].reset_index(drop=True))
+
+    # 3. Observed ground-truth maps at cutoffs < t2 are identical with and without the revision.
+    for cutoff in ("2026-07-14", "2026-07-15T23:00:00Z", "2026-07-16T15:29:59Z"):
+        obs_b, pub_b, _ = get_observed_regional_retail_observations_with_metadata(
+            "Chicago_IL", dates, feed=_RevisionFeed(base_raw), include_cached_aaa=False, as_of_cutoff=cutoff
+        )
+        obs_r, pub_r, _ = get_observed_regional_retail_observations_with_metadata(
+            "Chicago_IL", dates, feed=_RevisionFeed(revised_raw), include_cached_aaa=False, as_of_cutoff=cutoff
+        )
+        assert obs_b == obs_r and pub_b == pub_r
+        assert obs_r[d_rev] == pytest.approx(v1)
+    obs_late, pub_late, _ = get_observed_regional_retail_observations_with_metadata(
+        "Chicago_IL", dates, feed=_RevisionFeed(revised_raw), include_cached_aaa=False, as_of_cutoff=t2_raw
+    )
+    assert obs_late[d_rev] == pytest.approx(v2)
+    assert pd.Timestamp(pub_late[d_rev]).tz_convert("UTC").tz_localize(None) == t2
