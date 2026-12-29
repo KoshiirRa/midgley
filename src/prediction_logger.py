@@ -57,6 +57,21 @@ def classify_price_direction(
     return "FLAT"
 
 
+def _finite_float_or_none(val: Any) -> Optional[float]:
+    """Converts a scalar to a finite float, returning None for missing, blank, NaN, or infinite values."""
+    if val is None or isinstance(val, bool):
+        return None
+    if isinstance(val, str) and not val.strip():
+        return None
+    try:
+        if pd.isna(val):
+            return None
+        num = float(val)
+    except (TypeError, ValueError):
+        return None
+    return num if np.isfinite(num) else None
+
+
 def read_prediction_history(path: str = HISTORY_CSV_PATH) -> pd.DataFrame:
     """
     Safely reads prediction_history.csv with standardized column dtypes and low_memory=False
@@ -254,6 +269,8 @@ def sync_predictions_to_cloud(df: Optional[pd.DataFrame] = None) -> dict:
                     f_id = str(row.get("forecast_id")) if pd.notna(row.get("forecast_id")) and str(row.get("forecast_id")).strip() else str(uuid.uuid4())
                     issued_utc = str(row.get("issued_at_utc")) if pd.notna(row.get("issued_at_utc")) and str(row.get("issued_at_utc")).strip() else datetime.now(timezone.utc).isoformat()
                     is_retro = 1 if bool(row.get("is_retroactive_backtest", False)) else 0
+                    quant_val = _finite_float_or_none(row.get("quant_baseline_5d_price"))
+                    delta_val = _finite_float_or_none(row.get("llm_augmentation_delta"))
                     requests.append({
                         "type": "execute",
                         "stmt": {
@@ -284,8 +301,8 @@ def sync_predictions_to_cloud(df: Optional[pd.DataFrame] = None) -> dict:
                                 {"type": "float", "value": float(row.get("directional_hit", 0.0)) if pd.notna(row.get("directional_hit")) else 0.0},
                                 {"type": "float", "value": float(row.get("llm_price_pressure", 0.0)) if pd.notna(row.get("llm_price_pressure")) else 0.0},
                                 {"type": "float", "value": float(row.get("llm_supply_disruption", 0.0)) if pd.notna(row.get("llm_supply_disruption")) else 0.0},
-                                {"type": "float", "value": float(row.get("quant_baseline_5d_price", 0.0)) if pd.notna(row.get("quant_baseline_5d_price")) else 0.0},
-                                {"type": "float", "value": float(row.get("llm_augmentation_delta", 0.0)) if pd.notna(row.get("llm_augmentation_delta")) else 0.0},
+                                {"type": "float", "value": quant_val} if quant_val is not None else {"type": "null"},
+                                {"type": "float", "value": delta_val} if delta_val is not None else {"type": "null"},
                                 {"type": "float", "value": float(row.get("prediction_lower_95ci", 0.0)) if pd.notna(row.get("prediction_lower_95ci")) else 0.0},
                                 {"type": "float", "value": float(row.get("prediction_upper_95ci", 0.0)) if pd.notna(row.get("prediction_upper_95ci")) else 0.0},
                                 {"type": "float", "value": float(row.get("within_95ci_hit", 0.0)) if pd.notna(row.get("within_95ci_hit")) else 0.0},
@@ -327,7 +344,11 @@ def sync_predictions_to_cloud(df: Optional[pd.DataFrame] = None) -> dict:
             if cf_token:
                 headers["Authorization"] = f"Bearer {cf_token}"
             records_to_sync = df if len(df) <= 200 else df.tail(200)
-            clean_df = records_to_sync.astype(object).where(pd.notna(records_to_sync), None)
+            clean_df = records_to_sync.copy()
+            for col in ("quant_baseline_5d_price", "llm_augmentation_delta"):
+                if col in clean_df.columns:
+                    clean_df[col] = clean_df[col].map(_finite_float_or_none)
+            clean_df = clean_df.astype(object).where(pd.notna(clean_df), None)
             all_records = clean_df.to_dict(orient="records")
             body = json.dumps({"predictions": all_records}).encode("utf-8")
             req = urllib.request.Request(endpoint, data=body, headers=headers, method="POST")
@@ -739,8 +760,13 @@ def log_predictions(
         except Exception as e:
             logger.debug(f"Roll straddling check notice: {e}")
         
-        quant_base = float(row.get('quant_baseline_5d_price')) if 'quant_baseline_5d_price' in row and pd.notna(row['quant_baseline_5d_price']) else np.nan
-        aug_delta = float(row.get('llm_augmentation_delta')) if 'llm_augmentation_delta' in row and pd.notna(row['llm_augmentation_delta']) else (round(pred_price - quant_base, 4) if pd.notna(quant_base) else 0.0)
+        quant_base_opt = _finite_float_or_none(row.get('quant_baseline_5d_price')) if 'quant_baseline_5d_price' in row else None
+        quant_base = quant_base_opt if quant_base_opt is not None else np.nan
+        if quant_base_opt is None:
+            aug_delta = np.nan
+        else:
+            raw_delta_opt = _finite_float_or_none(row.get('llm_augmentation_delta')) if 'llm_augmentation_delta' in row else None
+            aug_delta = raw_delta_opt if raw_delta_opt is not None else round(pred_price - quant_base_opt, 4)
 
         # Wire discrete-horizon Adaptive Conformal Prediction Intervals (Issues #358, #436, #449, #732)
         if 'prediction_lower_95ci' in row and pd.notna(row['prediction_lower_95ci']) and 'prediction_upper_95ci' in row and pd.notna(row['prediction_upper_95ci']):
@@ -881,8 +907,8 @@ def log_predictions(
             "directional_hit": np.nan,
             "llm_price_pressure": round(llm_press, 4),
             "llm_supply_disruption": round(llm_disr, 4),
-            "quant_baseline_5d_price": round(quant_base, 4) if pd.notna(quant_base) else round(base_price, 4),
-            "llm_augmentation_delta": round(aug_delta, 4),
+            "quant_baseline_5d_price": round(quant_base, 4) if pd.notna(quant_base) else np.nan,
+            "llm_augmentation_delta": round(aug_delta, 4) if pd.notna(aug_delta) else np.nan,
             "prediction_lower_95ci": round(lower_ci, 4),
             "prediction_upper_95ci": round(upper_ci, 4),
             "within_95ci_hit": np.nan,
@@ -914,9 +940,10 @@ def log_predictions(
         db_stmts = []
         for rec in new_records:
             pit_meta = json.dumps({
-                "current_base_price": rec.get("current_base_price"),
+                "current_base_price": _finite_float_or_none(rec.get("current_base_price")),
                 "predicted_direction": rec.get("predicted_direction"),
-                "quant_baseline_5d_price": rec.get("quant_baseline_5d_price"),
+                "quant_baseline_5d_price": _finite_float_or_none(rec.get("quant_baseline_5d_price")),
+                "llm_augmentation_delta": _finite_float_or_none(rec.get("llm_augmentation_delta")),
                 "data_source_provenance": rec.get("data_source_provenance")
             })
             sql = """
@@ -2167,13 +2194,15 @@ def _compute_scoreboard_metrics_from_filtered(
             "directional_hit_rate_pct": 0.0,
             "naive_persistence_mae": 0.0,
             "naive_persistence_mae_exact": 0.0,
-            "quant_baseline_mae": 0.0,
-            "quant_baseline_mae_exact": 0.0,
+            "quant_baseline_mae": None,
+            "quant_baseline_mae_exact": None,
+            "quant_compared_hybrid_mae": None,
+            "quant_compared_hybrid_mae_exact": None,
             "model_uplift_mae_pct": 0.0,
-            "llm_mae_uplift_pct": 0.0,
+            "llm_mae_uplift_pct": None,
             "model_vs_persistence_win_rate_pct": 0.0,
-            "llm_vs_quant_win_rate_pct": 0.0,
-            "llm_active_win_rate_pct": 0.0,
+            "llm_vs_quant_win_rate_pct": None,
+            "llm_active_win_rate_pct": None,
             "empirical_95ci_coverage_pct": 0.0,
         }
 
@@ -2212,33 +2241,36 @@ def _compute_scoreboard_metrics_from_filtered(
     model_vs_pers_win_rate = float((pers_wins / n_eval) * 100.0)
 
     quant_compared_evaluations = 0
+    quant_mae: Optional[float] = None
     q_hybrid_mae: Optional[float] = None
     llm_active_evaluations = 0
     llm_tie_evaluations = 0
-    llm_active_win_rate = 0.0
-    llm_mae_uplift_pct = 0.0
+    llm_vs_quant_win_rate: Optional[float] = None
+    llm_active_win_rate: Optional[float] = None
+    llm_mae_uplift_pct: Optional[float] = None
 
     if 'quant_baseline_5d_price' in filtered_df.columns:
         raw_quant_series = pd.to_numeric(filtered_df['quant_baseline_5d_price'], errors='coerce')
-        valid_q_mask = raw_quant_series.notna().to_numpy()
+        raw_quant_arr = raw_quant_series.to_numpy(dtype=float, na_value=np.nan)
+        valid_q_mask = np.isfinite(raw_quant_arr)
     else:
-        raw_quant_series = pd.Series(np.nan, index=filtered_df.index, dtype=float)
+        raw_quant_arr = np.full(n_eval, np.nan, dtype=float)
         valid_q_mask = np.zeros(n_eval, dtype=bool)
 
     if valid_q_mask.any():
         # Strictly evaluate LLM vs Pure Quant over rows with genuine quant_baseline_5d_price
-        # (never silently substitute naive persistence current_base_price for missing rows, Issue #789).
+        # (never silently substitute naive persistence current_base_price for missing rows, Issues #789, #884).
         q_actuals = actuals[valid_q_mask]
         q_preds = preds[valid_q_mask]
-        q_quant = raw_quant_series.to_numpy(dtype=float)[valid_q_mask]
+        q_quant = raw_quant_arr[valid_q_mask]
         q_hybrid_errors = np.abs(q_actuals - q_preds)
         q_quant_errors = np.abs(q_actuals - q_quant)
         quant_compared_evaluations = int(len(q_quant))
-        quant_mae = float(np.mean(q_quant_errors)) if quant_compared_evaluations > 0 else mae
-        q_hybrid_mae = float(np.mean(q_hybrid_errors)) if quant_compared_evaluations > 0 else mae
+        quant_mae = float(np.mean(q_quant_errors))
+        q_hybrid_mae = float(np.mean(q_hybrid_errors))
         if quant_mae > 0:
             llm_mae_uplift_pct = float(((quant_mae - q_hybrid_mae) / quant_mae) * 100.0)
-        elif quant_compared_evaluations > 0 and q_hybrid_mae > 1e-12:
+        elif q_hybrid_mae > 1e-12:
             llm_mae_uplift_pct = -100.0
         else:
             llm_mae_uplift_pct = 0.0
@@ -2252,10 +2284,6 @@ def _compute_scoreboard_metrics_from_filtered(
         if llm_active_evaluations > 0:
             active_wins = int((q_hybrid_errors[active_mask] < q_quant_errors[active_mask]).sum())
             llm_active_win_rate = float((active_wins / llm_active_evaluations) * 100.0)
-    else:
-        quant_mae = naive_mae
-        llm_vs_quant_win_rate = model_vs_pers_win_rate
-        llm_mae_uplift_pct = model_uplift
 
     return {
         "window_days": window_days,
@@ -2276,15 +2304,15 @@ def _compute_scoreboard_metrics_from_filtered(
         "directional_hit_rate_pct": round(hit_rate, 2),
         "naive_persistence_mae": round(naive_mae, 4),
         "naive_persistence_mae_exact": float(naive_mae),
-        "quant_baseline_mae": round(quant_mae, 4),
-        "quant_baseline_mae_exact": float(quant_mae),
+        "quant_baseline_mae": round(quant_mae, 4) if quant_mae is not None else None,
+        "quant_baseline_mae_exact": float(quant_mae) if quant_mae is not None else None,
         "quant_compared_hybrid_mae": round(q_hybrid_mae, 4) if q_hybrid_mae is not None else None,
         "quant_compared_hybrid_mae_exact": float(q_hybrid_mae) if q_hybrid_mae is not None else None,
         "model_uplift_mae_pct": round(model_uplift, 2),
-        "llm_mae_uplift_pct": round(llm_mae_uplift_pct, 2),
+        "llm_mae_uplift_pct": round(llm_mae_uplift_pct, 2) if llm_mae_uplift_pct is not None else None,
         "model_vs_persistence_win_rate_pct": round(model_vs_pers_win_rate, 2),
-        "llm_vs_quant_win_rate_pct": round(llm_vs_quant_win_rate, 2),
-        "llm_active_win_rate_pct": round(llm_active_win_rate, 2),
+        "llm_vs_quant_win_rate_pct": round(llm_vs_quant_win_rate, 2) if llm_vs_quant_win_rate is not None else None,
+        "llm_active_win_rate_pct": round(llm_active_win_rate, 2) if llm_active_win_rate is not None else None,
         "empirical_95ci_coverage_pct": round(ci_coverage, 2),
     }
 
@@ -2408,12 +2436,13 @@ def compute_regional_scoreboard_breakdown(
                 "mape_pct": metrics["mape_pct"],
                 "directional_hit_rate_pct": metrics["directional_hit_rate_pct"],
                 "naive_persistence_mae": metrics["naive_persistence_mae"],
-                "quant_baseline_mae": metrics.get("quant_baseline_mae", 0.0),
+                "quant_baseline_mae": metrics.get("quant_baseline_mae"),
+                "quant_compared_hybrid_mae": metrics.get("quant_compared_hybrid_mae"),
                 "model_uplift_mae_pct": metrics["model_uplift_mae_pct"],
-                "llm_mae_uplift_pct": metrics.get("llm_mae_uplift_pct", 0.0),
+                "llm_mae_uplift_pct": metrics.get("llm_mae_uplift_pct"),
                 "model_vs_persistence_win_rate_pct": metrics.get("model_vs_persistence_win_rate_pct", 0.0),
-                "llm_vs_quant_win_rate_pct": metrics.get("llm_vs_quant_win_rate_pct", 0.0),
-                "llm_active_win_rate_pct": metrics.get("llm_active_win_rate_pct", 0.0),
+                "llm_vs_quant_win_rate_pct": metrics.get("llm_vs_quant_win_rate_pct"),
+                "llm_active_win_rate_pct": metrics.get("llm_active_win_rate_pct"),
                 "llm_active_evaluations": metrics.get("llm_active_evaluations", 0),
                 "llm_tie_evaluations": metrics.get("llm_tie_evaluations", 0),
                 "quant_compared_evaluations": metrics.get("quant_compared_evaluations", 0),
@@ -2471,12 +2500,13 @@ def compute_horizon_scoreboard_breakdown(
             "mape_pct": metrics["mape_pct"],
             "directional_hit_rate_pct": metrics["directional_hit_rate_pct"],
             "naive_persistence_mae": metrics["naive_persistence_mae"],
-            "quant_baseline_mae": metrics.get("quant_baseline_mae", 0.0),
+            "quant_baseline_mae": metrics.get("quant_baseline_mae"),
+            "quant_compared_hybrid_mae": metrics.get("quant_compared_hybrid_mae"),
             "model_uplift_mae_pct": metrics["model_uplift_mae_pct"],
-            "llm_mae_uplift_pct": metrics.get("llm_mae_uplift_pct", 0.0),
+            "llm_mae_uplift_pct": metrics.get("llm_mae_uplift_pct"),
             "model_vs_persistence_win_rate_pct": metrics.get("model_vs_persistence_win_rate_pct", 0.0),
-            "llm_vs_quant_win_rate_pct": metrics.get("llm_vs_quant_win_rate_pct", 0.0),
-            "llm_active_win_rate_pct": metrics.get("llm_active_win_rate_pct", 0.0),
+            "llm_vs_quant_win_rate_pct": metrics.get("llm_vs_quant_win_rate_pct"),
+            "llm_active_win_rate_pct": metrics.get("llm_active_win_rate_pct"),
             "llm_active_evaluations": metrics.get("llm_active_evaluations", 0),
             "llm_tie_evaluations": metrics.get("llm_tie_evaluations", 0),
             "quant_compared_evaluations": metrics.get("quant_compared_evaluations", 0),
@@ -2564,11 +2594,12 @@ def compute_mlops_observability_summary(
             "quant_compared_evaluations": 0,
             "llm_active_evaluations": 0,
             "llm_tie_evaluations": 0,
-            "llm_augmentation_win_rate_pct": 0.0,
-            "llm_active_win_rate_pct": 0.0,
-            "llm_mae_uplift_pct": 0.0,
+            "llm_augmentation_win_rate_pct": None,
+            "llm_active_win_rate_pct": None,
+            "llm_mae_uplift_pct": None,
             "hybrid_mae_dollars": 0.0,
-            "quant_baseline_mae": 0.0,
+            "quant_baseline_mae": None,
+            "quant_compared_hybrid_mae": None,
             "model_vs_persistence_win_rate_pct": 0.0,
             "ci_95_coverage_pct": 0.0,
             "avg_llm_price_pressure": 0.0,
@@ -2621,6 +2652,7 @@ def compute_mlops_observability_summary(
         "llm_mae_uplift_pct": sb["llm_mae_uplift_pct"],
         "hybrid_mae_dollars": sb["mae_dollars"],
         "quant_baseline_mae": sb["quant_baseline_mae"],
+        "quant_compared_hybrid_mae": sb["quant_compared_hybrid_mae"],
         "model_vs_persistence_win_rate_pct": sb["model_vs_persistence_win_rate_pct"],
         "ci_95_coverage_pct": sb["empirical_95ci_coverage_pct"],
         "avg_llm_price_pressure": round(avg_pressure, 4),

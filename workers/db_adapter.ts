@@ -33,8 +33,8 @@ export interface PredictionSyncRecord {
   directional_hit?: number;
   llm_price_pressure?: number;
   llm_supply_disruption?: number;
-  quant_baseline_5d_price?: number;
-  llm_augmentation_delta?: number;
+  quant_baseline_5d_price?: number | null;
+  llm_augmentation_delta?: number | null;
   prediction_lower_95ci?: number;
   prediction_upper_95ci?: number;
   within_95ci_hit?: number;

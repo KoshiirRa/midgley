@@ -152,7 +152,21 @@ class DynamicRegionRunner:
         try:
             today = datetime.now()
             target_date = (today + timedelta(days=5)).strftime("%Y-%m-%d")
-            quant_base = round(current_base * (1.0 + (nat_res.get("quant_baseline_price", nat_current_base) - nat_current_base)/nat_current_base), 3)
+            raw_nat_quant = nat_res.get("quant_baseline_price")
+            quant_base: Any = np.nan
+            aug_delta: Any = np.nan
+            if raw_nat_quant is not None and pd.notna(raw_nat_quant) and nat_current_base > 0:
+                try:
+                    nat_q_val = float(raw_nat_quant)
+                    if np.isfinite(nat_q_val):
+                        quant_base = round(
+                            current_base * (1.0 + (nat_q_val - nat_current_base) / nat_current_base),
+                            3,
+                        )
+                        aug_delta = round(predicted_5d_price - quant_base, 3)
+                except (TypeError, ValueError):
+                    quant_base = np.nan
+                    aug_delta = np.nan
             log_df = pd.DataFrame([{
                 "log_timestamp": today.strftime("%Y-%m-%d %H:%M:%S"),
                 "forecast_target_date": target_date,
@@ -162,7 +176,7 @@ class DynamicRegionRunner:
                 "llm_price_pressure": nat_res.get("llm_price_pressure", 0.0),
                 "llm_supply_disruption": nat_res.get("llm_supply_disruption", 0.0),
                 "quant_baseline_5d_price": quant_base,
-                "llm_augmentation_delta": round(predicted_5d_price - quant_base, 3),
+                "llm_augmentation_delta": aug_delta,
                 "prediction_lower_95ci": lower_95ci,
                 "prediction_upper_95ci": upper_95ci,
                 "data_source_provenance": f"DynamicRegionRunner_{self.region_id}"

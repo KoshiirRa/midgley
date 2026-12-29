@@ -118,6 +118,36 @@ class TestSystemTelemetry(unittest.TestCase):
         self.assertIn("Data Connector Performance &amp; Freshness Audit", content.replace("&", "&amp;"))
         self.assertIn("Zero-Cost Fallback &amp; Cumulative Token Savings", content.replace("&", "&amp;"))
         self.assertIn("API Provider Quota Ledgers", content)
+
+    def test_generate_telemetry_page_zero_paired_quant_renders_na(self):
+        """Verify telemetry page renders N/A (0 paired) cleanly when all quant baselines are missing (Issue #884)."""
+        from unittest.mock import patch
+        import numpy as np
+        import pandas as pd
+        from src.dashboard_generator import generate_telemetry_page, TELEMETRY_PATH
+
+        dates = pd.date_range("2026-11-01", periods=15, freq="D")
+        zero_quant_df = pd.DataFrame({
+            "log_timestamp": [d.strftime("%Y-%m-%d 04:00:00") for d in dates],
+            "forecast_target_date": [d.strftime("%Y-%m-%d") for d in dates],
+            "region": ["Tulsa_OK"] * len(dates),
+            "current_base_price": [3.10] * len(dates),
+            "predicted_5d_price": [3.14] * len(dates),
+            "actual_5d_price": [3.15] * len(dates),
+            "quant_baseline_5d_price": [np.nan] * len(dates),
+            "directional_hit": [1.0] * len(dates),
+            "run_type": ["LIVE_PROSPECTIVE"] * len(dates),
+            "is_retroactive_backtest": [False] * len(dates),
+        })
+
+        with patch("src.learning_tracker.load_prediction_dataset", return_value=zero_quant_df):
+            generate_telemetry_page()
+
+        with open(TELEMETRY_PATH, "r", encoding="utf-8") as f:
+            content = f.read()
+
+        self.assertIn("(0 paired)", content)
+        self.assertIn("N/A", content)
         self.assertIn("Firecrawl.dev Web Scraper", content)
         self.assertIn("zipMap", content)
 
