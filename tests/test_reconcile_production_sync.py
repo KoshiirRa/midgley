@@ -86,7 +86,10 @@ class TestReconcileProductionSync(unittest.TestCase):
                 return json.dumps(main_events)
             return "[]"
 
-        with patch("subprocess.check_output", side_effect=mock_check_output), \
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp_dir, \
+             patch("scripts.reconcile_production_sync.INTRADAY_EVENTS_PATH", os.path.join(tmp_dir, "intraday_events.json")), \
+             patch("subprocess.check_output", side_effect=mock_check_output), \
              patch("scripts.reconcile_production_sync.run_git"):
             count = reconcile_intraday_events_json()
             self.assertEqual(count, 3)

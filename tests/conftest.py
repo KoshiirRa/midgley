@@ -5,49 +5,158 @@ Issue #427, #469: Prevents test artifact pollution in data/prediction_history.cs
 
 import hashlib
 import os
+import socket
+import subprocess
 from pathlib import Path
 import pytest
 
 
-@pytest.fixture(scope="session", autouse=True)
-def verify_data_directory_unpolluted():
-    """
-    Session fixture that snapshots file checksums of tracked production data
-    in data/ and docs/ to verify zero pollution occurs during test execution.
-    """
-    dirs_to_guard = [Path("data")]
-    initial_hashes = {}
-    ignored_suffixes = {".tmp", ".sqlite", ".sqlite-shm", ".sqlite-wal", ".sqlite-journal", ".lock", ".csv.lock", ".db", ".db-wal", ".db-journal"}
+def pytest_configure(config):
+    config.addinivalue_line(
+        "markers",
+        "allow_network: opt-in marker to allow real outbound network sockets in a test",
+    )
 
-    for d in dirs_to_guard:
+
+def _snapshot_tree(dirs: list[Path]) -> dict[str, str]:
+    """Return {posix_path: sha256} for every file under the given directories."""
+    snapshot: dict[str, str] = {}
+    for d in dirs:
         if d.exists():
             for p in d.rglob("*"):
-                if (
-                    p.is_file()
-                    and p.suffix not in ignored_suffixes
-                    and not any(p.name.endswith(sfx) for sfx in ignored_suffixes)
-                ):
+                if p.is_file():
                     try:
-                        initial_hashes[str(p)] = hashlib.sha256(p.read_bytes()).hexdigest()
+                        snapshot[p.as_posix()] = hashlib.sha256(p.read_bytes()).hexdigest()
                     except Exception:
-                        pass
+                        snapshot[p.as_posix()] = "<unreadable>"
+    return snapshot
+
+
+def _git_status_porcelain(paths: list[str]) -> str | None:
+    """Return `git status --porcelain -- <paths>` output, or None if git is unavailable."""
+    try:
+        proc = subprocess.run(
+            ["git", "status", "--porcelain", "--", *paths],
+            capture_output=True,
+            text=True,
+            timeout=15,
+            check=False,
+        )
+        if proc.returncode == 0:
+            return proc.stdout
+    except Exception:
+        pass
+    return None
+
+
+@pytest.fixture(scope="session", autouse=True)
+def verify_data_directory_unpolluted(tmp_path_factory):
+    """
+    Session fixture that snapshots file checksums and git status of data/ and docs/
+    (including SQLite files and newly created files) to verify zero pollution occurs
+    during test execution (Issues #427, #469, #915).
+    """
+    # Ensure even session/class-scoped setups resolve storage to a temp dir
+    session_tmp = tmp_path_factory.mktemp("midgley_session")
+    os.environ.setdefault("TESTING", "1")
+    os.environ.setdefault("SUPPRESS_OUTBOUND_APIS", "1")
+    os.environ.setdefault("MIDGLEY_DATA_DIR", str(session_tmp / "data"))
+    os.environ.setdefault("MIDGLEY_DOCS_DIR", str(session_tmp / "docs"))
+    os.environ.setdefault("MIDGLEY_SUBSCRIBERS_DB_PATH", str(session_tmp / "subscribers.sqlite"))
+
+    dirs_to_guard = [Path("data"), Path("docs")]
+    initial_hashes = _snapshot_tree(dirs_to_guard)
+    initial_git_status = _git_status_porcelain(["data", "docs"])
 
     yield
 
+    final_hashes = _snapshot_tree(dirs_to_guard)
     mutated_files = []
-    for path_str, orig_hash in initial_hashes.items():
-        p = Path(path_str)
-        if not p.exists():
+    for path_str, orig_hash in sorted(initial_hashes.items()):
+        if path_str not in final_hashes:
             mutated_files.append(f"Deleted: {path_str}")
-        else:
-            try:
-                curr_hash = hashlib.sha256(p.read_bytes()).hexdigest()
-                if curr_hash != orig_hash:
-                    mutated_files.append(f"Modified: {path_str}")
-            except Exception:
-                pass
+        elif final_hashes[path_str] != orig_hash:
+            mutated_files.append(f"Modified: {path_str}")
 
-    assert not mutated_files, f"Production data files mutated during test run: {mutated_files}"
+    for path_str in sorted(final_hashes.keys()):
+        if path_str not in initial_hashes:
+            mutated_files.append(f"Created: {path_str}")
+
+    final_git_status = _git_status_porcelain(["data", "docs"])
+    if (
+        initial_git_status is not None
+        and final_git_status is not None
+        and final_git_status != initial_git_status
+        and not mutated_files
+    ):
+        mutated_files.append(f"Git status changed:\n{final_git_status}")
+
+    assert not mutated_files, (
+        f"Production data/ or docs/ files polluted during test run ({len(mutated_files)}): "
+        f"{mutated_files[:25]}"
+    )
+
+
+_LOOPBACK_HOSTS = {"127.0.0.1", "::1", "localhost", ""}
+
+
+def _is_loopback_address(address) -> bool:
+    """Allow local loopback / Unix domain sockets (needed by asyncio socketpair & TestClient)."""
+    if not isinstance(address, tuple) or not address:
+        # AF_UNIX or non-IP socket address
+        return True
+    host = address[0]
+    if isinstance(host, bytes):
+        host = host.decode("ascii", errors="ignore")
+    return str(host).lower() in _LOOPBACK_HOSTS
+
+
+@pytest.fixture(autouse=True)
+def block_network_sockets(request, monkeypatch):
+    """
+    Global autouse fixture that blocks real outbound network connections under TESTING=1
+    (Issue #915). Tests that genuinely need real sockets must opt in with
+    `@pytest.mark.allow_network`.
+    """
+    if request.node.get_closest_marker("allow_network") is not None:
+        return
+    if os.environ.get("TEST_ALLOW_REAL_SOCKETS") == "1":
+        return
+
+    orig_connect = socket.socket.connect
+    orig_connect_ex = socket.socket.connect_ex
+    orig_create_connection = socket.create_connection
+
+    def _guarded_connect(self, address):
+        if getattr(self, "family", None) in (socket.AF_INET, socket.AF_INET6) and not _is_loopback_address(address):
+            pytest.fail(
+                f"Real outbound network socket.connect({address!r}) blocked under TESTING=1. "
+                "Mock the connector or mark the test with @pytest.mark.allow_network.",
+                pytrace=True,
+            )
+        return orig_connect(self, address)
+
+    def _guarded_connect_ex(self, address):
+        if getattr(self, "family", None) in (socket.AF_INET, socket.AF_INET6) and not _is_loopback_address(address):
+            pytest.fail(
+                f"Real outbound network socket.connect_ex({address!r}) blocked under TESTING=1. "
+                "Mock the connector or mark the test with @pytest.mark.allow_network.",
+                pytrace=True,
+            )
+        return orig_connect_ex(self, address)
+
+    def _guarded_create_connection(address, *args, **kwargs):
+        if not _is_loopback_address(address):
+            pytest.fail(
+                f"Real outbound network socket.create_connection({address!r}) blocked under TESTING=1. "
+                "Mock the connector or mark the test with @pytest.mark.allow_network.",
+                pytrace=True,
+            )
+        return orig_create_connection(address, *args, **kwargs)
+
+    monkeypatch.setattr(socket.socket, "connect", _guarded_connect)
+    monkeypatch.setattr(socket.socket, "connect_ex", _guarded_connect_ex)
+    monkeypatch.setattr(socket, "create_connection", _guarded_create_connection)
 
 
 @pytest.fixture(autouse=True)
@@ -57,7 +166,11 @@ def isolate_test_environment(tmp_path, monkeypatch):
     databases (security.db, agent_memory.sqlite, lookup_cache.sqlite), and vintages to tmp_path.
     """
     monkeypatch.setenv("TESTING", "1")
+    monkeypatch.setenv("SUPPRESS_OUTBOUND_APIS", "1")
     monkeypatch.setenv("MIDGLEY_DATA_DIR", str(tmp_path / "data"))
+    monkeypatch.setenv("MIDGLEY_DOCS_DIR", str(tmp_path / "docs"))
+    monkeypatch.setenv("MIDGLEY_SUBSCRIBERS_DB_PATH", str(tmp_path / "subscribers.sqlite"))
+    test_docs_dir = str(tmp_path / "docs")
     
     # 1. Isolate prediction logger HISTORY_CSV_PATH
     test_csv = tmp_path / "prediction_history.csv"
@@ -105,37 +218,113 @@ def isolate_test_environment(tmp_path, monkeypatch):
         import src.key_manager as km
         monkeypatch.setattr(km, "DEFAULT_DB_PATH", test_sec_db)
         if hasattr(km, "global_key_manager"):
+            if hasattr(km.global_key_manager, "reset"):
+                km.global_key_manager.reset()
             km_inst = km.global_key_manager.get_instance() if hasattr(km.global_key_manager, "get_instance") else km.global_key_manager
             monkeypatch.setattr(km_inst, "db_path", test_sec_db)
             km_inst.init_db()
     except (ImportError, AttributeError):
         pass
 
-    data_dir = Path("data")
-    orig_data_files = {}
-    if data_dir.exists():
-        for p in data_dir.rglob("*"):
-            if p.is_file() and p.suffix not in {".tmp", ".sqlite", ".sqlite-shm", ".sqlite-wal", ".sqlite-journal", ".lock", ".csv.lock", ".db"}:
-                try:
-                    orig_data_files[p] = p.read_bytes()
-                except Exception:
-                    pass
-
     try:
         import src.agent_memory as am
         monkeypatch.setattr(am, "DEFAULT_SQLITE_PATH", test_mem_db)
+        monkeypatch.setattr(am, "DEFAULT_VINTAGES_PATH", str(tmp_path / "agent_memory_vintages.json"))
+        monkeypatch.setattr(am, "HISTORY_CSV", str(test_csv))
+        monkeypatch.setattr(am, "TELEMETRY_LEDGER_PATH", str(tmp_path / "telemetry_ledger.json"))
     except (ImportError, AttributeError):
         pass
 
     try:
         import src.lookup_cache as lc
         monkeypatch.setattr(lc, "DEFAULT_CACHE_DB", test_cache_db)
+        if hasattr(lc, "reset_global_cache"):
+            lc.reset_global_cache(lc.LookupCache(db_path=test_cache_db))
     except (ImportError, AttributeError):
         pass
 
     try:
         import src.learning_tracker as lt
         monkeypatch.setattr(lt, "AGENT_MEMORY_DB", test_mem_db)
+        monkeypatch.setattr(lt, "MODEL_LEARNING_MD", str(tmp_path / "MODEL_LEARNING.md"))
+    except (ImportError, AttributeError):
+        pass
+
+    # Isolate dashboard, sources, and social embed output directories to tmp_path/docs (Issue #915)
+    try:
+        import src.dashboard_generator as dg
+        monkeypatch.setattr(dg, "DOCS_DIR", test_docs_dir)
+        monkeypatch.setattr(dg, "HISTORY_CSV_PATH", str(test_csv))
+        page_files = {
+            "INDEX_PATH": "index.html",
+            "NATIONAL_PATH": "national.html",
+            "TULSA_PATH": "tulsa.html",
+            "NEWARK_PATH": "newark.html",
+            "CINCINNATI_PATH": "cincinnati.html",
+            "GREENVILLE_PATH": "greenville.html",
+            "CHARLOTTE_PATH": "charlotte.html",
+            "PORT_ST_LUCIE_PATH": "port_st_lucie.html",
+            "CHICAGO_PATH": "chicago.html",
+            "HOUSTON_PATH": "houston.html",
+            "LOS_ANGELES_PATH": "los_angeles.html",
+            "DENVER_PATH": "denver.html",
+            "NEW_YORK_PATH": "new_york.html",
+            "OAKLAND_PATH": "oakland.html",
+            "BAYAREA_PATH": "bayarea.html",
+            "SAVINGS_PATH": "savings.html",
+            "MATH_PATH": "math.html",
+            "SOURCES_PATH": "sources.html",
+            "DIESEL_PATH": "diesel.html",
+            "TECHNICAL_BREAKDOWN_PATH": "technical_breakdown.html",
+            "TECHNICAL_BREAKDOWN_MD_PATH": "technical_breakdown.md",
+            "TELEMETRY_PATH": "telemetry.html",
+        }
+        for attr, filename in page_files.items():
+            if hasattr(dg, attr):
+                monkeypatch.setattr(dg, attr, os.path.join(test_docs_dir, filename))
+
+        sub_dirs = {
+            "NATIONAL": "national",
+            "TULSA": "tulsa",
+            "NEWARK": "newark",
+            "CINCINNATI": "cincinnati",
+            "GREENVILLE": "greenville",
+            "CHARLOTTE": "charlotte",
+            "PORT_ST_LUCIE": "port_st_lucie",
+            "CHICAGO": "chicago",
+            "HOUSTON": "houston",
+            "LOS_ANGELES": "los_angeles",
+            "DENVER": "denver",
+            "NEW_YORK": "new_york",
+            "OAKLAND": "oakland",
+            "BAYAREA": "bayarea",
+            "SAVINGS": "savings",
+            "SOURCES": "sources",
+            "DIESEL": "diesel",
+            "TELEMETRY": "telemetry",
+        }
+        for prefix, subdir in sub_dirs.items():
+            sub_dir_path = os.path.join(test_docs_dir, subdir)
+            if hasattr(dg, f"{prefix}_SUB_DIR"):
+                monkeypatch.setattr(dg, f"{prefix}_SUB_DIR", sub_dir_path)
+            if hasattr(dg, f"{prefix}_SUB_PATH"):
+                monkeypatch.setattr(dg, f"{prefix}_SUB_PATH", os.path.join(sub_dir_path, "index.html"))
+    except (ImportError, AttributeError):
+        pass
+
+    try:
+        import src.sources_generator as sg
+        monkeypatch.setattr(sg, "DOCS_DIR", test_docs_dir)
+        monkeypatch.setattr(sg, "SOURCES_PATH", os.path.join(test_docs_dir, "sources.html"))
+        monkeypatch.setattr(sg, "SOURCES_SUB_DIR", os.path.join(test_docs_dir, "sources"))
+    except (ImportError, AttributeError):
+        pass
+
+    try:
+        import src.social_embed_generator as seg
+        monkeypatch.setattr(seg, "DOCS_EMBEDS_DIR", os.path.join(test_docs_dir, "assets", "embeds"))
+        monkeypatch.setattr(seg, "LATEST_RUN_PATH", os.path.join(test_docs_dir, "runs", "latest.json"))
+        monkeypatch.setattr(seg, "HISTORY_CSV_PATH", str(test_csv))
     except (ImportError, AttributeError):
         pass
 
@@ -209,10 +398,12 @@ def isolate_test_environment(tmp_path, monkeypatch):
         import src.knowledge_graph as kg
         test_kg_db = str(tmp_path / "knowledge_graph.db")
         monkeypatch.setattr(kg, "DEFAULT_KG_DB_PATH", test_kg_db)
-        if hasattr(kg, "kg_engine") and hasattr(kg.kg_engine, "db_path"):
-            kg_inst = kg.kg_engine.get_instance() if hasattr(kg.kg_engine, "get_instance") else kg.kg_engine
-            monkeypatch.setattr(kg_inst, "db_path", test_kg_db)
-            kg_inst._init_db()
+        if hasattr(kg, "kg_engine"):
+            if hasattr(kg.kg_engine, "reset"):
+                kg.kg_engine.reset()
+            elif hasattr(kg.kg_engine, "db_path"):
+                monkeypatch.setattr(kg.kg_engine, "db_path", test_kg_db)
+                kg.kg_engine._init_db()
     except (ImportError, AttributeError):
         pass
 
@@ -341,23 +532,63 @@ def isolate_test_environment(tmp_path, monkeypatch):
         monkeypatch.setattr(di, "FRED_VINTAGE_FILE", str(tmp_path / "fred_vintages.json"))
         monkeypatch.setattr(di, "RADAR_VINTAGE_FILE", str(tmp_path / "radar_vintages.json"))
         monkeypatch.setattr(di, "CFTC_VINTAGE_FILE", str(tmp_path / "cftc_vintages.json"))
+        monkeypatch.setattr(di, "ALPHA_VANTAGE_QUOTA_FILE", str(tmp_path / "alpha_vantage_quota.json"))
+        monkeypatch.setattr(di, "ALPHA_VANTAGE_CACHE_FILE", str(tmp_path / "alpha_vantage_cache.json"))
+        monkeypatch.setattr(di, "ALPHA_VANTAGE_VINTAGE_FILE", str(tmp_path / "alpha_vantage_vintages.json"))
         if hasattr(di, "OpenSourceAIRadarConnector"):
             monkeypatch.setattr(di.OpenSourceAIRadarConnector, "CACHE_FILE", str(tmp_path / "radar_cache.json"))
     except (ImportError, AttributeError):
         pass
 
+    try:
+        import src.event_calibration as ec
+        monkeypatch.setattr(ec, "CALIBRATED_PARAMS_FILE", str(tmp_path / "calibrated_event_decay_parameters.json"))
+    except (ImportError, AttributeError):
+        pass
+
+    try:
+        import src.academic_openalex as ao
+        monkeypatch.setattr(ao, "CACHE_PATH", str(tmp_path / "openalex_cache.json"))
+    except (ImportError, AttributeError):
+        pass
+
+    try:
+        import src.semantic_scholar_feed as ssf
+        monkeypatch.setattr(ssf, "CACHE_PATH", str(tmp_path / "semantic_scholar_cache.json"))
+    except (ImportError, AttributeError):
+        pass
+
+    try:
+        import src.release_manifest as rm
+        monkeypatch.setattr(rm, "MANIFEST_FILE_PATH", str(tmp_path / "RELEASE_MANIFEST.json"))
+    except (ImportError, AttributeError):
+        pass
+
+    try:
+        import src.firecrawl_scraper as fcs
+        monkeypatch.setattr(fcs, "CACHE_FILE", str(tmp_path / "firecrawl_cache.json"))
+        monkeypatch.setattr(fcs, "QUOTA_FILE", str(tmp_path / "firecrawl_quota.json"))
+    except (ImportError, AttributeError):
+        pass
+
     yield tmp_path
 
-    # Restore any production data files mutated during this test
-    for p, orig_bytes in orig_data_files.items():
-        if p.exists():
-            try:
-                if p.read_bytes() != orig_bytes:
-                    p.write_bytes(orig_bytes)
-            except Exception:
-                pass
-        else:
-            try:
-                p.write_bytes(orig_bytes)
-            except Exception:
-                pass
+    # Reset lazy singletons on teardown so no test-scoped db_path leaks across tests
+    try:
+        import src.lookup_cache as lc
+        if hasattr(lc, "reset_global_cache"):
+            lc.reset_global_cache()
+    except (ImportError, AttributeError):
+        pass
+    try:
+        import src.key_manager as km
+        if hasattr(km, "global_key_manager") and hasattr(km.global_key_manager, "reset"):
+            km.global_key_manager.reset()
+    except (ImportError, AttributeError):
+        pass
+    try:
+        import src.knowledge_graph as kg
+        if hasattr(kg, "kg_engine") and hasattr(kg.kg_engine, "reset"):
+            kg.kg_engine.reset()
+    except (ImportError, AttributeError):
+        pass

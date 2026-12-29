@@ -29,6 +29,8 @@ class USACELockConnector:
 
     def _fetch_usgs_river_stage(self, site_id: str) -> Optional[float]:
         """Queries USGS Water Data OGC API (api.waterdata.usgs.gov) for river stage."""
+        if os.environ.get("TESTING") == "1" and os.environ.get("TEST_ALLOW_NETWORK") != "1":
+            return None
         # 1. Primary: Modern USGS OGC API (api.waterdata.usgs.gov, retiring waterservices.usgs.gov by Nov 2026)
         try:
             clean_id = site_id.replace("USGS-", "")

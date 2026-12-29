@@ -209,7 +209,9 @@ class BakerHughesDataConnector:
         using active series OGUSROTRIG (US Total Rotary Rigs).
         """
         try:
-            from src.http_client import http_get
+            from src.http_client import http_get, is_offline_test_fast_path
+            if is_offline_test_fast_path(http_get):
+                return None
             url = "https://fred.stlouisfed.org/graph/fredgraph.csv?id=OGUSROTRIG"
             resp = http_get(url, timeout=5)
             if resp.status_code == 200:

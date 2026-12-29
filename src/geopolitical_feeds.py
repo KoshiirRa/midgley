@@ -330,6 +330,8 @@ class GeopoliticalFeedConnector:
         ]
 
         live_events = []
+        if os.environ.get("TESTING") == "1" and os.environ.get("TEST_ALLOW_NETWORK") != "1":
+            return live_events
         for chokepoint, q in queries:
             url = f"https://news.google.com/rss/search?q={q}&hl=en-US&gl=US&ceid=US:en"
             try:

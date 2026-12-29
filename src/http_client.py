@@ -17,6 +17,28 @@ from urllib3.util import Retry
 
 logger = logging.getLogger(__name__)
 
+
+def is_offline_test_fast_path(callable_obj: Any = None) -> bool:
+    """
+    Returns True when outbound network calls should take the offline test fast path
+    (under TESTING=1 or SUPPRESS_OUTBOUND_APIS=1), unless TEST_ALLOW_NETWORK=1 is set
+    or the supplied HTTP callable (e.g. urllib.request.urlopen or http_get) has been
+    explicitly mocked/monkeypatched by a unit test.
+    """
+    if os.environ.get("TEST_ALLOW_NETWORK") == "1":
+        return False
+    if os.environ.get("TESTING") != "1" and os.environ.get("SUPPRESS_OUTBOUND_APIS") != "1":
+        return False
+    if callable_obj is not None:
+        mod = getattr(callable_obj, "__module__", "") or ""
+        cls_mod = getattr(type(callable_obj), "__module__", "") or ""
+        if "unittest.mock" in mod or "unittest.mock" in cls_mod or "pytest" in mod:
+            return False
+        if mod.startswith("tests.") or mod.startswith("test_"):
+            return False
+    return True
+
+
 DEFAULT_CONNECT_TIMEOUT = 3.05
 DEFAULT_READ_TIMEOUT = 20.0
 DEFAULT_TIMEOUT: Tuple[float, float] = (DEFAULT_CONNECT_TIMEOUT, DEFAULT_READ_TIMEOUT)

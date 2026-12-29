@@ -120,7 +120,7 @@ class UniversalStateOpenDataConnector:
         # Query Socrata Discovery API for live tax updates if network available
         live_socrata_found = False
         domain = meta.get("domain")
-        if domain:
+        if domain and (os.environ.get("TESTING") != "1" or os.environ.get("TEST_ALLOW_NETWORK") == "1"):
             try:
                 url = f"https://api.us.socrata.com/api/catalog/v1?q=fuel+tax&search_context={domain}"
                 req = urllib.request.Request(url, headers={"User-Agent": "Midgley-OpenDataClient/1.0"})

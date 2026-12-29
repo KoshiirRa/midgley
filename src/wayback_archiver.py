@@ -114,6 +114,9 @@ def check_wayback_availability(url: str, timeout: float = 4.0) -> Optional[str]:
     Queries the Wayback Availability API (https://archive.org/wayback/available?url={url}) (Issue #491).
     Returns existing snapshot URL if available, else None.
     """
+    from src.http_client import is_offline_test_fast_path
+    if is_offline_test_fast_path(urllib.request.urlopen):
+        return None
     encoded_url = urllib.parse.quote(url, safe="")
     api_url = f"https://archive.org/wayback/available?url={encoded_url}"
     headers = {"User-Agent": "Midgley-Energy-Forecasting-Bot/1.0 (+https://github.com/KoshiirRa/midgley)"}
@@ -233,6 +236,17 @@ def archive_url_to_wayback(url: str, headline: str = "") -> Dict[str, Any]:
         headers["Accept"] = "application/json"
 
     _LAST_REQUEST_TIME = time.time()
+
+    from src.http_client import is_offline_test_fast_path
+    if is_offline_test_fast_path(urllib.request.urlopen):
+        return {
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+            "status": "SKIPPED_TESTING",
+            "url": url,
+            "canonical_url": target_url,
+            "headline": headline,
+            "archive_url": f"https://web.archive.org/web/*/{target_url}",
+        }
 
     try:
         req = urllib.request.Request(target_api, headers=headers, method="GET")

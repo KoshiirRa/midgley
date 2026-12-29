@@ -148,45 +148,56 @@ class USGSWaterFeedConnector:
         params_str = ",".join(PARAM_CODES)
 
         station_data = {}
-        # 1. Primary: Modern USGS OGC API (api.waterdata.usgs.gov, retiring waterservices.usgs.gov by Nov 2026)
-        ogc_url = (
-            f"https://api.waterdata.usgs.gov/ogcapi/v1/collections/continuous/items?"
-            f"monitoring_location_number={sites_str}&parameter_code={params_str}&f=json&limit=100"
-        )
-        try:
-            req = urllib.request.Request(ogc_url, headers={"User-Agent": USER_AGENT})
-            with urllib.request.urlopen(req, timeout=DEFAULT_TIMEOUT) as response:
-                if response.status == 200:
-                    raw_json = json.loads(response.read().decode("utf-8"))
-                    if raw_json.get("features"):
-                        station_data = self._parse_usgs_ogc_json(raw_json)
-        except Exception as e:
-            logger.debug(f"USGS OGC API live request notice ({e}); trying legacy endpoint fallback.")
-
-        # 2. Legacy fallback to waterservices.usgs.gov if OGC API returned no features
-        if not station_data:
-            legacy_url = (
-                f"https://waterservices.usgs.gov/nwis/iv/?format=json"
-                f"&sites={sites_str}&parameterCd={params_str}&siteStatus=all"
+        if os.environ.get("TESTING") == "1" and os.environ.get("TEST_ALLOW_NETWORK") != "1":
+            try:
+                from src.benchmark_updater import load_historical_benchmark
+                bench = load_historical_benchmark("usgs_water")
+                if bench and isinstance(bench, dict) and "stations" in bench:
+                    station_data = bench["stations"]
+            except Exception:
+                station_data = None
+            if not station_data:
+                station_data = self._generate_synthetic_baseline()
+        else:
+            # 1. Primary: Modern USGS OGC API (api.waterdata.usgs.gov, retiring waterservices.usgs.gov by Nov 2026)
+            ogc_url = (
+                f"https://api.waterdata.usgs.gov/ogcapi/v1/collections/continuous/items?"
+                f"monitoring_location_number={sites_str}&parameter_code={params_str}&f=json&limit=100"
             )
             try:
-                req = urllib.request.Request(legacy_url, headers={"User-Agent": USER_AGENT})
+                req = urllib.request.Request(ogc_url, headers={"User-Agent": USER_AGENT})
                 with urllib.request.urlopen(req, timeout=DEFAULT_TIMEOUT) as response:
                     if response.status == 200:
                         raw_json = json.loads(response.read().decode("utf-8"))
-                        station_data = self._parse_usgs_json(raw_json)
+                        if raw_json.get("features"):
+                            station_data = self._parse_usgs_ogc_json(raw_json)
             except Exception as e:
-                logger.warning(f"USGS live API request failed ({e}); checking historical benchmark cache.")
-                try:
-                    from src.benchmark_updater import load_historical_benchmark
-                    bench = load_historical_benchmark("usgs_water")
-                    if bench and isinstance(bench, dict) and "stations" in bench:
-                        station_data = bench["stations"]
-                except Exception:
-                    station_data = None
+                logger.debug(f"USGS OGC API live request notice ({e}); trying legacy endpoint fallback.")
 
-                if not station_data:
-                    station_data = self._generate_synthetic_baseline()
+            # 2. Legacy fallback to waterservices.usgs.gov if OGC API returned no features
+            if not station_data:
+                legacy_url = (
+                    f"https://waterservices.usgs.gov/nwis/iv/?format=json"
+                    f"&sites={sites_str}&parameterCd={params_str}&siteStatus=all"
+                )
+                try:
+                    req = urllib.request.Request(legacy_url, headers={"User-Agent": USER_AGENT})
+                    with urllib.request.urlopen(req, timeout=DEFAULT_TIMEOUT) as response:
+                        if response.status == 200:
+                            raw_json = json.loads(response.read().decode("utf-8"))
+                            station_data = self._parse_usgs_json(raw_json)
+                except Exception as e:
+                    logger.warning(f"USGS live API request failed ({e}); checking historical benchmark cache.")
+                    try:
+                        from src.benchmark_updater import load_historical_benchmark
+                        bench = load_historical_benchmark("usgs_water")
+                        if bench and isinstance(bench, dict) and "stations" in bench:
+                            station_data = bench["stations"]
+                    except Exception:
+                        station_data = None
+
+                    if not station_data:
+                        station_data = self._generate_synthetic_baseline()
 
         if not station_data:
             station_data = self._generate_synthetic_baseline()

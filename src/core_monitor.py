@@ -140,6 +140,9 @@ def fetch_recent_core_articles(
     Returns list of dicts:
     [{'id': str, 'title': str, 'authors': List[str], 'published': str, 'summary': str, 'doi': str, 'url': str, 'pdf_url': str}]
     """
+    if os.environ.get("TESTING") == "1" and os.environ.get("TEST_ALLOW_NETWORK") != "1":
+        return []
+
     effective_api_key = api_key or os.environ.get("CORE_API_KEY")
     search_q = query or DEFAULT_CORE_QUERY
 

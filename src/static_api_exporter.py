@@ -25,10 +25,13 @@ SUPPORTED_LOCALES = [
 ]
 
 
-def export_all_static_api_endpoints(docs_dir: str = "docs") -> dict:
+def export_all_static_api_endpoints(docs_dir: str | None = None) -> dict:
     """
     Generates and saves static JSON API payloads into docs/api/v1/
     """
+    if docs_dir is None:
+        from src.storage_config import resolve_docs_path
+        docs_dir = resolve_docs_path()
     from src.api_server import (
         _get_combined_impl,
         _get_rbob_wholesale_impl,

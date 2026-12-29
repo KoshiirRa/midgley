@@ -36,8 +36,8 @@ class SQLiteMemoryStore:
     Zero-Cost, 100% Offline Local SQLite Memory Store with Full-Text Search (FTS5).
     """
 
-    def __init__(self, db_path: str = DEFAULT_SQLITE_PATH):
-        self.db_path = db_path
+    def __init__(self, db_path: Optional[str] = None):
+        self.db_path = db_path or DEFAULT_SQLITE_PATH
         os.makedirs(os.path.dirname(self.db_path), exist_ok=True)
         self._init_db()
 
@@ -329,14 +329,14 @@ class AgentMemoryManager:
         self,
         hindsight_url: Optional[str] = None,
         hindsight_key: Optional[str] = None,
-        sqlite_path: str = DEFAULT_SQLITE_PATH,
-        vintages_path: str = DEFAULT_VINTAGES_PATH,
-        ledger_path: str = TELEMETRY_LEDGER_PATH
+        sqlite_path: Optional[str] = None,
+        vintages_path: Optional[str] = None,
+        ledger_path: Optional[str] = None
     ):
-        self.sqlite_store = SQLiteMemoryStore(db_path=sqlite_path)
+        self.sqlite_store = SQLiteMemoryStore(db_path=sqlite_path or DEFAULT_SQLITE_PATH)
         self.hindsight_client = HindsightClient(base_url=hindsight_url, api_key=hindsight_key)
-        self.vintages_path = vintages_path
-        self.ledger_path = ledger_path
+        self.vintages_path = vintages_path or DEFAULT_VINTAGES_PATH
+        self.ledger_path = ledger_path or TELEMETRY_LEDGER_PATH
 
     def _persist_bank_vintages(self, inventory: Dict[str, Any]) -> bool:
         """

@@ -161,8 +161,10 @@ LOCALE_SPECS = {
 }
 
 
-def load_latest_run_payload(run_path: str = LATEST_RUN_PATH) -> dict:
+def load_latest_run_payload(run_path: Optional[str] = None) -> dict:
     """Loads latest run JSON payload if available."""
+    if run_path is None:
+        run_path = LATEST_RUN_PATH
     if os.path.exists(run_path):
         try:
             with open(run_path, "r", encoding="utf-8") as f:
@@ -382,12 +384,19 @@ def render_single_embed_card(spec: dict, run_payload: dict, output_path: str, df
     logger.info(f"Successfully generated social embed preview card at {output_path}")
 
 
-def generate_social_embed_images(runs_json_path: str = LATEST_RUN_PATH, output_dir: str = DOCS_EMBEDS_DIR) -> dict[str, str]:
+def generate_social_embed_images(
+    runs_json_path: Optional[str] = None,
+    output_dir: Optional[str] = None,
+) -> dict[str, str]:
     """Generates all 10 social embed preview card PNG images in output_dir.
 
     Returns:
         dict[str, str]: Mapping from locale name to saved absolute or relative image path.
     """
+    if runs_json_path is None:
+        runs_json_path = LATEST_RUN_PATH
+    if output_dir is None:
+        output_dir = DOCS_EMBEDS_DIR
     os.makedirs(output_dir, exist_ok=True)
     run_payload = load_latest_run_payload(runs_json_path)
 

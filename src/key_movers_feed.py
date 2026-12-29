@@ -157,6 +157,8 @@ class KeyMoversFeedConnector:
             ]
 
         live_events = []
+        if os.environ.get("TESTING") == "1" and os.environ.get("TEST_ALLOW_NETWORK") != "1":
+            return live_events
         try:
             import feedparser
         except ImportError:
