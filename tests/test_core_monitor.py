@@ -80,7 +80,15 @@ def test_parse_core_item():
     assert parsed["pdf_url"] == "https://core.ac.uk/download/pdf/987654321.pdf"
 
 
-def test_fetch_recent_core_articles_success():
+def test_fetch_recent_core_articles_testing_fast_path(monkeypatch):
+    monkeypatch.setenv("TESTING", "1")
+    monkeypatch.delenv("TEST_ALLOW_NETWORK", raising=False)
+    with patch("urllib.request.urlopen", side_effect=AssertionError("urlopen must not be called under TESTING=1")):
+        assert fetch_recent_core_articles(days_back=7) == []
+
+
+def test_fetch_recent_core_articles_success(monkeypatch):
+    monkeypatch.setenv("TEST_ALLOW_NETWORK", "1")
     mock_response = MagicMock()
     mock_response.read.return_value = json.dumps(SAMPLE_CORE_JSON_V3).encode("utf-8")
     mock_response.__enter__.return_value = mock_response
@@ -95,7 +103,8 @@ def test_fetch_recent_core_articles_success():
         assert art["doi"] == "10.1016/j.eneco.2026.109999"
 
 
-def test_fetch_recent_core_articles_cutoff_filtering():
+def test_fetch_recent_core_articles_cutoff_filtering(monkeypatch):
+    monkeypatch.setenv("TEST_ALLOW_NETWORK", "1")
     mock_response = MagicMock()
     mock_response.read.return_value = json.dumps(OLD_CORE_JSON_V3).encode("utf-8")
     mock_response.__enter__.return_value = mock_response
@@ -105,7 +114,8 @@ def test_fetch_recent_core_articles_cutoff_filtering():
         assert len(articles) == 0
 
 
-def test_fetch_recent_core_articles_exception_handling():
+def test_fetch_recent_core_articles_exception_handling(monkeypatch):
+    monkeypatch.setenv("TEST_ALLOW_NETWORK", "1")
     with patch("urllib.request.urlopen", side_effect=Exception("API Connection Refused")):
         articles = fetch_recent_core_articles(days_back=7)
         assert articles == []

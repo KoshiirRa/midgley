@@ -1028,6 +1028,9 @@ class IntradayEventMonitor:
             }
             try:
                 import urllib.request
+                from src.http_client import is_offline_test_fast_path
+                if is_offline_test_fast_path(urllib.request.urlopen):
+                    raise RuntimeError("Offline test fast path")
                 req = urllib.request.Request(
                     feed_url,
                     headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"}

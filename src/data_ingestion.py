@@ -410,6 +410,8 @@ class FREDDataConnector:
         
         result = None
         try:
+            if os.environ.get("TESTING") == "1" and os.environ.get("TEST_ALLOW_NETWORK") != "1":
+                raise RuntimeError("Offline test fast path")
             req = urllib.request.Request(url, headers=headers)
             with urllib.request.urlopen(req, timeout=5) as response:
                 if response.status == 200:
@@ -940,6 +942,8 @@ class USDABiofuelConnector:
         # Attempt dynamic fetch of agricultural commodity proxy / FRED series if available
         ppi_fetched = False
         try:
+            if os.environ.get("TESTING") == "1" and os.environ.get("TEST_ALLOW_NETWORK") != "1":
+                raise RuntimeError("Offline test fast path")
             url = "https://fred.stlouisfed.org/graph/fredgraph.csv?id=WPU06140341"  # PPI Refined Petroleum / Biofuel
             req = urllib.request.Request(url, headers={"User-Agent": "Midgley-USDAConnector/1.0"})
             with urllib.request.urlopen(req, timeout=3) as resp:
@@ -1105,6 +1109,8 @@ class EPARINDataConnector:
 
         # Attempt dynamic fetch of EPA open RIN transaction data / FRED biofuel proxy
         try:
+            if os.environ.get("TESTING") == "1" and os.environ.get("TEST_ALLOW_NETWORK") != "1":
+                raise RuntimeError("Offline test fast path")
             url = "https://fred.stlouisfed.org/graph/fredgraph.csv?id=WPU06140341"
             req = urllib.request.Request(url, headers={"User-Agent": "Midgley-EPARINConnector/1.0"})
             with urllib.request.urlopen(req, timeout=3) as resp:
@@ -1626,6 +1632,8 @@ class CECWeeklyFuelsConnector:
 
         # Attempt dynamic FRED California Gasoline Index / PADD 5 proxy fetch
         try:
+            if os.environ.get("TESTING") == "1" and os.environ.get("TEST_ALLOW_NETWORK") != "1":
+                raise RuntimeError("Offline test fast path")
             url = "https://fred.stlouisfed.org/graph/fredgraph.csv?id=WPULEUS5"  # PADD 5 Refinery Utilization
             req = urllib.request.Request(url, headers={"User-Agent": "Midgley-CECConnector/1.0"})
             with urllib.request.urlopen(req, timeout=3) as resp:
@@ -1768,6 +1776,8 @@ class NOAACOOPSConnector:
 
         # Attempt dynamic NOAA CO-OPS REST API query for Fort Pierce / Port St. Lucie (or Lewes)
         try:
+            if os.environ.get("TESTING") == "1" and os.environ.get("TEST_ALLOW_NETWORK") != "1":
+                raise RuntimeError("Offline test fast path")
             st_id = "8722237"
             url = f"https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?date=latest&station={st_id}&product=water_level&datum=MLLW&time_zone=gmt&units=english&format=json"
             req = urllib.request.Request(url, headers={"User-Agent": "Midgley-NOAACOOPSConnector/1.0"})
@@ -1887,6 +1897,8 @@ class EIAStateMetroRetailConnector:
 
     def _fetch_fred_benchmark_price(self, series_id: str, default_val: float) -> float:
         """Helper to fetch latest price from open FRED series."""
+        if os.environ.get("TESTING") == "1" and os.environ.get("TEST_ALLOW_NETWORK") != "1":
+            return default_val
         try:
             url = f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={series_id}"
             req = urllib.request.Request(url, headers={"User-Agent": "Midgley-EIAStateMetroConnector/1.0"})
@@ -2607,7 +2619,9 @@ def save_alpha_vantage_vintage_record(record: dict, filepath: str = ALPHA_VANTAG
             logger.debug(f"Could not persist Alpha Vantage vintage record: {e}")
 
 
-def get_alpha_vantage_vintages_as_of(as_of_date: str, symbol: str = None, filepath: str = ALPHA_VANTAGE_VINTAGE_FILE) -> list:
+def get_alpha_vantage_vintages_as_of(as_of_date: str, symbol: str = None, filepath: str = None) -> list:
+    if filepath is None:
+        filepath = ALPHA_VANTAGE_VINTAGE_FILE
     """Retrieves all Alpha Vantage vintage records available as of a given cutoff date. (Issue #286)"""
     fp = filepath or ALPHA_VANTAGE_VINTAGE_FILE
     if not os.path.exists(fp):
@@ -3125,6 +3139,8 @@ class CFTCDataConnector:
 
         start_time = datetime.now()
         try:
+            if os.environ.get("TESTING") == "1" and os.environ.get("TEST_ALLOW_NETWORK") != "1":
+                raise RuntimeError("Offline test fast path")
             url = f"{self.endpoint}?$limit=10&$order=report_date_as_yyyy_mm_dd%20DESC"
             req = urllib.request.Request(url, headers={"User-Agent": "Midgley-CFTCConnector/1.0"})
             with urllib.request.urlopen(req, timeout=5) as response:
@@ -3236,6 +3252,8 @@ class FERCDataConnector:
         # Attempt dynamic fetch of Pipeline Transportation PPI / index to scale tariffs
         status = "FALLBACK"
         try:
+            if os.environ.get("TESTING") == "1" and os.environ.get("TEST_ALLOW_NETWORK") != "1":
+                raise RuntimeError("Offline test fast path")
             url = "https://fred.stlouisfed.org/graph/fredgraph.csv?id=PCU486110486110"
             req = urllib.request.Request(url, headers={"User-Agent": "Midgley-FERCConnector/1.0"})
             with urllib.request.urlopen(req, timeout=3) as resp:
@@ -3569,7 +3587,10 @@ class OpenSourceAIRadarConnector:
                 return self._filter_models(cached, category, max_results)
 
         models = []
+        from src.http_client import is_offline_test_fast_path
         for target_url in [self.PRIMARY_URL, self.FALLBACK_URL]:
+            if is_offline_test_fast_path(urllib.request.urlopen):
+                break
             try:
                 req = urllib.request.Request(
                     target_url,

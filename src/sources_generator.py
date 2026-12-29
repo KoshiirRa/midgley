@@ -1612,10 +1612,12 @@ SOURCES_HTML_TEMPLATE = r"""<!DOCTYPE html>
 </html>"""
 
 
-def generate_data_sources_page(docs_dir: str = DOCS_DIR):
+def generate_data_sources_page(docs_dir: str | None = None):
     """
     Generates docs/sources.html & docs/sources/index.html documenting all 26+ model data sources.
     """
+    if docs_dir is None:
+        docs_dir = DOCS_DIR
     from src.version import get_model_version
     from src.dashboard_generator import (
         get_nav_header,

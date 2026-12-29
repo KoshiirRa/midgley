@@ -410,6 +410,10 @@ class CensusDemographicsConnector:
             f"https://api.census.gov/data/{target_vintage}/acs/acs5?get={var_str}&for=county:{county_fips}&in=state:{state_fips}"
         ]
 
+        from src.http_client import is_offline_test_fast_path
+        if is_offline_test_fast_path(urllib.request.urlopen):
+            return None
+
         for endpoint in endpoints:
             url = endpoint
             if self.api_key:

@@ -137,8 +137,8 @@ class KnowledgeGraphEngine:
     Uses NetworkX for in-memory graph operations and SQLite for persistent storage.
     """
 
-    def __init__(self, db_path: str = DEFAULT_KG_DB_PATH, auto_seed: bool = True):
-        self.db_path = db_path
+    def __init__(self, db_path: Optional[str] = None, auto_seed: bool = True):
+        self.db_path = db_path or DEFAULT_KG_DB_PATH
         self.graph = nx.DiGraph()
         self.adapter: Optional[PluggableGraphAdapter] = None
         self._init_db()
