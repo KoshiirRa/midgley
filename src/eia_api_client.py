@@ -361,7 +361,11 @@ class EIAClientV2:
                                 published_at_by_obs[period] = sched_pub_at
                             if record_vintages:
                                 pub_at = sched_pub_at or datetime.now(timezone.utc).isoformat()
-                                self.vintage_store.record_observation(
+                                # Non-destructive multi-revision persistence (Issue #902): a revised
+                                # value re-served under the original scheduled release stamp is
+                                # appended as a new revision at detection time instead of
+                                # overwriting the original publication.
+                                self.vintage_store.record_revision(
                                     feed="eia_retail",
                                     entity=series_id,
                                     obs_date=period,

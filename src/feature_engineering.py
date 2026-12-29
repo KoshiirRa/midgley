@@ -183,6 +183,7 @@ def align_retail_observations_causally(
     observed_prices: Dict[str, Any],
     published_at: Dict[str, Any],
     max_causal_age_days: Optional[float] = None,
+    observed_revisions: Optional[Dict[str, Any]] = None,
 ) -> pd.DataFrame:
     """
     Strictly causal point-in-time join of weekly retail observations onto market-bar origins
@@ -199,6 +200,10 @@ def align_retail_observations_causally(
     - A late-published older survey never overwrites a newer, already-published survey.
     - Origins that cannot be parsed, precede the first publication, or (when
       `max_causal_age_days` is set) are staler than the limit receive `NaN`/`NaT`.
+    - Multi-revision observations (Issue #902): when `observed_revisions[obs_date]` lists
+      `[[published_at, value], ...]`, each revision is its own publication event replacing the
+      flat entry, so every origin sees the revision available at that origin (earlier origins keep
+      the original value; a revision never drops or rewrites earlier rows).
 
     Returns a DataFrame with `retail_causal_price`, `retail_causal_obs_date`, and
     `retail_causal_published_at` columns.
@@ -218,13 +223,36 @@ def align_retail_observations_causally(
         return out
 
     pub_records: List[Tuple[pd.Timestamp, pd.Timestamp, float]] = []
+    revised_obs: set = set()
+    if isinstance(observed_revisions, dict):
+        for obs_key, revs in observed_revisions.items():
+            obs_ts = _parse_normalized_timestamp_date(obs_key)
+            if obs_ts is None or not isinstance(revs, (list, tuple)) or not revs:
+                continue
+            rev_records: List[Tuple[pd.Timestamp, pd.Timestamp, float]] = []
+            for rev in revs:
+                if not isinstance(rev, (list, tuple)) or len(rev) != 2:
+                    rev_records = []
+                    break
+                rev_pub = _parse_utc_timestamp(rev[0], date_only_end_of_day=False)
+                try:
+                    rev_price = float(rev[1])
+                except (TypeError, ValueError):
+                    rev_pub = None
+                if rev_pub is None or not np.isfinite(rev_price):
+                    # Fail closed: a malformed revision drops the whole observation.
+                    rev_records = []
+                    break
+                rev_records.append((rev_pub, obs_ts, rev_price))
+            revised_obs.add(obs_ts)
+            pub_records.extend(rev_records)
     for obs_key, raw_price in observed_prices.items():
         obs_ts = _parse_normalized_timestamp_date(obs_key)
         try:
             price = float(raw_price)
         except (TypeError, ValueError):
             continue
-        if obs_ts is None or not np.isfinite(price):
+        if obs_ts is None or not np.isfinite(price) or obs_ts in revised_obs:
             continue
         raw_pub = published_at.get(obs_key, published_at.get(obs_ts.strftime("%Y-%m-%d")))
         pub_ts = _parse_utc_timestamp(raw_pub, date_only_end_of_day=False)
@@ -368,11 +396,13 @@ def build_causal_retail_history_column(
         return _with_series_regime_columns(align_retail_observations_causally(origins, {}, {}), origins, None)
 
     raw_prices = meta.get("raw_observed_prices")
+    raw_revisions = meta.get("raw_observed_revisions")
     out = align_retail_observations_causally(
         origins,
         raw_prices if isinstance(raw_prices, dict) else {},
         retail_provenance_causal_availability(meta),
         max_causal_age_days=max_causal_age_days,
+        observed_revisions=raw_revisions if isinstance(raw_revisions, dict) else None,
     )
     raw_sid = meta.get("selected_series_id")
     return _with_series_regime_columns(out, origins, raw_sid if isinstance(raw_sid, str) and raw_sid.strip() else "")
@@ -468,11 +498,13 @@ def _build_regime_aware_causal_retail(
         if regime.get("is_proxy_or_fallback") is True:
             continue
         raw_prices = obs_meta.get("raw_observed_prices")
+        raw_revisions = obs_meta.get("raw_observed_revisions")
         sub = align_retail_observations_causally(
             origins_series.iloc[row_ids],
             raw_prices if isinstance(raw_prices, dict) else {},
             retail_provenance_causal_availability(obs_meta),
             max_causal_age_days=max_causal_age_days,
+            observed_revisions=raw_revisions if isinstance(raw_revisions, dict) else None,
         )
         values[row_ids] = sub[RETAIL_CAUSAL_VALUE_COL].to_numpy(dtype=float)
         obs_dates[row_ids] = sub[RETAIL_CAUSAL_OBS_DATE_COL].to_numpy(dtype="datetime64[ns]")

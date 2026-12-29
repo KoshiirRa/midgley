@@ -140,7 +140,7 @@ def test_eia_v2_client_records_intraday_release_timestamps_per_observation():
     }
     recorded = {
         c.kwargs["obs_date"]: c.kwargs["published_at"]
-        for c in client.vintage_store.record_observation.call_args_list
+        for c in client.vintage_store.record_revision.call_args_list
     }
     assert recorded == pub_map
 
