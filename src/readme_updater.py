@@ -6,14 +6,17 @@ and automatically updates the Live Forecast Summary Table near the top of README
 
 import os
 import re
-from typing import Optional, Any
+from typing import Optional
 import pandas as pd
 from datetime import datetime
 import logging
 
+from src.storage_io import atomic_write
+
 logger = logging.getLogger(__name__)
 
 README_PATH = "README.md"
+DOCS_README_PATH = os.path.join("docs", "README.md")
 HISTORY_CSV_PATH = os.path.join("data", "prediction_history.csv")
 
 START_TAG = "<!-- START_LIVE_FORECAST -->"
@@ -28,11 +31,29 @@ def _format_direction(pred_price: float, base_price: float, tolerance: float = 1
     return "FLAT ➡️"
 
 
+def _resolve_docs_readme_path(
+    readme_path: str,
+    docs_readme_path: Optional[str],
+) -> Optional[str]:
+    """Resolve the docs/README.md mirror path for a given canonical README.md path."""
+    if docs_readme_path is not None:
+        return docs_readme_path or None
+
+    abs_readme = os.path.abspath(readme_path)
+    if os.path.basename(abs_readme) != "README.md":
+        return None
+    if os.path.basename(os.path.dirname(abs_readme)) == "docs":
+        return None
+
+    return os.path.join(os.path.dirname(readme_path), "docs", "README.md")
+
+
 def update_readme_forecasts(
     readme_path: str = README_PATH,
-    history_csv_path: str = HISTORY_CSV_PATH
+    history_csv_path: str = HISTORY_CSV_PATH,
+    docs_readme_path: Optional[str] = None,
 ):
-    """Reads latest forecast records and injects formatted table into README.md."""
+    """Reads latest forecast records and injects formatted table into README.md and its docs/ mirror."""
     if not os.path.exists(readme_path):
         logger.warning(f"{readme_path} not found.")
         return
@@ -218,10 +239,16 @@ def update_readme_forecasts(
         else:
             updated_content = live_table_markdown + "\n\n" + content
             
-    with open(readme_path, "w", encoding="utf-8") as f:
+    with atomic_write(readme_path, mode="w", encoding="utf-8", newline="\n") as f:
         f.write(updated_content)
-        
-    logger.info("Successfully updated README.md live forecast table!")
+
+    mirror_path = _resolve_docs_readme_path(readme_path, docs_readme_path)
+    if mirror_path and os.path.abspath(mirror_path) != os.path.abspath(readme_path):
+        with atomic_write(mirror_path, mode="w", encoding="utf-8", newline="\n") as f_mirror:
+            f_mirror.write(updated_content)
+        logger.info("Successfully updated README.md and synchronized %s live forecast table!", mirror_path)
+    else:
+        logger.info("Successfully updated %s live forecast table!", readme_path)
 
 if __name__ == "__main__":
     update_readme_forecasts()
