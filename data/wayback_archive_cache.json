@@ -11169,7 +11169,7 @@
     "error": "<urlopen error timed out>"
   },
   "https://news.google.com/rss/articles/CBMiuAFBVV95cUxPdFRxaTROTkdRdkg1ZXl3WFdSMEtPQ2M3b0xZdTdtU0tUTUxFelBQTXNFTVp2dzVmLU1VSGZKWWxXZUNZd1pqcVdWT1F3LXJTa25qUDZ1aGFVdjYtcGgwYnVaUmEycTJzLU92OWNoWkhGTzBnU2J4aDExc20wU2NUUklWcDRSWmVhVk9IZ3poOVhLeFFKZ1pMMGxrUlZ1eFBfX0dtMk9ZZUV0aUhROVFrSnk2cVdUeDJX?oc=5": {
-    "timestamp": "2026-12-24T13:31:39.491131+00:00",
+    "timestamp": "2026-12-30T05:31:47.762256+00:00",
     "status": "FALLBACK_PENDING",
     "url": "https://news.google.com/rss/articles/CBMiuAFBVV95cUxPdFRxaTROTkdRdkg1ZXl3WFdSMEtPQ2M3b0xZdTdtU0tUTUxFelBQTXNFTVp2dzVmLU1VSGZKWWxXZUNZd1pqcVdWT1F3LXJTa25qUDZ1aGFVdjYtcGgwYnVaUmEycTJzLU92OWNoWkhGTzBnU2J4aDExc20wU2NUUklWcDRSWmVhVk9IZ3poOVhLeFFKZ1pMMGxrUlZ1eFBfX0dtMk9ZZUV0aUhROVFrSnk2cVdUeDJX?oc=5",
     "canonical_url": "https://news.google.com/rss/articles/CBMiuAFBVV95cUxPdFRxaTROTkdRdkg1ZXl3WFdSMEtPQ2M3b0xZdTdtU0tUTUxFelBQTXNFTVp2dzVmLU1VSGZKWWxXZUNZd1pqcVdWT1F3LXJTa25qUDZ1aGFVdjYtcGgwYnVaUmEycTJzLU92OWNoWkhGTzBnU2J4aDExc20wU2NUUklWcDRSWmVhVk9IZ3poOVhLeFFKZ1pMMGxrUlZ1eFBfX0dtMk9ZZUV0aUhROVFrSnk2cVdUeDJX?oc=5",
@@ -22784,13 +22784,13 @@
     "error": "<urlopen error timed out>"
   },
   "https://news.google.com/rss/articles/CBMiuwFBVV95cUxOSUhIZjRDUnRUQUUyWDRCQlBzUVBwS0VKb2tXbTJVM3pqRURJcWQzV0pLN3M1NjVJTUxucHFvMkZOM0R6RDBqZWU3OUFxZTN2T0ltdW8wNEFHd3c3Y0hieXFpOHNqR2xhaml0RXZSM0NmVzZISW9aclhSVmZSWV9GUmphMVVTNGJueUJWUzdWZ0ZQOTNuZUo0dzVFYUg4VzJBZ1g3blYwSy14emkycTdwc3R3b09PdkFTQ200?oc=5": {
-    "timestamp": "2026-11-13T02:30:22.417093+00:00",
+    "timestamp": "2026-12-30T05:31:51.702100+00:00",
     "status": "FALLBACK_PENDING",
     "url": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxOSUhIZjRDUnRUQUUyWDRCQlBzUVBwS0VKb2tXbTJVM3pqRURJcWQzV0pLN3M1NjVJTUxucHFvMkZOM0R6RDBqZWU3OUFxZTN2T0ltdW8wNEFHd3c3Y0hieXFpOHNqR2xhaml0RXZSM0NmVzZISW9aclhSVmZSWV9GUmphMVVTNGJueUJWUzdWZ0ZQOTNuZUo0dzVFYUg4VzJBZ1g3blYwSy14emkycTdwc3R3b09PdkFTQ200?oc=5",
     "canonical_url": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxOSUhIZjRDUnRUQUUyWDRCQlBzUVBwS0VKb2tXbTJVM3pqRURJcWQzV0pLN3M1NjVJTUxucHFvMkZOM0R6RDBqZWU3OUFxZTN2T0ltdW8wNEFHd3c3Y0hieXFpOHNqR2xhaml0RXZSM0NmVzZISW9aclhSVmZSWV9GUmphMVVTNGJueUJWUzdWZ0ZQOTNuZUo0dzVFYUg4VzJBZ1g3blYwSy14emkycTdwc3R3b09PdkFTQ200?oc=5",
     "headline": "US Supreme Court Ruling Makes Upcoming CUSMA Review Even More Critical for Canada - EnergyNow",
     "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMiuwFBVV95cUxOSUhIZjRDUnRUQUUyWDRCQlBzUVBwS0VKb2tXbTJVM3pqRURJcWQzV0pLN3M1NjVJTUxucHFvMkZOM0R6RDBqZWU3OUFxZTN2T0ltdW8wNEFHd3c3Y0hieXFpOHNqR2xhaml0RXZSM0NmVzZISW9aclhSVmZSWV9GUmphMVVTNGJueUJWUzdWZ0ZQOTNuZUo0dzVFYUg4VzJBZ1g3blYwSy14emkycTdwc3R3b09PdkFTQ200?oc=5",
-    "error": "<urlopen error timed out>"
+    "error": "<urlopen error [Errno 111] Connection refused>"
   },
   "https://news.google.com/rss/articles/CBMirAFBVV95cUxPVFpxN1N1QlJGWXVmaUNRZ3RRZmQyeFJRdFI4amYxc19kS1NiZ1RKdUlUeHNZM0c3QWw1R1dQMTZxeUNNTm9RaGU1c0VoZ3FzNk5PbVA2MXBsdm9LcjRCN1A2ODVMUENzVHpoX010UjIyTmJMak5BU2hVTE44ZW9GMVRCVThyUVlKcVh0UzB6ZDNITV9tQlB4Wm9yOUt3eFp0MDYtYUl6aVJLNjVk?oc=5": {
     "timestamp": "2026-11-13T02:30:30.651957+00:00",
@@ -33763,5 +33763,104 @@
     "headline": "AAA: National Average for Gas 50 Cents Higher Than Last Year - Beaver County Radio",
     "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMimwFBVV95cUxOTy1UY2kxMVU4VU5BYm42WlQ5azRWRVVJYi05eGt1ZS1IQktOaWZRS19QTnNPYmhHVGxaQjA1U0J6d0k2akVYd2ZlQXhFVzNPcXg5cjlOd0otN0VMalRYWHh5UVhzVFpZOHkzR0tlYXlZQ2xRQkJEaV9ERDFkYWZaM0NXMkprVWdoTFAyTjdvM3BtdUVrdEpEV0EySQ?oc=5",
     "error": "HTTP Error 429: TOO MANY REQUESTS"
+  },
+  "https://news.google.com/rss/articles/CBMirAFBVV95cUxNZXNlVk1idWd4M1pzdGFqQlVvYWNvTzdBampmaTd6aV9OTUNsR3phYUF5bzhQOVl3bkEzMWFUdVFMTkJybjBkNmc2SVBDaHRhWDMtUzVRbWpEUkIxNXIzV0xGU1lkdkVoT3VudHh6OGJfR3VWbDlKMTRzMzlRdTRHejFTeU9sTXZQbXVmX3ZERVFxQmJDVjk3WEw0Nm51N3d2cVVNMW03STNIcTRv?oc=5": {
+    "timestamp": "2026-12-30T05:31:09.474918+00:00",
+    "status": "FALLBACK_PENDING",
+    "url": "https://news.google.com/rss/articles/CBMirAFBVV95cUxNZXNlVk1idWd4M1pzdGFqQlVvYWNvTzdBampmaTd6aV9OTUNsR3phYUF5bzhQOVl3bkEzMWFUdVFMTkJybjBkNmc2SVBDaHRhWDMtUzVRbWpEUkIxNXIzV0xGU1lkdkVoT3VudHh6OGJfR3VWbDlKMTRzMzlRdTRHejFTeU9sTXZQbXVmX3ZERVFxQmJDVjk3WEw0Nm51N3d2cVVNMW03STNIcTRv?oc=5",
+    "canonical_url": "https://news.google.com/rss/articles/CBMirAFBVV95cUxNZXNlVk1idWd4M1pzdGFqQlVvYWNvTzdBampmaTd6aV9OTUNsR3phYUF5bzhQOVl3bkEzMWFUdVFMTkJybjBkNmc2SVBDaHRhWDMtUzVRbWpEUkIxNXIzV0xGU1lkdkVoT3VudHh6OGJfR3VWbDlKMTRzMzlRdTRHejFTeU9sTXZQbXVmX3ZERVFxQmJDVjk3WEw0Nm51N3d2cVVNMW03STNIcTRv?oc=5",
+    "headline": "Michigan's gas tax rate will increase slightly in 2027 - The Detroit News",
+    "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMirAFBVV95cUxNZXNlVk1idWd4M1pzdGFqQlVvYWNvTzdBampmaTd6aV9OTUNsR3phYUF5bzhQOVl3bkEzMWFUdVFMTkJybjBkNmc2SVBDaHRhWDMtUzVRbWpEUkIxNXIzV0xGU1lkdkVoT3VudHh6OGJfR3VWbDlKMTRzMzlRdTRHejFTeU9sTXZQbXVmX3ZERVFxQmJDVjk3WEw0Nm51N3d2cVVNMW03STNIcTRv?oc=5",
+    "error": "<urlopen error timed out>"
+  },
+  "https://news.google.com/rss/articles/CBMi2wFBVV95cUxPNFo5N0V5RnV6b21IcVRWTUYyVnJET0puZndXdjRoU2dodno2OGI4eTNuOWwyY2FHUlVjdFpqc1paaDR3OU0yZU52RmswaF85S05JNGt2cjVEcHMyUHZfRjdKbnZYanQxMFpXT3dLc0MxbFAyd05EdENMOGVvSEtlaFBHZm51c2xaQmFvVU1CV2FJaW1pX2duQWphS2pENmdQRllRRXJZQ3VMTmdnQ0lMN3ExX0xJemVDcW5nZkI2dUpZVldJU0luTEtpa2taWVk0MlA3ckJsTWtfcjQ?oc=5": {
+    "timestamp": "2026-12-30T05:31:16.784715+00:00",
+    "status": "FALLBACK_PENDING",
+    "url": "https://news.google.com/rss/articles/CBMi2wFBVV95cUxPNFo5N0V5RnV6b21IcVRWTUYyVnJET0puZndXdjRoU2dodno2OGI4eTNuOWwyY2FHUlVjdFpqc1paaDR3OU0yZU52RmswaF85S05JNGt2cjVEcHMyUHZfRjdKbnZYanQxMFpXT3dLc0MxbFAyd05EdENMOGVvSEtlaFBHZm51c2xaQmFvVU1CV2FJaW1pX2duQWphS2pENmdQRllRRXJZQ3VMTmdnQ0lMN3ExX0xJemVDcW5nZkI2dUpZVldJU0luTEtpa2taWVk0MlA3ckJsTWtfcjQ?oc=5",
+    "canonical_url": "https://news.google.com/rss/articles/CBMi2wFBVV95cUxPNFo5N0V5RnV6b21IcVRWTUYyVnJET0puZndXdjRoU2dodno2OGI4eTNuOWwyY2FHUlVjdFpqc1paaDR3OU0yZU52RmswaF85S05JNGt2cjVEcHMyUHZfRjdKbnZYanQxMFpXT3dLc0MxbFAyd05EdENMOGVvSEtlaFBHZm51c2xaQmFvVU1CV2FJaW1pX2duQWphS2pENmdQRllRRXJZQ3VMTmdnQ0lMN3ExX0xJemVDcW5nZkI2dUpZVldJU0luTEtpa2taWVk0MlA3ckJsTWtfcjQ?oc=5",
+    "headline": "North Carolina's gas tax will go up on Jan. 1, 2027. Here's how much and why - NewsBreak: Local News & Alerts",
+    "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMi2wFBVV95cUxPNFo5N0V5RnV6b21IcVRWTUYyVnJET0puZndXdjRoU2dodno2OGI4eTNuOWwyY2FHUlVjdFpqc1paaDR3OU0yZU52RmswaF85S05JNGt2cjVEcHMyUHZfRjdKbnZYanQxMFpXT3dLc0MxbFAyd05EdENMOGVvSEtlaFBHZm51c2xaQmFvVU1CV2FJaW1pX2duQWphS2pENmdQRllRRXJZQ3VMTmdnQ0lMN3ExX0xJemVDcW5nZkI2dUpZVldJU0luTEtpa2taWVk0MlA3ckJsTWtfcjQ?oc=5",
+    "error": "<urlopen error timed out>"
+  },
+  "https://news.google.com/rss/articles/CBMi9gFBVV95cUxPdDRyM1hYd3EtekNma243cVB5cXpGOHRTQUlmTEp4RFZtaGsxX2dmQ0NBZWJTZldOV2dOZHhNaHA4d1VBN0tMRHZIc2lMTi1RaWVxaEhoV2tUR0pYeU1JVm9WX1gzakRucXAwaS1BMVVIZHI0UGd4Z2l6c3lfSHZOZXlBeDFVVENVeEZLR0hIaHVQZkl0enFEMjZlb0xpZk9hSmZkajYxUVc4UkxyUHNtTTIyMHhjOElLWUZwY2VrTVZNTERaU1FhbTN2VXNWTDZfZkFVWHo5cXlXWWZ0cWtmckxESE5LLWtLdXVRNElXdGtyMm5qWGc?oc=5": {
+    "timestamp": "2026-12-30T05:31:23.710833+00:00",
+    "status": "FALLBACK_PENDING",
+    "url": "https://news.google.com/rss/articles/CBMi9gFBVV95cUxPdDRyM1hYd3EtekNma243cVB5cXpGOHRTQUlmTEp4RFZtaGsxX2dmQ0NBZWJTZldOV2dOZHhNaHA4d1VBN0tMRHZIc2lMTi1RaWVxaEhoV2tUR0pYeU1JVm9WX1gzakRucXAwaS1BMVVIZHI0UGd4Z2l6c3lfSHZOZXlBeDFVVENVeEZLR0hIaHVQZkl0enFEMjZlb0xpZk9hSmZkajYxUVc4UkxyUHNtTTIyMHhjOElLWUZwY2VrTVZNTERaU1FhbTN2VXNWTDZfZkFVWHo5cXlXWWZ0cWtmckxESE5LLWtLdXVRNElXdGtyMm5qWGc?oc=5",
+    "canonical_url": "https://news.google.com/rss/articles/CBMi9gFBVV95cUxPdDRyM1hYd3EtekNma243cVB5cXpGOHRTQUlmTEp4RFZtaGsxX2dmQ0NBZWJTZldOV2dOZHhNaHA4d1VBN0tMRHZIc2lMTi1RaWVxaEhoV2tUR0pYeU1JVm9WX1gzakRucXAwaS1BMVVIZHI0UGd4Z2l6c3lfSHZOZXlBeDFVVENVeEZLR0hIaHVQZkl0enFEMjZlb0xpZk9hSmZkajYxUVc4UkxyUHNtTTIyMHhjOElLWUZwY2VrTVZNTERaU1FhbTN2VXNWTDZfZkFVWHo5cXlXWWZ0cWtmckxESE5LLWtLdXVRNElXdGtyMm5qWGc?oc=5",
+    "headline": "Where to find the cheapest fuel in South Coast - The Daily Telegraph",
+    "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMi9gFBVV95cUxPdDRyM1hYd3EtekNma243cVB5cXpGOHRTQUlmTEp4RFZtaGsxX2dmQ0NBZWJTZldOV2dOZHhNaHA4d1VBN0tMRHZIc2lMTi1RaWVxaEhoV2tUR0pYeU1JVm9WX1gzakRucXAwaS1BMVVIZHI0UGd4Z2l6c3lfSHZOZXlBeDFVVENVeEZLR0hIaHVQZkl0enFEMjZlb0xpZk9hSmZkajYxUVc4UkxyUHNtTTIyMHhjOElLWUZwY2VrTVZNTERaU1FhbTN2VXNWTDZfZkFVWHo5cXlXWWZ0cWtmckxESE5LLWtLdXVRNElXdGtyMm5qWGc?oc=5",
+    "error": "<urlopen error timed out>"
+  },
+  "https://news.google.com/rss/articles/CBMiigFBVV95cUxQUmp3ZlFPaTAyekRGdGFiRFd5eVl4OVoxYjFxUGVIbUZjQkVmVVhpVExBZENqTmZkM05jQ0lIbHFiS1BUMmlKMXJITl9vMllzZkp6enNsZkEtWEZxU0lybXRSSzVOSXZrd1hjZkZ2dWppeUQzb2ptWUhPX0ZtcXlpMHNtYWRtVzBtQXc?oc=5": {
+    "timestamp": "2026-12-30T05:31:30.406426+00:00",
+    "status": "FALLBACK_PENDING",
+    "url": "https://news.google.com/rss/articles/CBMiigFBVV95cUxQUmp3ZlFPaTAyekRGdGFiRFd5eVl4OVoxYjFxUGVIbUZjQkVmVVhpVExBZENqTmZkM05jQ0lIbHFiS1BUMmlKMXJITl9vMllzZkp6enNsZkEtWEZxU0lybXRSSzVOSXZrd1hjZkZ2dWppeUQzb2ptWUhPX0ZtcXlpMHNtYWRtVzBtQXc?oc=5",
+    "canonical_url": "https://news.google.com/rss/articles/CBMiigFBVV95cUxQUmp3ZlFPaTAyekRGdGFiRFd5eVl4OVoxYjFxUGVIbUZjQkVmVVhpVExBZENqTmZkM05jQ0lIbHFiS1BUMmlKMXJITl9vMllzZkp6enNsZkEtWEZxU0lybXRSSzVOSXZrd1hjZkZ2dWppeUQzb2ptWUhPX0ZtcXlpMHNtYWRtVzBtQXc?oc=5",
+    "headline": "Bossier City installs tanks for $992,000 fleet fuel project - SOBO.live",
+    "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMiigFBVV95cUxQUmp3ZlFPaTAyekRGdGFiRFd5eVl4OVoxYjFxUGVIbUZjQkVmVVhpVExBZENqTmZkM05jQ0lIbHFiS1BUMmlKMXJITl9vMllzZkp6enNsZkEtWEZxU0lybXRSSzVOSXZrd1hjZkZ2dWppeUQzb2ptWUhPX0ZtcXlpMHNtYWRtVzBtQXc?oc=5",
+    "error": "<urlopen error timed out>"
+  },
+  "https://news.google.com/rss/articles/CBMilAFBVV95cUxNOEV1aC1vcmtyeE41U3BCelRfZjdNWVlYeWQ2SWlWVUdsaUktTlpEekZxdDBvUjBjcWdJWDhZeHFhOUpFa0JESkJnWHVULUxVUHFYVVJBTHhELW9kcXV0OVdRUU5XVWFPbXoxRTQ4Q3N5N0FaQ0VILVgtN0ItR3g5aGRqdEdOLVZvOGIybTBiQTNFS2li?oc=5": {
+    "timestamp": "2026-12-30T05:31:37.005888+00:00",
+    "status": "FALLBACK_PENDING",
+    "url": "https://news.google.com/rss/articles/CBMilAFBVV95cUxNOEV1aC1vcmtyeE41U3BCelRfZjdNWVlYeWQ2SWlWVUdsaUktTlpEekZxdDBvUjBjcWdJWDhZeHFhOUpFa0JESkJnWHVULUxVUHFYVVJBTHhELW9kcXV0OVdRUU5XVWFPbXoxRTQ4Q3N5N0FaQ0VILVgtN0ItR3g5aGRqdEdOLVZvOGIybTBiQTNFS2li?oc=5",
+    "canonical_url": "https://news.google.com/rss/articles/CBMilAFBVV95cUxNOEV1aC1vcmtyeE41U3BCelRfZjdNWVlYeWQ2SWlWVUdsaUktTlpEekZxdDBvUjBjcWdJWDhZeHFhOUpFa0JESkJnWHVULUxVUHFYVVJBTHhELW9kcXV0OVdRUU5XVWFPbXoxRTQ4Q3N5N0FaQ0VILVgtN0ItR3g5aGRqdEdOLVZvOGIybTBiQTNFS2li?oc=5",
+    "headline": "easypaisa app outage disrupts digital payments across Pakistan - Trade Chronicle",
+    "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMilAFBVV95cUxNOEV1aC1vcmtyeE41U3BCelRfZjdNWVlYeWQ2SWlWVUdsaUktTlpEekZxdDBvUjBjcWdJWDhZeHFhOUpFa0JESkJnWHVULUxVUHFYVVJBTHhELW9kcXV0OVdRUU5XVWFPbXoxRTQ4Q3N5N0FaQ0VILVgtN0ItR3g5aGRqdEdOLVZvOGIybTBiQTNFS2li?oc=5",
+    "error": "<urlopen error timed out>"
+  },
+  "https://news.google.com/rss/articles/CBMitgFBVV95cUxQNWREajRfMGktTzVGQWtoVGZnOUVKNGl2R1A4VkY2MkF2alhoRDJMQ3V4TUFRdnZDUlIwSDVzX1ZfNUM2VS13X0lQVWxLTC15bkg1MGR5UVJJLXZRMGxybzJYN1lKU2IyRnJfSEFjNmlDU0ZZZmUzNTBSSUZBLTluMlB5NjNEVlczbjFoX2hOWmVFM1p0T0NFam1hSDE5NXZsNm92M2RRYmROU1RLdkVLV3J5cTY2UQ?oc=5": {
+    "timestamp": "2026-12-30T05:31:58.273908+00:00",
+    "status": "FALLBACK_PENDING",
+    "url": "https://news.google.com/rss/articles/CBMitgFBVV95cUxQNWREajRfMGktTzVGQWtoVGZnOUVKNGl2R1A4VkY2MkF2alhoRDJMQ3V4TUFRdnZDUlIwSDVzX1ZfNUM2VS13X0lQVWxLTC15bkg1MGR5UVJJLXZRMGxybzJYN1lKU2IyRnJfSEFjNmlDU0ZZZmUzNTBSSUZBLTluMlB5NjNEVlczbjFoX2hOWmVFM1p0T0NFam1hSDE5NXZsNm92M2RRYmROU1RLdkVLV3J5cTY2UQ?oc=5",
+    "canonical_url": "https://news.google.com/rss/articles/CBMitgFBVV95cUxQNWREajRfMGktTzVGQWtoVGZnOUVKNGl2R1A4VkY2MkF2alhoRDJMQ3V4TUFRdnZDUlIwSDVzX1ZfNUM2VS13X0lQVWxLTC15bkg1MGR5UVJJLXZRMGxybzJYN1lKU2IyRnJfSEFjNmlDU0ZZZmUzNTBSSUZBLTluMlB5NjNEVlczbjFoX2hOWmVFM1p0T0NFam1hSDE5NXZsNm92M2RRYmROU1RLdkVLV3J5cTY2UQ?oc=5",
+    "headline": "Malaysia defies cynics to end the year on a high note - Free Malaysia Today",
+    "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMitgFBVV95cUxQNWREajRfMGktTzVGQWtoVGZnOUVKNGl2R1A4VkY2MkF2alhoRDJMQ3V4TUFRdnZDUlIwSDVzX1ZfNUM2VS13X0lQVWxLTC15bkg1MGR5UVJJLXZRMGxybzJYN1lKU2IyRnJfSEFjNmlDU0ZZZmUzNTBSSUZBLTluMlB5NjNEVlczbjFoX2hOWmVFM1p0T0NFam1hSDE5NXZsNm92M2RRYmROU1RLdkVLV3J5cTY2UQ?oc=5",
+    "error": "<urlopen error timed out>"
+  },
+  "https://news.google.com/rss/articles/CBMilwFBVV95cUxPSEhfRHZPczlqLURyVS0yVHp6T1ltck9nY28zbUw0RWZkYkdGVl94NDBjYTllUnkzZU90aEFFRktwck9KT2tRN0dNeGNvOXE0R3pIRlJRZVRNcW5CNkhzUmE4ZGFmanpsU3pBMXVOSkNKejRlN0t5ckpNYnQtaTNCVmRFckk3VURPbGlOV2NjNkw2b1AtUGxz?oc=5": {
+    "timestamp": "2026-12-30T05:32:06.457333+00:00",
+    "status": "FALLBACK_PENDING",
+    "url": "https://news.google.com/rss/articles/CBMilwFBVV95cUxPSEhfRHZPczlqLURyVS0yVHp6T1ltck9nY28zbUw0RWZkYkdGVl94NDBjYTllUnkzZU90aEFFRktwck9KT2tRN0dNeGNvOXE0R3pIRlJRZVRNcW5CNkhzUmE4ZGFmanpsU3pBMXVOSkNKejRlN0t5ckpNYnQtaTNCVmRFckk3VURPbGlOV2NjNkw2b1AtUGxz?oc=5",
+    "canonical_url": "https://news.google.com/rss/articles/CBMilwFBVV95cUxPSEhfRHZPczlqLURyVS0yVHp6T1ltck9nY28zbUw0RWZkYkdGVl94NDBjYTllUnkzZU90aEFFRktwck9KT2tRN0dNeGNvOXE0R3pIRlJRZVRNcW5CNkhzUmE4ZGFmanpsU3pBMXVOSkNKejRlN0t5ckpNYnQtaTNCVmRFckk3VURPbGlOV2NjNkw2b1AtUGxz?oc=5",
+    "headline": "China to adjust import tariff rates in 2027 - The Peninsula Qatar",
+    "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMilwFBVV95cUxPSEhfRHZPczlqLURyVS0yVHp6T1ltck9nY28zbUw0RWZkYkdGVl94NDBjYTllUnkzZU90aEFFRktwck9KT2tRN0dNeGNvOXE0R3pIRlJRZVRNcW5CNkhzUmE4ZGFmanpsU3pBMXVOSkNKejRlN0t5ckpNYnQtaTNCVmRFckk3VURPbGlOV2NjNkw2b1AtUGxz?oc=5",
+    "error": "<urlopen error timed out>"
+  },
+  "https://news.google.com/rss/articles/CBMitwFBVV95cUxPUHJneGxCdUZUNHk2TjJaVG5CY0VBSE9EQkpZblYwemlza3dYUzVrcmQ0WXIxMUNHSVdpWHZTZ0lHN3hqVlRrV3F2bV9lN3BMdHp4dXl1OXA2UlpQWVBTRjF4QmJ6Wjg3RTNUOW5RYjM3WDNOVVozbzh6WVdCTExjc1NLMkVub19Ybk9OVHN5VUo3V1ljSmFTbzBLZWZFZG5oVXVCN3dVd3JSTTh1d1VlYTN6TmNaeUE?oc=5": {
+    "timestamp": "2026-12-30T05:32:13.399421+00:00",
+    "status": "FALLBACK_PENDING",
+    "url": "https://news.google.com/rss/articles/CBMitwFBVV95cUxPUHJneGxCdUZUNHk2TjJaVG5CY0VBSE9EQkpZblYwemlza3dYUzVrcmQ0WXIxMUNHSVdpWHZTZ0lHN3hqVlRrV3F2bV9lN3BMdHp4dXl1OXA2UlpQWVBTRjF4QmJ6Wjg3RTNUOW5RYjM3WDNOVVozbzh6WVdCTExjc1NLMkVub19Ybk9OVHN5VUo3V1ljSmFTbzBLZWZFZG5oVXVCN3dVd3JSTTh1d1VlYTN6TmNaeUE?oc=5",
+    "canonical_url": "https://news.google.com/rss/articles/CBMitwFBVV95cUxPUHJneGxCdUZUNHk2TjJaVG5CY0VBSE9EQkpZblYwemlza3dYUzVrcmQ0WXIxMUNHSVdpWHZTZ0lHN3hqVlRrV3F2bV9lN3BMdHp4dXl1OXA2UlpQWVBTRjF4QmJ6Wjg3RTNUOW5RYjM3WDNOVVozbzh6WVdCTExjc1NLMkVub19Ybk9OVHN5VUo3V1ljSmFTbzBLZWZFZG5oVXVCN3dVd3JSTTh1d1VlYTN6TmNaeUE?oc=5",
+    "headline": "Electricity tariff for Singapore households to increase by 7.3% in first quarter of 2027 - Stomp Singapore",
+    "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMitwFBVV95cUxPUHJneGxCdUZUNHk2TjJaVG5CY0VBSE9EQkpZblYwemlza3dYUzVrcmQ0WXIxMUNHSVdpWHZTZ0lHN3hqVlRrV3F2bV9lN3BMdHp4dXl1OXA2UlpQWVBTRjF4QmJ6Wjg3RTNUOW5RYjM3WDNOVVozbzh6WVdCTExjc1NLMkVub19Ybk9OVHN5VUo3V1ljSmFTbzBLZWZFZG5oVXVCN3dVd3JSTTh1d1VlYTN6TmNaeUE?oc=5",
+    "error": "<urlopen error timed out>"
+  },
+  "https://news.google.com/rss/articles/CBMitAFBVV95cUxOZWhvZndpRzdDXzRqWXJPeGdnWGR0Sm5LUTZtRnc1cEo0Z2FqTDhYcU1iRzNLeS1hRWR5Q2ZHdzNra1VBXzJTSkkxZlV1SXpwaml5M3V6TUR6Z2RGWnFGQUJ6aUF6ampGSklKYy1FTzN2VFR4SUc3Uk9kOFo0azFmSjdtQ0cyNFZLWFc3TkFtUVF0eXIzb2k0QmMtZzAtMnBqZnp4S1lzRHFhQWhvTG1wX01Ucks?oc=5": {
+    "timestamp": "2026-12-30T05:32:15.062111+00:00",
+    "status": "FALLBACK_PENDING",
+    "url": "https://news.google.com/rss/articles/CBMitAFBVV95cUxOZWhvZndpRzdDXzRqWXJPeGdnWGR0Sm5LUTZtRnc1cEo0Z2FqTDhYcU1iRzNLeS1hRWR5Q2ZHdzNra1VBXzJTSkkxZlV1SXpwaml5M3V6TUR6Z2RGWnFGQUJ6aUF6ampGSklKYy1FTzN2VFR4SUc3Uk9kOFo0azFmSjdtQ0cyNFZLWFc3TkFtUVF0eXIzb2k0QmMtZzAtMnBqZnp4S1lzRHFhQWhvTG1wX01Ucks?oc=5",
+    "canonical_url": "https://news.google.com/rss/articles/CBMitAFBVV95cUxOZWhvZndpRzdDXzRqWXJPeGdnWGR0Sm5LUTZtRnc1cEo0Z2FqTDhYcU1iRzNLeS1hRWR5Q2ZHdzNra1VBXzJTSkkxZlV1SXpwaml5M3V6TUR6Z2RGWnFGQUJ6aUF6ampGSklKYy1FTzN2VFR4SUc3Uk9kOFo0azFmSjdtQ0cyNFZLWFc3TkFtUVF0eXIzb2k0QmMtZzAtMnBqZnp4S1lzRHFhQWhvTG1wX01Ucks?oc=5",
+    "headline": "Pakistan, Jordan eye joint ventures in minerals, oil and gas exploration - Pakistan Today",
+    "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMitAFBVV95cUxOZWhvZndpRzdDXzRqWXJPeGdnWGR0Sm5LUTZtRnc1cEo0Z2FqTDhYcU1iRzNLeS1hRWR5Q2ZHdzNra1VBXzJTSkkxZlV1SXpwaml5M3V6TUR6Z2RGWnFGQUJ6aUF6ampGSklKYy1FTzN2VFR4SUc3Uk9kOFo0azFmSjdtQ0cyNFZLWFc3TkFtUVF0eXIzb2k0QmMtZzAtMnBqZnp4S1lzRHFhQWhvTG1wX01Ucks?oc=5",
+    "error": "<urlopen error [Errno 111] Connection refused>"
+  },
+  "https://news.google.com/rss/articles/CBMisgFBVV95cUxQdXRNODJUbThaUXVRSEs1RXl6b1NBbHp2UWxUbFd5eU9OakRRNGVMcnV1MjdlSnZXNTBnYlFNMExuaGxyS3QxMEhTcnhheEMzdm9yaUJ2VjZDTDVxTG9aWE9sY2JISU4zUkpaY1JDLWVpNzQ5MXBmZzhkeThsdEFLNjd5T1pRV1JnaXotbmp1dDZoU0JtWEJHNlh2QXRLYVBzc2VDTkpUV1ZBR2dVRG5rdkdR0gG3AUFVX3lxTE1mQS0tUmlSZlY3SXVJc0NqWktJMVFpX1NtS0Nfd2ItTXB5UDBDdWVQZXgtU2xKUWJETnVPRWZXeHNQSGRKUGlLeUN3cXFlcTl0Yk80TE54UDVzMUZUbi1uOHFjaG1OdndLck1CMDduMnhmODZEWDdMZWtRRXRhYzhScGcxb0c3aUx3a2ZVbWNHWkpvY0p5aVpsZDV1S2ZtTk5xamdxTlZsTkJ6clJzWUJPVHhGUEFQOA?oc=5": {
+    "timestamp": "2026-12-30T05:32:26.323184+00:00",
+    "status": "FALLBACK_PENDING",
+    "url": "https://news.google.com/rss/articles/CBMisgFBVV95cUxQdXRNODJUbThaUXVRSEs1RXl6b1NBbHp2UWxUbFd5eU9OakRRNGVMcnV1MjdlSnZXNTBnYlFNMExuaGxyS3QxMEhTcnhheEMzdm9yaUJ2VjZDTDVxTG9aWE9sY2JISU4zUkpaY1JDLWVpNzQ5MXBmZzhkeThsdEFLNjd5T1pRV1JnaXotbmp1dDZoU0JtWEJHNlh2QXRLYVBzc2VDTkpUV1ZBR2dVRG5rdkdR0gG3AUFVX3lxTE1mQS0tUmlSZlY3SXVJc0NqWktJMVFpX1NtS0Nfd2ItTXB5UDBDdWVQZXgtU2xKUWJETnVPRWZXeHNQSGRKUGlLeUN3cXFlcTl0Yk80TE54UDVzMUZUbi1uOHFjaG1OdndLck1CMDduMnhmODZEWDdMZWtRRXRhYzhScGcxb0c3aUx3a2ZVbWNHWkpvY0p5aVpsZDV1S2ZtTk5xamdxTlZsTkJ6clJzWUJPVHhGUEFQOA?oc=5",
+    "canonical_url": "https://news.google.com/rss/articles/CBMisgFBVV95cUxQdXRNODJUbThaUXVRSEs1RXl6b1NBbHp2UWxUbFd5eU9OakRRNGVMcnV1MjdlSnZXNTBnYlFNMExuaGxyS3QxMEhTcnhheEMzdm9yaUJ2VjZDTDVxTG9aWE9sY2JISU4zUkpaY1JDLWVpNzQ5MXBmZzhkeThsdEFLNjd5T1pRV1JnaXotbmp1dDZoU0JtWEJHNlh2QXRLYVBzc2VDTkpUV1ZBR2dVRG5rdkdR0gG3AUFVX3lxTE1mQS0tUmlSZlY3SXVJc0NqWktJMVFpX1NtS0Nfd2ItTXB5UDBDdWVQZXgtU2xKUWJETnVPRWZXeHNQSGRKUGlLeUN3cXFlcTl0Yk80TE54UDVzMUZUbi1uOHFjaG1OdndLck1CMDduMnhmODZEWDdMZWtRRXRhYzhScGcxb0c3aUx3a2ZVbWNHWkpvY0p5aVpsZDV1S2ZtTk5xamdxTlZsTkJ6clJzWUJPVHhGUEFQOA?oc=5",
+    "headline": "Iran warns Seoul over expanding naval operations near Strait of Hormuz",
+    "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMisgFBVV95cUxQdXRNODJUbThaUXVRSEs1RXl6b1NBbHp2UWxUbFd5eU9OakRRNGVMcnV1MjdlSnZXNTBnYlFNMExuaGxyS3QxMEhTcnhheEMzdm9yaUJ2VjZDTDVxTG9aWE9sY2JISU4zUkpaY1JDLWVpNzQ5MXBmZzhkeThsdEFLNjd5T1pRV1JnaXotbmp1dDZoU0JtWEJHNlh2QXRLYVBzc2VDTkpUV1ZBR2dVRG5rdkdR0gG3AUFVX3lxTE1mQS0tUmlSZlY3SXVJc0NqWktJMVFpX1NtS0Nfd2ItTXB5UDBDdWVQZXgtU2xKUWJETnVPRWZXeHNQSGRKUGlLeUN3cXFlcTl0Yk80TE54UDVzMUZUbi1uOHFjaG1OdndLck1CMDduMnhmODZEWDdMZWtRRXRhYzhScGcxb0c3aUx3a2ZVbWNHWkpvY0p5aVpsZDV1S2ZtTk5xamdxTlZsTkJ6clJzWUJPVHhGUEFQOA?oc=5",
+    "error": "<urlopen error timed out>"
+  },
+  "https://news.google.com/rss/articles/CBMirwFBVV95cUxNZUo2dTJEZE9hVEpnZmlYY25NaW5FQmFVUTdsbThWcTNjczh4LXdTdzVXRmhGOXotMlRSQWg3bzdZWUpySzNQcDZkUG0ta04wRGZLcU5EeExDakNDQWNDbXZRSmFZVm8wenExNXN0NzhrbUV2emwxZ2x0aWcyZlU4ZDgzOUJiS1ctUE9pUGtybDlTN3Mxb0V4WEZWajd1VGk1eG9BNE4yRU11YlpFZDEw0gG0AUFVX3lxTE9MNW45d1JiZ19LdU5sOUktUkdHenFGZ3M2UWt0RnZ1NmpyMFBNcnZqazJJOTRLdTZnaS1XVUl0NDdtNV84MHZRdXBvOVg1WUFLVnB6YnJTTlI0NW5ISEFDdnVYcy00WkVTN3gtTlZjaGs5STlTWlQyUE5jd3pVdEpPU0dFcURPTW8xeUJ0NHhCVVZ2dG5XdjVWcWYwUFJxVEZFbDlpeGlydDFvbHZUbzlQYjVaNA?oc=5": {
+    "timestamp": "2026-12-30T05:32:30.681721+00:00",
+    "status": "FALLBACK_PENDING",
+    "url": "https://news.google.com/rss/articles/CBMirwFBVV95cUxNZUo2dTJEZE9hVEpnZmlYY25NaW5FQmFVUTdsbThWcTNjczh4LXdTdzVXRmhGOXotMlRSQWg3bzdZWUpySzNQcDZkUG0ta04wRGZLcU5EeExDakNDQWNDbXZRSmFZVm8wenExNXN0NzhrbUV2emwxZ2x0aWcyZlU4ZDgzOUJiS1ctUE9pUGtybDlTN3Mxb0V4WEZWajd1VGk1eG9BNE4yRU11YlpFZDEw0gG0AUFVX3lxTE9MNW45d1JiZ19LdU5sOUktUkdHenFGZ3M2UWt0RnZ1NmpyMFBNcnZqazJJOTRLdTZnaS1XVUl0NDdtNV84MHZRdXBvOVg1WUFLVnB6YnJTTlI0NW5ISEFDdnVYcy00WkVTN3gtTlZjaGs5STlTWlQyUE5jd3pVdEpPU0dFcURPTW8xeUJ0NHhCVVZ2dG5XdjVWcWYwUFJxVEZFbDlpeGlydDFvbHZUbzlQYjVaNA?oc=5",
+    "canonical_url": "https://news.google.com/rss/articles/CBMirwFBVV95cUxNZUo2dTJEZE9hVEpnZmlYY25NaW5FQmFVUTdsbThWcTNjczh4LXdTdzVXRmhGOXotMlRSQWg3bzdZWUpySzNQcDZkUG0ta04wRGZLcU5EeExDakNDQWNDbXZRSmFZVm8wenExNXN0NzhrbUV2emwxZ2x0aWcyZlU4ZDgzOUJiS1ctUE9pUGtybDlTN3Mxb0V4WEZWajd1VGk1eG9BNE4yRU11YlpFZDEw0gG0AUFVX3lxTE9MNW45d1JiZ19LdU5sOUktUkdHenFGZ3M2UWt0RnZ1NmpyMFBNcnZqazJJOTRLdTZnaS1XVUl0NDdtNV84MHZRdXBvOVg1WUFLVnB6YnJTTlI0NW5ISEFDdnVYcy00WkVTN3gtTlZjaGs5STlTWlQyUE5jd3pVdEpPU0dFcURPTW8xeUJ0NHhCVVZ2dG5XdjVWcWYwUFJxVEZFbDlpeGlydDFvbHZUbzlQYjVaNA?oc=5",
+    "headline": "Iran says tanker catches fire after hitting mine in Strait of Hormuz | Daily Sabah",
+    "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMirwFBVV95cUxNZUo2dTJEZE9hVEpnZmlYY25NaW5FQmFVUTdsbThWcTNjczh4LXdTdzVXRmhGOXotMlRSQWg3bzdZWUpySzNQcDZkUG0ta04wRGZLcU5EeExDakNDQWNDbXZRSmFZVm8wenExNXN0NzhrbUV2emwxZ2x0aWcyZlU4ZDgzOUJiS1ctUE9pUGtybDlTN3Mxb0V4WEZWajd1VGk1eG9BNE4yRU11YlpFZDEw0gG0AUFVX3lxTE9MNW45d1JiZ19LdU5sOUktUkdHenFGZ3M2UWt0RnZ1NmpyMFBNcnZqazJJOTRLdTZnaS1XVUl0NDdtNV84MHZRdXBvOVg1WUFLVnB6YnJTTlI0NW5ISEFDdnVYcy00WkVTN3gtTlZjaGs5STlTWlQyUE5jd3pVdEpPU0dFcURPTW8xeUJ0NHhCVVZ2dG5XdjVWcWYwUFJxVEZFbDlpeGlydDFvbHZUbzlQYjVaNA?oc=5",
+    "error": "<urlopen error [Errno 111] Connection refused>"
   }
 }
