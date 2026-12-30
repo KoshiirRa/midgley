@@ -1,7 +1,7 @@
 {
   "created_at": "2026-12-26 18:24:07",
-  "last_updated": "2026-12-30 05:33:13",
-  "total_events": 92,
+  "last_updated": "2026-12-30 13:54:58",
+  "total_events": 98,
   "events": [
     {
       "timestamp": "2026-12-26 18:24:07",
@@ -919,6 +919,66 @@
       "target": "CL",
       "status": "ALREADY_SUBMITTED_TODAY",
       "latency_ms": 818.95,
+      "data_age_hours": 0.0,
+      "is_stale": false,
+      "details": "Challenge 9a5bfa89-6669-484c-b4e3-1735f41c1651 already predicted (HTTP 400)"
+    },
+    {
+      "timestamp": "2026-12-30 13:51:18",
+      "connector_name": "Reachability_EXECUTIVE_SOCIAL",
+      "target": "Trump energy oil gasoline tariffs OPEC",
+      "status": "SUCCESS",
+      "latency_ms": 319.84,
+      "data_age_hours": 0.0,
+      "is_stale": false,
+      "details": "Resolved via rss_syndication (5 items)"
+    },
+    {
+      "timestamp": "2026-12-30 13:54:30",
+      "connector_name": "Cloudflare_Browser_Run",
+      "target": "https://gasprices.aaa.com/?state=GU",
+      "status": "SUCCESS",
+      "latency_ms": 0.0,
+      "data_age_hours": 0.0,
+      "is_stale": false,
+      "details": ""
+    },
+    {
+      "timestamp": "2026-12-30 13:54:33",
+      "connector_name": "Cloudflare_Browser_Run",
+      "target": "https://gasprices.aaa.com/?state=PR",
+      "status": "SUCCESS",
+      "latency_ms": 0.0,
+      "data_age_hours": 0.0,
+      "is_stale": false,
+      "details": ""
+    },
+    {
+      "timestamp": "2026-12-30 13:54:45",
+      "connector_name": "HindsightHosted",
+      "target": "Midgley",
+      "status": "ERROR",
+      "latency_ms": 210.44,
+      "data_age_hours": 0.0,
+      "is_stale": false,
+      "details": "Failed to query bank stats across endpoints"
+    },
+    {
+      "timestamp": "2026-12-30 13:54:55",
+      "connector_name": "HeadlineArena",
+      "target": "RB",
+      "status": "ALREADY_SUBMITTED_TODAY",
+      "latency_ms": 4036.25,
+      "data_age_hours": 0.0,
+      "is_stale": false,
+      "details": "Challenge d2d51348-8bca-445f-b724-b4c2afd0a18c already predicted (HTTP 400)"
+    },
+    {
+      "timestamp": "2026-12-30 13:54:58",
+      "connector_name": "HeadlineArena",
+      "target": "CL",
+      "status": "ALREADY_SUBMITTED_TODAY",
+      "latency_ms": 2800.62,
       "data_age_hours": 0.0,
       "is_stale": false,
       "details": "Challenge 9a5bfa89-6669-484c-b4e3-1735f41c1651 already predicted (HTTP 400)"

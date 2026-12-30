@@ -1,6 +1,6 @@
 {
   "status": "success",
-  "timestamp": "2026-12-30T05:33:07.769509",
+  "timestamp": "2026-12-30T13:54:49.416518",
   "locale": {
     "code": "bayarea",
     "region_id": "BayArea_CA",
@@ -18,7 +18,7 @@
       "served_granularity": "METRO",
       "is_fallback_granularity": false,
       "cache_status": "HIT_FRESH",
-      "timestamp": "2026-12-30T05:32:43Z"
+      "timestamp": "2026-12-30T13:54:27Z"
     },
     "cache_hit": false,
     "cache_age_seconds": 0.0,
