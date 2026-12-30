@@ -128,13 +128,14 @@
     "error": "HTTP Error 429: TOO MANY REQUESTS"
   },
   "https://news.google.com/rss/articles/CBMisgFBVV95cUxOLUhFdUp0V2RxRFNOWlpCXzFoNnNlV0lPM2JfVmtEcXRBalFldXdLNnp2WWF6N1dYNXE2SjVOSWZVcEdqem9jVjZOS3JScm50TWIxSEZCTnZseGx6YzJSdHdqQkJyWkZfRGlDdFBsM2xRaFMyMl8tYWRMYklsNFpURFhzbHl5SlZlSkxkQ3BwcWVldkJjOUZ3aHNZZTg5cjIyaXlOY1RsNFVCdFExT3hsSU93?oc=5": {
-    "timestamp": "2026-12-28T15:54:22.922647+00:00",
+    "timestamp": "2026-12-30T20:36:45.208173+00:00",
     "status": "FALLBACK_PENDING",
+    "http_status": 520,
     "url": "https://news.google.com/rss/articles/CBMisgFBVV95cUxOLUhFdUp0V2RxRFNOWlpCXzFoNnNlV0lPM2JfVmtEcXRBalFldXdLNnp2WWF6N1dYNXE2SjVOSWZVcEdqem9jVjZOS3JScm50TWIxSEZCTnZseGx6YzJSdHdqQkJyWkZfRGlDdFBsM2xRaFMyMl8tYWRMYklsNFpURFhzbHl5SlZlSkxkQ3BwcWVldkJjOUZ3aHNZZTg5cjIyaXlOY1RsNFVCdFExT3hsSU93?oc=5",
     "canonical_url": "https://news.google.com/rss/articles/CBMisgFBVV95cUxOLUhFdUp0V2RxRFNOWlpCXzFoNnNlV0lPM2JfVmtEcXRBalFldXdLNnp2WWF6N1dYNXE2SjVOSWZVcEdqem9jVjZOS3JScm50TWIxSEZCTnZseGx6YzJSdHdqQkJyWkZfRGlDdFBsM2xRaFMyMl8tYWRMYklsNFpURFhzbHl5SlZlSkxkQ3BwcWVldkJjOUZ3aHNZZTg5cjIyaXlOY1RsNFVCdFExT3hsSU93?oc=5",
     "headline": "Valero Prepares Restart of Port Arthur, Texas Oil Refinery After Blast, Sources Say - EnergyNow.com",
     "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMisgFBVV95cUxOLUhFdUp0V2RxRFNOWlpCXzFoNnNlV0lPM2JfVmtEcXRBalFldXdLNnp2WWF6N1dYNXE2SjVOSWZVcEdqem9jVjZOS3JScm50TWIxSEZCTnZseGx6YzJSdHdqQkJyWkZfRGlDdFBsM2xRaFMyMl8tYWRMYklsNFpURFhzbHl5SlZlSkxkQ3BwcWVldkJjOUZ3aHNZZTg5cjIyaXlOY1RsNFVCdFExT3hsSU93?oc=5",
-    "error": "<urlopen error timed out>"
+    "error": "HTTP Error 520: UNKNOWN"
   },
   "https://news.google.com/rss/articles/CBMirgFBVV95cUxQR3VfUGxUeFdIMGdxU3cwWWVVa19qOFhMMEZlMWUtNXMtaFFTeGg4Y1lZX3pQSm9xemh6QkNNRXRwY2V3d2hLRVJZQ05HWmFYN3JoVVRFQTNyNmpZYlRSbEVQaDdHcDZyY0tBZ1N5QkFWTVFuSmlTU2NYdkphN2x4ckZtcFFoZUNSMmkyalcyS3JaXzNjbExIdHhkckNrRnZCSWFxZHJLc3luRHgyWmc?oc=5": {
     "timestamp": "2026-09-04T01:45:25.254099",
@@ -33489,7 +33490,7 @@
     "error": "The read operation timed out"
   },
   "https://www.nytimes.com/2026/12/28/business/energy-environment/electric-utilities-local-power.html": {
-    "timestamp": "2026-12-28T15:57:07.365741+00:00",
+    "timestamp": "2026-12-30T20:38:12.474517+00:00",
     "status": "FALLBACK_PENDING",
     "url": "https://www.nytimes.com/2026/12/28/business/energy-environment/electric-utilities-local-power.html",
     "canonical_url": "https://www.nytimes.com/2026/12/28/business/energy-environment/electric-utilities-local-power.html",
@@ -33498,7 +33499,7 @@
     "error": "<urlopen error timed out>"
   },
   "https://www.nytimes.com/2026/12/28/climate/trump-epa-environmental-rollbacks.html": {
-    "timestamp": "2026-12-28T15:57:17.616606+00:00",
+    "timestamp": "2026-12-30T20:38:18.976335+00:00",
     "status": "FALLBACK_PENDING",
     "url": "https://www.nytimes.com/2026/12/28/climate/trump-epa-environmental-rollbacks.html",
     "canonical_url": "https://www.nytimes.com/2026/12/28/climate/trump-epa-environmental-rollbacks.html",
@@ -34080,5 +34081,143 @@
     "headline": "Iran Says Two More Oil Tankers Explode Near the Strait of Hormuz",
     "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMivAFBVV95cUxPaGFuUVprN3RTbEhfYlBSTmRERXNyQnZ3TzFEZWhRUHQwUmlONW92RmowVDVVV0dXQzdQVmt0OC1CM2IxTkRUNmR2cjdqX3pTTldXa3d1REpxYW5LZjZUeEZwX3hhdW44TXVvd000aVk5b0M1UGV5TDBFenZ0M2x1UkwzdjVvXy01M0NaeHI5eC1ZTGdYLVZZci1UZWo3UXUwcnVzSXJaMlJMQ1oydGRfWEJENU9US3ZBS0FVTNIBwgFBVV95cUxQRC1yWHpCX3JjbXBDc2hHTEJodVlTdkE3UV9yLVlEa3lTdnBxRm9WdFVqWVdDeWNSamZMbGtEM2U0T1NIRFVXclRDOVY3NzdXdHBKVmJOd1p1S2tmNnIwUUhkTUw5WDRrSENXQWJZODRpcFY1Z1FScUZsbm5JRVltNy1xdzZaVlFrOVlnd0R1WGZUNEYwelp2R056Z1RETWFEbzdjTEZTN2E1N2JodDU0a3BqX29mZVB1MXBFems4cGRNQQ?oc=5",
     "error": "The read operation timed out"
+  },
+  "https://news.google.com/rss/articles/CBMi8AFBVV95cUxPbHo5eXlwQWtMc1NNbWxZR295SUIzeWpsNTZmU0RibkxhbUdLSkxwWG5sLV94OGRKMnZnOGlBMUxHTjBMSExteVJBejNXdTdaY2xFSnBOSkJDTXVMZW9RdFB0TTl0d2hqYkVXUEZNMUQ4WWJhWGpxY0xWRXlpdTFlbXRrNHhhOXdUR2pNekxNNXBGS0FPdkJEdHAyOE5BcGNjaUNjS1Z1QktOZmdIajdobFFwUV9PNE1aVjJPZkZQQmQ3RlVaeXVfX3VPNzBRWUZWT19SZTBIU2M4c1ZMRHJ4dVNObnp0UV9Bck1JeFNUVGI?oc=5": {
+    "timestamp": "2026-12-30T20:36:35.292392+00:00",
+    "status": "FALLBACK_PENDING",
+    "http_status": 520,
+    "url": "https://news.google.com/rss/articles/CBMi8AFBVV95cUxPbHo5eXlwQWtMc1NNbWxZR295SUIzeWpsNTZmU0RibkxhbUdLSkxwWG5sLV94OGRKMnZnOGlBMUxHTjBMSExteVJBejNXdTdaY2xFSnBOSkJDTXVMZW9RdFB0TTl0d2hqYkVXUEZNMUQ4WWJhWGpxY0xWRXlpdTFlbXRrNHhhOXdUR2pNekxNNXBGS0FPdkJEdHAyOE5BcGNjaUNjS1Z1QktOZmdIajdobFFwUV9PNE1aVjJPZkZQQmQ3RlVaeXVfX3VPNzBRWUZWT19SZTBIU2M4c1ZMRHJ4dVNObnp0UV9Bck1JeFNUVGI?oc=5",
+    "canonical_url": "https://news.google.com/rss/articles/CBMi8AFBVV95cUxPbHo5eXlwQWtMc1NNbWxZR295SUIzeWpsNTZmU0RibkxhbUdLSkxwWG5sLV94OGRKMnZnOGlBMUxHTjBMSExteVJBejNXdTdaY2xFSnBOSkJDTXVMZW9RdFB0TTl0d2hqYkVXUEZNMUQ4WWJhWGpxY0xWRXlpdTFlbXRrNHhhOXdUR2pNekxNNXBGS0FPdkJEdHAyOE5BcGNjaUNjS1Z1QktOZmdIajdobFFwUV9PNE1aVjJPZkZQQmQ3RlVaeXVfX3VPNzBRWUZWT19SZTBIU2M4c1ZMRHJ4dVNObnp0UV9Bck1JeFNUVGI?oc=5",
+    "headline": "Where to find the cheapest fuel in The Shire - The Daily Telegraph",
+    "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMi8AFBVV95cUxPbHo5eXlwQWtMc1NNbWxZR295SUIzeWpsNTZmU0RibkxhbUdLSkxwWG5sLV94OGRKMnZnOGlBMUxHTjBMSExteVJBejNXdTdaY2xFSnBOSkJDTXVMZW9RdFB0TTl0d2hqYkVXUEZNMUQ4WWJhWGpxY0xWRXlpdTFlbXRrNHhhOXdUR2pNekxNNXBGS0FPdkJEdHAyOE5BcGNjaUNjS1Z1QktOZmdIajdobFFwUV9PNE1aVjJPZkZQQmQ3RlVaeXVfX3VPNzBRWUZWT19SZTBIU2M4c1ZMRHJ4dVNObnp0UV9Bck1JeFNUVGI?oc=5",
+    "error": "HTTP Error 520: UNKNOWN"
+  },
+  "https://news.google.com/rss/articles/CBMi5gFBVV95cUxPb3Rwak40SDdFVWpna1B4QlgxcURPZ3ExRVJnS1g2S3h2WlFtY012UmpReG0zMWtIeWVqTjE0TmVHYldyR2toUjAtRXlOSHpZaWt2X2tjOGFNUXlVN0FCVTFVNjlzWnhPVzVaYm52VkFfdjh3Slp1NTVUbkJMRzY0bTdKVDhidGF6YjJTSzVmbUczUWJoS2FOb0Uya0xobmN0MklnM1VLOWdGRGxudVozLXdKS2FpU3B5QVBLZXBET3lTbW1felRMOF9Ka0hvNkw1YXhFcF81Nl9PVTlqWEtfczVNTjdxUQ?oc=5": {
+    "timestamp": "2026-12-30T20:36:39.049424+00:00",
+    "status": "FALLBACK_PENDING",
+    "http_status": 520,
+    "url": "https://news.google.com/rss/articles/CBMi5gFBVV95cUxPb3Rwak40SDdFVWpna1B4QlgxcURPZ3ExRVJnS1g2S3h2WlFtY012UmpReG0zMWtIeWVqTjE0TmVHYldyR2toUjAtRXlOSHpZaWt2X2tjOGFNUXlVN0FCVTFVNjlzWnhPVzVaYm52VkFfdjh3Slp1NTVUbkJMRzY0bTdKVDhidGF6YjJTSzVmbUczUWJoS2FOb0Uya0xobmN0MklnM1VLOWdGRGxudVozLXdKS2FpU3B5QVBLZXBET3lTbW1felRMOF9Ka0hvNkw1YXhFcF81Nl9PVTlqWEtfczVNTjdxUQ?oc=5",
+    "canonical_url": "https://news.google.com/rss/articles/CBMi5gFBVV95cUxPb3Rwak40SDdFVWpna1B4QlgxcURPZ3ExRVJnS1g2S3h2WlFtY012UmpReG0zMWtIeWVqTjE0TmVHYldyR2toUjAtRXlOSHpZaWt2X2tjOGFNUXlVN0FCVTFVNjlzWnhPVzVaYm52VkFfdjh3Slp1NTVUbkJMRzY0bTdKVDhidGF6YjJTSzVmbUczUWJoS2FOb0Uya0xobmN0MklnM1VLOWdGRGxudVozLXdKS2FpU3B5QVBLZXBET3lTbW1felRMOF9Ka0hvNkw1YXhFcF81Nl9PVTlqWEtfczVNTjdxUQ?oc=5",
+    "headline": "Where to find the cheapest fuel in Wagga Wagga - The Daily Telegraph",
+    "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMi5gFBVV95cUxPb3Rwak40SDdFVWpna1B4QlgxcURPZ3ExRVJnS1g2S3h2WlFtY012UmpReG0zMWtIeWVqTjE0TmVHYldyR2toUjAtRXlOSHpZaWt2X2tjOGFNUXlVN0FCVTFVNjlzWnhPVzVaYm52VkFfdjh3Slp1NTVUbkJMRzY0bTdKVDhidGF6YjJTSzVmbUczUWJoS2FOb0Uya0xobmN0MklnM1VLOWdGRGxudVozLXdKS2FpU3B5QVBLZXBET3lTbW1felRMOF9Ka0hvNkw1YXhFcF81Nl9PVTlqWEtfczVNTjdxUQ?oc=5",
+    "error": "HTTP Error 520: UNKNOWN"
+  },
+  "https://news.google.com/rss/articles/CBMi6wFBVV95cUxNWlhYYWZ2cEY5czEwZkJPcUs3Uy10TUk1NF9raXNISFBudTNoOWdYNk1tWVducFIxZEZxaVQwdm9kN2dIY3A2WV9YanNXM2pXSkVqWXZuOWFwWjZSN2MyVVZFRG1RVHlIVnB6bXhleHZMWkRWMENfZDk5VzBodFUyZ01HRzhpUGFDbUNxWG56ckdSX1hBQXUzTDY2a3VBLWpmSXpqRjFielNjM2liUV9qWnFWWGQyYWFzMHFXYm5DX0xSSXJ2aGYwYTYyeFJqejZ4eXVBN3UyZ0VXX3BhNkJIazVDWWtGb3ZiaGdr?oc=5": {
+    "timestamp": "2026-12-30T20:36:48.719411+00:00",
+    "status": "FALLBACK_PENDING",
+    "http_status": 520,
+    "url": "https://news.google.com/rss/articles/CBMi6wFBVV95cUxNWlhYYWZ2cEY5czEwZkJPcUs3Uy10TUk1NF9raXNISFBudTNoOWdYNk1tWVducFIxZEZxaVQwdm9kN2dIY3A2WV9YanNXM2pXSkVqWXZuOWFwWjZSN2MyVVZFRG1RVHlIVnB6bXhleHZMWkRWMENfZDk5VzBodFUyZ01HRzhpUGFDbUNxWG56ckdSX1hBQXUzTDY2a3VBLWpmSXpqRjFielNjM2liUV9qWnFWWGQyYWFzMHFXYm5DX0xSSXJ2aGYwYTYyeFJqejZ4eXVBN3UyZ0VXX3BhNkJIazVDWWtGb3ZiaGdr?oc=5",
+    "canonical_url": "https://news.google.com/rss/articles/CBMi6wFBVV95cUxNWlhYYWZ2cEY5czEwZkJPcUs3Uy10TUk1NF9raXNISFBudTNoOWdYNk1tWVducFIxZEZxaVQwdm9kN2dIY3A2WV9YanNXM2pXSkVqWXZuOWFwWjZSN2MyVVZFRG1RVHlIVnB6bXhleHZMWkRWMENfZDk5VzBodFUyZ01HRzhpUGFDbUNxWG56ckdSX1hBQXUzTDY2a3VBLWpmSXpqRjFielNjM2liUV9qWnFWWGQyYWFzMHFXYm5DX0xSSXJ2aGYwYTYyeFJqejZ4eXVBN3UyZ0VXX3BhNkJIazVDWWtGb3ZiaGdr?oc=5",
+    "headline": "HFR Solutions praised for vital rescue support during South Humber Bank Power Station outage\n\nHumberside Fire & Rescue Solutions has been praised for its professionalism, flexibility and commitment to safety after providing specialist emergency rescue support during a major outage at South Humber Bank Power Station.\n\nThe HFR Solutions team worked alongside the power station's own rescue personnel during 2026, providing additional specialist cover, including overnight shifts, to ensure round-the-clock emergency rescue provision while essential work was carried out.\n\nThe outage involved a range of potentially hazardous activities, including working at height and entering complex confined spaces, where having appropriately trained rescue personnel on standby was vital.\n\nAs work schedules and site conditions changed, HFR Solutions technicians continually reassessed potential risks and checked that documented rescue plans remained suitable for the work being undertaken, both during the day  - Facebook",
+    "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMi6wFBVV95cUxNWlhYYWZ2cEY5czEwZkJPcUs3Uy10TUk1NF9raXNISFBudTNoOWdYNk1tWVducFIxZEZxaVQwdm9kN2dIY3A2WV9YanNXM2pXSkVqWXZuOWFwWjZSN2MyVVZFRG1RVHlIVnB6bXhleHZMWkRWMENfZDk5VzBodFUyZ01HRzhpUGFDbUNxWG56ckdSX1hBQXUzTDY2a3VBLWpmSXpqRjFielNjM2liUV9qWnFWWGQyYWFzMHFXYm5DX0xSSXJ2aGYwYTYyeFJqejZ4eXVBN3UyZ0VXX3BhNkJIazVDWWtGb3ZiaGdr?oc=5",
+    "error": "HTTP Error 520: UNKNOWN"
+  },
+  "https://news.google.com/rss/articles/CBMi2AFBVV95cUxQcFZBQmlzOUJBZ2ZwbzV2TjluUk8ydU5LSU8zRmd5Ylc0c09Ib0s2d2xiOEtDOHQ4UFlPa3N3R2toRWpBckVMU1ozVzdIQU45c1UzbnFzM1FER1Z1RmRfWjRKTEI2eTEtOERDdnF4UFU5TDVNWFlqWGFDUWtaTFN1NlRlMER3MVRTVVhBR1BmREhQcDVDeVEyRDhjNHVEeGxINVVWNVJ2QU1xa0lPMi1MN2ljRU1IOHU5dHJjRTEwRDRwaGt6V2daZTBxOV9YSjlTd2hITFR0ODY?oc=5": {
+    "timestamp": "2026-12-30T20:36:57.955515+00:00",
+    "status": "FALLBACK_PENDING",
+    "url": "https://news.google.com/rss/articles/CBMi2AFBVV95cUxQcFZBQmlzOUJBZ2ZwbzV2TjluUk8ydU5LSU8zRmd5Ylc0c09Ib0s2d2xiOEtDOHQ4UFlPa3N3R2toRWpBckVMU1ozVzdIQU45c1UzbnFzM1FER1Z1RmRfWjRKTEI2eTEtOERDdnF4UFU5TDVNWFlqWGFDUWtaTFN1NlRlMER3MVRTVVhBR1BmREhQcDVDeVEyRDhjNHVEeGxINVVWNVJ2QU1xa0lPMi1MN2ljRU1IOHU5dHJjRTEwRDRwaGt6V2daZTBxOV9YSjlTd2hITFR0ODY?oc=5",
+    "canonical_url": "https://news.google.com/rss/articles/CBMi2AFBVV95cUxQcFZBQmlzOUJBZ2ZwbzV2TjluUk8ydU5LSU8zRmd5Ylc0c09Ib0s2d2xiOEtDOHQ4UFlPa3N3R2toRWpBckVMU1ozVzdIQU45c1UzbnFzM1FER1Z1RmRfWjRKTEI2eTEtOERDdnF4UFU5TDVNWFlqWGFDUWtaTFN1NlRlMER3MVRTVVhBR1BmREhQcDVDeVEyRDhjNHVEeGxINVVWNVJ2QU1xa0lPMi1MN2ljRU1IOHU5dHJjRTEwRDRwaGt6V2daZTBxOV9YSjlTd2hITFR0ODY?oc=5",
+    "headline": "Stock market outlook this week: tariffs, oil, AI and the Fed – Tom L... - Fundstrat Direct",
+    "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMi2AFBVV95cUxQcFZBQmlzOUJBZ2ZwbzV2TjluUk8ydU5LSU8zRmd5Ylc0c09Ib0s2d2xiOEtDOHQ4UFlPa3N3R2toRWpBckVMU1ozVzdIQU45c1UzbnFzM1FER1Z1RmRfWjRKTEI2eTEtOERDdnF4UFU5TDVNWFlqWGFDUWtaTFN1NlRlMER3MVRTVVhBR1BmREhQcDVDeVEyRDhjNHVEeGxINVVWNVJ2QU1xa0lPMi1MN2ljRU1IOHU5dHJjRTEwRDRwaGt6V2daZTBxOV9YSjlTd2hITFR0ODY?oc=5",
+    "error": "<urlopen error timed out>"
+  },
+  "https://news.google.com/rss/articles/CBMihAFBVV95cUxPZVpidnowWWRjMUZERFNTT1BJS05XR2RIcFlLR1lfbWxVTFZBWjhBS1FWTF94WEU5VjVPcVBLVEpobGcwMnZObXl3Y2l3cDVHQ0VSbVgtME5CRnVVQTNwU2dNTmhlQ0N2ZDFPYmlXZEZFLWJYWG04QnNtSi02bnRZN0tNM24?oc=5": {
+    "timestamp": "2026-12-30T20:37:05.461676+00:00",
+    "status": "FALLBACK_PENDING",
+    "url": "https://news.google.com/rss/articles/CBMihAFBVV95cUxPZVpidnowWWRjMUZERFNTT1BJS05XR2RIcFlLR1lfbWxVTFZBWjhBS1FWTF94WEU5VjVPcVBLVEpobGcwMnZObXl3Y2l3cDVHQ0VSbVgtME5CRnVVQTNwU2dNTmhlQ0N2ZDFPYmlXZEZFLWJYWG04QnNtSi02bnRZN0tNM24?oc=5",
+    "canonical_url": "https://news.google.com/rss/articles/CBMihAFBVV95cUxPZVpidnowWWRjMUZERFNTT1BJS05XR2RIcFlLR1lfbWxVTFZBWjhBS1FWTF94WEU5VjVPcVBLVEpobGcwMnZObXl3Y2l3cDVHQ0VSbVgtME5CRnVVQTNwU2dNTmhlQ0N2ZDFPYmlXZEZFLWJYWG04QnNtSi02bnRZN0tNM24?oc=5",
+    "headline": "Dollar holds gains after Fed meeting minutes - Fort Worth Star-Telegram",
+    "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMihAFBVV95cUxPZVpidnowWWRjMUZERFNTT1BJS05XR2RIcFlLR1lfbWxVTFZBWjhBS1FWTF94WEU5VjVPcVBLVEpobGcwMnZObXl3Y2l3cDVHQ0VSbVgtME5CRnVVQTNwU2dNTmhlQ0N2ZDFPYmlXZEZFLWJYWG04QnNtSi02bnRZN0tNM24?oc=5",
+    "error": "<urlopen error timed out>"
+  },
+  "https://news.google.com/rss/articles/CBMiO0FVX3lxTFBqMXhPRlVHcXlvN3dqOWhNcU5vYXFOY3JmWUNyZGo1UzQyYV9FT2ZXV1AtSGQyQ2hMY2dZ?oc=5": {
+    "timestamp": "2026-12-30T20:37:12.882772+00:00",
+    "status": "FALLBACK_PENDING",
+    "url": "https://news.google.com/rss/articles/CBMiO0FVX3lxTFBqMXhPRlVHcXlvN3dqOWhNcU5vYXFOY3JmWUNyZGo1UzQyYV9FT2ZXV1AtSGQyQ2hMY2dZ?oc=5",
+    "canonical_url": "https://news.google.com/rss/articles/CBMiO0FVX3lxTFBqMXhPRlVHcXlvN3dqOWhNcU5vYXFOY3JmWUNyZGo1UzQyYV9FT2ZXV1AtSGQyQ2hMY2dZ?oc=5",
+    "headline": "Canadian consumer confidence holds steady amid U.S. tariff fears – BNN Bloomberg - Howl.Link",
+    "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMiO0FVX3lxTFBqMXhPRlVHcXlvN3dqOWhNcU5vYXFOY3JmWUNyZGo1UzQyYV9FT2ZXV1AtSGQyQ2hMY2dZ?oc=5",
+    "error": "<urlopen error timed out>"
+  },
+  "https://news.google.com/rss/articles/CBMinwFBVV95cUxOVzEyU0dnTGYzWG9lU1htSlk4eXpPZlg0bDcwUlJyNEVrcmQwamtaZnlHQkNZRzNyaUhjNXVRZXcwMTc4d1d6TjQtbXhqekhqdHJMTWJEV2E5MDF0OG5VODFRcEdpYnI1dHM1ZjJSdEF1emd2bUVidE54WHBGNEhyWl9mR2tDbTZkWEhidFNYaHlzUkJGX1R3MTlIRXVtYkU?oc=5": {
+    "timestamp": "2026-12-30T20:37:20.304125+00:00",
+    "status": "FALLBACK_PENDING",
+    "url": "https://news.google.com/rss/articles/CBMinwFBVV95cUxOVzEyU0dnTGYzWG9lU1htSlk4eXpPZlg0bDcwUlJyNEVrcmQwamtaZnlHQkNZRzNyaUhjNXVRZXcwMTc4d1d6TjQtbXhqekhqdHJMTWJEV2E5MDF0OG5VODFRcEdpYnI1dHM1ZjJSdEF1emd2bUVidE54WHBGNEhyWl9mR2tDbTZkWEhidFNYaHlzUkJGX1R3MTlIRXVtYkU?oc=5",
+    "canonical_url": "https://news.google.com/rss/articles/CBMinwFBVV95cUxOVzEyU0dnTGYzWG9lU1htSlk4eXpPZlg0bDcwUlJyNEVrcmQwamtaZnlHQkNZRzNyaUhjNXVRZXcwMTc4d1d6TjQtbXhqekhqdHJMTWJEV2E5MDF0OG5VODFRcEdpYnI1dHM1ZjJSdEF1emd2bUVidE54WHBGNEhyWl9mR2tDbTZkWEhidFNYaHlzUkJGX1R3MTlIRXVtYkU?oc=5",
+    "headline": "Trump’s Canada Tariff Deadline Nears as Automakers Await Decision - Newsweek",
+    "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMinwFBVV95cUxOVzEyU0dnTGYzWG9lU1htSlk4eXpPZlg0bDcwUlJyNEVrcmQwamtaZnlHQkNZRzNyaUhjNXVRZXcwMTc4d1d6TjQtbXhqekhqdHJMTWJEV2E5MDF0OG5VODFRcEdpYnI1dHM1ZjJSdEF1emd2bUVidE54WHBGNEhyWl9mR2tDbTZkWEhidFNYaHlzUkJGX1R3MTlIRXVtYkU?oc=5",
+    "error": "<urlopen error timed out>"
+  },
+  "https://news.google.com/rss/articles/CBMivAFBVV95cUxQQmQwaVI5NWpFbTVLWTc4ZG81YVE0clpONS1NM1VTT0FMREdUVVpkWml1c2t1ZU5fdm9KMmljcU9IX2FCOTFvTDg4S1ptLUFxdmtodDdsN0hyMFdmdlN4RFM4TFVIM2hfcEhtQXJ6dno1OXBEbjBpYmQtRjNXN080WkFjTlBHVW4wMWljd0FSX0FQSXFPVzBxZzdIcGNPcTlYbnlwWVR6SWpoUzJpaVdwTlM0NW9SV1YzR25ESw?oc=5": {
+    "timestamp": "2026-12-30T20:37:27.659449+00:00",
+    "status": "FALLBACK_PENDING",
+    "url": "https://news.google.com/rss/articles/CBMivAFBVV95cUxQQmQwaVI5NWpFbTVLWTc4ZG81YVE0clpONS1NM1VTT0FMREdUVVpkWml1c2t1ZU5fdm9KMmljcU9IX2FCOTFvTDg4S1ptLUFxdmtodDdsN0hyMFdmdlN4RFM4TFVIM2hfcEhtQXJ6dno1OXBEbjBpYmQtRjNXN080WkFjTlBHVW4wMWljd0FSX0FQSXFPVzBxZzdIcGNPcTlYbnlwWVR6SWpoUzJpaVdwTlM0NW9SV1YzR25ESw?oc=5",
+    "canonical_url": "https://news.google.com/rss/articles/CBMivAFBVV95cUxQQmQwaVI5NWpFbTVLWTc4ZG81YVE0clpONS1NM1VTT0FMREdUVVpkWml1c2t1ZU5fdm9KMmljcU9IX2FCOTFvTDg4S1ptLUFxdmtodDdsN0hyMFdmdlN4RFM4TFVIM2hfcEhtQXJ6dno1OXBEbjBpYmQtRjNXN080WkFjTlBHVW4wMWljd0FSX0FQSXFPVzBxZzdIcGNPcTlYbnlwWVR6SWpoUzJpaVdwTlM0NW9SV1YzR25ESw?oc=5",
+    "headline": "ELECTION REJECTION: What a U.S. Trump “Rejection” Could Mean for Canada–U.S. Trade Negotiations - EnergyNow",
+    "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMivAFBVV95cUxQQmQwaVI5NWpFbTVLWTc4ZG81YVE0clpONS1NM1VTT0FMREdUVVpkWml1c2t1ZU5fdm9KMmljcU9IX2FCOTFvTDg4S1ptLUFxdmtodDdsN0hyMFdmdlN4RFM4TFVIM2hfcEhtQXJ6dno1OXBEbjBpYmQtRjNXN080WkFjTlBHVW4wMWljd0FSX0FQSXFPVzBxZzdIcGNPcTlYbnlwWVR6SWpoUzJpaVdwTlM0NW9SV1YzR25ESw?oc=5",
+    "error": "<urlopen error timed out>"
+  },
+  "https://news.google.com/rss/articles/CBMitAFBVV95cUxPcHZPLWY5QmFxRVdQUGx4X3A1SjRyRUZmVkhuSlJ2ckxZZS1CUXNSWlJBUmdRWTE2eDdPY05qQkg2V1VTQmhNcExnMDFoeW1BYVFkdy1iM043WDNlY180Qmt0dTFFdGJmRFFzVFV1M2Y0djdkR053Nk1oWThqSlJTM2NCTGZVN0lYZEhuMEVVZm1mekhWVkxucGNXVFdFU1JmbVJsNXZZSi03SXd5eUdpZ0hPNWY?oc=5": {
+    "timestamp": "2026-12-30T20:37:34.690556+00:00",
+    "status": "FALLBACK_PENDING",
+    "url": "https://news.google.com/rss/articles/CBMitAFBVV95cUxPcHZPLWY5QmFxRVdQUGx4X3A1SjRyRUZmVkhuSlJ2ckxZZS1CUXNSWlJBUmdRWTE2eDdPY05qQkg2V1VTQmhNcExnMDFoeW1BYVFkdy1iM043WDNlY180Qmt0dTFFdGJmRFFzVFV1M2Y0djdkR053Nk1oWThqSlJTM2NCTGZVN0lYZEhuMEVVZm1mekhWVkxucGNXVFdFU1JmbVJsNXZZSi03SXd5eUdpZ0hPNWY?oc=5",
+    "canonical_url": "https://news.google.com/rss/articles/CBMitAFBVV95cUxPcHZPLWY5QmFxRVdQUGx4X3A1SjRyRUZmVkhuSlJ2ckxZZS1CUXNSWlJBUmdRWTE2eDdPY05qQkg2V1VTQmhNcExnMDFoeW1BYVFkdy1iM043WDNlY180Qmt0dTFFdGJmRFFzVFV1M2Y0djdkR053Nk1oWThqSlJTM2NCTGZVN0lYZEhuMEVVZm1mekhWVkxucGNXVFdFU1JmbVJsNXZZSi03SXd5eUdpZ0hPNWY?oc=5",
+    "headline": "EU-Mexico Deal Cuts 86% of Agri-Food Tariffs and Boosts Trade 35% - Mexico Business News",
+    "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMitAFBVV95cUxPcHZPLWY5QmFxRVdQUGx4X3A1SjRyRUZmVkhuSlJ2ckxZZS1CUXNSWlJBUmdRWTE2eDdPY05qQkg2V1VTQmhNcExnMDFoeW1BYVFkdy1iM043WDNlY180Qmt0dTFFdGJmRFFzVFV1M2Y0djdkR053Nk1oWThqSlJTM2NCTGZVN0lYZEhuMEVVZm1mekhWVkxucGNXVFdFU1JmbVJsNXZZSi03SXd5eUdpZ0hPNWY?oc=5",
+    "error": "<urlopen error timed out>"
+  },
+  "https://news.google.com/rss/articles/CBMimwFBVV95cUxPTG9LbEZLRktqY3haMUNZUkt5RUQ2b1JTUlRkT2NaZExtSTUxUlRpMTlyeE9lMmxmNXVNX2xRNERCcHhOejdtWktJa0hjNk50Z2QwYVJVUjRnZVVhVS1XcmpjLTlYUlZQekZ2amNndlRXQ21felJtRWdLcWsxNGRPLW9OLUpTeDJxYUtSejZnU1BvWEhXMWd0Qy1Yaw?oc=5": {
+    "timestamp": "2026-12-30T20:37:45.225912+00:00",
+    "status": "FALLBACK_PENDING",
+    "url": "https://news.google.com/rss/articles/CBMimwFBVV95cUxPTG9LbEZLRktqY3haMUNZUkt5RUQ2b1JTUlRkT2NaZExtSTUxUlRpMTlyeE9lMmxmNXVNX2xRNERCcHhOejdtWktJa0hjNk50Z2QwYVJVUjRnZVVhVS1XcmpjLTlYUlZQekZ2amNndlRXQ21felJtRWdLcWsxNGRPLW9OLUpTeDJxYUtSejZnU1BvWEhXMWd0Qy1Yaw?oc=5",
+    "canonical_url": "https://news.google.com/rss/articles/CBMimwFBVV95cUxPTG9LbEZLRktqY3haMUNZUkt5RUQ2b1JTUlRkT2NaZExtSTUxUlRpMTlyeE9lMmxmNXVNX2xRNERCcHhOejdtWktJa0hjNk50Z2QwYVJVUjRnZVVhVS1XcmpjLTlYUlZQekZ2amNndlRXQ21felJtRWdLcWsxNGRPLW9OLUpTeDJxYUtSejZnU1BvWEhXMWd0Qy1Yaw?oc=5",
+    "headline": "India Revises Customs Duty Schedules for Australian Imports under ECTA - India Briefing",
+    "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMimwFBVV95cUxPTG9LbEZLRktqY3haMUNZUkt5RUQ2b1JTUlRkT2NaZExtSTUxUlRpMTlyeE9lMmxmNXVNX2xRNERCcHhOejdtWktJa0hjNk50Z2QwYVJVUjRnZVVhVS1XcmpjLTlYUlZQekZ2amNndlRXQ21felJtRWdLcWsxNGRPLW9OLUpTeDJxYUtSejZnU1BvWEhXMWd0Qy1Yaw?oc=5",
+    "error": "<urlopen error timed out>"
+  },
+  "https://news.google.com/rss/articles/CBMiogFBVV95cUxPcFg5RmFWYXNnRkZLSlg0QVdYcTlTemFSWWtQMnR5bDgtRWtZNUhWOV9zdUZYOWhhNEFGamcweHZkR1kyWkl0SVFXdlNzZmVyX0gzaFJOYVR5eDVPQk9ieWUxUjFDUW85U1ZkWG1HWHZXS0JrVnZUOHNMcjN3Mkw3NGhNVk1oaUUwX2NDbjNtNFQ2U2JzZ3ZjUDh0T2liWElYTWfSAaIBQVVfeXFMT3BYOUZhVmFzZ0ZGS0pYNEFXWHE5U3phUllrUDJ0eWw4LUVrWTVIVjlfc3VGWDloYTRBRmpnMHh2ZEdZMlpJdElRV3ZTc2Zlcl9IM2hSTmFUeXg1T0JPYnllMVIxQ1FvOVNWZFhtR1h2V0tCa1Z2VDhzTHIzdzJMNzRoTVZNaGlFMF9jQ24zbTRUNlNic2d2Y1A4dE9pYlhJWE1n?oc=5": {
+    "timestamp": "2026-12-30T20:37:52.356772+00:00",
+    "status": "FALLBACK_PENDING",
+    "url": "https://news.google.com/rss/articles/CBMiogFBVV95cUxPcFg5RmFWYXNnRkZLSlg0QVdYcTlTemFSWWtQMnR5bDgtRWtZNUhWOV9zdUZYOWhhNEFGamcweHZkR1kyWkl0SVFXdlNzZmVyX0gzaFJOYVR5eDVPQk9ieWUxUjFDUW85U1ZkWG1HWHZXS0JrVnZUOHNMcjN3Mkw3NGhNVk1oaUUwX2NDbjNtNFQ2U2JzZ3ZjUDh0T2liWElYTWfSAaIBQVVfeXFMT3BYOUZhVmFzZ0ZGS0pYNEFXWHE5U3phUllrUDJ0eWw4LUVrWTVIVjlfc3VGWDloYTRBRmpnMHh2ZEdZMlpJdElRV3ZTc2Zlcl9IM2hSTmFUeXg1T0JPYnllMVIxQ1FvOVNWZFhtR1h2V0tCa1Z2VDhzTHIzdzJMNzRoTVZNaGlFMF9jQ24zbTRUNlNic2d2Y1A4dE9pYlhJWE1n?oc=5",
+    "canonical_url": "https://news.google.com/rss/articles/CBMiogFBVV95cUxPcFg5RmFWYXNnRkZLSlg0QVdYcTlTemFSWWtQMnR5bDgtRWtZNUhWOV9zdUZYOWhhNEFGamcweHZkR1kyWkl0SVFXdlNzZmVyX0gzaFJOYVR5eDVPQk9ieWUxUjFDUW85U1ZkWG1HWHZXS0JrVnZUOHNMcjN3Mkw3NGhNVk1oaUUwX2NDbjNtNFQ2U2JzZ3ZjUDh0T2liWElYTWfSAaIBQVVfeXFMT3BYOUZhVmFzZ0ZGS0pYNEFXWHE5U3phUllrUDJ0eWw4LUVrWTVIVjlfc3VGWDloYTRBRmpnMHh2ZEdZMlpJdElRV3ZTc2Zlcl9IM2hSTmFUeXg1T0JPYnllMVIxQ1FvOVNWZFhtR1h2V0tCa1Z2VDhzTHIzdzJMNzRoTVZNaGlFMF9jQ24zbTRUNlNic2d2Y1A4dE9pYlhJWE1n?oc=5",
+    "headline": "Govt moves to shield 5 million jobs via U.S. tariff cap deal - ANTARA News",
+    "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMiogFBVV95cUxPcFg5RmFWYXNnRkZLSlg0QVdYcTlTemFSWWtQMnR5bDgtRWtZNUhWOV9zdUZYOWhhNEFGamcweHZkR1kyWkl0SVFXdlNzZmVyX0gzaFJOYVR5eDVPQk9ieWUxUjFDUW85U1ZkWG1HWHZXS0JrVnZUOHNMcjN3Mkw3NGhNVk1oaUUwX2NDbjNtNFQ2U2JzZ3ZjUDh0T2liWElYTWfSAaIBQVVfeXFMT3BYOUZhVmFzZ0ZGS0pYNEFXWHE5U3phUllrUDJ0eWw4LUVrWTVIVjlfc3VGWDloYTRBRmpnMHh2ZEdZMlpJdElRV3ZTc2Zlcl9IM2hSTmFUeXg1T0JPYnllMVIxQ1FvOVNWZFhtR1h2V0tCa1Z2VDhzTHIzdzJMNzRoTVZNaGlFMF9jQ24zbTRUNlNic2d2Y1A4dE9pYlhJWE1n?oc=5",
+    "error": "<urlopen error timed out>"
+  },
+  "https://news.google.com/rss/articles/CBMijwFBVV95cUxQempIaDBUOVRiZU5MTkNQSGZScS1fSzVITnNZYURMWGtYUmtDZ1BMb0xkTFpFVGlGTkg5MUdieGJNVUxNX2ZUMlUwU01SdGNGS1FaanUyc0htUjRJUU1zRk8zOHJEWUNqTUp2ZHFwVFlBdENTeWJMSUxjZFpvNFVlU1A2UVdRWjg2NUNFWXZjaw?oc=5": {
+    "timestamp": "2026-12-30T20:37:59.112946+00:00",
+    "status": "FALLBACK_PENDING",
+    "url": "https://news.google.com/rss/articles/CBMijwFBVV95cUxQempIaDBUOVRiZU5MTkNQSGZScS1fSzVITnNZYURMWGtYUmtDZ1BMb0xkTFpFVGlGTkg5MUdieGJNVUxNX2ZUMlUwU01SdGNGS1FaanUyc0htUjRJUU1zRk8zOHJEWUNqTUp2ZHFwVFlBdENTeWJMSUxjZFpvNFVlU1A2UVdRWjg2NUNFWXZjaw?oc=5",
+    "canonical_url": "https://news.google.com/rss/articles/CBMijwFBVV95cUxQempIaDBUOVRiZU5MTkNQSGZScS1fSzVITnNZYURMWGtYUmtDZ1BMb0xkTFpFVGlGTkg5MUdieGJNVUxNX2ZUMlUwU01SdGNGS1FaanUyc0htUjRJUU1zRk8zOHJEWUNqTUp2ZHFwVFlBdENTeWJMSUxjZFpvNFVlU1A2UVdRWjg2NUNFWXZjaw?oc=5",
+    "headline": "Fed signals potential rate increases as inflation worries persist - Latest news from Azerbaijan",
+    "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMijwFBVV95cUxQempIaDBUOVRiZU5MTkNQSGZScS1fSzVITnNZYURMWGtYUmtDZ1BMb0xkTFpFVGlGTkg5MUdieGJNVUxNX2ZUMlUwU01SdGNGS1FaanUyc0htUjRJUU1zRk8zOHJEWUNqTUp2ZHFwVFlBdENTeWJMSUxjZFpvNFVlU1A2UVdRWjg2NUNFWXZjaw?oc=5",
+    "error": "<urlopen error timed out>"
+  },
+  "https://www.nytimes.com/2026/12/30/climate/heat-pumps-nyc-window.html": {
+    "timestamp": "2026-12-30T20:38:05.957983+00:00",
+    "status": "FALLBACK_PENDING",
+    "url": "https://www.nytimes.com/2026/12/30/climate/heat-pumps-nyc-window.html",
+    "canonical_url": "https://www.nytimes.com/2026/12/30/climate/heat-pumps-nyc-window.html",
+    "headline": "A Heater Hanging in Your Window? Plug-in Heat Pumps Hit the Market",
+    "archive_url": "https://web.archive.org/web/*/https://www.nytimes.com/2026/12/30/climate/heat-pumps-nyc-window.html",
+    "error": "<urlopen error timed out>"
+  },
+  "https://truthsocial.com/post/6168674": {
+    "timestamp": "2026-12-30T20:38:25.626048+00:00",
+    "status": "FALLBACK_PENDING",
+    "url": "https://truthsocial.com/post/6168674",
+    "canonical_url": "https://truthsocial.com/post/6168674",
+    "headline": "Japan, US Reach $36 Billion of Gas, Mineral Deals in Trump Pact - EnergyNow.com",
+    "archive_url": "https://web.archive.org/web/*/https://truthsocial.com/post/6168674",
+    "error": "<urlopen error timed out>"
+  },
+  "https://news.google.com/rss/articles/CBMipgFBVV95cUxQLVdPVnNNNE5NRjZtOGViSUU3cjdFZFBlSXU2MElqcXoxUWtaMkdJWThFWURaTkZmejZrTDlSYmp4a2o0dVVvMEN5QkV1ZjU5MGhkdmJDUzlFTHBGVjl5N0V4cTlxemRsa1FFa3FjSkU3TFhQMzYwX29vbE1VNFlvZUx5QXYtSGFXM3BXUnVpSzFULUpCLXFORUhxVVlHU3dqYmlmQkJn?oc=5": {
+    "timestamp": "2026-12-30T20:38:34.438424+00:00",
+    "status": "FALLBACK_PENDING",
+    "url": "https://news.google.com/rss/articles/CBMipgFBVV95cUxQLVdPVnNNNE5NRjZtOGViSUU3cjdFZFBlSXU2MElqcXoxUWtaMkdJWThFWURaTkZmejZrTDlSYmp4a2o0dVVvMEN5QkV1ZjU5MGhkdmJDUzlFTHBGVjl5N0V4cTlxemRsa1FFa3FjSkU3TFhQMzYwX29vbE1VNFlvZUx5QXYtSGFXM3BXUnVpSzFULUpCLXFORUhxVVlHU3dqYmlmQkJn?oc=5",
+    "canonical_url": "https://news.google.com/rss/articles/CBMipgFBVV95cUxQLVdPVnNNNE5NRjZtOGViSUU3cjdFZFBlSXU2MElqcXoxUWtaMkdJWThFWURaTkZmejZrTDlSYmp4a2o0dVVvMEN5QkV1ZjU5MGhkdmJDUzlFTHBGVjl5N0V4cTlxemRsa1FFa3FjSkU3TFhQMzYwX29vbE1VNFlvZUx5QXYtSGFXM3BXUnVpSzFULUpCLXFORUhxVVlHU3dqYmlmQkJn?oc=5",
+    "headline": "5 oil tankers catch fire in Strait of Hormuz: Iranian media",
+    "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMipgFBVV95cUxQLVdPVnNNNE5NRjZtOGViSUU3cjdFZFBlSXU2MElqcXoxUWtaMkdJWThFWURaTkZmejZrTDlSYmp4a2o0dVVvMEN5QkV1ZjU5MGhkdmJDUzlFTHBGVjl5N0V4cTlxemRsa1FFa3FjSkU3TFhQMzYwX29vbE1VNFlvZUx5QXYtSGFXM3BXUnVpSzFULUpCLXFORUhxVVlHU3dqYmlmQkJn?oc=5",
+    "error": "<urlopen error timed out>"
   }
 }
