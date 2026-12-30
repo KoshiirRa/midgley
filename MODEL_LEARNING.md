@@ -1,6 +1,6 @@
 # 🧠 Model Learning, Adaptation & Longitudinal Evolution Journal
 
-> **Last Evaluated & Synced:** `2026-12-29 04:40 UTC` | **Repository Architecture:** `v1.6 Ipatieff`
+> **Last Evaluated & Synced:** `2026-12-30 03:25 UTC` | **Repository Architecture:** `v1.6 Ipatieff`
 
 This journal tracks and documents how Midgley's multi-agent quantitative and LLM system learns, recalibrates, and adapts over time through **Rolling Ridge Re-weighting**, **Episodic Outlier Reflection (Retain-Recall-Reflect)**, and **Sapient PRAXIST Autonomous Hypothesis Testing**.
 
@@ -10,11 +10,11 @@ This journal tracks and documents how Midgley's multi-agent quantitative and LLM
 
 | Time Window | Evaluations | Model MAE | Naive Baseline MAE | Model Uplift vs. Naive | Directional Hit Rate | LLM Win Rate | Status |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **7-Day Window** | 711 | `$0.1128/gal` | `$0.1152/gal` | **`+2.02%`** | **`50.35%`** | `96.8%` | 🟢 Optimal |
-| **14-Day Window** | 1490 | `$0.1201/gal` | `$0.1260/gal` | **`+4.67%`** | **`58.39%`** | `96.2%` | 🟢 Optimal |
-| **30-Day Window** | 3469 | `$0.1249/gal` | `$0.1314/gal` | **`+4.97%`** | **`62.38%`** | `86.1%` | 🟢 Optimal |
-| **90-Day Window** | 8118 | `$0.1542/gal` | `$0.1541/gal` | `-0.03%` | **`52.24%`** | `70.9%` | ⚠️ Calibration Active |
-| **All-Time Window** | 8216 | `$0.1536/gal` | `$0.1536/gal` | **`+0.05%`** | **`52.37%`** | `70.8%` | 🟢 Optimal |
+| **7-Day Window** | 595 | `$0.1049/gal` | `$0.1068/gal` | **`+1.72%`** | **`49.08%`** | `96.5%` (595 paired) | 🟢 Optimal |
+| **14-Day Window** | 1355 | `$0.1148/gal` | `$0.1205/gal` | **`+4.71%`** | **`55.65%`** | `96.5%` (1355 paired) | 🟢 Optimal |
+| **30-Day Window** | 3505 | `$0.1238/gal` | `$0.1303/gal` | **`+4.97%`** | **`61.97%`** | `86.2%` (3505 paired) | 🟢 Optimal |
+| **90-Day Window** | 8095 | `$0.1534/gal` | `$0.1539/gal` | **`+0.28%`** | **`52.28%`** | `71.3%` (8095 paired) | 🟢 Optimal |
+| **All-Time Window** | 8252 | `$0.1530/gal` | `$0.1531/gal` | **`+0.05%`** | **`52.24%`** | `70.9%` (8252 paired) | 🟢 Optimal |
 
 ---
 
@@ -61,7 +61,7 @@ This journal tracks and documents how Midgley's multi-agent quantitative and LLM
 
 ## 🧠 Episodic Qualitative Failure Modes & Reflection Archive
 
-Total indexed episodic memories in local store: **`185`** | Total synthesized reflections: **`13`**
+Total indexed episodic memories in local store: **`186`** | Total synthesized reflections: **`13`**
 
 ### 📂 Categorized Anomaly Case Studies
 
