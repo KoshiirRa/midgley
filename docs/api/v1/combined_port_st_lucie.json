@@ -1,6 +1,6 @@
 {
   "status": "success",
-  "timestamp": "2026-12-30T13:54:49.013669",
+  "timestamp": "2026-12-31T03:09:48.692141",
   "locale": {
     "code": "port_st_lucie",
     "region_id": "Port_St_Lucie_FL",
@@ -18,7 +18,7 @@
       "served_granularity": "METRO",
       "is_fallback_granularity": false,
       "cache_status": "HIT_FRESH",
-      "timestamp": "2026-12-30T13:54:27Z"
+      "timestamp": "2026-12-31T03:09:33Z"
     },
     "cache_hit": false,
     "cache_age_seconds": 0.0,
@@ -27,29 +27,29 @@
   "forecast": {
     "model_version": "v1.6 Ipatieff",
     "forecast_horizon_days": 5,
-    "target_date": "2027-01-06",
+    "target_date": "2027-01-07",
     "current_base_price": 3.292,
-    "predicted_price_per_gal": 3.305,
-    "expected_change_dollars": 0.013,
-    "expected_change_percent": 0.39,
+    "predicted_price_per_gal": 3.309,
+    "expected_change_dollars": 0.017,
+    "expected_change_percent": 0.52,
     "projected_direction": "UP",
-    "prediction_lower_95ci": 3.115,
-    "prediction_upper_95ci": 3.495,
+    "prediction_lower_95ci": 3.124,
+    "prediction_upper_95ci": 3.494,
     "calibration_method": "conformal",
-    "calibration_sample_size": 70,
-    "directional_hit_rate_historical": 0.6923,
-    "historical_mae_dollars": 0.083,
-    "evaluation_sample_size": 39,
+    "calibration_sample_size": 67,
+    "directional_hit_rate_historical": 0.7632,
+    "historical_mae_dollars": 0.0791,
+    "evaluation_sample_size": 38,
     "day_1_price": 3.295,
-    "day_2_price": 3.301,
-    "day_3_price": 3.303,
-    "day_4_price": 3.304,
-    "day_5_price": 3.305,
+    "day_2_price": 3.292,
+    "day_3_price": 3.294,
+    "day_4_price": 3.306,
+    "day_5_price": 3.309,
     "feature_attributions": {
       "regional_logistics": {
         "name": "Regional Logistics & Hub Delivery",
         "category": "regional_logistics",
-        "delta_dollars": 0.005,
+        "delta_dollars": 0.006,
         "share_pct": 35.0,
         "direction": "UP",
         "description": "Delivery hub rack margin expansion & pipeline/barge throughput constraints"
@@ -57,7 +57,7 @@
       "futures_commodity": {
         "name": "Futures & Commodity Benchmark",
         "category": "futures_commodity",
-        "delta_dollars": 0.003,
+        "delta_dollars": 0.004,
         "share_pct": 25.0,
         "direction": "UP",
         "description": "NYMEX RBOB futures momentum and Cushing WTI crude benchmark gains"
@@ -65,7 +65,7 @@
       "weather_environmental": {
         "name": "Weather & Environmental Signals",
         "category": "weather_environmental",
-        "delta_dollars": 0.002,
+        "delta_dollars": 0.003,
         "share_pct": 15.0,
         "direction": "UP",
         "description": "NOAA severe weather risks, convective alerts & freeze warnings"
@@ -89,36 +89,36 @@
       "unstructured_sentiment": {
         "name": "Unstructured Intelligence & Sentiment",
         "category": "unstructured_sentiment",
-        "delta_dollars": -0.0,
+        "delta_dollars": 0.001,
         "share_pct": 5.0,
-        "direction": "FLAT",
-        "description": "Neutral news sentiment"
+        "direction": "UP",
+        "description": "Geopolitical supply risk news & executive social media hawkish posts"
       }
     },
     "driver_breakdown": {
-      "summary_text": "Port St Lucie FL forecast +$0.013/gal (+0.39%): Driven primarily by Regional Logistics & Hub Delivery (+$0.005/gal), Futures & Commodity Benchmark (+$0.003/gal).",
+      "summary_text": "Port St Lucie FL forecast +$0.017/gal (+0.52%): Driven primarily by Regional Logistics & Hub Delivery (+$0.006/gal), Futures & Commodity Benchmark (+$0.004/gal).",
       "key_drivers": [
         {
           "category": "Regional Logistics & Hub Delivery",
           "description": "Delivery hub rack margin expansion & pipeline/barge throughput constraints",
-          "impact_dollars": 0.005,
-          "impact_pct": 0.15,
+          "impact_dollars": 0.006,
+          "impact_pct": 0.18,
           "share_pct": 35.0,
           "direction": "UP"
         },
         {
           "category": "Futures & Commodity Benchmark",
           "description": "NYMEX RBOB futures momentum and Cushing WTI crude benchmark gains",
-          "impact_dollars": 0.003,
-          "impact_pct": 0.09,
+          "impact_dollars": 0.004,
+          "impact_pct": 0.12,
           "share_pct": 25.0,
           "direction": "UP"
         },
         {
           "category": "Weather & Environmental Signals",
           "description": "NOAA severe weather risks, convective alerts & freeze warnings",
-          "impact_dollars": 0.002,
-          "impact_pct": 0.06,
+          "impact_dollars": 0.003,
+          "impact_pct": 0.09,
           "share_pct": 15.0,
           "direction": "UP"
         },
@@ -140,11 +140,11 @@
         },
         {
           "category": "Unstructured Intelligence & Sentiment",
-          "description": "Neutral news sentiment",
-          "impact_dollars": -0.0,
-          "impact_pct": -0.0,
+          "description": "Geopolitical supply risk news & executive social media hawkish posts",
+          "impact_dollars": 0.001,
+          "impact_pct": 0.03,
           "share_pct": 5.0,
-          "direction": "FLAT"
+          "direction": "UP"
         }
       ]
     }
@@ -153,24 +153,24 @@
     {
       "category": "Regional Logistics & Hub Delivery",
       "description": "Delivery hub rack margin expansion & pipeline/barge throughput constraints",
-      "impact_dollars": 0.005,
-      "impact_pct": 0.15,
+      "impact_dollars": 0.006,
+      "impact_pct": 0.18,
       "share_pct": 35.0,
       "direction": "UP"
     },
     {
       "category": "Futures & Commodity Benchmark",
       "description": "NYMEX RBOB futures momentum and Cushing WTI crude benchmark gains",
-      "impact_dollars": 0.003,
-      "impact_pct": 0.09,
+      "impact_dollars": 0.004,
+      "impact_pct": 0.12,
       "share_pct": 25.0,
       "direction": "UP"
     },
     {
       "category": "Weather & Environmental Signals",
       "description": "NOAA severe weather risks, convective alerts & freeze warnings",
-      "impact_dollars": 0.002,
-      "impact_pct": 0.06,
+      "impact_dollars": 0.003,
+      "impact_pct": 0.09,
       "share_pct": 15.0,
       "direction": "UP"
     },
@@ -192,20 +192,20 @@
     },
     {
       "category": "Unstructured Intelligence & Sentiment",
-      "description": "Neutral news sentiment",
-      "impact_dollars": -0.0,
-      "impact_pct": -0.0,
+      "description": "Geopolitical supply risk news & executive social media hawkish posts",
+      "impact_dollars": 0.001,
+      "impact_pct": 0.03,
       "share_pct": 5.0,
-      "direction": "FLAT"
+      "direction": "UP"
     }
   ],
   "driver_breakdown": {
-    "summary_text": "Port St Lucie FL forecast +$0.013/gal (+0.39%): Driven primarily by Regional Logistics & Hub Delivery (+$0.005/gal), Futures & Commodity Benchmark (+$0.003/gal).",
+    "summary_text": "Port St Lucie FL forecast +$0.017/gal (+0.52%): Driven primarily by Regional Logistics & Hub Delivery (+$0.006/gal), Futures & Commodity Benchmark (+$0.004/gal).",
     "components": {
       "regional_logistics": {
         "name": "Regional Logistics & Hub Delivery",
         "category": "regional_logistics",
-        "delta_dollars": 0.005,
+        "delta_dollars": 0.006,
         "share_pct": 35.0,
         "direction": "UP",
         "description": "Delivery hub rack margin expansion & pipeline/barge throughput constraints"
@@ -213,7 +213,7 @@
       "futures_commodity": {
         "name": "Futures & Commodity Benchmark",
         "category": "futures_commodity",
-        "delta_dollars": 0.003,
+        "delta_dollars": 0.004,
         "share_pct": 25.0,
         "direction": "UP",
         "description": "NYMEX RBOB futures momentum and Cushing WTI crude benchmark gains"
@@ -221,7 +221,7 @@
       "weather_environmental": {
         "name": "Weather & Environmental Signals",
         "category": "weather_environmental",
-        "delta_dollars": 0.002,
+        "delta_dollars": 0.003,
         "share_pct": 15.0,
         "direction": "UP",
         "description": "NOAA severe weather risks, convective alerts & freeze warnings"
@@ -245,10 +245,10 @@
       "unstructured_sentiment": {
         "name": "Unstructured Intelligence & Sentiment",
         "category": "unstructured_sentiment",
-        "delta_dollars": -0.0,
+        "delta_dollars": 0.001,
         "share_pct": 5.0,
-        "direction": "FLAT",
-        "description": "Neutral news sentiment"
+        "direction": "UP",
+        "description": "Geopolitical supply risk news & executive social media hawkish posts"
       }
     }
   }

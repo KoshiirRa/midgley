@@ -1,6 +1,6 @@
 # 🧠 Model Learning, Adaptation & Longitudinal Evolution Journal
 
-> **Last Evaluated & Synced:** `2026-12-30 13:54 UTC` | **Repository Architecture:** `v1.6 Ipatieff`
+> **Last Evaluated & Synced:** `2026-12-31 03:09 UTC` | **Repository Architecture:** `v1.6 Ipatieff`
 
 This journal tracks and documents how Midgley's multi-agent quantitative and LLM system learns, recalibrates, and adapts over time through **Rolling Ridge Re-weighting**, **Episodic Outlier Reflection (Retain-Recall-Reflect)**, and **Sapient PRAXIST Autonomous Hypothesis Testing**.
 
@@ -10,11 +10,11 @@ This journal tracks and documents how Midgley's multi-agent quantitative and LLM
 
 | Time Window | Evaluations | Model MAE | Naive Baseline MAE | Model Uplift vs. Naive | Directional Hit Rate | LLM Win Rate | Status |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **7-Day Window** | 595 | `$0.1049/gal` | `$0.1068/gal` | **`+1.72%`** | **`49.08%`** | `96.5%` (595 paired) | 🟢 Optimal |
-| **14-Day Window** | 1355 | `$0.1148/gal` | `$0.1205/gal` | **`+4.71%`** | **`55.65%`** | `96.5%` (1355 paired) | 🟢 Optimal |
-| **30-Day Window** | 3505 | `$0.1238/gal` | `$0.1303/gal` | **`+4.97%`** | **`61.97%`** | `86.2%` (3505 paired) | 🟢 Optimal |
-| **90-Day Window** | 8095 | `$0.1534/gal` | `$0.1539/gal` | **`+0.28%`** | **`52.28%`** | `71.3%` (8095 paired) | 🟢 Optimal |
-| **All-Time Window** | 8252 | `$0.1530/gal` | `$0.1531/gal` | **`+0.05%`** | **`52.24%`** | `70.9%` (8252 paired) | 🟢 Optimal |
+| **7-Day Window** | 884 | `$0.1134/gal` | `$0.1155/gal` | **`+1.87%`** | **`49.32%`** | `98.6%` (884 paired) | 🟢 Optimal |
+| **14-Day Window** | 1644 | `$0.1166/gal` | `$0.1212/gal` | **`+3.82%`** | **`53.59%`** | `97.4%` (1644 paired) | 🟢 Optimal |
+| **30-Day Window** | 3770 | `$0.1229/gal` | `$0.1286/gal` | **`+4.40%`** | **`60.69%`** | `89.2%` (3770 paired) | 🟢 Optimal |
+| **90-Day Window** | 8438 | `$0.1518/gal` | `$0.1530/gal` | **`+0.76%`** | **`52.29%`** | `73.0%` (8438 paired) | 🟢 Optimal |
+| **All-Time Window** | 8693 | `$0.1517/gal` | `$0.1519/gal` | **`+0.13%`** | **`52.18%`** | `72.4%` (8693 paired) | 🟢 Optimal |
 
 ---
 
@@ -61,7 +61,7 @@ This journal tracks and documents how Midgley's multi-agent quantitative and LLM
 
 ## 🧠 Episodic Qualitative Failure Modes & Reflection Archive
 
-Total indexed episodic memories in local store: **`0`** | Total synthesized reflections: **`0`**
+Total indexed episodic memories in local store: **`196`** | Total synthesized reflections: **`13`**
 
 ### 📂 Categorized Anomaly Case Studies
 
@@ -77,8 +77,21 @@ _No anomalies logged in this category._
 #### 🏷️ Geopolitical & OPEC Shock (0 case studies)
 _No anomalies logged in this category._
 
-#### 🏷️ Price Discrepancy & General Outliers (0 case studies)
-_No anomalies logged in this category._
+#### 🏷️ Price Discrepancy & General Outliers (12 case studies)
+- **Tulsa_OK Price Discrepancy ($+0.5084/gal)** (`Tulsa_OK` | `2026-12-26`)
+  - **Root Cause:** Model underestimated price surge by -$0.5084/gal. Physical supply constraints or rack margin spikes expanded faster than captured by baseline futures curves. Associated context: 'Historical shock record on 2026-12-15 (Tulsa_OK)'.
+  - **Historical Analogy:** Similar to historical Tulsa_OK turnaround shocks where market pricing normalized post-event.
+  - **Calibration Suggestion:** `Increase Cushing/PADD crack spread momentum weight or verify local NOAA freeze alerts.`
+
+- **Tulsa_OK Price Discrepancy ($+0.5094/gal)** (`Tulsa_OK` | `2026-12-26`)
+  - **Root Cause:** Model underestimated price surge by -$0.5094/gal. Physical supply constraints or rack margin spikes expanded faster than captured by baseline futures curves. Associated context: 'Historical shock record on 2026-12-14 (Tulsa_OK)'.
+  - **Historical Analogy:** Similar to historical Tulsa_OK turnaround shocks where market pricing normalized post-event.
+  - **Calibration Suggestion:** `Increase Cushing/PADD crack spread momentum weight or verify local NOAA freeze alerts.`
+
+- **Tulsa_OK Price Discrepancy ($+0.5110/gal)** (`Tulsa_OK` | `2026-12-26`)
+  - **Root Cause:** Model underestimated price surge by -$0.5110/gal. Physical supply constraints or rack margin spikes expanded faster than captured by baseline futures curves. Associated context: 'Historical shock record on 2026-12-18 (Tulsa_OK)'.
+  - **Historical Analogy:** Similar to historical Tulsa_OK turnaround shocks where market pricing normalized post-event.
+  - **Calibration Suggestion:** `Increase Cushing/PADD crack spread momentum weight or verify local NOAA freeze alerts.`
 
 ---
 

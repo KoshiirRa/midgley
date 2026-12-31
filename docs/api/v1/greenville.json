@@ -1,6 +1,6 @@
 {
   "status": "success",
-  "timestamp": "2026-12-30T13:54:48.225727",
+  "timestamp": "2026-12-31T03:09:47.772723",
   "locale": {
     "code": "greenville",
     "region_id": "Greenville_NC",
@@ -8,7 +8,7 @@
     "padd_region": "PADD 1C South Atlantic"
   },
   "live_lookup": {
-    "current_price_per_gal": 3.121,
+    "current_price_per_gal": 3.122,
     "source": "AAA State Daily CSV (NC)",
     "provenance": {
       "source": "AAA State Daily CSV (NC)",
@@ -18,7 +18,7 @@
       "served_granularity": "STATE",
       "is_fallback_granularity": true,
       "cache_status": "HIT_FRESH",
-      "timestamp": "2026-12-30T13:54:27Z"
+      "timestamp": "2026-12-31T03:09:32Z"
     },
     "cache_hit": false,
     "cache_age_seconds": 0.0,
@@ -27,24 +27,24 @@
   "forecast": {
     "model_version": "v1.6 Ipatieff",
     "forecast_horizon_days": 5,
-    "target_date": "2027-01-04",
-    "current_base_price": 3.121,
-    "predicted_price_per_gal": 3.121,
+    "target_date": "2027-01-05",
+    "current_base_price": 3.122,
+    "predicted_price_per_gal": 3.122,
     "expected_change_dollars": 0.0,
     "expected_change_percent": 0.0,
     "projected_direction": "FLAT",
-    "prediction_lower_95ci": 2.7823,
-    "prediction_upper_95ci": 3.4597,
+    "prediction_lower_95ci": 2.7833,
+    "prediction_upper_95ci": 3.4607,
     "calibration_method": "conformal",
     "calibration_sample_size": 24,
     "directional_hit_rate_historical": 0.3333,
     "historical_mae_dollars": 0.1737,
     "evaluation_sample_size": 24,
-    "day_1_price": 3.121,
-    "day_2_price": 3.121,
-    "day_3_price": 3.121,
-    "day_4_price": 3.121,
-    "day_5_price": 3.121,
+    "day_1_price": 3.122,
+    "day_2_price": 3.122,
+    "day_3_price": 3.122,
+    "day_4_price": 3.122,
+    "day_5_price": 3.122,
     "feature_attributions": {
       "regional_logistics": {
         "name": "Regional Logistics & Hub Delivery",

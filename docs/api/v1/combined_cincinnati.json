@@ -1,6 +1,6 @@
 {
   "status": "success",
-  "timestamp": "2026-12-30T13:54:48.093702",
+  "timestamp": "2026-12-31T03:09:47.616506",
   "locale": {
     "code": "cincinnati",
     "region_id": "Cincinnati_OH",
@@ -18,7 +18,7 @@
       "served_granularity": "METRO",
       "is_fallback_granularity": false,
       "cache_status": "HIT_FRESH",
-      "timestamp": "2026-12-30T13:54:26Z"
+      "timestamp": "2026-12-31T03:09:32Z"
     },
     "cache_hit": false,
     "cache_age_seconds": 0.0,
@@ -27,22 +27,22 @@
   "forecast": {
     "model_version": "v1.6 Ipatieff",
     "forecast_horizon_days": 5,
-    "target_date": "2027-01-06",
+    "target_date": "2027-01-07",
     "current_base_price": 2.746,
     "predicted_price_per_gal": 3.131,
     "expected_change_dollars": 0.385,
     "expected_change_percent": 14.02,
     "projected_direction": "UP",
-    "prediction_lower_95ci": 2.724,
-    "prediction_upper_95ci": 3.538,
+    "prediction_lower_95ci": 2.709,
+    "prediction_upper_95ci": 3.553,
     "calibration_method": "conformal",
-    "calibration_sample_size": 70,
-    "directional_hit_rate_historical": 0.1795,
-    "historical_mae_dollars": 0.1835,
-    "evaluation_sample_size": 39,
+    "calibration_sample_size": 67,
+    "directional_hit_rate_historical": 0.1053,
+    "historical_mae_dollars": 0.1959,
+    "evaluation_sample_size": 38,
     "day_1_price": 2.823,
-    "day_2_price": 2.746,
-    "day_3_price": 3.131,
+    "day_2_price": 3.164,
+    "day_3_price": 3.175,
     "day_4_price": 3.131,
     "day_5_price": 3.131,
     "feature_attributions": {

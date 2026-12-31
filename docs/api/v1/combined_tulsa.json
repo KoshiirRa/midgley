@@ -1,6 +1,6 @@
 {
   "status": "success",
-  "timestamp": "2026-12-30T13:54:46.864121",
+  "timestamp": "2026-12-31T03:09:46.289960",
   "locale": {
     "code": "tulsa",
     "region_id": "Tulsa_OK",
@@ -18,7 +18,7 @@
       "served_granularity": "METRO",
       "is_fallback_granularity": false,
       "cache_status": "HIT_FRESH",
-      "timestamp": "2026-12-30T13:54:26Z"
+      "timestamp": "2026-12-31T03:09:32Z"
     },
     "cache_hit": false,
     "cache_age_seconds": 0.0,
@@ -27,29 +27,29 @@
   "forecast": {
     "model_version": "v1.6 Ipatieff",
     "forecast_horizon_days": 5,
-    "target_date": "2027-01-06",
+    "target_date": "2027-01-07",
     "current_base_price": 2.809,
-    "predicted_price_per_gal": 2.904,
-    "expected_change_dollars": 0.095,
-    "expected_change_percent": 3.38,
+    "predicted_price_per_gal": 2.907,
+    "expected_change_dollars": 0.098,
+    "expected_change_percent": 3.49,
     "projected_direction": "UP",
-    "prediction_lower_95ci": 2.288,
-    "prediction_upper_95ci": 3.52,
+    "prediction_lower_95ci": 2.278,
+    "prediction_upper_95ci": 3.536,
     "calibration_method": "conformal",
-    "calibration_sample_size": 70,
-    "directional_hit_rate_historical": 0.5897,
-    "historical_mae_dollars": 0.3006,
-    "evaluation_sample_size": 39,
-    "day_1_price": 2.828,
+    "calibration_sample_size": 67,
+    "directional_hit_rate_historical": 0.6053,
+    "historical_mae_dollars": 0.3042,
+    "evaluation_sample_size": 38,
+    "day_1_price": 2.829,
     "day_2_price": 2.809,
     "day_3_price": 2.809,
     "day_4_price": 2.809,
-    "day_5_price": 2.904,
+    "day_5_price": 2.907,
     "feature_attributions": {
       "regional_logistics": {
         "name": "Regional Logistics & Hub Delivery",
         "category": "regional_logistics",
-        "delta_dollars": 0.028,
+        "delta_dollars": 0.029,
         "share_pct": 30.0,
         "direction": "UP",
         "description": "Delivery hub rack margin expansion & pipeline/barge throughput constraints"
@@ -57,7 +57,7 @@
       "refining_crack_margin": {
         "name": "Refining Yield & Crack Spread",
         "category": "refining_crack_margin",
-        "delta_dollars": 0.028,
+        "delta_dollars": 0.029,
         "share_pct": 30.0,
         "direction": "UP",
         "description": "3-2-1 refining crack margin expansion & regional plant utilization tightness"
@@ -65,7 +65,7 @@
       "futures_commodity": {
         "name": "Futures & Commodity Benchmark",
         "category": "futures_commodity",
-        "delta_dollars": 0.024,
+        "delta_dollars": 0.025,
         "share_pct": 25.0,
         "direction": "UP",
         "description": "NYMEX RBOB futures momentum and Cushing WTI crude benchmark gains"
@@ -96,29 +96,29 @@
       }
     },
     "driver_breakdown": {
-      "summary_text": "Tulsa OK forecast +$0.095/gal (+3.38%): Driven primarily by Regional Logistics & Hub Delivery (+$0.028/gal), Refining Yield & Crack Spread (+$0.028/gal).",
+      "summary_text": "Tulsa OK forecast +$0.098/gal (+3.49%): Driven primarily by Regional Logistics & Hub Delivery (+$0.029/gal), Refining Yield & Crack Spread (+$0.029/gal).",
       "key_drivers": [
         {
           "category": "Regional Logistics & Hub Delivery",
           "description": "Delivery hub rack margin expansion & pipeline/barge throughput constraints",
-          "impact_dollars": 0.028,
-          "impact_pct": 1.0,
+          "impact_dollars": 0.029,
+          "impact_pct": 1.03,
           "share_pct": 30.0,
           "direction": "UP"
         },
         {
           "category": "Refining Yield & Crack Spread",
           "description": "3-2-1 refining crack margin expansion & regional plant utilization tightness",
-          "impact_dollars": 0.028,
-          "impact_pct": 1.0,
+          "impact_dollars": 0.029,
+          "impact_pct": 1.03,
           "share_pct": 30.0,
           "direction": "UP"
         },
         {
           "category": "Futures & Commodity Benchmark",
           "description": "NYMEX RBOB futures momentum and Cushing WTI crude benchmark gains",
-          "impact_dollars": 0.024,
-          "impact_pct": 0.85,
+          "impact_dollars": 0.025,
+          "impact_pct": 0.89,
           "share_pct": 25.0,
           "direction": "UP"
         },
@@ -153,24 +153,24 @@
     {
       "category": "Regional Logistics & Hub Delivery",
       "description": "Delivery hub rack margin expansion & pipeline/barge throughput constraints",
-      "impact_dollars": 0.028,
-      "impact_pct": 1.0,
+      "impact_dollars": 0.029,
+      "impact_pct": 1.03,
       "share_pct": 30.0,
       "direction": "UP"
     },
     {
       "category": "Refining Yield & Crack Spread",
       "description": "3-2-1 refining crack margin expansion & regional plant utilization tightness",
-      "impact_dollars": 0.028,
-      "impact_pct": 1.0,
+      "impact_dollars": 0.029,
+      "impact_pct": 1.03,
       "share_pct": 30.0,
       "direction": "UP"
     },
     {
       "category": "Futures & Commodity Benchmark",
       "description": "NYMEX RBOB futures momentum and Cushing WTI crude benchmark gains",
-      "impact_dollars": 0.024,
-      "impact_pct": 0.85,
+      "impact_dollars": 0.025,
+      "impact_pct": 0.89,
       "share_pct": 25.0,
       "direction": "UP"
     },
@@ -200,12 +200,12 @@
     }
   ],
   "driver_breakdown": {
-    "summary_text": "Tulsa OK forecast +$0.095/gal (+3.38%): Driven primarily by Regional Logistics & Hub Delivery (+$0.028/gal), Refining Yield & Crack Spread (+$0.028/gal).",
+    "summary_text": "Tulsa OK forecast +$0.098/gal (+3.49%): Driven primarily by Regional Logistics & Hub Delivery (+$0.029/gal), Refining Yield & Crack Spread (+$0.029/gal).",
     "components": {
       "regional_logistics": {
         "name": "Regional Logistics & Hub Delivery",
         "category": "regional_logistics",
-        "delta_dollars": 0.028,
+        "delta_dollars": 0.029,
         "share_pct": 30.0,
         "direction": "UP",
         "description": "Delivery hub rack margin expansion & pipeline/barge throughput constraints"
@@ -213,7 +213,7 @@
       "refining_crack_margin": {
         "name": "Refining Yield & Crack Spread",
         "category": "refining_crack_margin",
-        "delta_dollars": 0.028,
+        "delta_dollars": 0.029,
         "share_pct": 30.0,
         "direction": "UP",
         "description": "3-2-1 refining crack margin expansion & regional plant utilization tightness"
@@ -221,7 +221,7 @@
       "futures_commodity": {
         "name": "Futures & Commodity Benchmark",
         "category": "futures_commodity",
-        "delta_dollars": 0.024,
+        "delta_dollars": 0.025,
         "share_pct": 25.0,
         "direction": "UP",
         "description": "NYMEX RBOB futures momentum and Cushing WTI crude benchmark gains"
