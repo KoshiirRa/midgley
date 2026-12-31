@@ -12642,5 +12642,28 @@
     "matched_entity": "Strait Of Hormuz",
     "similarity": 0.47,
     "duplicate_review_notified": false
+  },
+  {
+    "timestamp": "2026-12-31T19:46:39.766803",
+    "headline": "Wall Street slides as copper surges 18% on US tariffs, oil jumps 6% on Iran strike fears - Moneycontrol.com",
+    "source": "RSS_Feed",
+    "url": "https://news.google.com/rss/articles/CBMi2gFBVV95cUxQX1Z6WG1xTm53NlcwVHZaV1ByclVtZEZzb2tURU8yRDJtbnVHUmZDSi1vbURTa2llNTNzZ1hSNzM1SUpmallrRUhVbHJQa2k1cEdsb2NWcTFZTElUMGEyaFpMaUdSOWxSWVRXNUM2UzhpUkdzUFo2bUQwQkxUX3F2aWJQeGtlQW5nSnByVjhNMTVhQVBDdHF4NS1UR2doSEZmT0hWNFhJc1VvQU11Z2s5T2JIa0JlRk9MdFZWLXh5dzRnakZBdEh1TjZrby13SF9SaG85WEJGUXIzQdIB3wFBVV95cUxQTmJwN0M0QXFnY2dXTXFIdmZkbjgwYmtjQ0s5YkpFcnZhLVdidklJRjk4LXpHdUlnMGZHLTFXbm1qUDUtVHFLcGNSRENVQTVMR2t3cXJ4aUliQTg2WnNmQmxMem5BczU4RjdvR3IwSXVTTGFIbENUcFlHSGJYM2NLM05CQ1U1Tkc4MFJQLUo5WGwwVlQ4RHdicG5OX2M1Vk5UcHBTbkZwZW9xU2RuQTNuZXNXQW1QR21yNldzVnFsMF9pb3MzRWRxUTNUN2NTNS1SaWgzRFoyQ29BcFVUWDFv?oc=5",
+    "raw_url": "https://news.google.com/rss/articles/CBMi2gFBVV95cUxQX1Z6WG1xTm53NlcwVHZaV1ByclVtZEZzb2tURU8yRDJtbnVHUmZDSi1vbURTa2llNTNzZ1hSNzM1SUpmallrRUhVbHJQa2k1cEdsb2NWcTFZTElUMGEyaFpMaUdSOWxSWVRXNUM2UzhpUkdzUFo2bUQwQkxUX3F2aWJQeGtlQW5nSnByVjhNMTVhQVBDdHF4NS1UR2doSEZmT0hWNFhJc1VvQU11Z2s5T2JIa0JlRk9MdFZWLXh5dzRnakZBdEh1TjZrby13SF9SaG85WEJGUXIzQdIB3wFBVV95cUxQTmJwN0M0QXFnY2dXTXFIdmZkbjgwYmtjQ0s5YkpFcnZhLVdidklJRjk4LXpHdUlnMGZHLTFXbm1qUDUtVHFLcGNSRENVQTVMR2t3cXJ4aUliQTg2WnNmQmxMem5BczU4RjdvR3IwSXVTTGFIbENUcFlHSGJYM2NLM05CQ1U1Tkc4MFJQLUo5WGwwVlQ4RHdicG5OX2M1Vk5UcHBTbkZwZW9xU2RuQTNuZXNXQW1QR21yNldzVnFsMF9pb3MzRWRxUTNUN2NTNS1SaWgzRFoyQ29BcFVUWDFv?oc=5",
+    "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMi2gFBVV95cUxQX1Z6WG1xTm53NlcwVHZaV1ByclVtZEZzb2tURU8yRDJtbnVHUmZDSi1vbURTa2llNTNzZ1hSNzM1SUpmallrRUhVbHJQa2k1cEdsb2NWcTFZTElUMGEyaFpMaUdSOWxSWVRXNUM2UzhpUkdzUFo2bUQwQkxUX3F2aWJQeGtlQW5nSnByVjhNMTVhQVBDdHF4NS1UR2doSEZmT0hWNFhJc1VvQU11Z2s5T2JIa0JlRk9MdFZWLXh5dzRnakZBdEh1TjZrby13SF9SaG85WEJGUXIzQdIB3wFBVV95cUxQTmJwN0M0QXFnY2dXTXFIdmZkbjgwYmtjQ0s5YkpFcnZhLVdidklJRjk4LXpHdUlnMGZHLTFXbm1qUDUtVHFLcGNSRENVQTVMR2t3cXJ4aUliQTg2WnNmQmxMem5BczU4RjdvR3IwSXVTTGFIbENUcFlHSGJYM2NLM05CQ1U1Tkc4MFJQLUo5WGwwVlQ4RHdicG5OX2M1Vk5UcHBTbkZwZW9xU2RuQTNuZXNXQW1QR21yNldzVnFsMF9pb3MzRWRxUTNUN2NTNS1SaWgzRFoyQ29BcFVUWDFv?oc=5",
+    "is_anomaly": true,
+    "target_locales": [
+      "National"
+    ],
+    "discovered_sources": [],
+    "scores": {
+      "geopolitical_risk": 0.55,
+      "supply_disruption": 0.15,
+      "upstream_offshore_shutin": 0.0,
+      "downstream_refinery_damage": 0.15,
+      "demand_sentiment": -0.1,
+      "opec_action": 0.0,
+      "overall_price_pressure": 0.4
+    },
+    "discord_notified": true
   }
 ]
