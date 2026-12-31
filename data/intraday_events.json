@@ -12615,5 +12615,32 @@
     "matched_entity": "Strait Of Hormuz",
     "similarity": 0.18,
     "duplicate_review_notified": false
+  },
+  {
+    "timestamp": "2026-12-31T12:03:38.666090",
+    "headline": "Iran says seven more oil tankers catch fire after hitting mines in Strait of Hormuz",
+    "source": "Geopolitical_Strait_of_Hormuz",
+    "url": "https://news.google.com/rss/articles/CBMiWEFVX3lxTE54WTJtM1c4d0JrUXRRMDRhYzhQREtWX0xCQldlc3BsQWlFeEpzN3p6ZURGb3FvNWlHNWJRWWNnYTNKbDRHc2daSm1ZeHktaXN5WVJ4UTNWSXk?oc=5",
+    "raw_url": "https://news.google.com/rss/articles/CBMiWEFVX3lxTE54WTJtM1c4d0JrUXRRMDRhYzhQREtWX0xCQldlc3BsQWlFeEpzN3p6ZURGb3FvNWlHNWJRWWNnYTNKbDRHc2daSm1ZeHktaXN5WVJ4UTNWSXk?oc=5",
+    "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMiWEFVX3lxTE54WTJtM1c4d0JrUXRRMDRhYzhQREtWX0xCQldlc3BsQWlFeEpzN3p6ZURGb3FvNWlHNWJRWWNnYTNKbDRHc2daSm1ZeHktaXN5WVJ4UTNWSXk?oc=5",
+    "is_anomaly": true,
+    "target_locales": [
+      "National"
+    ],
+    "discovered_sources": [],
+    "scores": {
+      "geopolitical_risk": 0.95,
+      "supply_disruption": 0.9,
+      "upstream_offshore_shutin": 0.0,
+      "downstream_refinery_damage": 0.9,
+      "demand_sentiment": -0.15,
+      "opec_action": 0.0,
+      "overall_price_pressure": 0.92
+    },
+    "pending_review": true,
+    "duplicate_candidate_of": "Iran Says Two More Oil Tankers Explode Near the Strait of Hormuz",
+    "matched_entity": "Strait Of Hormuz",
+    "similarity": 0.47,
+    "duplicate_review_notified": false
   }
 ]
