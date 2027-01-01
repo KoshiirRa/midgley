@@ -12719,5 +12719,32 @@
     "matched_entity": "Strait Of Hormuz",
     "similarity": 0.24,
     "duplicate_review_notified": false
+  },
+  {
+    "timestamp": "2027-01-01T17:59:46.584954",
+    "headline": "Iran says 2 oil tankers caught fire after striking naval mine in Strait of Hormuz",
+    "source": "Geopolitical_Strait_of_Hormuz",
+    "url": "https://news.google.com/rss/articles/CBMiwwFBVV95cUxPY3BkQi1VNjAzX2N1Qm9USExhOGtxeHFpSF9FLXZlYVdpRU5fand4V0R1U1R2ekF1WTBhVEcxSDZ0X01tSGsxSVB4My1DZW5PZFRGbnRhUU9sQThidFNyb2tNb09Namw5V3pBc20xbnhVVUJfZS1lREYzZVpFRlhNa3ZEcWFJTmpSZzliS3JncGtOcmRmUmNSRW1CQ0hXenJVbjl3RmZ6UldsajJtUGpkZE9mRmNIaDRicTY3bjFjdDFhTk3SAcgBQVVfeXFMTlJOT0ZOd2lRSkx4UGJPRnVwQldBcGFJSy1PWXJVLVF5X05sM2pfRmJwT1RNYkR4cElOa2l1d0lxREk1d3RDOWkwODRQTGx4dm94MjZEOWp2c2M2SUNMZzZCN3JaVE53bkhuLWw2YlVkQ2hjU0xVSXMybk5lcEpHLXRzeENlVUEtMV82NmExQVFDWk5mMjlSWlY4YkdNSmNqUFMydzV4bEdubGhCWnpNNzVHYmVybjBtc1dmRnNnSkdRc1oxVTBjdWo?oc=5",
+    "raw_url": "https://news.google.com/rss/articles/CBMiwwFBVV95cUxPY3BkQi1VNjAzX2N1Qm9USExhOGtxeHFpSF9FLXZlYVdpRU5fand4V0R1U1R2ekF1WTBhVEcxSDZ0X01tSGsxSVB4My1DZW5PZFRGbnRhUU9sQThidFNyb2tNb09Namw5V3pBc20xbnhVVUJfZS1lREYzZVpFRlhNa3ZEcWFJTmpSZzliS3JncGtOcmRmUmNSRW1CQ0hXenJVbjl3RmZ6UldsajJtUGpkZE9mRmNIaDRicTY3bjFjdDFhTk3SAcgBQVVfeXFMTlJOT0ZOd2lRSkx4UGJPRnVwQldBcGFJSy1PWXJVLVF5X05sM2pfRmJwT1RNYkR4cElOa2l1d0lxREk1d3RDOWkwODRQTGx4dm94MjZEOWp2c2M2SUNMZzZCN3JaVE53bkhuLWw2YlVkQ2hjU0xVSXMybk5lcEpHLXRzeENlVUEtMV82NmExQVFDWk5mMjlSWlY4YkdNSmNqUFMydzV4bEdubGhCWnpNNzVHYmVybjBtc1dmRnNnSkdRc1oxVTBjdWo?oc=5",
+    "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMiwwFBVV95cUxPY3BkQi1VNjAzX2N1Qm9USExhOGtxeHFpSF9FLXZlYVdpRU5fand4V0R1U1R2ekF1WTBhVEcxSDZ0X01tSGsxSVB4My1DZW5PZFRGbnRhUU9sQThidFNyb2tNb09Namw5V3pBc20xbnhVVUJfZS1lREYzZVpFRlhNa3ZEcWFJTmpSZzliS3JncGtOcmRmUmNSRW1CQ0hXenJVbjl3RmZ6UldsajJtUGpkZE9mRmNIaDRicTY3bjFjdDFhTk3SAcgBQVVfeXFMTlJOT0ZOd2lRSkx4UGJPRnVwQldBcGFJSy1PWXJVLVF5X05sM2pfRmJwT1RNYkR4cElOa2l1d0lxREk1d3RDOWkwODRQTGx4dm94MjZEOWp2c2M2SUNMZzZCN3JaVE53bkhuLWw2YlVkQ2hjU0xVSXMybk5lcEpHLXRzeENlVUEtMV82NmExQVFDWk5mMjlSWlY4YkdNSmNqUFMydzV4bEdubGhCWnpNNzVHYmVybjBtc1dmRnNnSkdRc1oxVTBjdWo?oc=5",
+    "is_anomaly": true,
+    "target_locales": [
+      "National"
+    ],
+    "discovered_sources": [],
+    "scores": {
+      "geopolitical_risk": 0.85,
+      "supply_disruption": 0.65,
+      "upstream_offshore_shutin": 0.0,
+      "downstream_refinery_damage": 0.65,
+      "demand_sentiment": 0.0,
+      "opec_action": 0.0,
+      "overall_price_pressure": 0.75
+    },
+    "pending_review": true,
+    "duplicate_candidate_of": "Iran Says Two More Oil Tankers Explode Near the Strait of Hormuz",
+    "matched_entity": "Strait Of Hormuz",
+    "similarity": 0.38,
+    "duplicate_review_notified": false
   }
 ]
