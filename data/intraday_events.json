@@ -12746,5 +12746,28 @@
     "matched_entity": "Strait Of Hormuz",
     "similarity": 0.38,
     "duplicate_review_notified": false
+  },
+  {
+    "timestamp": "2027-01-01T23:29:51.997615",
+    "headline": "At least 22 vessels attacked in Strait of Hormuz in December, maritime security report says",
+    "source": "Geopolitical_Suez_Bab_el_Mandeb",
+    "url": "https://news.google.com/rss/articles/CBMi0wFBVV95cUxPekJZWE9QU0VZZEY4NE9yY2dEdVd2c1J5MTNDRDNxbUhGUDlvbUxJV1VGRUNNak94WUwwdEhvT1hhWU91NXFxN2ZnZFhZbFY3RXl4WHpwZHR2ZWlPejQ0QlVpYU1CSHZwMVRLV1ZZTUVpWnlySFZXM2hrZHBuZjFwRzhuUG9oQllVQWxvS0kyTV8yU3FCYUtrdTE1RFo3dDVRUS1FcXE3WkJRR0NyZzRaTVdacFhYMzZWZFBJb3RVU0FMOGV5Y3dhckp0OUxVTXFzejZ3?oc=5",
+    "raw_url": "https://news.google.com/rss/articles/CBMi0wFBVV95cUxPekJZWE9QU0VZZEY4NE9yY2dEdVd2c1J5MTNDRDNxbUhGUDlvbUxJV1VGRUNNak94WUwwdEhvT1hhWU91NXFxN2ZnZFhZbFY3RXl4WHpwZHR2ZWlPejQ0QlVpYU1CSHZwMVRLV1ZZTUVpWnlySFZXM2hrZHBuZjFwRzhuUG9oQllVQWxvS0kyTV8yU3FCYUtrdTE1RFo3dDVRUS1FcXE3WkJRR0NyZzRaTVdacFhYMzZWZFBJb3RVU0FMOGV5Y3dhckp0OUxVTXFzejZ3?oc=5",
+    "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMi0wFBVV95cUxPekJZWE9QU0VZZEY4NE9yY2dEdVd2c1J5MTNDRDNxbUhGUDlvbUxJV1VGRUNNak94WUwwdEhvT1hhWU91NXFxN2ZnZFhZbFY3RXl4WHpwZHR2ZWlPejQ0QlVpYU1CSHZwMVRLV1ZZTUVpWnlySFZXM2hrZHBuZjFwRzhuUG9oQllVQWxvS0kyTV8yU3FCYUtrdTE1RFo3dDVRUS1FcXE3WkJRR0NyZzRaTVdacFhYMzZWZFBJb3RVU0FMOGV5Y3dhckp0OUxVTXFzejZ3?oc=5",
+    "is_anomaly": true,
+    "target_locales": [
+      "National"
+    ],
+    "discovered_sources": [],
+    "scores": {
+      "geopolitical_risk": 0.85,
+      "supply_disruption": 0.55,
+      "upstream_offshore_shutin": 0.0,
+      "downstream_refinery_damage": 0.55,
+      "demand_sentiment": 0.0,
+      "opec_action": 0.0,
+      "overall_price_pressure": 0.65
+    },
+    "discord_notified": true
   }
 ]
