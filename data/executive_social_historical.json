@@ -1,7 +1,7 @@
 {
   "benchmark_key": "executive_social",
-  "last_refreshed_utc": "2026-12-31 03:08:59",
-  "records_count": 69,
+  "last_refreshed_utc": "2027-01-01 03:14:07",
+  "records_count": 79,
   "data": [
     {
       "date": "2018-04-20 07:42:00",
@@ -644,7 +644,7 @@
       "actual_1d_rbob_return_pct": 0.0
     },
     {
-      "date": "2026-12-31 02:58:07",
+      "date": "2027-01-01 02:45:03",
       "platform": "Google News RSS",
       "post_text": "US LNG Producers Eye Bonanza If Trump and Xi Can Ease Tariffs - EnergyNow.com",
       "target": "Energy_Market",
@@ -654,7 +654,17 @@
       "actual_1d_rbob_return_pct": 0.0
     },
     {
-      "date": "2026-12-31 02:58:07",
+      "date": "2027-01-01 02:45:03",
+      "platform": "Google News RSS",
+      "post_text": "Trump's Proposed 50% Tariffs Threaten North America's Auto Industry - Crude Oil Prices Today | OilPrice.com",
+      "target": "Energy_Market",
+      "sentiment_type": "Live_Executive_Commentary",
+      "is_weekend": false,
+      "actual_1d_crude_return_pct": 0.0,
+      "actual_1d_rbob_return_pct": 0.0
+    },
+    {
+      "date": "2027-01-01 02:45:03",
       "platform": "Google News RSS",
       "post_text": "REALITY: Trump Says America Does Not Need Canadian Energy. The Facts, and His Own Policies, Say Otherwise - EnergyNow",
       "target": "Energy_Market",
@@ -664,9 +674,9 @@
       "actual_1d_rbob_return_pct": 0.0
     },
     {
-      "date": "2026-12-31 02:58:07",
+      "date": "2027-01-01 02:45:03",
       "platform": "Google News RSS",
-      "post_text": "Japan, US Reach $36 Billion of Gas, Mineral Deals in Trump Pact - EnergyNow.com",
+      "post_text": "Given No Choice by Trump \u2013 Canada Embraces Asia to Save Auto Heartland Squeezed by U.S. Tariffs - EnergyNow.com",
       "target": "Energy_Market",
       "sentiment_type": "Live_Executive_Commentary",
       "is_weekend": false,
@@ -674,9 +684,9 @@
       "actual_1d_rbob_return_pct": 0.0
     },
     {
-      "date": "2026-12-31 02:58:07",
+      "date": "2027-01-01 02:45:03",
       "platform": "Google News RSS",
-      "post_text": "Trump Attacks Cuba After Nearly a Year of Oil Blockade - Crude Oil Prices Today | OilPrice.com",
+      "post_text": "Trump Sets 15% and 30% Tariffs on US Refined Copper Imports - Securities.io",
       "target": "Energy_Market",
       "sentiment_type": "Live_Executive_Commentary",
       "is_weekend": false,
@@ -684,9 +694,99 @@
       "actual_1d_rbob_return_pct": 0.0
     },
     {
-      "date": "2026-12-31 02:58:08",
+      "date": "2027-01-01 03:00:32",
       "platform": "Google News RSS",
-      "post_text": "ELECTION REJECTION: What a U.S. Trump \u201cRejection\u201d Could Mean for Canada\u2013U.S. Trade Negotiations - EnergyNow",
+      "post_text": "US LNG Producers Eye Bonanza If Trump and Xi Can Ease Tariffs - EnergyNow.com",
+      "target": "Energy_Market",
+      "sentiment_type": "Live_Executive_Commentary",
+      "is_weekend": false,
+      "actual_1d_crude_return_pct": 0.0,
+      "actual_1d_rbob_return_pct": 0.0
+    },
+    {
+      "date": "2027-01-01 03:00:32",
+      "platform": "Google News RSS",
+      "post_text": "Trump's Proposed 50% Tariffs Threaten North America's Auto Industry - Crude Oil Prices Today | OilPrice.com",
+      "target": "Energy_Market",
+      "sentiment_type": "Live_Executive_Commentary",
+      "is_weekend": false,
+      "actual_1d_crude_return_pct": 0.0,
+      "actual_1d_rbob_return_pct": 0.0
+    },
+    {
+      "date": "2027-01-01 03:00:32",
+      "platform": "Google News RSS",
+      "post_text": "REALITY: Trump Says America Does Not Need Canadian Energy. The Facts, and His Own Policies, Say Otherwise - EnergyNow",
+      "target": "Energy_Market",
+      "sentiment_type": "Live_Executive_Commentary",
+      "is_weekend": false,
+      "actual_1d_crude_return_pct": 0.0,
+      "actual_1d_rbob_return_pct": 0.0
+    },
+    {
+      "date": "2027-01-01 03:00:32",
+      "platform": "Google News RSS",
+      "post_text": "Given No Choice by Trump \u2013 Canada Embraces Asia to Save Auto Heartland Squeezed by U.S. Tariffs - EnergyNow.com",
+      "target": "Energy_Market",
+      "sentiment_type": "Live_Executive_Commentary",
+      "is_weekend": false,
+      "actual_1d_crude_return_pct": 0.0,
+      "actual_1d_rbob_return_pct": 0.0
+    },
+    {
+      "date": "2027-01-01 03:00:32",
+      "platform": "Google News RSS",
+      "post_text": "Trump Sets 15% and 30% Tariffs on US Refined Copper Imports - Securities.io",
+      "target": "Energy_Market",
+      "sentiment_type": "Live_Executive_Commentary",
+      "is_weekend": false,
+      "actual_1d_crude_return_pct": 0.0,
+      "actual_1d_rbob_return_pct": 0.0
+    },
+    {
+      "date": "2027-01-01 03:00:32",
+      "platform": "Google News RSS",
+      "post_text": "US LNG Producers Eye Bonanza If Trump and Xi Can Ease Tariffs - EnergyNow.com",
+      "target": "Energy_Market",
+      "sentiment_type": "Live_Executive_Commentary",
+      "is_weekend": false,
+      "actual_1d_crude_return_pct": 0.0,
+      "actual_1d_rbob_return_pct": 0.0
+    },
+    {
+      "date": "2027-01-01 03:00:32",
+      "platform": "Google News RSS",
+      "post_text": "Trump's Proposed 50% Tariffs Threaten North America's Auto Industry - Crude Oil Prices Today | OilPrice.com",
+      "target": "Energy_Market",
+      "sentiment_type": "Live_Executive_Commentary",
+      "is_weekend": false,
+      "actual_1d_crude_return_pct": 0.0,
+      "actual_1d_rbob_return_pct": 0.0
+    },
+    {
+      "date": "2027-01-01 03:00:32",
+      "platform": "Google News RSS",
+      "post_text": "REALITY: Trump Says America Does Not Need Canadian Energy. The Facts, and His Own Policies, Say Otherwise - EnergyNow",
+      "target": "Energy_Market",
+      "sentiment_type": "Live_Executive_Commentary",
+      "is_weekend": false,
+      "actual_1d_crude_return_pct": 0.0,
+      "actual_1d_rbob_return_pct": 0.0
+    },
+    {
+      "date": "2027-01-01 03:00:32",
+      "platform": "Google News RSS",
+      "post_text": "Given No Choice by Trump \u2013 Canada Embraces Asia to Save Auto Heartland Squeezed by U.S. Tariffs - EnergyNow.com",
+      "target": "Energy_Market",
+      "sentiment_type": "Live_Executive_Commentary",
+      "is_weekend": false,
+      "actual_1d_crude_return_pct": 0.0,
+      "actual_1d_rbob_return_pct": 0.0
+    },
+    {
+      "date": "2027-01-01 03:00:32",
+      "platform": "Google News RSS",
+      "post_text": "Trump Sets 15% and 30% Tariffs on US Refined Copper Imports - Securities.io",
       "target": "Energy_Market",
       "sentiment_type": "Live_Executive_Commentary",
       "is_weekend": false,

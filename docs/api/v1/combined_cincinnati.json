@@ -1,6 +1,6 @@
 {
   "status": "success",
-  "timestamp": "2026-12-31T19:47:22.509130",
+  "timestamp": "2027-01-01T03:14:53.117597",
   "locale": {
     "code": "cincinnati",
     "region_id": "Cincinnati_OH",
@@ -18,7 +18,7 @@
       "served_granularity": "METRO",
       "is_fallback_granularity": false,
       "cache_status": "HIT_FRESH",
-      "timestamp": "2026-12-31T19:46:49Z"
+      "timestamp": "2027-01-01T03:14:39Z"
     },
     "cache_hit": false,
     "cache_age_seconds": 0.0,
@@ -27,7 +27,7 @@
   "forecast": {
     "model_version": "v1.6 Ipatieff",
     "forecast_horizon_days": 5,
-    "target_date": "2027-01-07",
+    "target_date": "2027-01-08",
     "current_base_price": 2.746,
     "predicted_price_per_gal": 3.131,
     "expected_change_dollars": 0.385,
@@ -40,9 +40,9 @@
     "directional_hit_rate_historical": 0.1053,
     "historical_mae_dollars": 0.1959,
     "evaluation_sample_size": 38,
-    "day_1_price": 2.823,
-    "day_2_price": 3.164,
-    "day_3_price": 3.175,
+    "day_1_price": 3.14,
+    "day_2_price": 3.163,
+    "day_3_price": 3.173,
     "day_4_price": 3.131,
     "day_5_price": 3.131,
     "feature_attributions": {

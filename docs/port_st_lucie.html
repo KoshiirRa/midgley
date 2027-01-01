@@ -6,8 +6,8 @@
     <!-- Open Graph / Discord Social Embed Metadata -->
     <meta property="og:site_name" content="Midgley Gas Price Prediction AI">
     <meta property="og:type" content="website">
-    <meta property="og:title" content="Port St. Lucie FL Retail Gas Forecast ($3.292 → $3.309 | +0.52%) - Midgley AI">
-    <meta property="og:description" content="5-day retail gas price forecast for Port St. Lucie FL metro. Baseline $3.292/gal, projected target $3.309/gal. Port Everglades waterborne offloading & Florida tax model.">
+    <meta property="og:title" content="Port St. Lucie FL Retail Gas Forecast ($3.292 → $3.329 | +1.12%) - Midgley AI">
+    <meta property="og:description" content="5-day retail gas price forecast for Port St. Lucie FL metro. Baseline $3.292/gal, projected target $3.329/gal. Port Everglades waterborne offloading & Florida tax model.">
     <meta property="og:url" content="https://midgley.starfleetengineers.com/port_st_lucie.html">
     <meta property="og:image" content="https://midgley.starfleetengineers.com/assets/embeds/port_st_lucie.png">
     <meta property="og:image:width" content="1200">
@@ -16,8 +16,8 @@
 
     <!-- Twitter Card Metadata -->
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Port St. Lucie FL Retail Gas Forecast ($3.292 → $3.309 | +0.52%) - Midgley AI">
-    <meta name="twitter:description" content="5-day retail gas price forecast for Port St. Lucie FL metro. Baseline $3.292/gal, projected target $3.309/gal. Port Everglades waterborne offloading & Florida tax model.">
+    <meta name="twitter:title" content="Port St. Lucie FL Retail Gas Forecast ($3.292 → $3.329 | +1.12%) - Midgley AI">
+    <meta name="twitter:description" content="5-day retail gas price forecast for Port St. Lucie FL metro. Baseline $3.292/gal, projected target $3.329/gal. Port Everglades waterborne offloading & Florida tax model.">
     <meta name="twitter:image" content="https://midgley.starfleetengineers.com/assets/embeds/port_st_lucie.png">
 
     <!-- Discord Theme Accent Color -->
@@ -194,8 +194,8 @@
             </div>
             <div class="space-y-1">
                 <span class="text-xs text-slate-400">5-Day Projected Forecast</span>
-                <p class="text-3xl font-extrabold text-cyan-400">$3.309<span class="text-xs text-slate-400 font-normal">/gal</span></p>
-                <p class="text-xs text-rose-300 font-semibold">+0.5% Projected Trend</p>
+                <p class="text-3xl font-extrabold text-cyan-400">$3.329<span class="text-xs text-slate-400 font-normal">/gal</span></p>
+                <p class="text-xs text-rose-300 font-semibold">+1.1% Projected Trend</p>
             </div>
             <div class="space-y-1">
                 <span class="text-xs text-slate-400">Out-of-Time Error (MAE)</span>
@@ -226,13 +226,13 @@
             window.addEventListener('DOMContentLoaded', () => {
                 const canvasEl = document.getElementById('portStLucieChart');
                 if (!canvasEl || typeof Chart === 'undefined') return;
-                const chartLabels = ["2026-11-24", "2026-11-25", "2026-11-27", "2026-11-30", "2026-12-01", "2026-12-02", "2026-12-03", "2026-12-04", "2026-12-07", "2026-12-08", "2026-12-09", "2026-12-10", "2026-12-11", "2026-12-14", "2026-12-15", "2026-12-16", "2026-12-17", "2026-12-18", "2026-12-21", "2026-12-22", "2026-12-23", "2026-12-24", "2026-12-28", "2026-12-29", "2026-12-30", "2026-12-31", "2027-01-04", "2027-01-05", "2027-01-06", "2027-01-07"];
+                const chartLabels = ["2026-11-25", "2026-11-27", "2026-11-30", "2026-12-01", "2026-12-02", "2026-12-03", "2026-12-04", "2026-12-07", "2026-12-08", "2026-12-09", "2026-12-10", "2026-12-11", "2026-12-14", "2026-12-15", "2026-12-16", "2026-12-17", "2026-12-18", "2026-12-21", "2026-12-22", "2026-12-23", "2026-12-24", "2026-12-28", "2026-12-29", "2026-12-30", "2026-12-31", "2027-01-04", "2027-01-05", "2027-01-06", "2027-01-07", "2027-01-08"];
                 if (!chartLabels.length) return;
                 new Chart(canvasEl.getContext('2d'), {
                     type: 'line',
                     data: {
                         labels: chartLabels,
-                        datasets: [{"label": "Port St Lucie FL Retail Actual ($/gal)", "data": [3.391, 3.391, 3.391, 3.391, 3.281, 3.281, 3.281, 3.281, 3.281, 3.358, 3.358, 3.358, 3.358, 3.358, 3.261, 3.261, 3.261, 3.261, 3.227, 3.227, 3.227, 3.227, 3.227, 3.242, 3.242, 3.242, null, null, null, null], "borderColor": "#14b8a6", "backgroundColor": "rgba(20, 184, 166, 0.1)", "borderWidth": 2.5, "fill": true, "spanGaps": true, "tension": 0.2}, {"label": "5-Day Model Forecast ($/gal)", "data": [3.689, 3.615, 3.501, 3.511, 3.473, 3.383, 3.345, 3.294, 3.28, 3.315, 3.437, 3.495, 3.484, 3.425, 3.43, 3.425, 3.424, 3.268, 3.293, 3.281, 3.318, 3.337, 3.278, 3.273, 3.27, 3.273, 3.314, 3.325, 3.306, 3.31], "borderColor": "#3b82f6", "borderDash": [5, 5], "borderWidth": 2, "fill": false, "spanGaps": true, "tension": 0.2}]
+                        datasets: [{"label": "Port St Lucie FL Retail Actual ($/gal)", "data": [3.391, 3.391, 3.391, 3.281, 3.281, 3.281, 3.281, 3.281, 3.358, 3.358, 3.358, 3.358, 3.358, 3.261, 3.261, 3.261, 3.261, 3.227, 3.227, 3.227, 3.227, 3.227, 3.242, 3.242, 3.242, null, null, null, null, null], "borderColor": "#14b8a6", "backgroundColor": "rgba(20, 184, 166, 0.1)", "borderWidth": 2.5, "fill": true, "spanGaps": true, "tension": 0.2}, {"label": "5-Day Model Forecast ($/gal)", "data": [3.615, 3.501, 3.511, 3.473, 3.383, 3.345, 3.294, 3.28, 3.315, 3.437, 3.495, 3.484, 3.425, 3.43, 3.425, 3.424, 3.268, 3.293, 3.281, 3.318, 3.337, 3.278, 3.273, 3.27, 3.273, 3.314, 3.325, 3.306, 3.31, 3.33], "borderColor": "#3b82f6", "borderDash": [5, 5], "borderWidth": 2, "fill": false, "spanGaps": true, "tension": 0.2}]
                     },
                     options: {
                         responsive: true,
@@ -259,13 +259,13 @@
             <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-blue-500/10 text-blue-400 border border-blue-500/20">Waterborne Tanker Freight</span> <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-blue-500/10 text-blue-400 border border-blue-500/20">PADD 1C Marine Island Dependency</span> <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-blue-500/10 text-blue-400 border border-blue-500/20">Port Everglades Terminal Spread</span> 
         </div>
         <div>
-            <h4 class="text-lg sm:text-xl font-extrabold text-white tracking-tight">Port St. Lucie & Treasure Coast pump prices are projected to increase +$0.017/gal (+0.5%).</h4>
+            <h4 class="text-lg sm:text-xl font-extrabold text-white tracking-tight">Port St. Lucie & Treasure Coast pump prices are projected to increase +$0.037/gal (+1.1%).</h4>
             <p class="text-sm text-slate-300 leading-relaxed mt-2">With no interstate refined product pipelines entering Florida, Port St. Lucie relies on waterborne Jones Act coastal tankers discharging at Port Everglades and Port Canaveral (Port Everglades Marine Offloading & Waterborne Freight). Clean tanker charter freight rates and South Florida rack terminal margins are driving upward cost pass-through.</p>
         </div>
         
         <div class="mt-4 pt-3 border-t border-slate-800">
             <h5 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Key Attribution Drivers</h5>
-            <div class="space-y-1"><div class="flex items-center justify-between text-xs py-1.5 border-b border-slate-800/80">  <span class="text-slate-300"><i class="fa-solid fa-angle-right text-cyan-400 mr-2"></i>Jones Act Waterborne Coastal Tanker Charter Rates</span>  <span class="font-mono font-bold text-cyan-300">+$0.009/gal</span></div><div class="flex items-center justify-between text-xs py-1.5 border-b border-slate-800/80">  <span class="text-slate-300"><i class="fa-solid fa-angle-right text-cyan-400 mr-2"></i>Port Everglades Terminal Throughput Spread</span>  <span class="font-mono font-bold text-cyan-300">+$0.005/gal</span></div><div class="flex items-center justify-between text-xs py-1.5 border-b border-slate-800/80">  <span class="text-slate-300"><i class="fa-solid fa-angle-right text-cyan-400 mr-2"></i>Southeast Atlantic Clean Product Inventory Buffer</span>  <span class="font-mono font-bold text-cyan-300">+$0.003/gal</span></div></div>
+            <div class="space-y-1"><div class="flex items-center justify-between text-xs py-1.5 border-b border-slate-800/80">  <span class="text-slate-300"><i class="fa-solid fa-angle-right text-cyan-400 mr-2"></i>Jones Act Waterborne Coastal Tanker Charter Rates</span>  <span class="font-mono font-bold text-cyan-300">+$0.019/gal</span></div><div class="flex items-center justify-between text-xs py-1.5 border-b border-slate-800/80">  <span class="text-slate-300"><i class="fa-solid fa-angle-right text-cyan-400 mr-2"></i>Port Everglades Terminal Throughput Spread</span>  <span class="font-mono font-bold text-cyan-300">+$0.011/gal</span></div><div class="flex items-center justify-between text-xs py-1.5 border-b border-slate-800/80">  <span class="text-slate-300"><i class="fa-solid fa-angle-right text-cyan-400 mr-2"></i>Southeast Atlantic Clean Product Inventory Buffer</span>  <span class="font-mono font-bold text-cyan-300">+$0.007/gal</span></div></div>
         </div>
         
     </div>
@@ -281,14 +281,14 @@
                 </span>
             </div>
             <p class="text-xs text-slate-300 bg-slate-950 p-3.5 rounded-xl border border-slate-800/90 leading-relaxed">
-                <strong class="text-blue-400 font-semibold">Executive Model Attribution Summary:</strong> Port St Lucie FL forecast +$0.017/gal (+0.52%): Driven primarily by Regional Logistics & Hub Delivery (+$0.006/gal), Futures & Commodity Benchmark (+$0.004/gal).
+                <strong class="text-blue-400 font-semibold">Executive Model Attribution Summary:</strong> Port St Lucie FL forecast +$0.037/gal (+1.12%): Driven primarily by Regional Logistics & Hub Delivery (+$0.013/gal), Futures & Commodity Benchmark (+$0.009/gal).
             </p>
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5 pt-1">
                 
                 <div class="p-3.5 rounded-xl bg-slate-950 border border-emerald-500/30 flex flex-col justify-between space-y-2">
                     <div class="flex items-center justify-between gap-2">
                         <span class="font-semibold text-slate-200 text-xs">Regional Logistics & Hub Delivery</span>
-                        <span class="px-2 py-0.5 rounded text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">+$0.006/gal</span>
+                        <span class="px-2 py-0.5 rounded text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">+$0.013/gal</span>
                     </div>
                     <p class="text-slate-400 text-xs leading-snug">Delivery hub rack margin expansion & pipeline/barge throughput constraints</p>
                     <div class="flex items-center justify-between pt-1 border-t border-slate-800/80 text-[11px] text-slate-500">
@@ -299,7 +299,7 @@
                 <div class="p-3.5 rounded-xl bg-slate-950 border border-emerald-500/30 flex flex-col justify-between space-y-2">
                     <div class="flex items-center justify-between gap-2">
                         <span class="font-semibold text-slate-200 text-xs">Futures & Commodity Benchmark</span>
-                        <span class="px-2 py-0.5 rounded text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">+$0.004/gal</span>
+                        <span class="px-2 py-0.5 rounded text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">+$0.009/gal</span>
                     </div>
                     <p class="text-slate-400 text-xs leading-snug">NYMEX RBOB futures momentum and Cushing WTI crude benchmark gains</p>
                     <div class="flex items-center justify-between pt-1 border-t border-slate-800/80 text-[11px] text-slate-500">
@@ -310,7 +310,7 @@
                 <div class="p-3.5 rounded-xl bg-slate-950 border border-emerald-500/30 flex flex-col justify-between space-y-2">
                     <div class="flex items-center justify-between gap-2">
                         <span class="font-semibold text-slate-200 text-xs">Weather & Environmental Signals</span>
-                        <span class="px-2 py-0.5 rounded text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">+$0.003/gal</span>
+                        <span class="px-2 py-0.5 rounded text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">+$0.006/gal</span>
                     </div>
                     <p class="text-slate-400 text-xs leading-snug">NOAA severe weather risks, convective alerts & freeze warnings</p>
                     <div class="flex items-center justify-between pt-1 border-t border-slate-800/80 text-[11px] text-slate-500">
@@ -321,7 +321,7 @@
                 <div class="p-3.5 rounded-xl bg-slate-950 border border-emerald-500/30 flex flex-col justify-between space-y-2">
                     <div class="flex items-center justify-between gap-2">
                         <span class="font-semibold text-slate-200 text-xs">Tax & Regulatory Overhead</span>
-                        <span class="px-2 py-0.5 rounded text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">+$0.002/gal</span>
+                        <span class="px-2 py-0.5 rounded text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">+$0.004/gal</span>
                     </div>
                     <p class="text-slate-400 text-xs leading-snug">Statutory motor fuel tax fees & CARB summer-blend compliance overhead</p>
                     <div class="flex items-center justify-between pt-1 border-t border-slate-800/80 text-[11px] text-slate-500">
@@ -332,7 +332,7 @@
                 <div class="p-3.5 rounded-xl bg-slate-950 border border-emerald-500/30 flex flex-col justify-between space-y-2">
                     <div class="flex items-center justify-between gap-2">
                         <span class="font-semibold text-slate-200 text-xs">Refining Yield & Crack Spread</span>
-                        <span class="px-2 py-0.5 rounded text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">+$0.001/gal</span>
+                        <span class="px-2 py-0.5 rounded text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">+$0.003/gal</span>
                     </div>
                     <p class="text-slate-400 text-xs leading-snug">3-2-1 refining crack margin expansion & regional plant utilization tightness</p>
                     <div class="flex items-center justify-between pt-1 border-t border-slate-800/80 text-[11px] text-slate-500">
@@ -343,7 +343,7 @@
                 <div class="p-3.5 rounded-xl bg-slate-950 border border-emerald-500/30 flex flex-col justify-between space-y-2">
                     <div class="flex items-center justify-between gap-2">
                         <span class="font-semibold text-slate-200 text-xs">Unstructured Intelligence & Sentiment</span>
-                        <span class="px-2 py-0.5 rounded text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">+$0.001/gal</span>
+                        <span class="px-2 py-0.5 rounded text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">+$0.002/gal</span>
                     </div>
                     <p class="text-slate-400 text-xs leading-snug">Geopolitical supply risk news & executive social media hawkish posts</p>
                     <div class="flex items-center justify-between pt-1 border-t border-slate-800/80 text-[11px] text-slate-500">

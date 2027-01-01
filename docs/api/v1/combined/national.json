@@ -1,6 +1,6 @@
 {
   "status": "success",
-  "timestamp": "2026-12-31T19:47:20.516156",
+  "timestamp": "2027-01-01T03:14:51.265429",
   "locale": {
     "code": "national",
     "region_id": "National",
@@ -18,7 +18,7 @@
       "served_granularity": "NATIONAL",
       "is_fallback_granularity": false,
       "cache_status": "HIT_FRESH",
-      "timestamp": "2026-12-31T19:47:19Z"
+      "timestamp": "2027-01-01T03:14:50Z"
     },
     "cache_hit": false,
     "cache_age_seconds": 0.0,
@@ -27,24 +27,24 @@
   "forecast": {
     "model_version": "v1.6 Ipatieff",
     "forecast_horizon_days": 5,
-    "target_date": "2027-01-07",
+    "target_date": "2027-01-08",
     "current_base_price": 3.344,
-    "predicted_price_per_gal": 3.345,
-    "expected_change_dollars": 0.001,
-    "expected_change_percent": 0.03,
-    "projected_direction": "UP",
-    "prediction_lower_95ci": 3.173,
-    "prediction_upper_95ci": 3.517,
+    "predicted_price_per_gal": 3.344,
+    "expected_change_dollars": 0.0,
+    "expected_change_percent": 0.0,
+    "projected_direction": "FLAT",
+    "prediction_lower_95ci": 3.172,
+    "prediction_upper_95ci": 3.516,
     "calibration_method": "conformal",
-    "calibration_sample_size": 66,
-    "directional_hit_rate_historical": 0.561,
-    "historical_mae_dollars": 0.0717,
-    "evaluation_sample_size": 41,
+    "calibration_sample_size": 67,
+    "directional_hit_rate_historical": 0.5789,
+    "historical_mae_dollars": 0.07,
+    "evaluation_sample_size": 38,
     "day_1_price": 3.344,
     "day_2_price": 3.344,
     "day_3_price": 3.344,
     "day_4_price": 3.344,
-    "day_5_price": 3.345,
+    "day_5_price": 3.344,
     "feature_attributions": {
       "futures_commodity": {
         "name": "Futures & Commodity Benchmark",
@@ -89,23 +89,15 @@
       "tax_regulatory": {
         "name": "Tax & Regulatory Overhead",
         "category": "tax_regulatory",
-        "delta_dollars": 0.001,
+        "delta_dollars": 0.0,
         "share_pct": 2.5,
-        "direction": "UP",
-        "description": "Statutory motor fuel tax fees & CARB summer-blend compliance overhead"
+        "direction": "FLAT",
+        "description": "Fixed statutory tax overhead"
       }
     },
     "driver_breakdown": {
-      "summary_text": "National forecast +$0.001/gal (+0.03%): Driven primarily by Tax & Regulatory Overhead (+$0.001/gal).",
+      "summary_text": "National forecast stable ($0.000/gal): Balanced supply/demand indicators.",
       "key_drivers": [
-        {
-          "category": "Tax & Regulatory Overhead",
-          "description": "Statutory motor fuel tax fees & CARB summer-blend compliance overhead",
-          "impact_dollars": 0.001,
-          "impact_pct": 0.03,
-          "share_pct": 2.5,
-          "direction": "UP"
-        },
         {
           "category": "Futures & Commodity Benchmark",
           "description": "Stable energy commodity baseline",
@@ -145,19 +137,19 @@
           "impact_pct": 0.0,
           "share_pct": 5.0,
           "direction": "FLAT"
+        },
+        {
+          "category": "Tax & Regulatory Overhead",
+          "description": "Fixed statutory tax overhead",
+          "impact_dollars": 0.0,
+          "impact_pct": 0.0,
+          "share_pct": 2.5,
+          "direction": "FLAT"
         }
       ]
     }
   },
   "key_drivers": [
-    {
-      "category": "Tax & Regulatory Overhead",
-      "description": "Statutory motor fuel tax fees & CARB summer-blend compliance overhead",
-      "impact_dollars": 0.001,
-      "impact_pct": 0.03,
-      "share_pct": 2.5,
-      "direction": "UP"
-    },
     {
       "category": "Futures & Commodity Benchmark",
       "description": "Stable energy commodity baseline",
@@ -197,10 +189,18 @@
       "impact_pct": 0.0,
       "share_pct": 5.0,
       "direction": "FLAT"
+    },
+    {
+      "category": "Tax & Regulatory Overhead",
+      "description": "Fixed statutory tax overhead",
+      "impact_dollars": 0.0,
+      "impact_pct": 0.0,
+      "share_pct": 2.5,
+      "direction": "FLAT"
     }
   ],
   "driver_breakdown": {
-    "summary_text": "National forecast +$0.001/gal (+0.03%): Driven primarily by Tax & Regulatory Overhead (+$0.001/gal).",
+    "summary_text": "National forecast stable ($0.000/gal): Balanced supply/demand indicators.",
     "components": {
       "futures_commodity": {
         "name": "Futures & Commodity Benchmark",
@@ -245,10 +245,10 @@
       "tax_regulatory": {
         "name": "Tax & Regulatory Overhead",
         "category": "tax_regulatory",
-        "delta_dollars": 0.001,
+        "delta_dollars": 0.0,
         "share_pct": 2.5,
-        "direction": "UP",
-        "description": "Statutory motor fuel tax fees & CARB summer-blend compliance overhead"
+        "direction": "FLAT",
+        "description": "Fixed statutory tax overhead"
       }
     }
   }

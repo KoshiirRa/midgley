@@ -1,7 +1,7 @@
 {
   "benchmark_key": "geopolitical",
-  "last_refreshed_utc": "2026-12-31 02:42:36",
-  "records_count": 1673,
+  "last_refreshed_utc": "2027-01-01 02:45:02",
+  "records_count": 1686,
   "data": [
     {
       "date": "2023-04-27 00:00:00",
@@ -11710,6 +11710,97 @@
     {
       "date": "2026-12-30",
       "headline": "Gulf bourses gain as investors shrug off shipping risks, geopolitics",
+      "category": "Suez_RedSea",
+      "chokepoint": "Suez_Bab_el_Mandeb",
+      "url": ""
+    },
+    {
+      "date": "2026-12-31",
+      "headline": "Trump Weighs New Round of Major Strikes Against Iran",
+      "category": "Geopolitical_Strait_of_Hormuz",
+      "chokepoint": "Strait_of_Hormuz",
+      "url": "https://news.google.com/rss/articles/CBMiekFVX3lxTE5manBFTmdFQXo4V1h0Q3IzZF9rVmZ6TUVIZTl3MDgyV0lsWnFWS0dHRC1RVHBxT196MjVRXzc2NGR3N0pISFFKSGhfRzJoWHJKaWpfV3F5blV2X0tBTndMQ2xKa0tQS3d1THRDWnUyTVFsbmptMVNSeEt3?oc=5"
+    },
+    {
+      "date": "2026-12-31",
+      "headline": "Iran\u2019s Revolutionary Guards say 4 tankers caught fire in Strait of Hormuz",
+      "category": "Geopolitical_Strait_of_Hormuz",
+      "chokepoint": "Strait_of_Hormuz",
+      "url": "https://news.google.com/rss/articles/CBMiugFBVV95cUxQckpjV3JDdzNGelUwRS1hQ3BLUXlIZmJrak4zb2E5ellCVF85cno2SnNMSzFmVW5LMW84UjRCakY0d2ZZeS1qd1pseDZKcjNDVWpYTlFtLXltZXhZNlI5OXJWcDRGN1V0VkxQMU56VUJCcnE3UkItdkJJVlVOenVDMm5YWXY3WTltOFlTeXNzNUdYV0ltWkZ2NTR4RFA1a3BYQlp2TVB0TUh1T1NMd0UxOFNKbUVPeFdRLWc?oc=5"
+    },
+    {
+      "date": "2026-12-31",
+      "headline": "Iran says seven tankers caught fire after hitting naval mines in Hormuz",
+      "category": "Geopolitical_Strait_of_Hormuz",
+      "chokepoint": "Strait_of_Hormuz",
+      "url": "https://news.google.com/rss/articles/CBMivwFBVV95cUxPUHg4eGctbkJjNGFsZFBPc045dlpLNzJBbjdrR3FNRkRPRnNFei1nalJxdE1CTlREazNULXFoX045Tm5zZ29WY0lIYnlmSVN6dGNhMTZiYlkwVVU4Yzdab29ZbG1yZC0xclp2WWg4ck9PUGV3WHdYX2hUaDRQMVpPYk5EdG96Qjg0Zl9zQ1d0eHBGZHp3TDZPbV9adHFyYzhjR29CYl9oU1RncWQySUxSdGJRVTRNRWNsa0R2REFXSQ?oc=5"
+    },
+    {
+      "date": "2026-12-31",
+      "headline": "Donald Trump weighs Iran strikes as tensions in Strait of Hormuz escalate",
+      "category": "Geopolitical_Strait_of_Hormuz",
+      "chokepoint": "Strait_of_Hormuz",
+      "url": "https://news.google.com/rss/articles/CBMiakFVX3lxTE5kMEY1dzlNR3FTZTFhbDh5cjhhdkdDSVZ3c04yN1lPN1FSQVhnOHkyeWdleC05TDRSUVluNTdSd09kSXRmaEpsWEdQeDBBRENjaWJFUVNoZUNKS2hRZzBSX0NlY0wwNjY5T0E?oc=5"
+    },
+    {
+      "date": "2026-12-31",
+      "headline": "Iran Guards say four tankers caught fire in Strait of Hormuz",
+      "category": "Geopolitical_Strait_of_Hormuz",
+      "chokepoint": "Strait_of_Hormuz",
+      "url": "https://news.google.com/rss/articles/CBMinAFBVV95cUxOQUdfcE9WRnZaelVyRG5QbERucXRidzFUODlhR1FFLV8xVzFwb0xGV1VUdlN2Y3RETXB5LXN4cEN0Q2s1V3NhZTExamVsbi1uTkFmLU91akZlTGhsSmFwYWNyMjdDN1VmamxmOFdseDlTNHFBak5lbnAyYjh5cUZNMFR6ODBkTkpuNUthUmhNdlF3UXNycVVWdEJZcHA?oc=5"
+    },
+    {
+      "date": "2026-12-31",
+      "headline": "Iran\u2019s Houthi Front Is Becoming a Strategic Threat to Israel\u2019s Red Sea Future",
+      "category": "Geopolitical_Suez_Bab_el_Mandeb",
+      "chokepoint": "Suez_Bab_el_Mandeb",
+      "url": "https://news.google.com/rss/articles/CBMirwFBVV95cUxPMkZmeWhzdGtFNXNZZ1d5d2dlS3pVMHRfNi1wdFlTUkhyN0VXT1VLZF9PVTg2X1Z5NlgwcWdfcG9GUm5KZGI0OHRfam51SWZlX25xcER3YTVQLUtaVVB3TktNVzlUcm52Z29Nbzd3UlU2MmZoVUJSdXFWSmR2U0FpR0NlT3p5RzNWOXFSSUt6R0E3cHoycVlrMTRMSnVvU3JhR01pSnpxZmdfT1ctQjBJ?oc=5"
+    },
+    {
+      "date": "2027-01-01",
+      "headline": "Saudi Forces Accuse Houthis of Setting Mines Adrift in Red Sea",
+      "category": "Geopolitical_Suez_Bab_el_Mandeb",
+      "chokepoint": "Suez_Bab_el_Mandeb",
+      "url": "https://news.google.com/rss/articles/CBMiowFBVV95cUxPUlRfbXpjM3BPWmJZX0g1Zm9BdWIwdndTQ3NFbWViaGxSd1BUaFVfZF9Pd0hzblhCVW5MZnNFYjBmdkJNZ3FJWHNQeWhyRUtvRUxlWjVNT0NRemg4YWtlRjNVYWl1ZEl2eUZhX1pzVS1kZ0diNXNKZnlkMHhHSkY5eVZreE9oaDN4S1I1R3BselF6T1YzcWowcGtNbmt5b1gzZGpF?oc=5"
+    },
+    {
+      "date": "2026-12-31",
+      "headline": "At least 22 vessels attacked in Strait of Hormuz in December, maritime security report says",
+      "category": "Geopolitical_Suez_Bab_el_Mandeb",
+      "chokepoint": "Suez_Bab_el_Mandeb",
+      "url": "https://news.google.com/rss/articles/CBMi0wFBVV95cUxPekJZWE9QU0VZZEY4NE9yY2dEdVd2c1J5MTNDRDNxbUhGUDlvbUxJV1VGRUNNak94WUwwdEhvT1hhWU91NXFxN2ZnZFhZbFY3RXl4WHpwZHR2ZWlPejQ0QlVpYU1CSHZwMVRLV1ZZTUVpWnlySFZXM2hrZHBuZjFwRzhuUG9oQllVQWxvS0kyTV8yU3FCYUtrdTE1RFo3dDVRUS1FcXE3WkJRR0NyZzRaTVdacFhYMzZWZFBJb3RVU0FMOGV5Y3dhckp0OUxVTXFzejZ3?oc=5"
+    },
+    {
+      "date": "2026-12-31",
+      "headline": "Saudi-led coalition says Yemen's Houthis have begun laying naval mines in southern Red Sea",
+      "category": "Suez_RedSea",
+      "chokepoint": "Suez_Bab_el_Mandeb",
+      "url": ""
+    },
+    {
+      "date": "2026-12-31",
+      "headline": "Forget AI. This ETF that tracks oil shipping costs was the best trade of 2026",
+      "category": "Iran_Hormuz",
+      "chokepoint": "Strait_of_Hormuz",
+      "url": ""
+    },
+    {
+      "date": "2026-12-31",
+      "headline": "Airline, cruise stocks turn defensive on geopolitically fueled oil spike",
+      "category": "Iran_Hormuz",
+      "chokepoint": "Strait_of_Hormuz",
+      "url": ""
+    },
+    {
+      "date": "2026-12-31",
+      "headline": "Iran \u2018loaded, locked\u2019 as Trump reportedly mulls new strikes",
+      "category": "Iran_Hormuz",
+      "chokepoint": "Strait_of_Hormuz",
+      "url": ""
+    },
+    {
+      "date": "2026-12-31",
+      "headline": "Yemeni parties demand UN action after Houthi attack kills two in Taiz",
       "category": "Suez_RedSea",
       "chokepoint": "Suez_Bab_el_Mandeb",
       "url": ""
