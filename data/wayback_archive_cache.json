@@ -11413,7 +11413,7 @@
     "error": "<urlopen error timed out>"
   },
   "https://news.google.com/rss/articles/CBMidkFVX3lxTE9IallURXBBNXZxaHdJLXNLR3lQNF9oV3hXTDU1T3laRTFvT0xCVnQzcDBEeWNqRkdWRER2Z2FlUlFkSmdMU3A0eWtVZlZFVTVOTXBRU21aTmN6anpHNVNfRUU1UHh3SlR2Unh4LWJteXYtTFVqaXc?oc=5": {
-    "timestamp": "2026-12-28T15:53:16.135430+00:00",
+    "timestamp": "2027-01-01T09:28:42.159187+00:00",
     "status": "FALLBACK_PENDING",
     "url": "https://news.google.com/rss/articles/CBMidkFVX3lxTE9IallURXBBNXZxaHdJLXNLR3lQNF9oV3hXTDU1T3laRTFvT0xCVnQzcDBEeWNqRkdWRER2Z2FlUlFkSmdMU3A0eWtVZlZFVTVOTXBRU21aTmN6anpHNVNfRUU1UHh3SlR2Unh4LWJteXYtTFVqaXc?oc=5",
     "canonical_url": "https://news.google.com/rss/articles/CBMidkFVX3lxTE9IallURXBBNXZxaHdJLXNLR3lQNF9oV3hXTDU1T3laRTFvT0xCVnQzcDBEeWNqRkdWRER2Z2FlUlFkSmdMU3A0eWtVZlZFVTVOTXBRU21aTmN6anpHNVNfRUU1UHh3SlR2Unh4LWJteXYtTFVqaXc?oc=5",
@@ -34679,6 +34679,34 @@
     "canonical_url": "https://news.google.com/rss/articles/CBMimgFBVV95cUxOQTZrUHlxRlBCUHByVDVEemY5M3p6V1dBTlgwTVhYQ0pvUV9uSWhWdDk0QjlBb1lnVkdzRlo0NURvTmVPNkhLX2J6US1tblJHZzZzbGFIbFVpend2RjR1ekVXc1p5WWdJMkhoTG9YOHRGMFNBVWVrUzFrcVp3UHFkUDdZYzd1LWlNQTdzOFBXcEZZZUtqMUtkZTR3?oc=5",
     "headline": "At the pump: Petrol prices up as diesel and heating oil fall - RTL Today",
     "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMimgFBVV95cUxOQTZrUHlxRlBCUHByVDVEemY5M3p6V1dBTlgwTVhYQ0pvUV9uSWhWdDk0QjlBb1lnVkdzRlo0NURvTmVPNkhLX2J6US1tblJHZzZzbGFIbFVpend2RjR1ekVXc1p5WWdJMkhoTG9YOHRGMFNBVWVrUzFrcVp3UHFkUDdZYzd1LWlNQTdzOFBXcEZZZUtqMUtkZTR3?oc=5",
+    "error": "HTTP Error 429: TOO MANY REQUESTS"
+  },
+  "https://news.google.com/rss/articles/CBMisAFBVV95cUxNVE93OHFvekZTY2lBLUJXcUNPejdRQmtBUV8tUFlEeFZJMFZWdVBfS0ZkTGNDSHZibFhPcVh6RWN6enZfRmt4eXdfdk1kbEZ5VEw1d0VEODc4UUlpdTVqblNEMWN5bmY1ZGs1YXlkbC1IcFQ3bE5NYmZYOG1oX2dUcXh3dGhGb2g2ZGpNVk5LdndNUm0yTUZoUGhNT2NfY3NNcllDcENnZ1lpZ3dGeFlUZA?oc=5": {
+    "timestamp": "2027-01-01T09:28:35.395475+00:00",
+    "status": "FALLBACK_PENDING",
+    "url": "https://news.google.com/rss/articles/CBMisAFBVV95cUxNVE93OHFvekZTY2lBLUJXcUNPejdRQmtBUV8tUFlEeFZJMFZWdVBfS0ZkTGNDSHZibFhPcVh6RWN6enZfRmt4eXdfdk1kbEZ5VEw1d0VEODc4UUlpdTVqblNEMWN5bmY1ZGs1YXlkbC1IcFQ3bE5NYmZYOG1oX2dUcXh3dGhGb2g2ZGpNVk5LdndNUm0yTUZoUGhNT2NfY3NNcllDcENnZ1lpZ3dGeFlUZA?oc=5",
+    "canonical_url": "https://news.google.com/rss/articles/CBMisAFBVV95cUxNVE93OHFvekZTY2lBLUJXcUNPejdRQmtBUV8tUFlEeFZJMFZWdVBfS0ZkTGNDSHZibFhPcVh6RWN6enZfRmt4eXdfdk1kbEZ5VEw1d0VEODc4UUlpdTVqblNEMWN5bmY1ZGs1YXlkbC1IcFQ3bE5NYmZYOG1oX2dUcXh3dGhGb2g2ZGpNVk5LdndNUm0yTUZoUGhNT2NfY3NNcllDcENnZ1lpZ3dGeFlUZA?oc=5",
+    "headline": "Michigan gas tax rises to 54.2 cents per gallon, on top of federal fuel tax - WSMH",
+    "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMisAFBVV95cUxNVE93OHFvekZTY2lBLUJXcUNPejdRQmtBUV8tUFlEeFZJMFZWdVBfS0ZkTGNDSHZibFhPcVh6RWN6enZfRmt4eXdfdk1kbEZ5VEw1d0VEODc4UUlpdTVqblNEMWN5bmY1ZGs1YXlkbC1IcFQ3bE5NYmZYOG1oX2dUcXh3dGhGb2g2ZGpNVk5LdndNUm0yTUZoUGhNT2NfY3NNcllDcENnZ1lpZ3dGeFlUZA?oc=5",
+    "error": "The read operation timed out"
+  },
+  "https://news.google.com/rss/articles/CBMiigFBVV95cUxNX3J5eTRYRWlhOWdFSS0wNVdvdWEyV0JjUWV6VXNQVVJna3p0MnlIbnBLREZobmpfSm5OLXZBREg3QlFiZ2hQUW8xclVsZGtPOU9NbU94aWY1YUJfRjFBcDNCYlN4d2k2RllCa0h2OWdFYkxnLW1icmV2dmp1Z2hlQU16cHRoblVTdVE?oc=5": {
+    "timestamp": "2027-01-01T09:28:49.021595+00:00",
+    "status": "FALLBACK_PENDING",
+    "url": "https://news.google.com/rss/articles/CBMiigFBVV95cUxNX3J5eTRYRWlhOWdFSS0wNVdvdWEyV0JjUWV6VXNQVVJna3p0MnlIbnBLREZobmpfSm5OLXZBREg3QlFiZ2hQUW8xclVsZGtPOU9NbU94aWY1YUJfRjFBcDNCYlN4d2k2RllCa0h2OWdFYkxnLW1icmV2dmp1Z2hlQU16cHRoblVTdVE?oc=5",
+    "canonical_url": "https://news.google.com/rss/articles/CBMiigFBVV95cUxNX3J5eTRYRWlhOWdFSS0wNVdvdWEyV0JjUWV6VXNQVVJna3p0MnlIbnBLREZobmpfSm5OLXZBREg3QlFiZ2hQUW8xclVsZGtPOU9NbU94aWY1YUJfRjFBcDNCYlN4d2k2RllCa0h2OWdFYkxnLW1icmV2dmp1Z2hlQU16cHRoblVTdVE?oc=5",
+    "headline": "Fill up for $1.99! Elko gas station rings in 2027 with fuel savings - Elko Daily Free Press",
+    "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMiigFBVV95cUxNX3J5eTRYRWlhOWdFSS0wNVdvdWEyV0JjUWV6VXNQVVJna3p0MnlIbnBLREZobmpfSm5OLXZBREg3QlFiZ2hQUW8xclVsZGtPOU9NbU94aWY1YUJfRjFBcDNCYlN4d2k2RllCa0h2OWdFYkxnLW1icmV2dmp1Z2hlQU16cHRoblVTdVE?oc=5",
+    "error": "The read operation timed out"
+  },
+  "https://news.google.com/rss/articles/CBMi7AFBVV95cUxOQkFzRV85eGJmd2FPVV9OYmVHekdxNFc3d3dBZG5tN29rdlZJQjg3bG10ZDlSVkJRSG14RzNnV2M3cEE0RUZEVG5hT0diUVhabTBZWTBxcC1pNWpzRmdvRGgwUURPNVVMUHNCMVpCSEdsQlRLRjB0aEg1blFNdUxNN3N4VTJIdktoQWtwMW1ZdXBZdTdrMTdyLVhERjluQ0hvWld1aTAwaTBEcUhid0c0SlkydURhLXhTOFJoMnZVbHVVTlNiSlo4Q0xaYXF5eW1Ha3htUjh1NnBqQUktVDRRanlKSjdYU2gxcWVTSQ?oc=5": {
+    "timestamp": "2027-01-01T09:28:51.253429+00:00",
+    "status": "FALLBACK_PENDING",
+    "http_status": 429,
+    "url": "https://news.google.com/rss/articles/CBMi7AFBVV95cUxOQkFzRV85eGJmd2FPVV9OYmVHekdxNFc3d3dBZG5tN29rdlZJQjg3bG10ZDlSVkJRSG14RzNnV2M3cEE0RUZEVG5hT0diUVhabTBZWTBxcC1pNWpzRmdvRGgwUURPNVVMUHNCMVpCSEdsQlRLRjB0aEg1blFNdUxNN3N4VTJIdktoQWtwMW1ZdXBZdTdrMTdyLVhERjluQ0hvWld1aTAwaTBEcUhid0c0SlkydURhLXhTOFJoMnZVbHVVTlNiSlo4Q0xaYXF5eW1Ha3htUjh1NnBqQUktVDRRanlKSjdYU2gxcWVTSQ?oc=5",
+    "canonical_url": "https://news.google.com/rss/articles/CBMi7AFBVV95cUxOQkFzRV85eGJmd2FPVV9OYmVHekdxNFc3d3dBZG5tN29rdlZJQjg3bG10ZDlSVkJRSG14RzNnV2M3cEE0RUZEVG5hT0diUVhabTBZWTBxcC1pNWpzRmdvRGgwUURPNVVMUHNCMVpCSEdsQlRLRjB0aEg1blFNdUxNN3N4VTJIdktoQWtwMW1ZdXBZdTdrMTdyLVhERjluQ0hvWld1aTAwaTBEcUhid0c0SlkydURhLXhTOFJoMnZVbHVVTlNiSlo4Q0xaYXF5eW1Ha3htUjh1NnBqQUktVDRRanlKSjdYU2gxcWVTSQ?oc=5",
+    "headline": "Gas prices are rising. A bigger increase is just days away in Ohio - Springfield News-Sun",
+    "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMi7AFBVV95cUxOQkFzRV85eGJmd2FPVV9OYmVHekdxNFc3d3dBZG5tN29rdlZJQjg3bG10ZDlSVkJRSG14RzNnV2M3cEE0RUZEVG5hT0diUVhabTBZWTBxcC1pNWpzRmdvRGgwUURPNVVMUHNCMVpCSEdsQlRLRjB0aEg1blFNdUxNN3N4VTJIdktoQWtwMW1ZdXBZdTdrMTdyLVhERjluQ0hvWld1aTAwaTBEcUhid0c0SlkydURhLXhTOFJoMnZVbHVVTlNiSlo4Q0xaYXF5eW1Ha3htUjh1NnBqQUktVDRRanlKSjdYU2gxcWVTSQ?oc=5",
     "error": "HTTP Error 429: TOO MANY REQUESTS"
   }
 }
