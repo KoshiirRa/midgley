@@ -17596,7 +17596,7 @@
     }
   },
   {
-    "as_of": "2027-01-02 03:04:17",
+    "as_of": "2027-01-02 13:17:07",
     "valid_date": "2027-01-02",
     "cluster_key": "all",
     "stations_monitored": 13,
@@ -17613,7 +17613,7 @@
     },
     "data": {
       "source": "USGS National Water Information System (NWIS Instantaneous Values API)",
-      "timestamp": "2027-01-02 03:04:17",
+      "timestamp": "2027-01-02 13:17:07",
       "status": "SUCCESS",
       "stations_monitored": 13,
       "stations": {
@@ -17642,10 +17642,10 @@
           "cluster": "inland_barge",
           "role": "cincinnati_terminal_stage",
           "gage_height_ft": 28.5,
-          "discharge_cfs": 87900.0,
+          "discharge_cfs": 79800.0,
           "water_temp_c": 20.0,
           "specific_conductance_us_cm": 310.0,
-          "last_updated": "2026-01-03T04:00:00+00:00"
+          "last_updated": "2026-01-03T14:15:00+00:00"
         },
         "08072050": {
           "name": "San Jacinto River nr Sheldon, TX (Houston Ship Channel)",

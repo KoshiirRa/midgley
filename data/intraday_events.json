@@ -12769,5 +12769,28 @@
       "overall_price_pressure": 0.65
     },
     "discord_notified": true
+  },
+  {
+    "timestamp": "2027-01-02T13:16:41.355638",
+    "headline": "Trump Waives Russia Energy Tariffs, Sanctions A Week After Diesel Deal As Crude Oil Prices Soar To A 5-Month High - Stocktwits",
+    "source": "RSS_Feed",
+    "url": "https://news.google.com/rss/articles/CBMivgFBVV95cUxPQ1NHQm4xX055MW5GREtMd191cmpqLU13RFNFWldyc3ZPalRXOUVDNmlqOHJDczNtdE5wZGVSUHBJSE9xTUlRcTk4UkZVeHhfSWtGR2NTS1p1OEwzSk94RU8xak9DdnA1M2ZueFBWOWhXYjBsQkNPYlNuYmo0bllVcTdEOEdFVGZnTXRpQkFCQkttLVgzVlJZRmFXUWVvNnhNN0h3TTdRN2FGVXJWSEJxX3kyU1B1QnhELTY0ZEp3?oc=5",
+    "raw_url": "https://news.google.com/rss/articles/CBMivgFBVV95cUxPQ1NHQm4xX055MW5GREtMd191cmpqLU13RFNFWldyc3ZPalRXOUVDNmlqOHJDczNtdE5wZGVSUHBJSE9xTUlRcTk4UkZVeHhfSWtGR2NTS1p1OEwzSk94RU8xak9DdnA1M2ZueFBWOWhXYjBsQkNPYlNuYmo0bllVcTdEOEdFVGZnTXRpQkFCQkttLVgzVlJZRmFXUWVvNnhNN0h3TTdRN2FGVXJWSEJxX3kyU1B1QnhELTY0ZEp3?oc=5",
+    "archive_url": "https://web.archive.org/web/*/https://news.google.com/rss/articles/CBMivgFBVV95cUxPQ1NHQm4xX055MW5GREtMd191cmpqLU13RFNFWldyc3ZPalRXOUVDNmlqOHJDczNtdE5wZGVSUHBJSE9xTUlRcTk4UkZVeHhfSWtGR2NTS1p1OEwzSk94RU8xak9DdnA1M2ZueFBWOWhXYjBsQkNPYlNuYmo0bllVcTdEOEdFVGZnTXRpQkFCQkttLVgzVlJZRmFXUWVvNnhNN0h3TTdRN2FGVXJWSEJxX3kyU1B1QnhELTY0ZEp3?oc=5",
+    "is_anomaly": true,
+    "target_locales": [
+      "National"
+    ],
+    "discovered_sources": [],
+    "scores": {
+      "geopolitical_risk": -0.45,
+      "supply_disruption": 0.0,
+      "upstream_offshore_shutin": 0.0,
+      "downstream_refinery_damage": 0.0,
+      "demand_sentiment": 0.0,
+      "opec_action": 0.0,
+      "overall_price_pressure": -0.4
+    },
+    "discord_notified": true
   }
 ]

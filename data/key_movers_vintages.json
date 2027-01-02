@@ -132,6 +132,18 @@
     "valid_date": "2026-03-18"
   },
   {
+    "date": "2027-01-02",
+    "entity": "US_Energy_Secretary_DOE",
+    "person": "US Energy Secretary DOE",
+    "headline": "Can Trump tap the Strategic Petroleum Reserve again to lower gas prices? Yes, but it's at a 44-year low - Nacionale",
+    "impact_category": "US_Energy_Secretary_DOE_Statement",
+    "category": "US_Energy_Secretary_DOE_Statement",
+    "source": "Key Movers Live RSS (US_Energy_Secretary_DOE)",
+    "market_reaction_pct": 0.0,
+    "as_of": "2027-01-02 13:15:32",
+    "valid_date": "2027-01-02"
+  },
+  {
     "date": "2026-03-18",
     "entity": "Jerome_Powell",
     "person": "Jerome Powell",
@@ -140,7 +152,7 @@
     "category": "Jerome_Powell_Statement",
     "source": "Key Movers Live RSS (Jerome_Powell)",
     "market_reaction_pct": 0.0,
-    "as_of": "2027-01-02 02:58:10",
+    "as_of": "2027-01-02 13:15:32",
     "valid_date": "2026-03-18"
   }
 ]

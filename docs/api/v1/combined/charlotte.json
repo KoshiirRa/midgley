@@ -1,6 +1,6 @@
 {
   "status": "success",
-  "timestamp": "2027-01-02T03:04:32.064575",
+  "timestamp": "2027-01-02T13:17:20.521726",
   "locale": {
     "code": "charlotte",
     "region_id": "Charlotte_NC",
@@ -18,7 +18,7 @@
       "served_granularity": "METRO",
       "is_fallback_granularity": false,
       "cache_status": "HIT_FRESH",
-      "timestamp": "2027-01-02T03:04:15Z"
+      "timestamp": "2027-01-02T13:16:51Z"
     },
     "cache_hit": false,
     "cache_age_seconds": 0.0,
