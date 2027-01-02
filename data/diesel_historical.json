@@ -1,15 +1,15 @@
 {
   "benchmark_key": "diesel",
-  "last_refreshed_utc": "2026-12-26 18:24:09",
+  "last_refreshed_utc": "2027-01-02 19:18:45",
   "records_count": 8,
   "data": {
-    "national": 5.049,
-    "tulsa": 3.966,
-    "newark": 5.299,
-    "cincinnati": 4.527,
-    "greenville": 4.767,
-    "charlotte": 4.685,
-    "oakland": 6.63,
-    "port_st_lucie": 5.088
+    "national": 4.982,
+    "tulsa": 3.84,
+    "newark": 5.233,
+    "cincinnati": 4.441,
+    "greenville": 4.682,
+    "charlotte": 4.635,
+    "oakland": 6.556,
+    "port_st_lucie": 5.048
   }
 }

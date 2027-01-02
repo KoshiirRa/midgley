@@ -1,6 +1,6 @@
 {
   "status": "success",
-  "timestamp": "2027-01-02T13:17:19.556438",
+  "timestamp": "2027-01-02T19:19:01.957749",
   "locale": {
     "code": "newark",
     "region_id": "Newark_DE",
@@ -18,7 +18,7 @@
       "served_granularity": "METRO",
       "is_fallback_granularity": false,
       "cache_status": "HIT_FRESH",
-      "timestamp": "2027-01-02T13:16:48Z"
+      "timestamp": "2027-01-02T19:16:28Z"
     },
     "cache_hit": false,
     "cache_age_seconds": 0.0,

@@ -1,6 +1,6 @@
 {
   "status": "success",
-  "timestamp": "2027-01-02T13:17:20.094412",
+  "timestamp": "2027-01-02T19:19:02.753981",
   "locale": {
     "code": "greenville",
     "region_id": "Greenville_NC",
@@ -18,7 +18,7 @@
       "served_granularity": "STATE",
       "is_fallback_granularity": true,
       "cache_status": "HIT_FRESH",
-      "timestamp": "2027-01-02T13:16:50Z"
+      "timestamp": "2027-01-02T19:16:28Z"
     },
     "cache_hit": false,
     "cache_age_seconds": 0.0,

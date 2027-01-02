@@ -1,12 +1,12 @@
 {
   "created_at": "2026-09-05 04:38:50",
-  "last_updated": "2026-12-26 18:24:08",
-  "total_alerts_logged": 30,
+  "last_updated": "2027-01-02 19:18:45",
+  "total_alerts_logged": 31,
   "active_degraded_regions": [
+    "Chicago_IL",
     "Cincinnati_OH",
     "Denver_CO",
     "Honolulu_HI",
-    "National",
     "Newark_DE",
     "Phoenix_AZ"
   ],
@@ -1314,6 +1314,68 @@
           "model_uplift_mae_pct": -11.1,
           "status": "DEGRADED",
           "evaluated_days": 15
+        }
+      ],
+      "github_issue_url": null,
+      "webhook_sent": false
+    },
+    {
+      "timestamp": "2027-01-02 19:18:45",
+      "is_degraded": true,
+      "degraded_regions": [
+        {
+          "region": "Chicago_IL",
+          "evaluations": 187,
+          "model_mae": 0.047,
+          "naive_mae": 0.0455,
+          "model_uplift_mae_pct": -3.27,
+          "status": "DEGRADED",
+          "evaluated_days": 20
+        },
+        {
+          "region": "Cincinnati_OH",
+          "evaluations": 187,
+          "model_mae": 0.1324,
+          "naive_mae": 0.0661,
+          "model_uplift_mae_pct": -100.16,
+          "status": "DEGRADED",
+          "evaluated_days": 20
+        },
+        {
+          "region": "Denver_CO",
+          "evaluations": 187,
+          "model_mae": 0.0612,
+          "naive_mae": 0.0533,
+          "model_uplift_mae_pct": -14.97,
+          "status": "DEGRADED",
+          "evaluated_days": 20
+        },
+        {
+          "region": "Honolulu_HI",
+          "evaluations": 177,
+          "model_mae": 0.0135,
+          "naive_mae": 0.011,
+          "model_uplift_mae_pct": -23.65,
+          "status": "DEGRADED",
+          "evaluated_days": 19
+        },
+        {
+          "region": "Newark_DE",
+          "evaluations": 187,
+          "model_mae": 0.3073,
+          "naive_mae": 0.2839,
+          "model_uplift_mae_pct": -8.24,
+          "status": "DEGRADED",
+          "evaluated_days": 20
+        },
+        {
+          "region": "Phoenix_AZ",
+          "evaluations": 177,
+          "model_mae": 0.0367,
+          "naive_mae": 0.0334,
+          "model_uplift_mae_pct": -9.89,
+          "status": "DEGRADED",
+          "evaluated_days": 19
         }
       ],
       "github_issue_url": null,
